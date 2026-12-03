@@ -82,7 +82,7 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.REQUEST_EXTEND,
         }
     ),
-    Role.PROVIDER_ADMIN: frozenset({Perm.PROVIDER_ADMIN}),
+    Role.PROVIDER_ADMIN: frozenset({Perm.PROVIDER_ADMIN, Perm.STAFF_HOME}),
     Role.AUDITOR: frozenset({Perm.AUDIT_READ, Perm.INDICATORS_READ}),
     Role.ADMIN: frozenset({Perm.STAFF_ADMIN}),
 }

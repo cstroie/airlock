@@ -15,7 +15,12 @@ from starlette.responses import PlainTextResponse, RedirectResponse, Response
 
 from airlock import __version__
 from airlock.config import Env, PortalSettings, Vhost, portal_settings
-from airlock.portal.access.deps import LoginRequired, RequesterLoginRequired, assert_every_route_has_policy
+from airlock.portal.access.deps import (
+    LoginRequired,
+    ProviderLoginRequired,
+    RequesterLoginRequired,
+    assert_every_route_has_policy,
+)
 from airlock.portal.crypto import SecretBox
 from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
@@ -25,12 +30,14 @@ from airlock.portal.web import (
     bridgeapi,
     design,
     health,
+    provider_public,
     public,
     release_public,
     remote_public,
     requests_public,
     staff,
     staff_identity,
+    staff_providers,
     staff_release,
     staff_review,
     staff_thirdparty,
@@ -68,9 +75,18 @@ def create_app(
                     settings.cookie_secure,
                 )
             )
+            app.state.provider_sessions = Sessions(
+                SessionPolicy(
+                    "provider",
+                    timedelta(minutes=settings.public_session_idle_minutes),
+                    timedelta(hours=settings.session_absolute_hours),
+                    settings.cookie_secure,
+                )
+            )
             if not settings.ticket_key.get_secret_value():
                 raise RuntimeError("public site needs AIRLOCK_TICKET_KEY")
             app.include_router(public.router)
+            app.include_router(provider_public.router)
             app.include_router(requests_public.router)
             app.include_router(remote_public.router)
             app.include_router(release_public.router)
@@ -96,6 +112,7 @@ def create_app(
             app.include_router(staff_thirdparty.router)
             app.include_router(staff_uploads.router)
             app.include_router(staff_review.router)
+            app.include_router(staff_providers.router)
         case Vhost.BRIDGEAPI:
             if not settings.bridge_hmac_keys:
                 raise RuntimeError("bridge API needs AIRLOCK_BRIDGE_HMAC_KEYS")
@@ -112,6 +129,10 @@ def create_app(
     @app.exception_handler(RequesterLoginRequired)
     async def requester_login_required(request: Request, _exc: RequesterLoginRequired) -> Response:
         return RedirectResponse(str(request.url_for("login")), status_code=303)
+
+    @app.exception_handler(ProviderLoginRequired)
+    async def provider_login_required(request: Request, _exc: ProviderLoginRequired) -> Response:
+        return RedirectResponse(str(request.url_for("provider_login")), status_code=303)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, _exc: LoginRequired) -> Response:

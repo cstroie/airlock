@@ -1,0 +1,39 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.providers.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.providers.title') }}</nav>
+        <h1>{{ _('staff.providers.title') }}</h1>
+        <p class="lede">{{ _('staff.providers.lede') }}</p>
+    </header>
+    {% include 'staff/_error.html' %}
+    {% if rows %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('staff.providers.name') }}</th><th>{{ _('staff.providers.code') }}</th><th>{{ _('staff.providers.users') }}</th><th>{{ _('staff.requests.state') }}</th></tr></thead>
+        <tbody>
+        {% for i in rows %}
+            <tr>
+                <td><a href="{{ path('staff_provider', institution_id=i.id) }}">{{ i.name }}</a></td>
+                <td class="mono">{{ i.code or '—' }}</td>
+                <td class="mono">{{ i.users|selectattr('active')|list|length }} / {{ i.users|length }}</td>
+                <td>{% if i.active %}<span class="status status--ok">{{ _('staff.upload_link.active') }}</span>{% else %}<span class="status status--bad">{{ _('staff.providers.inactive') }}</span>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ _('staff.providers.none') }}</p>{% endif %}
+
+    <section class="section" aria-labelledby="h-new">
+        <h2 class="eyebrow" id="h-new"><span class="mono">+</span><span>{{ _('staff.providers.new') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_provider_create') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="pn">{{ _('staff.providers.name') }}</label><input class="input" id="pn" name="name" maxlength="200" minlength="3" required></div>
+            <div class="field"><label for="pc">{{ _('staff.providers.code') }}</label><input class="input mono" id="pc" name="code" maxlength="40"></div>
+            <div class="field"><label for="pe">{{ _('staff.providers.email') }}</label><input class="input" id="pe" name="email" type="email" maxlength="254"></div>
+            <div class="field"><label for="pt">{{ _('staff.upload_link.note') }}</label><input class="input" id="pt" name="note" maxlength="500"></div>
+            <button class="btn" type="submit">{{ _('staff.providers.create') }}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

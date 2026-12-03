@@ -21,7 +21,7 @@ from starlette.routing import BaseRoute, Mount, Route
 from airlock.portal.access.permissions import Perm, permissions
 from airlock.portal.crypto import same
 from airlock.portal.database import get_db
-from airlock.portal.models import Requester, Role, Staff, WebSession
+from airlock.portal.models import ProviderUser, Requester, Role, Staff, WebSession
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.shared.bridge_protocol import SignatureError, verify
 
@@ -131,7 +131,9 @@ def require(perm: Perm, *more: Perm) -> Callable[..., Coroutine[Any, Any, StaffC
     return dependency
 
 
-def public(*, session_csrf: bool = False) -> Callable[..., Coroutine[Any, Any, WebSession | None]]:
+def public(
+    *, session_csrf: bool = False, sessions_attr: str = "sessions"
+) -> Callable[..., Coroutine[Any, Any, WebSession | None]]:
     """No authentication.
 
     Plain: read-only (unsafe methods refused) and no database access, e.g. ``/healthz``.
@@ -154,7 +156,7 @@ def public(*, session_csrf: bool = False) -> Callable[..., Coroutine[Any, Any, W
         submitted = await _form_csrf(request)
 
         def check() -> WebSession | None:
-            sessions: Sessions = request.app.state.sessions
+            sessions: Sessions = getattr(request.app.state, sessions_attr)
             ws = sessions.load(db, request)
             check_csrf(request, ws, submitted, own_origin(request))
             return ws
@@ -208,6 +210,51 @@ def requester() -> Callable[..., Coroutine[Any, Any, RequesterContext]]:
         return await run_in_threadpool(check)
 
     setattr(dependency, POLICY_MARK, "requester")
+    return dependency
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderContext:
+    session: WebSession
+    user: ProviderUser
+
+
+class ProviderLoginRequired(Exception):
+    """Turned into a redirect to the provider sign-in page."""
+
+
+def load_provider(request: Request, db: Session) -> ProviderContext | None:
+    sessions: Sessions | None = getattr(request.app.state, "provider_sessions", None)
+    ws = sessions.load(db, request) if sessions is not None else None
+    if ws is None or ws.kind != "provider" or ws.auth_level != AuthLevel.MFA or ws.subject_id is None:
+        return None
+    user = db.get(ProviderUser, ws.subject_id)
+    if user is None or not user.usable:
+        return None
+    return ProviderContext(ws, user)
+
+
+def provider() -> Callable[..., Coroutine[Any, Any, ProviderContext]]:
+    """Signed-in user of a registered provider (password + TOTP); CSRF on unsafe methods.
+    A provider sees only what its own institution uploaded."""
+
+    async def dependency(
+        request: Request, db: Annotated[Session, Depends(get_db, scope="function")]
+    ) -> ProviderContext:
+        submitted = await _form_csrf(request)
+
+        def check() -> ProviderContext:
+            ctx = load_provider(request, db)
+            if ctx is None:
+                if request.method in SAFE_METHODS:
+                    raise ProviderLoginRequired
+                raise HTTPException(status_code=403)
+            check_csrf(request, ctx.session, submitted, own_origin(request))
+            return ctx
+
+        return await run_in_threadpool(check)
+
+    setattr(dependency, POLICY_MARK, "provider")
     return dependency
 
 

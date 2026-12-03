@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('provider.login.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <p class="eyebrow"><span>{{ _('provider.login.eyebrow') }}</span></p>
+        <h1>{{ _('provider.login.title') }}</h1>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('provider_login_post') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'staff/_error.html' %}
+        <div class="field">
+            <label for="username">{{ _('provider.login.username') }}</label>
+            <input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" type="email" required value="{{ username|default('') }}">
+        </div>
+        <div class="field">
+            <label for="password">{{ _('staff.login.password') }}</label>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('staff.login.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('provider.login.notice') }}</p>
+</div>
+{% endblock %}

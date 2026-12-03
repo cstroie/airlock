@@ -588,3 +588,4 @@ details.disclose > summary { cursor: pointer; font-weight: 500; padding: 0.5rem 
 .review-study .thumb { width: 160px; height: auto; background: #000; image-rendering: auto; }
 .compare tr.diff td, .compare tr.diff th { color: var(--bad); font-weight: 600; }
 @media (max-width: 40rem) { .review-study { grid-template-columns: 1fr; } }
+form.inline { display: inline; }

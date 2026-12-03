@@ -695,6 +695,51 @@ PROVENANCE = {
 }
 
 
+class ProviderInstitution(Base):
+    """A registered external provider (clinic, imaging centre, hospital) (SPEC § 3.2, M7)."""
+
+    __tablename__ = "provider_institution"
+
+    id: Mapped[uuid.UUID] = _id()
+    name: Mapped[str] = mapped_column(String(200))
+    code: Mapped[str | None] = mapped_column(String(32), unique=True)  # fiscal code (CUI) or registry number
+    email: Mapped[str | None] = mapped_column(String(254))  # institutional contact
+    note: Mapped[str | None] = mapped_column(String(500))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    users: Mapped[list[ProviderUser]] = relationship(
+        back_populates="institution", lazy="selectin", order_by="ProviderUser.username"
+    )
+
+
+class ProviderUser(Base):
+    """A person at a registered provider: password + TOTP; the TOTP secret is sealed with
+    the upload key, which the public site holds (it never holds the data key)."""
+
+    __tablename__ = "provider_user"
+
+    id: Mapped[uuid.UUID] = _id()
+    institution_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("provider_institution.id"), index=True)
+    username: Mapped[str] = mapped_column(String(254), unique=True)  # work email, lower case
+    display_name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
+    totp_secret_enc: Mapped[bytes | None] = mapped_column(SECRET_BYTES)
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    institution: Mapped[ProviderInstitution] = relationship(back_populates="users", lazy="joined")
+
+    @property
+    def usable(self) -> bool:
+        return self.active and self.institution.active
+
+
 class UploadLink(Base):
     """SPEC § 10.1: a one-time link for an outside provider, fixed to one patient. The
     provider opens it with a PIN given separately (phone or SMS)."""

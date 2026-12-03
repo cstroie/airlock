@@ -32,14 +32,14 @@ class AuthLevel:
 
 @dataclass(frozen=True, slots=True)
 class SessionPolicy:
-    kind: str  # staff | requester
+    kind: str  # staff | requester | provider
     idle: timedelta
     absolute: timedelta
     secure: bool
 
     @property
     def cookie(self) -> str:
-        base = "airlock-staff" if self.kind == "staff" else "airlock"
+        base = {"staff": "airlock-staff", "provider": "airlock-provider"}.get(self.kind, "airlock")
         # __Host- prefix: Secure, Path=/, no Domain — the browser enforces all three.
         return f"__Host-{base}" if self.secure else base
 

@@ -167,3 +167,11 @@ GRANT SELECT ON airlock.upload_file                      TO 'airlock-bridgeapi'@
 GRANT SELECT, UPDATE ON airlock.upload                   TO 'airlock-admin'@'localhost';
 GRANT SELECT, UPDATE ON airlock.upload_file              TO 'airlock-admin'@'localhost';
 GRANT SELECT ON airlock.upload_link                      TO 'airlock-admin'@'localhost';
+
+-- M7a: provider accounts. Staff (provider_admin) register institutions and users; the
+-- public site signs providers in (password, TOTP, last login).
+GRANT SELECT, INSERT, UPDATE ON airlock.provider_institution TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.provider_user        TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.provider_institution                 TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.provider_user                        TO 'airlock-public'@'localhost';
+GRANT UPDATE (password_hash, must_change_password, totp_secret_enc, totp_last_step, last_login_at) ON airlock.provider_user TO 'airlock-public'@'localhost';

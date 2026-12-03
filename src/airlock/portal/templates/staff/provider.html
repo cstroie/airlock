@@ -1,0 +1,59 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ inst.name }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_providers') }}">{{ _('staff.providers.title') }}</a></nav>
+        <h1>{{ inst.name }}</h1>
+    </header>
+    {% include 'staff/_error.html' %}
+    {% if issued %}
+    <div class="notice" role="status">
+        <p>{{ _('staff.providers.once', user=issued[0].username) }}</p>
+        <p class="pt-code">{{ issued[1] }}</p>
+    </div>
+    {% endif %}
+    <dl class="sheet">
+        <dt>{{ _('staff.providers.code') }}</dt><dd class="mono">{{ inst.code or '—' }}</dd>
+        <dt>{{ _('staff.providers.email') }}</dt><dd>{{ inst.email or '—' }}</dd>
+        {% if inst.note %}<dt>{{ _('staff.upload_link.note') }}</dt><dd>{{ inst.note }}</dd>{% endif %}
+        <dt>{{ _('staff.requests.state') }}</dt><dd>
+            <form method="post" action="{{ path('staff_provider_active', institution_id=inst.id) }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                {% if inst.active %}<span class="status status--ok">{{ _('staff.upload_link.active') }}</span> <input type="hidden" name="active" value="0"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.disable') }}</button>
+                {% else %}<span class="status status--bad">{{ _('staff.providers.inactive') }}</span> <input type="hidden" name="active" value="1"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.enable') }}</button>{% endif %}
+            </form>
+        </dd>
+    </dl>
+
+    <section class="section" aria-labelledby="h-us">
+        <h2 class="eyebrow" id="h-us"><span class="mono">01</span><span>{{ _('staff.providers.users') }}</span></h2>
+        {% if inst.users %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('provider.login.username') }}</th><th>{{ _('staff.providers.person') }}</th><th>{{ _('staff.providers.last_login') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for u in inst.users %}
+                <tr>
+                    <td class="mono">{{ u.username }}</td>
+                    <td>{{ u.display_name }}{% if not u.active %} <span class="status status--bad">{{ _('staff.providers.inactive') }}</span>{% elif u.totp_secret_enc is none %} <span class="status status--wait">{{ _('staff.providers.not_enrolled') }}</span>{% endif %}</td>
+                    <td class="when">{{ u.last_login_at|local if u.last_login_at else '—' }}</td>
+                    <td>
+                        <form class="inline" method="post" action="{{ path('staff_provider_user_reset', user_id=u.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.reset') }}</button></form>
+                        <form class="inline" method="post" action="{{ path('staff_provider_user_active', user_id=u.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><input type="hidden" name="active" value="{{ '0' if u.active else '1' }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.disable') if u.active else _('staff.providers.enable') }}</button></form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p class="muted">{{ _('staff.providers.no_users') }}</p>{% endif %}
+        {% if inst.active %}
+        <form class="form-narrow" method="post" action="{{ path('staff_provider_user_create', institution_id=inst.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="ue">{{ _('provider.login.username') }}</label><input class="input" id="ue" name="username" type="email" maxlength="254" required></div>
+            <div class="field"><label for="un">{{ _('staff.providers.person') }}</label><input class="input" id="un" name="display_name" maxlength="120" minlength="3" required></div>
+            <button class="btn" type="submit">{{ _('staff.providers.add_user') }}</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

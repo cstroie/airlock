@@ -28,6 +28,9 @@
         {% if ctx.can(Perm.REQUEST_VIEW) %}
             <li><a href="{{ path('staff_requests') }}"><span class="index__title">{{ _('staff.requests.title') }}</span><span class="index__desc">{{ _('staff.home.requests_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% endif %}
+        {% if ctx.can(Perm.PROVIDER_ADMIN) %}
+            <li><a href="{{ path('staff_providers') }}"><span class="index__title">{{ _('staff.providers.title') }}</span><span class="index__desc">{{ _('staff.home.providers_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
         {% if ctx.can(Perm.STAFF_ADMIN) %}
             <li><a href="{{ path('staff_admin') }}"><span class="index__title">{{ _('staff.home.staff') }}</span><span class="index__desc">{{ _('staff.home.staff_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% endif %}

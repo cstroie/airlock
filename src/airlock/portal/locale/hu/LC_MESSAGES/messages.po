@@ -2736,3 +2736,105 @@ msgstr "Az eltérő vizsgálatokról radiológus dönt."
 
 msgid "upload.reason_required"
 msgstr "Adja meg az okot."
+
+msgid "provider.login.title"
+msgstr "Szolgáltatói bejelentkezés"
+
+msgid "provider.login.eyebrow"
+msgstr "Partner klinikák és központok"
+
+msgid "provider.login.username"
+msgstr "Munkahelyi e-mail"
+
+msgid "provider.login.notice"
+msgstr "A fiókokat a kórház hozza létre az intézmény kérésére. Hozzáférésért vagy visszaállításért forduljon a kórházhoz."
+
+msgid "provider.totp.lost"
+msgstr "Elvesztette a telefonját? A kórház visszaállíthatja a hozzáférést."
+
+msgid "provider.home.title"
+msgstr "Szolgáltatói portál"
+
+msgid "provider.home.lede"
+msgstr "Képek és dokumentumok küldése a kórház betegeihez."
+
+msgid "provider.home.soon"
+msgstr "A fiókból való képküldés hamarosan elérhető. Addig használja a kórháztól kapott linkeket."
+
+msgid "staff.providers.title"
+msgstr "Külső szolgáltatók"
+
+msgid "staff.providers.lede"
+msgstr "Regisztrált intézmények és felhasználóik. Minden felhasználónak jelszava és alkalmazáskódja van."
+
+msgid "staff.providers.name"
+msgstr "Intézmény"
+
+msgid "staff.providers.code"
+msgstr "Adószám / kód"
+
+msgid "staff.providers.email"
+msgstr "Intézményi e-mail"
+
+msgid "staff.providers.users"
+msgstr "Felhasználók"
+
+msgid "staff.providers.inactive"
+msgstr "letiltva"
+
+msgid "staff.providers.none"
+msgstr "Nincs regisztrált intézmény."
+
+msgid "staff.providers.new"
+msgstr "Új intézmény"
+
+msgid "staff.providers.create"
+msgstr "Intézmény regisztrálása"
+
+msgid "staff.providers.once"
+msgstr "%(user)s egyszeri jelszava csak egyszer jelenik meg. Telefonon adja át; első bejelentkezéskor megváltoztatják és beállítják a kódot."
+
+msgid "staff.providers.person"
+msgstr "Személy neve"
+
+msgid "staff.providers.last_login"
+msgstr "Utolsó bejelentkezés"
+
+msgid "staff.providers.not_enrolled"
+msgstr "nincs beállítva"
+
+msgid "staff.providers.reset"
+msgstr "Jelszó és kód visszaállítása"
+
+msgid "staff.providers.disable"
+msgstr "Letiltás"
+
+msgid "staff.providers.enable"
+msgstr "Engedélyezés"
+
+msgid "staff.providers.no_users"
+msgstr "Nincs felhasználó."
+
+msgid "staff.providers.add_user"
+msgstr "Felhasználó hozzáadása"
+
+msgid "staff.home.providers_desc"
+msgstr "Partnerintézmények és fiókjaik"
+
+msgid "provider.name_required"
+msgstr "Adja meg a nevet (legalább 3 karakter)."
+
+msgid "provider.bad_code"
+msgstr "Érvénytelen kód (csak betűk és számok)."
+
+msgid "provider.code_taken"
+msgstr "Már létezik intézmény ezzel a kóddal."
+
+msgid "provider.bad_email"
+msgstr "Érvénytelen e-mail-cím."
+
+msgid "provider.username_taken"
+msgstr "Már létezik felhasználó ezzel az e-maillel."
+
+msgid "provider.inactive"
+msgstr "Az intézmény le van tiltva."

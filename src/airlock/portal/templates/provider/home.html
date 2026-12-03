@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('provider.home.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <p class="eyebrow"><span>{{ ctx.user.institution.name }}</span></p>
+        <h1>{{ _('provider.home.title') }}</h1>
+        <p class="lede">{{ _('provider.home.lede') }}</p>
+    </header>
+    {% block provider_body %}<p class="notice">{{ _('provider.home.soon') }}</p>{% endblock %}
+</div>
+{% endblock %}

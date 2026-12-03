@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('staff.enrol.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><span class="mono">2 / 3</span></nav>
+        <h1>{{ _('staff.enrol.title') }}</h1>
+        <p class="lede">{{ _('staff.enrol.lede') }}</p>
+    </header>
+    {% include 'staff/_error.html' %}
+    <div class="enrol">
+        <img class="enrol__qr" src="{{ qr }}" width="220" height="220" alt="{{ _('staff.enrol.qr_alt') }}">
+        <div>
+            <p>{{ _('staff.enrol.manual') }}</p>
+            <p class="secret">{{ secret }}</p>
+            <form class="form-narrow" method="post" action="{{ path('provider_enrol_post') }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="sealed" value="{{ sealed }}">
+                <div class="field">
+                    <label for="code">{{ _('staff.totp.code') }}</label>
+                    <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+                </div>
+                <button class="btn btn--wide" type="submit">{{ _('staff.enrol.submit') }}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

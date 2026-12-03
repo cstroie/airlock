@@ -33,6 +33,13 @@
                     {% elif desk.staff %}
                         <a href="#">{{ _('nav.logout') }}</a>
                     {% endif %}
+                {% elif pro_nav %}
+                    <span class="who">{{ pro_nav.name }} · {{ pro_nav.institution }}</span>
+                    <a href="{{ path('provider_home') }}">{{ _('provider.home.title') }}</a>
+                    <form class="nav__form" method="post" action="{{ path('provider_logout') }}">
+                        <input type="hidden" name="csrf" value="{{ pro_nav.csrf }}">
+                        <button class="nav__button" type="submit">{{ _('nav.logout') }}</button>
+                    </form>
                 {% elif who and who.csrf is defined %}
                     <span class="who">{{ who.name }}</span>
                     <a href="{{ path('visits') }}">{{ _('nav.visits') }}</a>

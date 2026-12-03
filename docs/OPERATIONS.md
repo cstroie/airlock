@@ -326,3 +326,15 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   the staged files. Uploads waiting in review keep their files until decided or purged.
 - **Failed import.** After the last attempt the upload shows *failed*; the error is in the
   job and in the upload's match result. Files stay until `purge-files`.
+
+## 15. Provider accounts
+
+- **Register.** A `provider_admin` registers the institution (name, fiscal code, contact
+  email) and its users (work email, name) at *External providers*. The one-time password
+  is shown once: give it by phone, never by email.
+- **First sign-in** at `/provider/login` on the public site: new password, then the TOTP app.
+  Provider TOTP secrets are sealed with `AIRLOCK_UPLOAD_KEY`; rotating that key means
+  resetting every provider user.
+- **Lost phone or password:** *Reset password and code*. **Leaving staff / ended contract:**
+  disable the user, or the institution (all its users at once).
+

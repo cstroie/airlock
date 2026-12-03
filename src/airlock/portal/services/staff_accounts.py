@@ -31,7 +31,7 @@ def create(
     username = username.strip().lower()
     if not username or by_username(db, username) is not None:
         raise RuleViolation("staff.username_taken")
-    temporary = _one_time_password()
+    temporary = one_time_password()
     staff = Staff(
         username=username,
         display_name=display_name.strip(),
@@ -71,12 +71,12 @@ def set_roles(db: Session, staff: Staff, roles: Iterable[Role], *, actor: str) -
     )
 
 
-def _one_time_password() -> str:
+def one_time_password() -> str:
     return "-".join(secrets.token_hex(3) for _ in range(4))
 
 
 def reset_password(db: Session, staff: Staff, *, actor: str) -> str:
-    temporary = _one_time_password()
+    temporary = one_time_password()
     staff.password_hash = hash_password(temporary)
     staff.must_change_password = True
     audit.record(
@@ -128,7 +128,7 @@ def provisioning_uri(secret: str, staff: Staff, issuer: str) -> str:
     )
 
 
-def _step(code: str, secret: str) -> int | None:
+def totp_step(code: str, secret: str) -> int | None:
     """Time step the code belongs to (±1 step of clock drift), or None."""
     code = code.strip().replace(" ", "")
     if len(code) != 6 or not code.isdigit():
@@ -143,7 +143,7 @@ def _step(code: str, secret: str) -> int | None:
 
 
 def enrol_totp(db: Session, staff: Staff, secret: str, code: str, box: SecretBox) -> bool:
-    step = _step(code, secret)
+    step = totp_step(code, secret)
     if step is None:
         return False
     staff.totp_secret_enc = box.seal(secret.encode(), TOTP_PURPOSE + str(staff.id))
@@ -164,7 +164,7 @@ def check_totp(staff: Staff, code: str, box: SecretBox) -> bool:
     if staff.totp_secret_enc is None:
         return False
     secret = box.open(staff.totp_secret_enc, TOTP_PURPOSE + str(staff.id)).decode()
-    step = _step(code, secret)
+    step = totp_step(code, secret)
     if step is None or (staff.totp_last_step is not None and step <= staff.totp_last_step):
         return False
     staff.totp_last_step = step

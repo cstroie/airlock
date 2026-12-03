@@ -2735,3 +2735,105 @@ msgstr "Studiile cu diferențe le decide un radiolog."
 
 msgid "upload.reason_required"
 msgstr "Scrieți motivul."
+
+msgid "provider.login.title"
+msgstr "Autentificare furnizori"
+
+msgid "provider.login.eyebrow"
+msgstr "Clinici și centre partenere"
+
+msgid "provider.login.username"
+msgstr "Email de serviciu"
+
+msgid "provider.login.notice"
+msgstr "Conturile se creează de spital la cererea instituției. Pentru acces sau resetare, contactați spitalul."
+
+msgid "provider.totp.lost"
+msgstr "Ați pierdut telefonul? Spitalul vă poate reseta accesul."
+
+msgid "provider.home.title"
+msgstr "Portal furnizori"
+
+msgid "provider.home.lede"
+msgstr "Trimiteți imagini și documente pentru pacienții spitalului."
+
+msgid "provider.home.soon"
+msgstr "Trimiterea de imagini din cont va fi disponibilă în curând. Până atunci folosiți linkurile primite de la spital."
+
+msgid "staff.providers.title"
+msgstr "Furnizori externi"
+
+msgid "staff.providers.lede"
+msgstr "Instituții înregistrate și utilizatorii lor. Fiecare utilizator are parolă și cod din aplicație."
+
+msgid "staff.providers.name"
+msgstr "Instituție"
+
+msgid "staff.providers.code"
+msgstr "CUI / cod"
+
+msgid "staff.providers.email"
+msgstr "Email instituție"
+
+msgid "staff.providers.users"
+msgstr "Utilizatori"
+
+msgid "staff.providers.inactive"
+msgstr "dezactivat"
+
+msgid "staff.providers.none"
+msgstr "Nicio instituție înregistrată."
+
+msgid "staff.providers.new"
+msgstr "Instituție nouă"
+
+msgid "staff.providers.create"
+msgstr "Înregistrează instituția"
+
+msgid "staff.providers.once"
+msgstr "Parola unică pentru %(user)s se afișează o singură dată. Comunicați-o telefonic; la prima autentificare se schimbă și se configurează codul."
+
+msgid "staff.providers.person"
+msgstr "Nume persoană"
+
+msgid "staff.providers.last_login"
+msgstr "Ultima autentificare"
+
+msgid "staff.providers.not_enrolled"
+msgstr "neconfigurat"
+
+msgid "staff.providers.reset"
+msgstr "Resetează parola și codul"
+
+msgid "staff.providers.disable"
+msgstr "Dezactivează"
+
+msgid "staff.providers.enable"
+msgstr "Activează"
+
+msgid "staff.providers.no_users"
+msgstr "Niciun utilizator."
+
+msgid "staff.providers.add_user"
+msgstr "Adaugă utilizator"
+
+msgid "staff.home.providers_desc"
+msgstr "Instituții partenere și conturile lor"
+
+msgid "provider.name_required"
+msgstr "Completați numele (minim 3 caractere)."
+
+msgid "provider.bad_code"
+msgstr "Cod nevalid (doar litere și cifre)."
+
+msgid "provider.code_taken"
+msgstr "Există deja o instituție cu acest cod."
+
+msgid "provider.bad_email"
+msgstr "Adresă de email nevalidă."
+
+msgid "provider.username_taken"
+msgstr "Există deja un utilizator cu acest email."
+
+msgid "provider.inactive"
+msgstr "Instituția este dezactivată."

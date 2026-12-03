@@ -2736,3 +2736,105 @@ msgstr "Studies with differences are decided by a radiologist."
 
 msgid "upload.reason_required"
 msgstr "Give the reason."
+
+msgid "provider.login.title"
+msgstr "Provider sign-in"
+
+msgid "provider.login.eyebrow"
+msgstr "Partner clinics and centres"
+
+msgid "provider.login.username"
+msgstr "Work email"
+
+msgid "provider.login.notice"
+msgstr "Accounts are created by the hospital at the institution's request. For access or a reset, contact the hospital."
+
+msgid "provider.totp.lost"
+msgstr "Lost your phone? The hospital can reset your access."
+
+msgid "provider.home.title"
+msgstr "Provider portal"
+
+msgid "provider.home.lede"
+msgstr "Send images and documents for the hospital's patients."
+
+msgid "provider.home.soon"
+msgstr "Sending images from the account will be available soon. Until then, use the links you receive from the hospital."
+
+msgid "staff.providers.title"
+msgstr "External providers"
+
+msgid "staff.providers.lede"
+msgstr "Registered institutions and their users. Each user has a password and an app code."
+
+msgid "staff.providers.name"
+msgstr "Institution"
+
+msgid "staff.providers.code"
+msgstr "Fiscal / registry code"
+
+msgid "staff.providers.email"
+msgstr "Institution email"
+
+msgid "staff.providers.users"
+msgstr "Users"
+
+msgid "staff.providers.inactive"
+msgstr "disabled"
+
+msgid "staff.providers.none"
+msgstr "No institution registered."
+
+msgid "staff.providers.new"
+msgstr "New institution"
+
+msgid "staff.providers.create"
+msgstr "Register the institution"
+
+msgid "staff.providers.once"
+msgstr "The one-time password for %(user)s is shown only once. Give it by phone; at first sign-in it is changed and the code app is set up."
+
+msgid "staff.providers.person"
+msgstr "Person's name"
+
+msgid "staff.providers.last_login"
+msgstr "Last sign-in"
+
+msgid "staff.providers.not_enrolled"
+msgstr "not set up"
+
+msgid "staff.providers.reset"
+msgstr "Reset password and code"
+
+msgid "staff.providers.disable"
+msgstr "Disable"
+
+msgid "staff.providers.enable"
+msgstr "Enable"
+
+msgid "staff.providers.no_users"
+msgstr "No users."
+
+msgid "staff.providers.add_user"
+msgstr "Add user"
+
+msgid "staff.home.providers_desc"
+msgstr "Partner institutions and their accounts"
+
+msgid "provider.name_required"
+msgstr "Enter the name (at least 3 characters)."
+
+msgid "provider.bad_code"
+msgstr "Invalid code (letters and digits only)."
+
+msgid "provider.code_taken"
+msgstr "An institution with this code already exists."
+
+msgid "provider.bad_email"
+msgstr "Invalid email address."
+
+msgid "provider.username_taken"
+msgstr "A user with this email already exists."
+
+msgid "provider.inactive"
+msgstr "The institution is disabled."
