@@ -1,0 +1,32 @@
+# Bridge worker (internal host). Enable N instances: airlock-bridge@1 … @N
+[Unit]
+Description=Airlock bridge worker %i
+After=network-online.target orthanc.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=airlock
+Group=airlock
+WorkingDirectory=/srv/airlock/current
+Environment=APP_ENV=prod APP_DEBUG=0 APP_ROLE=bridge
+ExecStart=/usr/bin/php bin/console airlock:bridge:run --no-interaction
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/srv/airlock/shared/var /var/lib/airlock-bridge
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+health:
+    resource: ../../../src/Health/
+    type: attribute

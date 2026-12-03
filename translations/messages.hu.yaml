@@ -1,0 +1,4 @@
+app:
+    name: 'Airlock képalkotási adatcsere'
+home:
+    intro: 'Kérje le saját vagy gyermeke képalkotó vizsgálatait, és küldje be a máshol készült vizsgálatokat.'

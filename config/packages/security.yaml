@@ -1,0 +1,23 @@
+# Placeholder security configuration. Real user providers, authenticators and
+# 2FA come with the Identity context. Deny by default.
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+            algorithm: argon2id
+
+    providers:
+        nobody:
+            memory: ~
+
+    firewalls:
+        dev:
+            pattern: ^/_(profiler|wdt)
+            security: false
+        main:
+            lazy: true
+            provider: nobody
+
+    access_control:
+        - { path: ^/healthz$, roles: PUBLIC_ACCESS }
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }

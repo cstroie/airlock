@@ -1,0 +1,16 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Health\:
+        resource: '../../../src/Health/'
+
+    # Portal contexts, enabled as they are implemented:
+    # App\Identity\, App\Access\, App\Catalog\, App\Retrieval\, App\Upload\,
+    # App\Provider\, App\BackOffice\, App\Notification\, App\Audit\, App\BridgeApi\
+
+framework:
+    messenger:
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'

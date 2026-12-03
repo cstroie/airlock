@@ -1,0 +1,10 @@
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/*/*.decrypt.private.php
+/vendor/
+/var/
+/public/bundles/
+/.phpunit.cache/
+/phpunit.xml
+/phpstan.neon

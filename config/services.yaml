@@ -1,0 +1,10 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Shared code only. Role-specific namespaces are registered in config/roles/<role>/services.yaml
+    App\Shared\:
+        resource: '../src/Shared/'
