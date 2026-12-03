@@ -113,6 +113,37 @@
     </section>
     {% endif %}
 
+    {% if ctx.can(Perm.THIRD_PARTY_CREATE) and releasable %}
+    <section class="section" aria-labelledby="h-tp">
+        <h2 class="eyebrow" id="h-tp"><span class="mono">02</span><span>{{ _('staff.release.heading') }}</span></h2>
+        <p class="lede">{{ _('staff.release.lede') }}</p>
+        <form class="form-narrow" method="post" enctype="multipart/form-data" action="{{ path('staff_release_create', patient_id=patient.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <ul class="checklist">
+            {% for s in studies if s.id in releasable %}
+                <li><label class="check"><input type="checkbox" name="study[]" value="{{ s.id }}"> <span><span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }}</span></label></li>
+            {% endfor %}
+            </ul>
+            <div class="field"><label for="tk">{{ _('staff.release.kind') }}</label><select class="select" id="tk" name="recipient_kind">{% for k in recipient_kinds %}<option value="{{ k }}">{{ _('recipient_kind.' ~ k) }}</option>{% endfor %}</select><span class="hint">{{ _('staff.release.kind_hint') }}</span></div>
+            <div class="field"><label for="ti">{{ _('staff.release.institution') }}</label><input class="input" id="ti" name="institution" maxlength="200" required></div>
+            <div class="field"><label for="tpn">{{ _('staff.release.person') }}</label><input class="input" id="tpn" name="person" maxlength="200"></div>
+            <div class="field"><label for="tb">{{ _('staff.release.basis') }}</label><select class="select" id="tb" name="legal_basis">{% for b in legal_bases %}<option value="{{ b }}">{{ _('legal_basis.' ~ b) }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="tm">{{ _('staff.release.motivation') }}</label><textarea class="textarea" id="tm" name="motivation" maxlength="4000" minlength="20" required></textarea></div>
+            <div class="field"><label for="td">{{ _('staff.release.document') }}</label><input class="input" id="td" type="file" name="document" accept="application/pdf,image/jpeg,image/png" required><span class="hint">{{ _('staff.release.document_hint') }}</span></div>
+            <div class="choice" role="group" aria-label="{{ _('staff.release.delivery') }}">
+                <label><input type="radio" name="delivery" value="link" checked> {{ _('delivery.link') }}</label>
+                <label><input type="radio" name="delivery" value="cd"> {{ _('delivery.cd') }}</label>
+                <label><input type="radio" name="delivery" value="usb"> {{ _('delivery.usb') }}</label>
+            </div>
+            <div class="field"><label for="te">{{ _('staff.release.email') }}</label><input class="input" id="te" type="email" name="email" maxlength="254"><span class="hint">{{ _('staff.release.email_hint') }}</span></div>
+            <div class="field"><label for="tph">{{ _('staff.release.phone') }}</label><input class="input" id="tph" type="tel" name="phone" maxlength="32"><span class="hint">{{ _('staff.release.phone_hint') }}</span></div>
+            <div class="field"><label for="tv">{{ _('visits.variant') }}</label><select class="select" id="tv" name="variant"><option value="original">{{ _('variant.original') }}</option><option value="j2k">{{ _('variant.j2k') }}</option></select></div>
+            <label class="check"><input type="checkbox" name="confidential" value="1"> <span>{{ _('staff.release.confidential') }}</span></label>
+            <button class="btn" type="submit">{{ _('staff.release.submit') }}</button>
+        </form>
+    </section>
+    {% endif %}
+
     <section class="section" aria-labelledby="h-rq">
         <h2 class="eyebrow" id="h-rq"><span class="mono">03</span><span>{{ _('staff.requests.title') }}</span></h2>
         {% if requests %}

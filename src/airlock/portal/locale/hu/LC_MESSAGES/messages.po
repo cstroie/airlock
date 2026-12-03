@@ -2052,3 +2052,267 @@ msgstr "Airlock: az iratos kerest nem hagytak jova. Indok: %(site)s vagy a pultn
 
 msgid "notify.sms.recovery_code.body"
 msgstr "Airlock: a helyreallito kod %(code)s. Adja meg itt: %(site)s, 48 oraig ervenyes."
+
+msgid "release.bad_recipient"
+msgstr "Ismeretlen címzetttípus."
+
+msgid "release.recipient_required"
+msgstr "Adja meg a címzett intézményt."
+
+msgid "release.bad_basis"
+msgstr "Ismeretlen jogalap."
+
+msgid "release.motivation_required"
+msgstr "Az indoklás legalább 20 karakter legyen."
+
+msgid "release.bad_delivery"
+msgstr "Ismeretlen kézbesítési mód."
+
+msgid "release.email_required"
+msgstr "A linkes kézbesítéshez érvényes e-mail-cím kell."
+
+msgid "release.document_required"
+msgstr "Csatolja az alátámasztó iratot (kérelem, végzés, hozzájárulás)."
+
+msgid "release.not_pending"
+msgstr "A kiadás már nem vár jóváhagyásra."
+
+msgid "release.same_person"
+msgstr "A jóváhagyást a kiadást létrehozótól eltérő személy adhatja."
+
+msgid "release.no_link"
+msgstr "A link még nincs elküldve."
+
+msgid "release.decide_on_release"
+msgstr "A harmadik félnek történő kiadásról a kiadás oldalán döntenek (kettős ellenőrzés)."
+
+msgid "release.locked"
+msgstr "Túl sok hibás próbálkozás. Kérjen új PIN-t a kórháztól."
+
+msgid "release.bad_pin"
+msgstr "Hibás PIN."
+
+msgid "staff.home.releases_desc"
+msgstr "Kiadások intézményeknek, orvosoknak, bíróságoknak; jóváhagyások"
+
+msgid "staff.releases.title"
+msgstr "Kiadások harmadik félnek"
+
+msgid "staff.releases.lede"
+msgstr "A legutóbbi 200. A jóváhagyásra várók meg vannak jelölve."
+
+msgid "staff.releases.none"
+msgstr "Nincs kiadás."
+
+msgid "staff.release.heading"
+msgstr "Kiadás harmadik félnek"
+
+msgid "staff.release.lede"
+msgstr "Írásos kérelem és jogalap alapján. Bíróság, rendőrség, ügyészség és ügyvéd esetén osztályvezetői jóváhagyás szükséges."
+
+msgid "staff.release.kind"
+msgstr "Címzett"
+
+msgid "staff.release.kind_hint"
+msgstr "A képeket kapó intézmény vagy személy típusa."
+
+msgid "staff.release.institution"
+msgstr "Intézmény"
+
+msgid "staff.release.person"
+msgstr "Személy (nem kötelező)"
+
+msgid "staff.release.basis"
+msgstr "Jogalap"
+
+msgid "staff.release.motivation"
+msgstr "Indoklás"
+
+msgid "staff.release.document"
+msgstr "Alátámasztó irat"
+
+msgid "staff.release.document_hint"
+msgstr "PDF, JPEG vagy PNG, legfeljebb 10 MB. Titkosítva; csak a back-office-ban nyílik meg."
+
+msgid "staff.release.delivery"
+msgstr "Kézbesítés"
+
+msgid "staff.release.email"
+msgstr "Címzett e-mail"
+
+msgid "staff.release.email_hint"
+msgstr "Megkapja a linket (betegadatok nélkül). Linknél kötelező."
+
+msgid "staff.release.phone"
+msgstr "Címzett mobil"
+
+msgid "staff.release.phone_hint"
+msgstr "SMS-ben kapja a PIN-t. Szám nélkül olvassa fel telefonon."
+
+msgid "staff.release.confidential"
+msgstr "Bizalmas: nem jelenik meg a beteg által látott előzményekben (pl. büntetőeljárás)."
+
+msgid "staff.release.confidential_tag"
+msgstr "Bizalmas"
+
+msgid "staff.release.submit"
+msgstr "Kiadás létrehozása"
+
+msgid "staff.release.open"
+msgstr "Kiadás harmadik félnek"
+
+msgid "staff.release.recipient"
+msgstr "Címzett"
+
+msgid "staff.release.awaiting"
+msgstr "Jóváhagyásra vár"
+
+msgid "staff.release.pin_once"
+msgstr "Új PIN — csak egyszer jelenik meg. Olvassa fel a címzettnek telefonon:"
+
+msgid "staff.release.created"
+msgstr "Létrehozta"
+
+msgid "staff.release.approved"
+msgstr "Jóváhagyta"
+
+msgid "staff.release.link_sent"
+msgstr "Link elküldve"
+
+msgid "staff.release.opened"
+msgstr "megnyitva"
+
+msgid "staff.release.locked"
+msgstr "zárolva (hibás PIN)"
+
+msgid "staff.release.request_page"
+msgstr "A kapcsolódó kérés (határidők, összeállítás)"
+
+msgid "staff.release.dual_lede"
+msgstr "Kettős ellenőrzés: ellenőrizze a jogalapot és az iratot, majd erősítse meg a hitelesítő alkalmazás kódjával."
+
+msgid "staff.release.totp"
+msgstr "Hitelesítő kód"
+
+msgid "staff.release.approve"
+msgstr "Kiadás jóváhagyása"
+
+msgid "staff.release.waiting_head"
+msgstr "Másik osztályvezető jóváhagyására vár."
+
+msgid "staff.release.pin_lede"
+msgstr "A linket e-mailben elküldtük. Ha a PIN nem érkezett meg vagy a link zárolva van, készítsen új PIN-t, és a hívó ellenőrzése után olvassa fel telefonon."
+
+msgid "staff.release.new_pin"
+msgstr "Új PIN"
+
+msgid "recipient_kind.hospital"
+msgstr "Kórház / klinika"
+
+msgid "recipient_kind.doctor"
+msgstr "Orvos"
+
+msgid "recipient_kind.court"
+msgstr "Bíróság"
+
+msgid "recipient_kind.police"
+msgstr "Rendőrség"
+
+msgid "recipient_kind.prosecutor"
+msgstr "Ügyészség"
+
+msgid "recipient_kind.insurer"
+msgstr "Biztosító"
+
+msgid "recipient_kind.lawyer"
+msgstr "Ügyvéd"
+
+msgid "recipient_kind.other"
+msgstr "Egyéb"
+
+msgid "legal_basis.consent"
+msgstr "A beteg / képviselő hozzájárulása"
+
+msgid "legal_basis.court_order"
+msgstr "Bírósági vagy ügyészi végzés"
+
+msgid "legal_basis.legal_obligation"
+msgstr "Jogi kötelezettség"
+
+msgid "legal_basis.continuity_of_care"
+msgstr "Az ellátás folytonossága"
+
+msgid "legal_basis.vital_interest"
+msgstr "Létfontosságú érdek"
+
+msgid "legal_basis.other"
+msgstr "Egyéb jogalap (az indoklásban)"
+
+msgid "delivery.link"
+msgstr "Link e-mailben + PIN"
+
+msgid "delivery.cd"
+msgstr "CD a pultnál"
+
+msgid "delivery.usb"
+msgstr "USB a pultnál"
+
+msgid "release.title"
+msgstr "A kórház által kiadott képek"
+
+msgid "release.pin_lede"
+msgstr "%(number)s kérés. Adja meg az SMS-ben vagy a kórháztól kapott PIN-t."
+
+msgid "release.pin"
+msgstr "PIN"
+
+msgid "release.pin_hint"
+msgstr "6 számjegy. 5 hibás próbálkozás után a link zárolódik."
+
+msgid "release.open"
+msgstr "Megnyitás"
+
+msgid "release.notice"
+msgstr "A link személyes, csak a kérelemben megjelölt célra használható. Minden letöltés naplózva."
+
+msgid "release.files_lede"
+msgstr "%(number)s kérés, címzett: %(institution)s."
+
+msgid "release.download"
+msgstr "Archívum letöltése"
+
+msgid "release.download_hint"
+msgstr "A ZIP-archívum a DICOM-képeket és egy megjelenítőt tartalmaz."
+
+msgid "release.unavailable"
+msgstr "Az archívum már nem érhető el. Forduljon a kórházhoz."
+
+msgid "release.gone.title"
+msgstr "A link nem érhető el"
+
+msgid "release.gone.text"
+msgstr "A link lejárt, túl sokszor használták, vagy nem létezik. Forduljon a kórházhoz."
+
+msgid "request.expires"
+msgstr "Elérhető eddig"
+
+msgid "request.downloads_left"
+msgstr "Hátralévő letöltések"
+
+msgid "history.action.release.create"
+msgstr "Kiadás intézménynek"
+
+msgid "history.action.release.approve"
+msgstr "Kiadás jóváhagyva"
+
+msgid "history.action.release.download"
+msgstr "Letöltés a kiadás címzettje által"
+
+msgid "notify.email.release_link.subject"
+msgstr "Képek a kórháztól, %(number)s kérés — Airlock"
+
+msgid "notify.email.release_link.body"
+msgstr "Tisztelt Címzett!\n\nA kórház kérésére képeket adott ki (%(number)s kérés):\n%(site)s%(path)s\n\nA PIN-t külön kapja meg, SMS-ben vagy telefonon. A link 7 napig, legfeljebb 3 letöltésre érvényes."
+
+msgid "notify.sms.release_pin.body"
+msgstr "Airlock: PIN a(z) %(number)s kereshez: %(pin)s. A linket e-mailben kuldtuk."

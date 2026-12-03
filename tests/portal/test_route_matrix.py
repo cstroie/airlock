@@ -48,7 +48,7 @@ def _expect_allowed(mark: str, role: str) -> bool:
         return True
     if role == ANONYMOUS:
         return False
-    return Perm(mark.removeprefix("staff:")) in ROLE_PERMS[Role(role)]
+    return any(Perm(p) in ROLE_PERMS[Role(role)] for p in mark.removeprefix("staff:").split("|"))
 
 
 @pytest.fixture

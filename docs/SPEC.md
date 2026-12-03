@@ -279,7 +279,10 @@ police, prosecutor, insurer, lawyer):
    channel (SMS or phone); 7 days, 3 downloads; or desk media.
 4. Tracked like any request (§ 8), fully audited.
 5. Shown in the patient's access history, unless a legal restriction applies
-   (e.g. confidentiality of a criminal investigation) **[VERIFY legal]**.
+   (e.g. confidentiality of a criminal investigation) **[VERIFY legal]**: the
+   officer marks such a release confidential (D65).
+
+Implemented in M5c (D62–D65).
 
 ## 10. Upload and ingest
 
@@ -463,3 +466,7 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D59 | Method R: documents are sealed in the public process to the verifiers' X25519 public key (AES-256-GCM, purpose-bound); only the staff process holds the private key; each view is audited; documents are deleted with the decision or withdrawal | 2026-12-03 |
 | D60 | An account may be created without a ticket (phone + proof of work + SMS) only to send documents; it sees nothing until a verifier approves. Approval needs the patient in the catalogue and the declared date of birth to match | 2026-12-03 |
 | D61 | Recovery by documents (lost phone): the new phone is confirmed by SMS before sending; approval sends a recovery code (48 h) by SMS to that phone; the answer to the sender never tells whether the old number has an account | 2026-12-03 |
+| D62 | A third-party release rides on a retrieval request (channel `third_party`): building, deadlines, expiry and the release rules (report gate, holds, completeness, withdrawal) are the same; the window does not apply | 2026-12-03 |
+| D63 | Dual control for courts, police, prosecutors and lawyers (`AIRLOCK_THIRD_PARTY_DUAL_KINDS`): a `head` other than the creator approves with a fresh authenticator code; the generic request approval refuses third-party requests | 2026-12-03 |
+| D64 | Link delivery: the email carries only the request number and link; the PIN (6 digits) goes by SMS or is read by phone; 5 wrong PINs lock the link until the officer issues a new PIN; holds and withdrawals are checked again at every download | 2026-12-03 |
+| D65 | The supporting document is kept encrypted with the data key and opens only in the back-office (audited). A release marked confidential is left out of the patient's access history (pending Q7) | 2026-12-03 |

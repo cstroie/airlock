@@ -1,0 +1,83 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('request.title', number=req.number) }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_releases') }}">{{ _('staff.releases.title') }}</a></nav>
+        <h1>{{ _('staff.release.heading') }} · <span class="mono">{{ req.number }}</span></h1>
+        {% include 'staff/_error.html' %}
+    </header>
+
+    {% if pin %}
+    <div class="notice" role="status"><p>{{ _('staff.release.pin_once') }}</p><p class="pt-code">{{ pin }}</p></div>
+    {% endif %}
+
+    <dl class="sheet">
+        <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}<a href="{{ path('staff_studies', patient_id=patient.id) }}">{{ patient.display_name }}</a>{% endif %}</dd>
+        <dt>{{ _('staff.release.recipient') }}</dt><dd>{{ rel.recipient_institution }}{% if rel.recipient_person %} · {{ rel.recipient_person }}{% endif %}<span class="sub">{{ _('recipient_kind.' ~ rel.recipient_kind) }}</span></dd>
+        {% if rel.recipient_email %}<dt>{{ _('staff.release.email') }}</dt><dd class="mono">{{ rel.recipient_email }}</dd>{% endif %}
+        {% if phone %}<dt>{{ _('staff.release.phone') }}</dt><dd class="mono">{{ phone }}</dd>{% endif %}
+        <dt>{{ _('staff.release.basis') }}</dt><dd>{{ _('legal_basis.' ~ rel.legal_basis) }}</dd>
+        <dt>{{ _('staff.release.motivation') }}</dt><dd>{{ rel.motivation }}</dd>
+        <dt>{{ _('staff.release.document') }}</dt><dd><a href="{{ path('staff_release_document', release_id=rel.id) }}" target="_blank" rel="noopener">{{ rel.document_type }} · {{ (rel.document_size / 1024)|round|int }} KB ↗</a></dd>
+        <dt>{{ _('staff.release.delivery') }}</dt><dd>{{ _('delivery.' ~ rel.delivery) }} · {{ _('variant.' ~ req.variant) }}</dd>
+        {% if rel.confidential %}<dt>{{ _('staff.release.confidential_tag') }}</dt><dd>{{ _('staff.release.confidential') }}</dd>{% endif %}
+        <dt>{{ _('staff.release.created') }}</dt><dd>{{ staff_names.get(rel.created_by, '—') }} · {{ rel.created_at|local }}</dd>
+        {% if rel.approved_by %}<dt>{{ _('staff.release.approved') }}</dt><dd>{{ staff_names.get(rel.approved_by, '—') }} · {{ rel.approved_at|local }}</dd>{% endif %}
+        <dt>{{ _('staff.requests.state') }}</dt><dd>{% if req.status == 'pending' %}<span class="status status--wait">{{ _('staff.release.awaiting') }}</span>{% else %}{{ _('request_status.' ~ req.status) }}{% endif %}{% if req.decision_note %}<span class="sub">{{ req.decision_note }}</span>{% endif %}</dd>
+        {% if req.status == 'approved' and missing %}<dt>{{ _('staff.requests.waiting_for') }}</dt><dd class="mono">{{ missing|length }}</dd>{% endif %}
+        {% if rel.link_sent_at %}<dt>{{ _('staff.release.link_sent') }}</dt><dd>{{ rel.link_sent_at|local }}{% if rel.opened_at %}<span class="sub">{{ _('staff.release.opened') }} {{ rel.opened_at|local }}</span>{% endif %}{% if rel.locked_at %}<span class="status status--bad">{{ _('staff.release.locked') }}</span>{% endif %}</dd>{% endif %}
+        <dt>{{ _('request.deadline') }}</dt><dd>{{ req.deadline|local }}</dd>
+        <dt></dt><dd><a href="{{ path('staff_request', request_id=req.id) }}" class="small">{{ _('staff.release.request_page') }}</a></dd>
+    </dl>
+
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">01</span><span>{{ _('request.studies') }}</span></h2>
+        <ul class="index">
+        {% for s in studies %}<li><span class="index__title mono">{{ s.study_date.isoformat() }}</span><span class="index__desc"><span class="tag">{{ s.modality }}</span> {{ s.description }}</span></li>{% endfor %}
+        </ul>
+    </section>
+
+    {% if req.status == 'pending' and can_decide %}
+    <section class="section" aria-labelledby="h-dec">
+        <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
+        <p class="lede">{{ _('staff.release.dual_lede') }}</p>
+        <form class="form-narrow" method="post" action="{{ path('staff_release_approve', release_id=rel.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="ac">{{ _('staff.release.totp') }}</label><input class="input mono" id="ac" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></div>
+            <button class="btn" type="submit">{{ _('staff.release.approve') }}</button>
+        </form>
+        <form class="form-narrow" method="post" action="{{ path('staff_release_reject', release_id=rel.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="reason" maxlength="2000" minlength="5" rows="2" required></textarea></div>
+            <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
+        </form>
+    </section>
+    {% elif req.status == 'pending' %}
+        <p class="notice">{{ _('staff.release.waiting_head') }}</p>
+    {% endif %}
+
+    {% if req.status == 'ready' and ctx.can(Perm.THIRD_PARTY_CREATE) %}
+    <section class="section" aria-labelledby="h-del">
+        <h2 class="eyebrow" id="h-del"><span class="mono">02</span><span>{{ _('staff.release.delivery') }}</span></h2>
+        {% if rel.delivery == 'link' %}
+            <p class="lede">{{ _('staff.release.pin_lede') }}</p>
+            <form method="post" action="{{ path('staff_release_pin', release_id=rel.id) }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                <button class="btn btn--ghost" type="submit">{{ _('staff.release.new_pin') }}</button>
+            </form>
+        {% else %}
+            <p>
+                {% if req.wants_iso %}<a class="btn" href="{{ path('staff_release_media', release_id=rel.id, kind='iso') }}">{{ _('staff.desk.download_iso') }}</a>{% endif %}
+                {% if req.wants_pack %}<a class="btn" href="{{ path('staff_release_media', release_id=rel.id, kind='zip') }}">{{ _('staff.desk.download_zip') }}</a>{% endif %}
+            </p>
+            <p class="hint">{{ _('staff.desk.burn_hint') }}</p>
+            <form method="post" action="{{ path('staff_release_delivered', release_id=rel.id) }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                <button class="btn btn--ghost" type="submit">{{ _('staff.desk.delivered') }}</button>
+            </form>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

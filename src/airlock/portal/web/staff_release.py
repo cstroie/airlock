@@ -31,7 +31,7 @@ from airlock.portal.models import (
     Study,
     StudyHold,
 )
-from airlock.portal.services import deliveries, release, retrieval
+from airlock.portal.services import deliveries, release, retrieval, thirdparty
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.templating import render
 from airlock.shared.db import utcnow
@@ -121,6 +121,8 @@ def _studies_page(
         reports=reports,
         requests=reqs,
         categories=release.EXCEPTION_CATEGORIES,
+        recipient_kinds=thirdparty.RECIPIENT_KINDS,
+        legal_bases=thirdparty.LEGAL_BASES,
         releasable={
             s.id
             for s in studies
@@ -341,6 +343,7 @@ def _request_page(
         studies=studies,
         missing=retrieval.parts_missing(db, req),
         staff_names=names,
+        release=thirdparty.for_request(db, req.id),
         latest_extension=latest.isoformat(),
         error=error,
     )
@@ -481,7 +484,16 @@ def media_download(
     ctx: Annotated[StaffContext, Depends(require(Perm.MEDIA_DESK))],
 ) -> Response:
     req = _request(db, request_id)
-    if req.channel != "desk" or req.status != RequestStatus.READY or kind not in ("zip", "iso"):
+    if req.channel != "desk":
+        raise HTTPException(status_code=404)
+    return send_media(request, db, ctx, req, kind)
+
+
+def send_media(
+    request: Request, db: Session, ctx: StaffContext, req: RetrievalRequest, kind: str
+) -> Response:
+    """The built pack or ISO, for staff to burn or copy (desk and third-party media)."""
+    if req.status != RequestStatus.READY or kind not in ("zip", "iso"):
         raise HTTPException(status_code=404)
     pack = retrieval.live_pack(db, req, kind)
     if pack is None:

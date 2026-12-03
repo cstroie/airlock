@@ -266,3 +266,27 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
 - **Limits.** 4 files of 10 MB (JPEG, PNG, PDF, checked by content); nginx
   accepts 48 MB on `/access` and `/recover/documents` only.
 
+## 13. Third-party releases
+
+- **Who.** `release_officer` creates releases from the patient's studies
+  page ("Third-party release"); `head` approves those for courts, police,
+  prosecutors and lawyers (`AIRLOCK_THIRD_PARTY_DUAL_KINDS`). The approver
+  must be a different person and confirms with an authenticator code.
+- **Creating.** Pick the studies (only releasable ones are offered), the
+  recipient, the legal basis, a motivation (at least 20 characters) and the
+  supporting document (the written request, order or consent; PDF, JPEG or
+  PNG up to 10 MB, stored encrypted). Mark it confidential when the patient
+  must not see it in their history (e.g. a criminal investigation).
+- **Link delivery.** When the pack is built the recipient gets an email
+  with the link (no patient data) and, if a mobile number was given, the PIN
+  by SMS. Without a number, or after 5 wrong PINs, open the release and use
+  "New PIN"; read it over the phone after checking who is calling. The PIN
+  is shown once. The link lasts 7 days and 3 downloads, like any pack.
+- **Desk media.** For CD or USB, download the ISO or ZIP from the release
+  page, burn or copy it, and mark it handed over.
+- **Tracking.** Releases also appear on the request dashboard with their
+  deadline. Every step (creation, approval, document view, link, PIN reset,
+  lock, download) is in the audit log.
+- **Database rights.** The supporting document column is readable by the
+  staff account only; the public account may update only the PIN counters.
+

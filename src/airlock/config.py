@@ -64,6 +64,8 @@ class PortalSettings(BaseSettings):
     document_private_key: SecretStr = SecretStr("")
     document_max_bytes: int = 10 * 1024 * 1024
     remote_review_days: int = 5  # target for the verifier queue
+    # Third-party release (SPEC § 9): recipient kinds that need a second approval by ``head``.
+    third_party_dual_kinds: list[str] = ["court", "police", "prosecutor", "lawyer"]
     ticket_valid_days: int = 30
     # SECURITY § 3.3: leading zero bits of the public proof-of-work; 0 disables it.
     pow_bits: int = 16

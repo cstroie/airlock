@@ -100,8 +100,10 @@ def load_staff(request: Request, db: Session) -> StaffContext | None:
     return StaffContext(ws, staff, permissions(staff.role_set))
 
 
-def require(perm: Perm) -> Callable[..., Coroutine[Any, Any, StaffContext]]:
-    """Authenticated staff (password + second factor) holding ``perm``; CSRF on unsafe methods."""
+def require(perm: Perm, *more: Perm) -> Callable[..., Coroutine[Any, Any, StaffContext]]:
+    """Authenticated staff (password + second factor) holding ``perm`` (or any of ``more``);
+    CSRF on unsafe methods."""
+    perms = (perm, *more)
 
     async def dependency(
         request: Request, db: Annotated[Session, Depends(get_db, scope="function")]
@@ -115,13 +117,13 @@ def require(perm: Perm) -> Callable[..., Coroutine[Any, Any, StaffContext]]:
                     raise LoginRequired
                 raise HTTPException(status_code=403)
             check_csrf(request, ctx.session, submitted, request.app.state.settings.staff_origin)
-            if not ctx.can(perm):
+            if not any(ctx.can(p) for p in perms):
                 raise HTTPException(status_code=403)
             return ctx
 
         return await run_in_threadpool(check)
 
-    setattr(dependency, POLICY_MARK, f"staff:{perm}")
+    setattr(dependency, POLICY_MARK, "staff:" + "|".join(perms))
     return dependency
 
 

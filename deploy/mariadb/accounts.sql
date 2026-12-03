@@ -144,3 +144,11 @@ GRANT INSERT, DELETE ON airlock.identity_document                   TO 'airlock-
 GRANT SELECT (id, submission_id, kind, content_type, size, created_at) ON airlock.identity_document TO 'airlock-public'@'localhost';
 GRANT SELECT, UPDATE ON airlock.identity_submission                 TO 'airlock-staff'@'localhost';
 GRANT SELECT, DELETE ON airlock.identity_document                   TO 'airlock-staff'@'localhost';
+
+-- Third-party release (M5c, SPEC § 9). The supporting document (document_enc, deferred in
+-- the ORM) is staff-only; the public site updates only the PIN fields, the bridge API sets the link when the pack arrives.
+GRANT SELECT, INSERT, UPDATE ON airlock.third_party_release TO 'airlock-staff'@'localhost';
+GRANT SELECT (id, request_id, recipient_kind, recipient_institution, recipient_person, recipient_email, recipient_phone, legal_basis, motivation, document_type, document_size, delivery, confidential, needs_approval, locale, created_by, created_at, approved_by, approved_at, token_hash, pin_hash, pin_attempts, locked_at, link_sent_at, opened_at) ON airlock.third_party_release TO 'airlock-public'@'localhost';
+GRANT UPDATE (pin_attempts, locked_at, opened_at) ON airlock.third_party_release TO 'airlock-public'@'localhost';
+GRANT SELECT (id, request_id, recipient_kind, recipient_institution, recipient_person, recipient_email, recipient_phone, legal_basis, motivation, document_type, document_size, delivery, confidential, needs_approval, locale, created_by, created_at, approved_by, approved_at, token_hash, pin_hash, pin_attempts, locked_at, link_sent_at, opened_at) ON airlock.third_party_release TO 'airlock-bridgeapi'@'localhost';
+GRANT UPDATE (token_hash, pin_hash, link_sent_at) ON airlock.third_party_release TO 'airlock-bridgeapi'@'localhost';

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('release.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('release.title') }}</h1>
+        <p class="lede">{{ _('release.files_lede', number=number, institution=institution) }}</p>
+    </header>
+    <dl class="sheet">
+        <dt>{{ _('request.number') }}</dt><dd class="mono">{{ number }}</dd>
+        <dt>{{ _('request.studies') }}</dt><dd class="mono">{{ studies }}</dd>
+        {% if pack %}
+        <dt>{{ _('request.expires') }}</dt><dd>{{ pack.expires_at|local }}</dd>
+        <dt>{{ _('request.downloads_left') }}</dt><dd class="mono">{{ pack.max_downloads - pack.downloads }}</dd>
+        {% endif %}
+    </dl>
+    {% if pack and available and pack.downloads < pack.max_downloads %}
+        <p><a class="btn" href="{{ path('release_pack', token=token) }}">{{ _('release.download') }}</a></p>
+        <p class="hint">{{ _('release.download_hint') }}</p>
+    {% else %}
+        <p class="notice">{{ _('release.unavailable') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

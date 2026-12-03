@@ -583,6 +583,42 @@ class RetrievalRequest(Base):
         return self.extended_until or self.due_at
 
 
+class ThirdPartyRelease(Base):
+    """SPEC § 9: a staff-initiated release to an outside party, carried by a retrieval
+    request (channel third_party) so that building, deadlines and expiry are shared.
+    Delivery by a one-time link (email) with a PIN by another channel, or desk media."""
+
+    __tablename__ = "third_party_release"
+
+    id: Mapped[uuid.UUID] = _id()
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("retrieval_request.id"), unique=True)
+    recipient_kind: Mapped[str] = mapped_column(String(24))  # hospital | doctor | court | police | …
+    recipient_institution: Mapped[str] = mapped_column(String(200))
+    recipient_person: Mapped[str | None] = mapped_column(String(200))
+    recipient_email: Mapped[str | None] = mapped_column(String(254))
+    recipient_phone: Mapped[str | None] = mapped_column(String(16))
+    legal_basis: Mapped[str] = mapped_column(String(32))
+    motivation: Mapped[str] = mapped_column(Text)
+    document_type: Mapped[str] = mapped_column(String(32))
+    document_size: Mapped[int] = mapped_column(Integer)
+    # Staff-only: AES-GCM with AIRLOCK_DATA_KEY. Deferred: listing never reads it.
+    document_enc: Mapped[bytes] = mapped_column(DOCUMENT_BYTES, deferred=True)
+    delivery: Mapped[str] = mapped_column(String(8))  # link | cd | usb
+    confidential: Mapped[bool] = mapped_column(Boolean, default=False)  # hidden from the patient's history
+    needs_approval: Mapped[bool] = mapped_column(Boolean, default=False)
+    locale: Mapped[str] = mapped_column(String(2), default="ro")
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    pin_hash: Mapped[str | None] = mapped_column(String(64))
+    pin_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    locked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    link_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
 class RequestStudy(Base):
     __tablename__ = "request_study"
 
@@ -683,6 +719,7 @@ class WebSession(Base):
     pending_ticket_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pending_recovery_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pending_phone: Mapped[str | None] = mapped_column(String(16))  # confirmed by SMS, not yet used
+    release_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # third-party link opened with its PIN
     otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pow_seq: Mapped[int] = mapped_column(Integer, default=0)
 

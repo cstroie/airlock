@@ -2051,3 +2051,267 @@ msgstr "Airlock: cererea cu acte nu a fost aprobata. Motivul pe %(site)s sau la 
 
 msgid "notify.sms.recovery_code.body"
 msgstr "Airlock: codul de recuperare este %(code)s. Introduceti-l pe %(site)s, valabil 48 de ore."
+
+msgid "release.bad_recipient"
+msgstr "Tip de destinatar necunoscut."
+
+msgid "release.recipient_required"
+msgstr "Completați instituția destinatară."
+
+msgid "release.bad_basis"
+msgstr "Temei legal necunoscut."
+
+msgid "release.motivation_required"
+msgstr "Motivarea trebuie să aibă cel puțin 20 de caractere."
+
+msgid "release.bad_delivery"
+msgstr "Mod de livrare necunoscut."
+
+msgid "release.email_required"
+msgstr "Pentru livrarea prin link este necesară o adresă de email validă."
+
+msgid "release.document_required"
+msgstr "Atașați documentul justificativ (solicitare, ordonanță, consimțământ)."
+
+msgid "release.not_pending"
+msgstr "Eliberarea nu mai așteaptă aprobare."
+
+msgid "release.same_person"
+msgstr "Aprobarea trebuie dată de altă persoană decât cea care a creat eliberarea."
+
+msgid "release.no_link"
+msgstr "Linkul nu a fost încă trimis."
+
+msgid "release.decide_on_release"
+msgstr "Eliberările către terți se decid pe pagina eliberării (control dublu)."
+
+msgid "release.locked"
+msgstr "Prea multe încercări greșite. Cereți spitalului un PIN nou."
+
+msgid "release.bad_pin"
+msgstr "PIN greșit."
+
+msgid "staff.home.releases_desc"
+msgstr "Eliberări către instituții, medici, instanțe; aprobări"
+
+msgid "staff.releases.title"
+msgstr "Eliberări către terți"
+
+msgid "staff.releases.lede"
+msgstr "Cele mai recente 200. Cele care așteaptă aprobare apar marcate."
+
+msgid "staff.releases.none"
+msgstr "Nicio eliberare."
+
+msgid "staff.release.heading"
+msgstr "Eliberare către terți"
+
+msgid "staff.release.lede"
+msgstr "Pe baza unei solicitări scrise și a unui temei legal. Pentru instanțe, poliție, parchet și avocați este necesară aprobarea șefului de secție."
+
+msgid "staff.release.kind"
+msgstr "Destinatar"
+
+msgid "staff.release.kind_hint"
+msgstr "Tipul instituției sau persoanei care primește imaginile."
+
+msgid "staff.release.institution"
+msgstr "Instituția"
+
+msgid "staff.release.person"
+msgstr "Persoana (opțional)"
+
+msgid "staff.release.basis"
+msgstr "Temeiul legal"
+
+msgid "staff.release.motivation"
+msgstr "Motivare"
+
+msgid "staff.release.document"
+msgstr "Documentul justificativ"
+
+msgid "staff.release.document_hint"
+msgstr "PDF, JPEG sau PNG, cel mult 10 MB. Criptat; se deschide doar în back-office."
+
+msgid "staff.release.delivery"
+msgstr "Livrare"
+
+msgid "staff.release.email"
+msgstr "Email destinatar"
+
+msgid "staff.release.email_hint"
+msgstr "Primește linkul (fără date despre pacient). Obligatoriu pentru link."
+
+msgid "staff.release.phone"
+msgstr "Mobil destinatar"
+
+msgid "staff.release.phone_hint"
+msgstr "Primește PIN-ul prin SMS. Fără număr, citiți PIN-ul la telefon."
+
+msgid "staff.release.confidential"
+msgstr "Confidențial: nu apare în istoricul vizibil pacientului (de ex. anchetă penală)."
+
+msgid "staff.release.confidential_tag"
+msgstr "Confidențial"
+
+msgid "staff.release.submit"
+msgstr "Creează eliberarea"
+
+msgid "staff.release.open"
+msgstr "Eliberare către terți"
+
+msgid "staff.release.recipient"
+msgstr "Destinatar"
+
+msgid "staff.release.awaiting"
+msgstr "Așteaptă aprobare"
+
+msgid "staff.release.pin_once"
+msgstr "PIN nou — afișat o singură dată. Citiți-l destinatarului la telefon:"
+
+msgid "staff.release.created"
+msgstr "Creată de"
+
+msgid "staff.release.approved"
+msgstr "Aprobată de"
+
+msgid "staff.release.link_sent"
+msgstr "Link trimis"
+
+msgid "staff.release.opened"
+msgstr "deschis"
+
+msgid "staff.release.locked"
+msgstr "blocat (PIN greșit)"
+
+msgid "staff.release.request_page"
+msgstr "Cererea asociată (termene, construire)"
+
+msgid "staff.release.dual_lede"
+msgstr "Control dublu: verificați temeiul și documentul, apoi confirmați cu codul din aplicația de autentificare."
+
+msgid "staff.release.totp"
+msgstr "Cod de autentificare"
+
+msgid "staff.release.approve"
+msgstr "Aprobă eliberarea"
+
+msgid "staff.release.waiting_head"
+msgstr "Așteaptă aprobarea altui șef de secție."
+
+msgid "staff.release.pin_lede"
+msgstr "Linkul a fost trimis prin email. Dacă PIN-ul nu a ajuns sau linkul s-a blocat, generați un PIN nou și citiți-l la telefon, după ce verificați identitatea apelantului."
+
+msgid "staff.release.new_pin"
+msgstr "PIN nou"
+
+msgid "recipient_kind.hospital"
+msgstr "Spital / clinică"
+
+msgid "recipient_kind.doctor"
+msgstr "Medic"
+
+msgid "recipient_kind.court"
+msgstr "Instanță"
+
+msgid "recipient_kind.police"
+msgstr "Poliție"
+
+msgid "recipient_kind.prosecutor"
+msgstr "Parchet"
+
+msgid "recipient_kind.insurer"
+msgstr "Asigurător / CNAS"
+
+msgid "recipient_kind.lawyer"
+msgstr "Avocat"
+
+msgid "recipient_kind.other"
+msgstr "Altul"
+
+msgid "legal_basis.consent"
+msgstr "Consimțământul pacientului / reprezentantului"
+
+msgid "legal_basis.court_order"
+msgstr "Hotărâre sau ordonanță"
+
+msgid "legal_basis.legal_obligation"
+msgstr "Obligație legală"
+
+msgid "legal_basis.continuity_of_care"
+msgstr "Continuitatea îngrijirii"
+
+msgid "legal_basis.vital_interest"
+msgstr "Interes vital"
+
+msgid "legal_basis.other"
+msgstr "Alt temei (în motivare)"
+
+msgid "delivery.link"
+msgstr "Link prin email + PIN"
+
+msgid "delivery.cd"
+msgstr "CD la ghișeu"
+
+msgid "delivery.usb"
+msgstr "USB la ghișeu"
+
+msgid "release.title"
+msgstr "Imagini eliberate de spital"
+
+msgid "release.pin_lede"
+msgstr "Cererea %(number)s. Introduceți PIN-ul primit prin SMS sau comunicat de spital."
+
+msgid "release.pin"
+msgstr "PIN"
+
+msgid "release.pin_hint"
+msgstr "6 cifre. După 5 încercări greșite linkul se blochează."
+
+msgid "release.open"
+msgstr "Deschide"
+
+msgid "release.notice"
+msgstr "Linkul este personal și se folosește doar în scopul declarat în solicitare. Fiecare descărcare este înregistrată."
+
+msgid "release.files_lede"
+msgstr "Cererea %(number)s, pentru %(institution)s."
+
+msgid "release.download"
+msgstr "Descarcă arhiva"
+
+msgid "release.download_hint"
+msgstr "Arhiva ZIP conține imaginile DICOM și un vizualizator."
+
+msgid "release.unavailable"
+msgstr "Arhiva nu mai este disponibilă. Contactați spitalul."
+
+msgid "release.gone.title"
+msgstr "Link indisponibil"
+
+msgid "release.gone.text"
+msgstr "Linkul a expirat, a fost folosit de prea multe ori sau nu există. Contactați spitalul."
+
+msgid "request.expires"
+msgstr "Disponibilă până la"
+
+msgid "request.downloads_left"
+msgstr "Descărcări rămase"
+
+msgid "history.action.release.create"
+msgstr "Eliberare către o instituție"
+
+msgid "history.action.release.approve"
+msgstr "Eliberare aprobată"
+
+msgid "history.action.release.download"
+msgstr "Descărcare de către destinatarul eliberării"
+
+msgid "notify.email.release_link.subject"
+msgstr "Imagini de la spital, cererea %(number)s — Airlock"
+
+msgid "notify.email.release_link.body"
+msgstr "Bună ziua,\n\nSpitalul v-a eliberat imagini în baza solicitării dumneavoastră (cererea %(number)s):\n%(site)s%(path)s\n\nPIN-ul îl primiți separat, prin SMS sau telefonic. Linkul este valabil 7 zile, pentru cel mult 3 descărcări."
+
+msgid "notify.sms.release_pin.body"
+msgstr "Airlock: PIN pentru cererea %(number)s: %(pin)s. Linkul a fost trimis prin email."

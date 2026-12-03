@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('release.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('release.title') }}</h1>
+        <p class="lede">{{ _('release.pin_lede', number=number) }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('release_pin', token=token) }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="pin">{{ _('release.pin') }}</label>
+            <input class="input mono" id="pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required>
+            <span class="hint">{{ _('release.pin_hint') }}</span>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('release.open') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('release.notice') }}</p>
+</div>
+{% endblock %}

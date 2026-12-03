@@ -22,6 +22,7 @@ from airlock.portal.models import (
     RequestStatus,
     RetrievalRequest,
     Study,
+    ThirdPartyRelease,
 )
 from airlock.shared.db import utcnow
 
@@ -172,6 +173,9 @@ HISTORY_ACTIONS = (
     "request.delivered",
     "pack.download",
     "media.download",
+    "release.create",
+    "release.approve",
+    "release.download",
     "preview.view",
     "report.view",
     "patient.view",
@@ -195,6 +199,15 @@ def access_history(
     from airlock.portal.services.requesters import short_name
 
     study_ids = [str(i) for i in db.scalars(select(Study.id).where(Study.patient_id == patient_id))]
+    # SPEC § 9: a confidential release (e.g. a criminal investigation) is left out entirely.
+    hidden = {
+        str(i)
+        for i in db.scalars(
+            select(ThirdPartyRelease.request_id)
+            .join(RetrievalRequest, RetrievalRequest.id == ThirdPartyRelease.request_id)
+            .where(RetrievalRequest.patient_id == patient_id, ThirdPartyRelease.confidential.is_(True))
+        )
+    }
     rows = db.scalars(
         select(AuditLog)
         .where(
@@ -210,6 +223,9 @@ def access_history(
     names: dict[str, str] = {}
     out = []
     for row in rows:
+        details = row.details if isinstance(row.details, dict) else {}
+        if details.get("confidential") or details.get("request") in hidden:
+            continue
         if row.actor_type == "requester" and row.actor_id:
             if row.actor_id == str(viewer_id):
                 who, name = "you", None

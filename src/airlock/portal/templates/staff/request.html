@@ -42,7 +42,11 @@
     </section>
     {% endif %}
 
-    {% if req.status == 'pending' and ctx.can(Perm.REQUEST_APPROVE) %}
+    {% if release %}
+    <p class="notice"><a href="{{ path('staff_release_one', release_id=release.id) }}">{{ _('staff.release.open') }} →</a></p>
+    {% endif %}
+
+    {% if req.status == 'pending' and req.channel != 'third_party' and ctx.can(Perm.REQUEST_APPROVE) %}
     <section class="section" aria-labelledby="h-dec">
         <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
         <form class="form-narrow" method="post" action="{{ path('staff_request_approve', request_id=req.id) }}">

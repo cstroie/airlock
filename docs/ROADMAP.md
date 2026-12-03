@@ -123,7 +123,7 @@ Measure: KPI K1–K11, K16, K20–K26.
 - [x] Remote documents (R) for adults, verifier queue, deletion after decision
 - [x] Teen accounts via D
 - [x] Account recovery through D / R; account closure (E with M8)
-- [ ] **Third-party release**: recipient, legal basis, motivation, document, dual approval, PIN delivery, tracking
+- [x] **Third-party release**: recipient, legal basis, motivation, document, dual approval, PIN delivery, tracking
 - [x] History requests beyond the window with approval (M4: studies outside the window wait for radiology)
 
 Exit: every representation type can be created, used and ended; a third-party release is delivered and fully traceable.

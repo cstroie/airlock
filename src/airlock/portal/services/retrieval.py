@@ -234,6 +234,35 @@ def create_online(
     return Created(req, False)
 
 
+def check_releasable(db: Session, patient_id: uuid.UUID, ids: frozenset[uuid.UUID]) -> list[Study]:
+    """Staff-initiated release (desk, third party): the release rules apply (report gate,
+    holds, completeness, withdrawal); the window does not."""
+    studies = list(db.scalars(select(Study).where(Study.id.in_(ids), Study.patient_id == patient_id)))
+    if len(studies) != len(ids):
+        raise RuleViolation("request.no_studies")
+    held = set(
+        db.scalars(
+            select(StudyHold.study_id).where(StudyHold.study_id.in_(ids), StudyHold.lifted_at.is_(None))
+        )
+    )
+    excepted = set(
+        db.scalars(
+            select(ReleaseException.study_id).where(
+                ReleaseException.study_id.in_(ids), ReleaseException.revoked_at.is_(None)
+            )
+        )
+    )
+    for s in studies:
+        if (
+            s.withdrawn_at is not None
+            or s.id in held
+            or not s.complete
+            or (s.report_status != ReportStatus.FINAL and s.id not in excepted)
+        ):
+            raise RuleViolation("request.not_releasable")
+    return studies
+
+
 def create_desk(
     db: Session,
     *,
@@ -260,29 +289,7 @@ def create_desk(
         raise RuleViolation("request.no_studies")
     if len(ids) > settings.max_studies_per_request:
         raise RuleViolation("request.too_many_studies")
-    studies = list(db.scalars(select(Study).where(Study.id.in_(ids), Study.patient_id == patient_id)))
-    if len(studies) != len(ids):
-        raise RuleViolation("request.no_studies")
-    held = set(
-        db.scalars(
-            select(StudyHold.study_id).where(StudyHold.study_id.in_(ids), StudyHold.lifted_at.is_(None))
-        )
-    )
-    excepted = set(
-        db.scalars(
-            select(ReleaseException.study_id).where(
-                ReleaseException.study_id.in_(ids), ReleaseException.revoked_at.is_(None)
-            )
-        )
-    )
-    for s in studies:
-        if (
-            s.withdrawn_at is not None
-            or s.id in held
-            or not s.complete
-            or (s.report_status != ReportStatus.FINAL and s.id not in excepted)
-        ):
-            raise RuleViolation("request.not_releasable")
+    check_releasable(db, patient_id, ids)
     _capacity(db, settings)
     now = utcnow()
     req = RetrievalRequest(
@@ -309,7 +316,10 @@ def create_desk(
 
 
 def mark_delivered(db: Session, req: RetrievalRequest, *, staff_id: uuid.UUID) -> None:
-    if req.channel != RequestChannel.DESK or req.status != RequestStatus.READY:
+    if (
+        req.channel not in (RequestChannel.DESK, RequestChannel.THIRD_PARTY)
+        or req.status != RequestStatus.READY
+    ):
         raise RuleViolation("request.not_ready")
     req.status, req.closed_at = RequestStatus.DELIVERED, utcnow()
     _staff_audit(db, req, staff_id, "request.delivered")
@@ -359,6 +369,8 @@ def approve(
 ) -> None:
     if req.status != RequestStatus.PENDING:
         raise RuleViolation("request.not_pending")
+    if req.channel == RequestChannel.THIRD_PARTY:
+        raise RuleViolation("release.decide_on_release")  # dual control: services.thirdparty
     req.decided_by, req.decided_at, req.decision_note = staff_id, utcnow(), note.strip() or None
     if req.requester_id is not None and not fully_allowed(db, req, req.requester_id, settings):
         req.decided_by = req.decided_at = req.decision_note = None
@@ -373,6 +385,8 @@ def approve(
 def reject(db: Session, req: RetrievalRequest, *, staff_id: uuid.UUID, note: str) -> None:
     if req.status != RequestStatus.PENDING:
         raise RuleViolation("request.not_pending")
+    if req.channel == RequestChannel.THIRD_PARTY:
+        raise RuleViolation("release.decide_on_release")
     if len(note.strip()) < 5:
         raise RuleViolation("request.note_required")
     now = utcnow()
@@ -461,6 +475,10 @@ def refresh(db: Session, req: RetrievalRequest) -> None:
     )
     if req.channel == RequestChannel.ONLINE:
         _tell(db, req, "ready")
+    elif req.channel == RequestChannel.THIRD_PARTY:
+        from airlock.portal.services import thirdparty  # thirdparty imports this module
+
+        thirdparty.on_ready(db, req)
 
 
 def job_failed(db: Session, job: Job) -> None:

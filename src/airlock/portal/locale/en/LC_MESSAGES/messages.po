@@ -2052,3 +2052,267 @@ msgstr "Airlock: the request with documents was not approved. Reason at %(site)s
 
 msgid "notify.sms.recovery_code.body"
 msgstr "Airlock: your recovery code is %(code)s. Enter it at %(site)s, valid 48 hours."
+
+msgid "release.bad_recipient"
+msgstr "Unknown recipient kind."
+
+msgid "release.recipient_required"
+msgstr "Enter the recipient institution."
+
+msgid "release.bad_basis"
+msgstr "Unknown legal basis."
+
+msgid "release.motivation_required"
+msgstr "The motivation needs at least 20 characters."
+
+msgid "release.bad_delivery"
+msgstr "Unknown delivery method."
+
+msgid "release.email_required"
+msgstr "Delivery by link needs a valid email address."
+
+msgid "release.document_required"
+msgstr "Attach the supporting document (request, order, consent)."
+
+msgid "release.not_pending"
+msgstr "The release is no longer waiting for approval."
+
+msgid "release.same_person"
+msgstr "Approval must come from someone other than the person who created the release."
+
+msgid "release.no_link"
+msgstr "The link has not been sent yet."
+
+msgid "release.decide_on_release"
+msgstr "Third-party releases are decided on the release page (dual control)."
+
+msgid "release.locked"
+msgstr "Too many wrong attempts. Ask the hospital for a new PIN."
+
+msgid "release.bad_pin"
+msgstr "Wrong PIN."
+
+msgid "staff.home.releases_desc"
+msgstr "Releases to institutions, doctors, courts; approvals"
+
+msgid "staff.releases.title"
+msgstr "Third-party releases"
+
+msgid "staff.releases.lede"
+msgstr "The latest 200. Those waiting for approval are marked."
+
+msgid "staff.releases.none"
+msgstr "No releases."
+
+msgid "staff.release.heading"
+msgstr "Third-party release"
+
+msgid "staff.release.lede"
+msgstr "On a written request and a legal basis. Courts, police, prosecutors and lawyers need approval by the head of department."
+
+msgid "staff.release.kind"
+msgstr "Recipient"
+
+msgid "staff.release.kind_hint"
+msgstr "The kind of institution or person receiving the images."
+
+msgid "staff.release.institution"
+msgstr "Institution"
+
+msgid "staff.release.person"
+msgstr "Person (optional)"
+
+msgid "staff.release.basis"
+msgstr "Legal basis"
+
+msgid "staff.release.motivation"
+msgstr "Motivation"
+
+msgid "staff.release.document"
+msgstr "Supporting document"
+
+msgid "staff.release.document_hint"
+msgstr "PDF, JPEG or PNG, at most 10 MB. Encrypted; opens only in the back-office."
+
+msgid "staff.release.delivery"
+msgstr "Delivery"
+
+msgid "staff.release.email"
+msgstr "Recipient email"
+
+msgid "staff.release.email_hint"
+msgstr "Receives the link (no patient data). Required for a link."
+
+msgid "staff.release.phone"
+msgstr "Recipient mobile"
+
+msgid "staff.release.phone_hint"
+msgstr "Receives the PIN by SMS. Without a number, read the PIN over the phone."
+
+msgid "staff.release.confidential"
+msgstr "Confidential: not shown in the history the patient sees (e.g. a criminal investigation)."
+
+msgid "staff.release.confidential_tag"
+msgstr "Confidential"
+
+msgid "staff.release.submit"
+msgstr "Create the release"
+
+msgid "staff.release.open"
+msgstr "Third-party release"
+
+msgid "staff.release.recipient"
+msgstr "Recipient"
+
+msgid "staff.release.awaiting"
+msgstr "Awaiting approval"
+
+msgid "staff.release.pin_once"
+msgstr "New PIN — shown only once. Read it to the recipient over the phone:"
+
+msgid "staff.release.created"
+msgstr "Created by"
+
+msgid "staff.release.approved"
+msgstr "Approved by"
+
+msgid "staff.release.link_sent"
+msgstr "Link sent"
+
+msgid "staff.release.opened"
+msgstr "opened"
+
+msgid "staff.release.locked"
+msgstr "locked (wrong PIN)"
+
+msgid "staff.release.request_page"
+msgstr "The underlying request (deadlines, build)"
+
+msgid "staff.release.dual_lede"
+msgstr "Dual control: check the basis and the document, then confirm with the code from your authenticator app."
+
+msgid "staff.release.totp"
+msgstr "Authenticator code"
+
+msgid "staff.release.approve"
+msgstr "Approve the release"
+
+msgid "staff.release.waiting_head"
+msgstr "Waiting for approval by another head of department."
+
+msgid "staff.release.pin_lede"
+msgstr "The link was sent by email. If the PIN did not arrive or the link is locked, make a new PIN and read it over the phone after checking who is calling."
+
+msgid "staff.release.new_pin"
+msgstr "New PIN"
+
+msgid "recipient_kind.hospital"
+msgstr "Hospital / clinic"
+
+msgid "recipient_kind.doctor"
+msgstr "Doctor"
+
+msgid "recipient_kind.court"
+msgstr "Court"
+
+msgid "recipient_kind.police"
+msgstr "Police"
+
+msgid "recipient_kind.prosecutor"
+msgstr "Prosecutor"
+
+msgid "recipient_kind.insurer"
+msgstr "Insurer"
+
+msgid "recipient_kind.lawyer"
+msgstr "Lawyer"
+
+msgid "recipient_kind.other"
+msgstr "Other"
+
+msgid "legal_basis.consent"
+msgstr "Consent of the patient or representative"
+
+msgid "legal_basis.court_order"
+msgstr "Court or prosecutor's order"
+
+msgid "legal_basis.legal_obligation"
+msgstr "Legal obligation"
+
+msgid "legal_basis.continuity_of_care"
+msgstr "Continuity of care"
+
+msgid "legal_basis.vital_interest"
+msgstr "Vital interest"
+
+msgid "legal_basis.other"
+msgstr "Other basis (in the motivation)"
+
+msgid "delivery.link"
+msgstr "Link by email + PIN"
+
+msgid "delivery.cd"
+msgstr "CD at the desk"
+
+msgid "delivery.usb"
+msgstr "USB at the desk"
+
+msgid "release.title"
+msgstr "Images released by the hospital"
+
+msgid "release.pin_lede"
+msgstr "Request %(number)s. Enter the PIN you received by SMS or from the hospital."
+
+msgid "release.pin"
+msgstr "PIN"
+
+msgid "release.pin_hint"
+msgstr "6 digits. After 5 wrong attempts the link locks."
+
+msgid "release.open"
+msgstr "Open"
+
+msgid "release.notice"
+msgstr "The link is personal and may be used only for the purpose stated in the request. Every download is logged."
+
+msgid "release.files_lede"
+msgstr "Request %(number)s, for %(institution)s."
+
+msgid "release.download"
+msgstr "Download the archive"
+
+msgid "release.download_hint"
+msgstr "The ZIP archive holds the DICOM images and a viewer."
+
+msgid "release.unavailable"
+msgstr "The archive is no longer available. Contact the hospital."
+
+msgid "release.gone.title"
+msgstr "Link unavailable"
+
+msgid "release.gone.text"
+msgstr "The link has expired, was used too often or does not exist. Contact the hospital."
+
+msgid "request.expires"
+msgstr "Available until"
+
+msgid "request.downloads_left"
+msgstr "Downloads left"
+
+msgid "history.action.release.create"
+msgstr "Release to an institution"
+
+msgid "history.action.release.approve"
+msgstr "Release approved"
+
+msgid "history.action.release.download"
+msgstr "Download by the release recipient"
+
+msgid "notify.email.release_link.subject"
+msgstr "Images from the hospital, request %(number)s — Airlock"
+
+msgid "notify.email.release_link.body"
+msgstr "Hello,\n\nThe hospital has released images following your request (request %(number)s):\n%(site)s%(path)s\n\nYou receive the PIN separately, by SMS or by phone. The link is valid for 7 days and at most 3 downloads."
+
+msgid "notify.sms.release_pin.body"
+msgstr "Airlock: PIN for request %(number)s: %(pin)s. The link was sent by email."

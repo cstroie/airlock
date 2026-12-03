@@ -1,0 +1,27 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.releases.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.releases.title') }}</nav>
+        <h1>{{ _('staff.releases.title') }}</h1>
+        <p class="lede">{{ _('staff.releases.lede') }}</p>
+    </header>
+    {% if rows %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('request.number') }}</th><th>{{ _('request.patient') }}</th><th>{{ _('staff.release.recipient') }}</th><th>{{ _('staff.requests.state') }}</th><th>{{ _('request.received') }}</th></tr></thead>
+        <tbody>
+        {% for rel, req in rows %}
+            <tr>
+                <td><a class="mono" href="{{ path('staff_release_one', release_id=rel.id) }}">{{ req.number }}</a>{% if rel.confidential %} <span class="tag">{{ _('staff.release.confidential_tag') }}</span>{% endif %}</td>
+                <td>{{ patients[req.patient_id].display_name if patients[req.patient_id] else '—' }}</td>
+                <td>{{ rel.recipient_institution }}<span class="sub">{{ _('recipient_kind.' ~ rel.recipient_kind) }}</span></td>
+                <td>{% if req.status == 'pending' %}<span class="status status--wait">{{ _('staff.release.awaiting') }}</span>{% else %}{{ _('request_status.' ~ req.status) }}{% endif %}</td>
+                <td class="when">{{ rel.created_at|local }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ _('staff.releases.none') }}</p>{% endif %}
+</div>
+{% endblock %}
