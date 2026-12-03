@@ -237,7 +237,8 @@ def test_eid_refusals(
     with db_factory() as db:
         assert db.scalars(select(AccessGrant)).all() == []
         assert db.scalars(select(Job)).all() == []
-    assert not any(f.status == EidFlowStatus.MATCHING for f in db_factory().scalars(select(EidFlow)))
+    with db_factory() as db:  # closed: an open transaction would block teardown on MariaDB
+        assert not any(f.status == EidFlowStatus.MATCHING for f in db.scalars(select(EidFlow)))
 
 
 def test_eid_link_and_min_age(
