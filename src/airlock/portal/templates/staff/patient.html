@@ -15,6 +15,7 @@
             <input type="hidden" name="key" value="{{ patient.hospital_key }}">
             <button class="btn btn--quiet" type="submit">{{ _('staff.patient.refresh') }}</button>
         </form>
+        <p><a class="btn" href="{{ path('staff_studies', patient_id=patient.id) }}">{{ _('staff.studies.title') }} <span class="arrow" aria-hidden="true">→</span></a></p>
     </header>
 
     {% include 'staff/_error.html' %}

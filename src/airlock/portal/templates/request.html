@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('request.title', number=req.number) }} · airlock{% endblock %}
+{% block body %}
+{% set lock = {'pending': 'received', 'approved': 'chamber', 'ready': 'ready', 'delivered': 'done'}.get(req.status, 'received') %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('visits') }}">{{ _('visits.title') }}</a> / <span class="mono">{{ req.number }}</span></nav>
+        <h1>{{ _('request.heading.' ~ req.status) }}</h1>
+        <p class="lede">{{ _('request.lede.' ~ req.status) }}</p>
+        <div class="lock" data-state="{{ lock }}" role="img" aria-label="{{ _('request_status.' ~ req.status) }}">
+            <div class="lock__track">
+                <div class="lock__zone lock__zone--before"><span class="lock__marker"></span></div>
+                <div class="lock__gate lock__gate--in"></div>
+                <div class="lock__zone lock__zone--chamber"><span class="lock__marker"></span></div>
+                <div class="lock__gate lock__gate--out"></div>
+                <div class="lock__zone lock__zone--after"><span class="lock__marker"></span></div>
+            </div>
+            <div class="lock__labels" aria-hidden="true">
+                <span>{{ _('lock.received') }}</span><span>{{ _('lock.chamber') }}</span><span>{{ _('lock.ready') }}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="split split--wide-left">
+        <section aria-labelledby="h-det">
+            <h2 class="eyebrow" id="h-det"><span class="mono">01</span><span>{{ _('request.details') }}</span></h2>
+            <dl class="sheet">
+                <dt>{{ _('request.number') }}</dt><dd class="mono">{{ req.number }}</dd>
+                <dt>{{ _('request.patient') }}</dt><dd>{{ patient_name }}</dd>
+                <dt>{{ _('request.received') }}</dt><dd>{{ req.received_at|local }}</dd>
+                <dt>{{ _('request.asked') }}</dt><dd>{% if req.wants_preview %}{{ _('visits.want_preview') }}{% endif %}{% if req.wants_preview and req.wants_pack %} · {% endif %}{% if req.wants_pack %}{{ _('visits.want_pack') }} ({{ _('variant.' ~ req.variant) }}){% endif %}</dd>
+                <dt>{{ _('request.deadline') }}</dt><dd>{{ req.deadline|local }}{% if req.extended_until %}<span class="sub">{{ _('request.extended') }}: {{ req.extension_reason }}</span>{% endif %}</dd>
+                {% if req.status == 'rejected' and req.decision_note %}<dt>{{ _('request.note') }}</dt><dd>{{ req.decision_note }}</dd>{% endif %}
+            </dl>
+        </section>
+
+        <aside aria-labelledby="h-next">
+            <h2 class="eyebrow" id="h-next"><span class="mono">02</span><span>{{ _('request.files') }}</span></h2>
+            {% if req.status == 'ready' and not all_allowed %}
+                <p class="notice notice--signal">{{ _('request.blocked') }}</p>
+            {% endif %}
+            <ul class="index">
+            {% if pack and all_allowed %}
+                <li><a href="{{ path('request_pack', request_id=req.id) }}"><span class="index__title">{{ _('request.pack') }}</span><span class="index__desc">{{ _('request.pack_desc', size=(pack.size / 1048576)|round(1), left=pack.max_downloads - pack.downloads, until=pack.expires_at|local) }}</span><span class="arrow" aria-hidden="true">↓</span></a></li>
+            {% endif %}
+            {% if viewer_url and req.with_viewer %}
+                <li><a href="{{ viewer_url }}" rel="noopener"><span class="index__title">{{ _('request.viewer') }}</span><span class="index__desc">{{ _('request.viewer_desc') }}</span><span class="arrow" aria-hidden="true">↓</span></a></li>
+            {% endif %}
+            </ul>
+        </aside>
+    </div>
+
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">03</span><span>{{ _('request.studies') }}</span></h2>
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th><th><span class="visually-hidden">{{ _('request.files') }}</span></th></tr></thead>
+            <tbody>
+            {% for s in studies %}
+                <tr>
+                    <td class="mono">{{ s.study_date.isoformat() }}</td>
+                    <td><span class="tag">{{ s.modality }}</span> {{ s.description }}</td>
+                    <td>
+                        {% if not allowed.get(s.id) %}
+                            <span class="status status--wait">{{ _('request.unavailable') }}</span>
+                        {% else %}
+                            {% if previews.get(s.id) %}<a href="{{ path('request_preview', request_id=req.id, study_id=s.id) }}">{{ _('request.preview') }}</a>{% endif %}
+                            {% if reports.get(s.id) and s.report_status == 'final' %} · <a href="{{ path('request_report', request_id=req.id, study_id=s.id) }}">{{ _('request.report') }}</a>{% elif s.report_status != 'final' %} <span class="sub">{{ _('request.report_pending') }}</span>{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="small faint">{{ _('preview.not_for_diagnosis') }}</p>
+    </section>
+</div>
+{% endblock %}

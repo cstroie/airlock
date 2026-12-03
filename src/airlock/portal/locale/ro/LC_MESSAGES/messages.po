@@ -971,3 +971,462 @@ msgstr "Confirmați adresa de e-mail — Airlock"
 
 msgid "notify.email.verify.body"
 msgstr "Bună ziua,\n\nConfirmați adresa de e-mail pentru contul Airlock deschizând linkul:\n%(site)s%(path)s\n\nLinkul este valabil 2 zile. Dacă nu ați creat un cont, ignorați acest mesaj.\n\nSpitalul nu vă va cere niciodată parola sau codurile prin e-mail."
+
+msgid "message.back"
+msgstr "Înapoi"
+
+msgid "lock.received"
+msgstr "Cerere primită"
+
+msgid "lock.chamber"
+msgstr "În pregătire"
+
+msgid "lock.ready"
+msgstr "Gata de descărcat"
+
+msgid "visits.select"
+msgstr "Selectează"
+
+msgid "visits.window_note"
+msgstr "Investigațiile mai vechi decât perioada obișnuită se pot cere; le aprobă secția de radiologie."
+
+msgid "visits.what"
+msgstr "Ce doriți"
+
+msgid "visits.want_preview"
+msgstr "Previzualizare pe telefon"
+
+msgid "visits.want_pack"
+msgstr "Pachet pentru medic (DICOM)"
+
+msgid "visits.want_viewer"
+msgstr "Program de vizualizare inclus"
+
+msgid "visits.variant"
+msgstr "Format pachet"
+
+msgid "visits.request"
+msgstr "Pregătește"
+
+msgid "visits.requests"
+msgstr "Cererile mele"
+
+msgid "variant.original"
+msgstr "Original (implicit)"
+
+msgid "variant.j2k"
+msgstr "JPEG 2000 fără pierderi (mai mic)"
+
+msgid "request.title"
+msgstr "Cererea %(number)s"
+
+msgid "request.refused.title"
+msgstr "Cererea nu a putut fi înregistrată"
+
+msgid "request.heading.pending"
+msgstr "Cererea așteaptă aprobarea."
+
+msgid "request.heading.approved"
+msgstr "Pregătim investigațiile."
+
+msgid "request.heading.ready"
+msgstr "Investigațiile sunt gata."
+
+msgid "request.heading.failed"
+msgstr "Pregătirea a întârziat."
+
+msgid "request.heading.rejected"
+msgstr "Cererea nu a fost aprobată."
+
+msgid "request.heading.delivered"
+msgstr "Predată la ghișeu."
+
+msgid "request.heading.expired"
+msgstr "Fișierele au expirat."
+
+msgid "request.heading.cancelled"
+msgstr "Cererea a fost anulată."
+
+msgid "request.lede.pending"
+msgstr "Ați cerut și investigații mai vechi; secția de radiologie verifică cererea. Vă anunțăm când este aprobată."
+
+msgid "request.lede.approved"
+msgstr "Imaginile sunt aduse din arhivă și verificate. Vă anunțăm prin SMS și e-mail când sunt gata."
+
+msgid "request.lede.ready"
+msgstr "Descărcarea cere din nou parola. Fișierele rămân disponibile 7 zile."
+
+msgid "request.lede.failed"
+msgstr "A apărut o problemă tehnică; personalul spitalului a fost anunțat și reia pregătirea."
+
+msgid "request.lede.rejected"
+msgstr "Motivul este afișat mai jos. Pentru întrebări, contactați secția de radiologie."
+
+msgid "request.lede.delivered"
+msgstr "Suportul a fost predat la ghișeu."
+
+msgid "request.lede.expired"
+msgstr "Puteți face o cerere nouă din pagina investigațiilor."
+
+msgid "request.lede.cancelled"
+msgstr "Una dintre investigații nu mai este disponibilă. Puteți face o cerere nouă."
+
+msgid "request.details"
+msgstr "Detalii"
+
+msgid "request.number"
+msgstr "Număr"
+
+msgid "request.patient"
+msgstr "Pacient"
+
+msgid "request.received"
+msgstr "Primită"
+
+msgid "request.asked"
+msgstr "Ce ați cerut"
+
+msgid "request.deadline"
+msgstr "Termen legal"
+
+msgid "request.extended"
+msgstr "Termen prelungit"
+
+msgid "request.note"
+msgstr "Notă"
+
+msgid "request.files"
+msgstr "Fișiere"
+
+msgid "request.blocked"
+msgstr "Una dintre investigații nu mai este disponibilă pentru contul dumneavoastră; pachetul nu poate fi descărcat."
+
+msgid "request.pack"
+msgstr "Pachet DICOM"
+
+msgid "request.pack_desc"
+msgstr "%(size)s MB · mai sunt %(left)s descărcări · până la %(until)s"
+
+msgid "request.viewer"
+msgstr "Program de vizualizare"
+
+msgid "request.viewer_desc"
+msgstr "Pentru calculator. O singură dată pe dispozitiv."
+
+msgid "request.studies"
+msgstr "Investigații"
+
+msgid "request.unavailable"
+msgstr "Indisponibilă"
+
+msgid "request.preview"
+msgstr "Previzualizare"
+
+msgid "request.report"
+msgstr "Rezultat"
+
+msgid "request.report_pending"
+msgstr "Rezultatul va fi disponibil ulterior."
+
+msgid "request_status.pending"
+msgstr "Așteaptă aprobarea"
+
+msgid "request_status.approved"
+msgstr "În pregătire"
+
+msgid "request_status.ready"
+msgstr "Gata"
+
+msgid "request_status.failed"
+msgstr "Eroare la pregătire"
+
+msgid "request_status.rejected"
+msgstr "Respinsă"
+
+msgid "request_status.delivered"
+msgstr "Predată"
+
+msgid "request_status.expired"
+msgstr "Expirată"
+
+msgid "request_status.cancelled"
+msgstr "Anulată"
+
+msgid "channel.online"
+msgstr "Online"
+
+msgid "channel.desk"
+msgstr "Ghișeu"
+
+msgid "channel.third_party"
+msgstr "Terț"
+
+msgid "report_status.none"
+msgstr "Fără rezultat"
+
+msgid "report_status.preliminary"
+msgstr "Rezultat preliminar"
+
+msgid "report_status.final"
+msgstr "Rezultat final"
+
+msgid "report_source.radiology"
+msgstr "Radiologie"
+
+msgid "report_source.orthopedic"
+msgstr "Ortopedie"
+
+msgid "exception.urgent_consultation"
+msgstr "Consult urgent în altă unitate"
+
+msgid "exception.transfer_of_care"
+msgstr "Transfer de îngrijire"
+
+msgid "exception.parent_request_clinical_agreement"
+msgstr "Cererea părintelui, cu acord clinic"
+
+msgid "exception.other"
+msgstr "Alt motiv"
+
+msgid "request.nothing_chosen"
+msgstr "Alegeți previzualizare, pachet sau ambele."
+
+msgid "request.no_studies"
+msgstr "Alegeți cel puțin o investigație."
+
+msgid "request.too_many_studies"
+msgstr "Prea multe investigații într-o singură cerere."
+
+msgid "request.bad_variant"
+msgstr "Format necunoscut."
+
+msgid "request.no_access"
+msgstr "Nu aveți acces la acest pacient."
+
+msgid "request.not_releasable"
+msgstr "Una dintre investigațiile alese nu poate fi eliberată acum."
+
+msgid "request.too_many_open"
+msgstr "Aveți deja prea multe cereri în curs. Așteptați să fie gata."
+
+msgid "request.too_many_today"
+msgstr "S-au făcut prea multe cereri azi pentru acest pacient. Încercați mâine."
+
+msgid "request.capacity"
+msgstr "Sistemul este foarte încărcat. Încercați din nou mai târziu."
+
+msgid "request.not_pending"
+msgstr "Cererea nu mai așteaptă o decizie."
+
+msgid "request.not_open"
+msgstr "Cererea nu mai este deschisă."
+
+msgid "request.not_failed"
+msgstr "Cererea nu este în eroare."
+
+msgid "request.note_required"
+msgstr "Scrieți motivul."
+
+msgid "request.extension_reason"
+msgstr "Motivul prelungirii trebuie scris (cel puțin 10 caractere)."
+
+msgid "request.extension_range"
+msgstr "Data trebuie să fie după termenul actual și cel mult la 2 luni după termenul inițial."
+
+msgid "request.extension_late"
+msgstr "Prelungirea se decide în prima lună de la primire."
+
+msgid "report.not_pdf"
+msgstr "Fișierul nu este PDF."
+
+msgid "report.too_large"
+msgstr "Fișierul depășește 20 MB."
+
+msgid "report.radiology_exists"
+msgstr "Investigația are deja rezultat final de radiologie."
+
+msgid "reauth.title"
+msgstr "Confirmați parola"
+
+msgid "reauth.lede"
+msgstr "Pentru descărcare, introduceți din nou parola contului."
+
+msgid "reauth.submit"
+msgstr "Continuă"
+
+msgid "preview.title"
+msgstr "Previzualizare"
+
+msgid "preview.not_for_diagnosis"
+msgstr "Previzualizare — nu pentru diagnostic"
+
+msgid "preview.back"
+msgstr "Înapoi"
+
+msgid "preview.stage"
+msgstr "Imagine. Derulați sau glisați vertical pentru a parcurge secțiunile."
+
+msgid "preview.reduced"
+msgstr "Imagine redusă"
+
+msgid "preview.prev"
+msgstr "Secțiunea anterioară"
+
+msgid "preview.next"
+msgstr "Secțiunea următoare"
+
+msgid "preview.frame"
+msgstr "Secțiunea"
+
+msgid "preview.series"
+msgstr "Serii"
+
+msgid "preview.zoom_in"
+msgstr "Mărește"
+
+msgid "preview.zoom_out"
+msgstr "Micșorează"
+
+msgid "preview.zoom_reset"
+msgstr "Mărime inițială"
+
+msgid "staff.studies.title"
+msgstr "Investigații și eliberare"
+
+msgid "staff.studies.lede"
+msgstr "Rezultate, blocări și eliberări înainte de rezultat. Fiecare acțiune este înregistrată."
+
+msgid "staff.studies.heading"
+msgstr "Investigații"
+
+msgid "staff.studies.none"
+msgstr "Nicio investigație în catalog."
+
+msgid "staff.studies.report"
+msgstr "Rezultat"
+
+msgid "staff.studies.release"
+msgstr "Eliberare"
+
+msgid "staff.studies.withdrawn"
+msgstr "Retrasă"
+
+msgid "staff.studies.attach"
+msgstr "Atașează rezultatul ortopedic"
+
+msgid "staff.studies.attach_hint"
+msgstr "PDF, cel mult 20 MB."
+
+msgid "staff.studies.attach_submit"
+msgstr "Atașează"
+
+msgid "staff.studies.held"
+msgstr "Blocată"
+
+msgid "staff.studies.hold"
+msgstr "Blochează"
+
+msgid "staff.studies.hold_reason"
+msgstr "Motiv (nu este arătat solicitantului)"
+
+msgid "staff.studies.lift"
+msgstr "Ridică blocarea"
+
+msgid "staff.studies.exception"
+msgstr "Eliberată fără rezultat"
+
+msgid "staff.studies.release_early"
+msgstr "Eliberează fără rezultat"
+
+msgid "staff.studies.category"
+msgstr "Categorie"
+
+msgid "staff.studies.motivation"
+msgstr "Motivare (obligatorie)"
+
+msgid "staff.home.requests_desc"
+msgstr "Termene legale, aprobări, erori de pregătire."
+
+msgid "staff.requests.title"
+msgstr "Cereri"
+
+msgid "staff.requests.lede"
+msgstr "Cererile deschise, ordonate după termen. Termenul legal este de o lună de la primire."
+
+msgid "staff.requests.none"
+msgstr "Nicio cerere."
+
+msgid "staff.requests.state"
+msgstr "Stare"
+
+msgid "staff.requests.overdue"
+msgstr "Depășit"
+
+msgid "staff.requests.due_soon"
+msgstr "În curând"
+
+msgid "staff.requests.on_time"
+msgstr "În termen"
+
+msgid "staff.requests.requester"
+msgstr "Solicitant"
+
+msgid "staff.requests.decision"
+msgstr "Decizie"
+
+msgid "staff.requests.waiting_for"
+msgstr "Părți în așteptare"
+
+msgid "staff.requests.decide"
+msgstr "Decizie"
+
+msgid "staff.requests.approve"
+msgstr "Aprobă"
+
+msgid "staff.requests.reject"
+msgstr "Respinge"
+
+msgid "staff.requests.reject_note"
+msgstr "Motivul (arătat solicitantului)"
+
+msgid "staff.requests.retry"
+msgstr "Reia pregătirea"
+
+msgid "staff.requests.extend"
+msgstr "Prelungește termenul"
+
+msgid "staff.requests.extend_until"
+msgstr "Până la"
+
+msgid "staff.requests.extend_hint"
+msgstr "Cel mult 2 luni după termenul inițial. Solicitantul este anunțat."
+
+msgid "staff.requests.extend_reason"
+msgstr "Motivul (arătat solicitantului)"
+
+msgid "notify.sms.ready.body"
+msgstr "Airlock: cererea %(number)s este gata. Intrati pe %(site)s"
+
+msgid "notify.sms.rejected.body"
+msgstr "Airlock: cererea %(number)s nu a fost aprobata. Detalii pe %(site)s"
+
+msgid "notify.sms.extended.body"
+msgstr "Airlock: termenul cererii %(number)s a fost prelungit. Detalii pe %(site)s"
+
+msgid "notify.email.ready.subject"
+msgstr "Cererea %(number)s este gata — Airlock"
+
+msgid "notify.email.ready.body"
+msgstr "Bună ziua,\n\nCererea %(number)s este gata. Intrați în cont pentru a o vedea:\n%(site)s%(path)s\n\nFișierele rămân disponibile 7 zile."
+
+msgid "notify.email.rejected.subject"
+msgstr "Cererea %(number)s nu a fost aprobată — Airlock"
+
+msgid "notify.email.rejected.body"
+msgstr "Bună ziua,\n\nCererea %(number)s nu a fost aprobată. Motivul este afișat în cont:\n%(site)s%(path)s"
+
+msgid "notify.email.extended.subject"
+msgstr "Termenul cererii %(number)s a fost prelungit — Airlock"
+
+msgid "notify.email.extended.body"
+msgstr "Bună ziua,\n\nTermenul cererii %(number)s a fost prelungit. Noul termen și motivul sunt afișate în cont:\n%(site)s%(path)s"

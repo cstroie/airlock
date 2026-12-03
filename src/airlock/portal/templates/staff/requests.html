@@ -1,0 +1,32 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.requests.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a></nav>
+        <h1>{{ _('staff.requests.title') }}</h1>
+        <p class="lede">{{ _('staff.requests.lede') }}</p>
+    </header>
+    {% if rows %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr>
+            <th>{{ _('request.number') }}</th><th>{{ _('request.patient') }}</th>
+            <th>{{ _('staff.requests.state') }}</th><th>{{ _('request.deadline') }}</th>
+        </tr></thead>
+        <tbody>
+        {% for r in rows %}
+            {% set late = r.deadline <= now %}{% set soon = not late and r.deadline <= soon %}
+            <tr>
+                <td class="mono"><a href="{{ path('staff_request', request_id=r.id) }}">{{ r.number }}</a><span class="sub">{{ _('channel.' ~ r.channel) }}</span></td>
+                <td>{% set p = patients.get(r.patient_id) %}{% if p %}<a href="{{ path('staff_studies', patient_id=p.id) }}">{{ p.display_name }}</a>{% endif %}</td>
+                <td><span class="status status--{{ {'failed': 'bad', 'pending': 'held'}.get(r.status, 'wait') }}">{{ _('request_status.' ~ r.status) }}</span>{% if r.last_error %}<span class="sub">{{ r.last_error }}</span>{% endif %}</td>
+                <td class="when"><span class="status status--{{ 'bad' if late else ('held' if soon else 'ok') }}">{{ _('staff.requests.overdue' if late else ('staff.requests.due_soon' if soon else 'staff.requests.on_time')) }}</span><span class="sub">{{ r.deadline|local }}</span></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+        <p class="muted">{{ _('staff.requests.none') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

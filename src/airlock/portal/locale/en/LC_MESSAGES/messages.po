@@ -972,3 +972,462 @@ msgstr "Confirm your email address — Airlock"
 
 msgid "notify.email.verify.body"
 msgstr "Hello,\n\nConfirm the email address for your Airlock account by opening this link:\n%(site)s%(path)s\n\nThe link is valid for 2 days. If you did not create an account, ignore this message.\n\nThe hospital will never ask for your password or codes by email."
+
+msgid "message.back"
+msgstr "Back"
+
+msgid "lock.received"
+msgstr "Request received"
+
+msgid "lock.chamber"
+msgstr "Being prepared"
+
+msgid "lock.ready"
+msgstr "Ready to download"
+
+msgid "visits.select"
+msgstr "Select"
+
+msgid "visits.window_note"
+msgstr "Studies older than the usual period can be requested; the radiology department approves them."
+
+msgid "visits.what"
+msgstr "What you want"
+
+msgid "visits.want_preview"
+msgstr "Preview on the phone"
+
+msgid "visits.want_pack"
+msgstr "Pack for the doctor (DICOM)"
+
+msgid "visits.want_viewer"
+msgstr "Include a viewer program"
+
+msgid "visits.variant"
+msgstr "Pack format"
+
+msgid "visits.request"
+msgstr "Prepare"
+
+msgid "visits.requests"
+msgstr "My requests"
+
+msgid "variant.original"
+msgstr "Original (default)"
+
+msgid "variant.j2k"
+msgstr "JPEG 2000 lossless (smaller)"
+
+msgid "request.title"
+msgstr "Request %(number)s"
+
+msgid "request.refused.title"
+msgstr "The request could not be made"
+
+msgid "request.heading.pending"
+msgstr "The request awaits approval."
+
+msgid "request.heading.approved"
+msgstr "We are preparing the studies."
+
+msgid "request.heading.ready"
+msgstr "The studies are ready."
+
+msgid "request.heading.failed"
+msgstr "Preparation is delayed."
+
+msgid "request.heading.rejected"
+msgstr "The request was not approved."
+
+msgid "request.heading.delivered"
+msgstr "Handed over at the desk."
+
+msgid "request.heading.expired"
+msgstr "The files have expired."
+
+msgid "request.heading.cancelled"
+msgstr "The request was cancelled."
+
+msgid "request.lede.pending"
+msgstr "You also asked for older studies; the radiology department reviews the request. We will let you know."
+
+msgid "request.lede.approved"
+msgstr "The images are fetched from the archive and checked. We will tell you by SMS and email when they are ready."
+
+msgid "request.lede.ready"
+msgstr "Downloading asks for your password again. The files stay available for 7 days."
+
+msgid "request.lede.failed"
+msgstr "A technical problem occurred; hospital staff have been alerted and will retry."
+
+msgid "request.lede.rejected"
+msgstr "The reason is shown below. For questions, contact the radiology department."
+
+msgid "request.lede.delivered"
+msgstr "The media was handed over at the desk."
+
+msgid "request.lede.expired"
+msgstr "You can make a new request from the studies page."
+
+msgid "request.lede.cancelled"
+msgstr "One of the studies is no longer available. You can make a new request."
+
+msgid "request.details"
+msgstr "Details"
+
+msgid "request.number"
+msgstr "Number"
+
+msgid "request.patient"
+msgstr "Patient"
+
+msgid "request.received"
+msgstr "Received"
+
+msgid "request.asked"
+msgstr "What was asked"
+
+msgid "request.deadline"
+msgstr "Legal deadline"
+
+msgid "request.extended"
+msgstr "Deadline extended"
+
+msgid "request.note"
+msgstr "Note"
+
+msgid "request.files"
+msgstr "Files"
+
+msgid "request.blocked"
+msgstr "One of the studies is no longer available to your account; the pack cannot be downloaded."
+
+msgid "request.pack"
+msgstr "DICOM pack"
+
+msgid "request.pack_desc"
+msgstr "%(size)s MB · %(left)s downloads left · until %(until)s"
+
+msgid "request.viewer"
+msgstr "Viewer program"
+
+msgid "request.viewer_desc"
+msgstr "For a computer. Once per device."
+
+msgid "request.studies"
+msgstr "Studies"
+
+msgid "request.unavailable"
+msgstr "Unavailable"
+
+msgid "request.preview"
+msgstr "Preview"
+
+msgid "request.report"
+msgstr "Report"
+
+msgid "request.report_pending"
+msgstr "The report will be available later."
+
+msgid "request_status.pending"
+msgstr "Awaiting approval"
+
+msgid "request_status.approved"
+msgstr "Being prepared"
+
+msgid "request_status.ready"
+msgstr "Ready"
+
+msgid "request_status.failed"
+msgstr "Preparation failed"
+
+msgid "request_status.rejected"
+msgstr "Rejected"
+
+msgid "request_status.delivered"
+msgstr "Delivered"
+
+msgid "request_status.expired"
+msgstr "Expired"
+
+msgid "request_status.cancelled"
+msgstr "Cancelled"
+
+msgid "channel.online"
+msgstr "Online"
+
+msgid "channel.desk"
+msgstr "Desk"
+
+msgid "channel.third_party"
+msgstr "Third party"
+
+msgid "report_status.none"
+msgstr "No report"
+
+msgid "report_status.preliminary"
+msgstr "Preliminary report"
+
+msgid "report_status.final"
+msgstr "Final report"
+
+msgid "report_source.radiology"
+msgstr "Radiology"
+
+msgid "report_source.orthopedic"
+msgstr "Orthopedics"
+
+msgid "exception.urgent_consultation"
+msgstr "Urgent consultation elsewhere"
+
+msgid "exception.transfer_of_care"
+msgstr "Transfer of care"
+
+msgid "exception.parent_request_clinical_agreement"
+msgstr "Parent request with clinical agreement"
+
+msgid "exception.other"
+msgstr "Other reason"
+
+msgid "request.nothing_chosen"
+msgstr "Choose preview, pack or both."
+
+msgid "request.no_studies"
+msgstr "Choose at least one study."
+
+msgid "request.too_many_studies"
+msgstr "Too many studies in one request."
+
+msgid "request.bad_variant"
+msgstr "Unknown format."
+
+msgid "request.no_access"
+msgstr "You have no access to this patient."
+
+msgid "request.not_releasable"
+msgstr "One of the chosen studies cannot be released now."
+
+msgid "request.too_many_open"
+msgstr "You already have too many requests in progress. Wait for them to finish."
+
+msgid "request.too_many_today"
+msgstr "Too many requests today for this patient. Try again tomorrow."
+
+msgid "request.capacity"
+msgstr "The system is very busy. Try again later."
+
+msgid "request.not_pending"
+msgstr "The request no longer awaits a decision."
+
+msgid "request.not_open"
+msgstr "The request is no longer open."
+
+msgid "request.not_failed"
+msgstr "The request has not failed."
+
+msgid "request.note_required"
+msgstr "Write the reason."
+
+msgid "request.extension_reason"
+msgstr "The extension needs a reason (at least 10 characters)."
+
+msgid "request.extension_range"
+msgstr "The date must be after the current deadline and at most 2 months after the original one."
+
+msgid "request.extension_late"
+msgstr "An extension must be decided within the first month."
+
+msgid "report.not_pdf"
+msgstr "The file is not a PDF."
+
+msgid "report.too_large"
+msgstr "The file exceeds 20 MB."
+
+msgid "report.radiology_exists"
+msgstr "The study already has a final radiology report."
+
+msgid "reauth.title"
+msgstr "Confirm your password"
+
+msgid "reauth.lede"
+msgstr "To download, enter your account password again."
+
+msgid "reauth.submit"
+msgstr "Continue"
+
+msgid "preview.title"
+msgstr "Preview"
+
+msgid "preview.not_for_diagnosis"
+msgstr "Preview — not for diagnosis"
+
+msgid "preview.back"
+msgstr "Back"
+
+msgid "preview.stage"
+msgstr "Image. Scroll or swipe vertically to move through the slices."
+
+msgid "preview.reduced"
+msgstr "Reduced image"
+
+msgid "preview.prev"
+msgstr "Previous slice"
+
+msgid "preview.next"
+msgstr "Next slice"
+
+msgid "preview.frame"
+msgstr "Slice"
+
+msgid "preview.series"
+msgstr "Series"
+
+msgid "preview.zoom_in"
+msgstr "Zoom in"
+
+msgid "preview.zoom_out"
+msgstr "Zoom out"
+
+msgid "preview.zoom_reset"
+msgstr "Original size"
+
+msgid "staff.studies.title"
+msgstr "Studies and release"
+
+msgid "staff.studies.lede"
+msgstr "Reports, holds and releases before the report. Every action is logged."
+
+msgid "staff.studies.heading"
+msgstr "Studies"
+
+msgid "staff.studies.none"
+msgstr "No studies in the catalogue."
+
+msgid "staff.studies.report"
+msgstr "Report"
+
+msgid "staff.studies.release"
+msgstr "Release"
+
+msgid "staff.studies.withdrawn"
+msgstr "Withdrawn"
+
+msgid "staff.studies.attach"
+msgstr "Attach the orthopedic report"
+
+msgid "staff.studies.attach_hint"
+msgstr "PDF, at most 20 MB."
+
+msgid "staff.studies.attach_submit"
+msgstr "Attach"
+
+msgid "staff.studies.held"
+msgstr "On hold"
+
+msgid "staff.studies.hold"
+msgstr "Place a hold"
+
+msgid "staff.studies.hold_reason"
+msgstr "Reason (not shown to the requester)"
+
+msgid "staff.studies.lift"
+msgstr "Lift the hold"
+
+msgid "staff.studies.exception"
+msgstr "Released without report"
+
+msgid "staff.studies.release_early"
+msgstr "Release without report"
+
+msgid "staff.studies.category"
+msgstr "Category"
+
+msgid "staff.studies.motivation"
+msgstr "Motivation (required)"
+
+msgid "staff.home.requests_desc"
+msgstr "Legal deadlines, approvals, failed builds."
+
+msgid "staff.requests.title"
+msgstr "Requests"
+
+msgid "staff.requests.lede"
+msgstr "Open requests by deadline. The legal deadline is one month from receipt."
+
+msgid "staff.requests.none"
+msgstr "No requests."
+
+msgid "staff.requests.state"
+msgstr "State"
+
+msgid "staff.requests.overdue"
+msgstr "Overdue"
+
+msgid "staff.requests.due_soon"
+msgstr "Due soon"
+
+msgid "staff.requests.on_time"
+msgstr "On time"
+
+msgid "staff.requests.requester"
+msgstr "Requester"
+
+msgid "staff.requests.decision"
+msgstr "Decision"
+
+msgid "staff.requests.waiting_for"
+msgstr "Parts outstanding"
+
+msgid "staff.requests.decide"
+msgstr "Decision"
+
+msgid "staff.requests.approve"
+msgstr "Approve"
+
+msgid "staff.requests.reject"
+msgstr "Reject"
+
+msgid "staff.requests.reject_note"
+msgstr "Reason (shown to the requester)"
+
+msgid "staff.requests.retry"
+msgstr "Retry preparation"
+
+msgid "staff.requests.extend"
+msgstr "Extend the deadline"
+
+msgid "staff.requests.extend_until"
+msgstr "Until"
+
+msgid "staff.requests.extend_hint"
+msgstr "At most 2 months after the original deadline. The requester is told."
+
+msgid "staff.requests.extend_reason"
+msgstr "Reason (shown to the requester)"
+
+msgid "notify.sms.ready.body"
+msgstr "Airlock: request %(number)s is ready. Go to %(site)s"
+
+msgid "notify.sms.rejected.body"
+msgstr "Airlock: request %(number)s was not approved. Details at %(site)s"
+
+msgid "notify.sms.extended.body"
+msgstr "Airlock: the deadline of request %(number)s was extended. Details at %(site)s"
+
+msgid "notify.email.ready.subject"
+msgstr "Request %(number)s is ready — Airlock"
+
+msgid "notify.email.ready.body"
+msgstr "Hello,\n\nRequest %(number)s is ready. Sign in to see it:\n%(site)s%(path)s\n\nThe files stay available for 7 days."
+
+msgid "notify.email.rejected.subject"
+msgstr "Request %(number)s was not approved — Airlock"
+
+msgid "notify.email.rejected.body"
+msgstr "Hello,\n\nRequest %(number)s was not approved. The reason is shown in your account:\n%(site)s%(path)s"
+
+msgid "notify.email.extended.subject"
+msgstr "The deadline of request %(number)s was extended — Airlock"
+
+msgid "notify.email.extended.body"
+msgstr "Hello,\n\nThe deadline of request %(number)s was extended. The new deadline and the reason are shown in your account:\n%(site)s%(path)s"

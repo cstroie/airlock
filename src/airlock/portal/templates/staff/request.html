@@ -1,0 +1,68 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('request.title', number=req.number) }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_requests') }}">{{ _('staff.requests.title') }}</a></nav>
+        <h1>{{ _('request.title', number=req.number) }}</h1>
+    </header>
+
+    {% include 'staff/_error.html' %}
+
+    <dl class="sheet">
+        <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}<a href="{{ path('staff_studies', patient_id=patient.id) }}">{{ patient.display_name }}</a>{% endif %}</dd>
+        <dt>{{ _('staff.requests.requester') }}</dt><dd>{{ requester.display_name if requester else (req.recipient_name or '—') }}<span class="sub">{{ _('channel.' ~ req.channel) }}</span></dd>
+        <dt>{{ _('staff.requests.state') }}</dt><dd>{{ _('request_status.' ~ req.status) }}{% if req.last_error %}<span class="sub">{{ req.last_error }}</span>{% endif %}</dd>
+        <dt>{{ _('request.received') }}</dt><dd>{{ req.received_at|local }}</dd>
+        <dt>{{ _('request.deadline') }}</dt><dd>{{ req.deadline|local }}{% if req.extended_until %}<span class="sub">{{ _('request.extended') }}: {{ req.extension_reason }} · {{ staff_names.get(req.extended_by, '—') }}</span>{% endif %}</dd>
+        <dt>{{ _('request.asked') }}</dt><dd>{% if req.wants_preview %}{{ _('visits.want_preview') }} {% endif %}{% if req.wants_pack %}· {{ _('visits.want_pack') }} ({{ _('variant.' ~ req.variant) }}){% endif %}{% if req.wants_iso %} · ISO{% endif %}</dd>
+        {% if req.decided_by %}<dt>{{ _('staff.requests.decision') }}</dt><dd>{{ staff_names.get(req.decided_by, '—') }} · {{ req.decided_at|local }}{% if req.decision_note %}<span class="sub">{{ req.decision_note }}</span>{% endif %}</dd>{% endif %}
+        {% if req.status == 'approved' and missing %}<dt>{{ _('staff.requests.waiting_for') }}</dt><dd class="mono">{{ missing|length }}</dd>{% endif %}
+    </dl>
+
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">01</span><span>{{ _('request.studies') }}</span></h2>
+        <ul class="index">
+        {% for s in studies %}<li><span class="index__title mono">{{ s.study_date.isoformat() }}</span><span class="index__desc"><span class="tag">{{ s.modality }}</span> {{ s.description }} · {{ _('report_status.' ~ s.report_status) }}</span></li>{% endfor %}
+        </ul>
+    </section>
+
+    {% if req.status == 'pending' and ctx.can(Perm.REQUEST_APPROVE) %}
+    <section class="section" aria-labelledby="h-dec">
+        <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_request_approve', request_id=req.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="an">{{ _('request.note') }}</label><textarea class="textarea" id="an" name="note" maxlength="2000"></textarea></div>
+            <button class="btn" type="submit">{{ _('staff.requests.approve') }}</button>
+        </form>
+        <details class="disclose">
+            <summary>{{ _('staff.requests.reject') }}</summary>
+            <form class="form-narrow" method="post" action="{{ path('staff_request_reject', request_id=req.id) }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                <div class="field"><label for="rn">{{ _('staff.requests.reject_note') }}</label><textarea class="textarea" id="rn" name="note" maxlength="2000" required></textarea></div>
+                <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
+            </form>
+        </details>
+    </section>
+    {% endif %}
+
+    {% if req.status == 'failed' and ctx.can(Perm.REQUEST_APPROVE) %}
+    <form method="post" action="{{ path('staff_request_retry', request_id=req.id) }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        <button class="btn" type="submit">{{ _('staff.requests.retry') }}</button>
+    </form>
+    {% endif %}
+
+    {% if req.status in ('pending', 'approved') and ctx.can(Perm.REQUEST_EXTEND) and not req.extended_until %}
+    <section class="section" aria-labelledby="h-ext">
+        <h2 class="eyebrow" id="h-ext"><span class="mono">03</span><span>{{ _('staff.requests.extend') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_request_extend', request_id=req.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="eu">{{ _('staff.requests.extend_until') }}</label><input class="input mono" id="eu" type="date" name="until" max="{{ latest_extension }}" required><span class="hint">{{ _('staff.requests.extend_hint') }}</span></div>
+            <div class="field"><label for="er">{{ _('staff.requests.extend_reason') }}</label><textarea class="textarea" id="er" name="reason" maxlength="2000" required></textarea></div>
+            <button class="btn btn--ghost" type="submit">{{ _('staff.requests.extend') }}</button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

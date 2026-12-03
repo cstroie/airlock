@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from airlock.portal import audit
-from airlock.portal.models import Patient, Study
+from airlock.portal.models import Patient, ReportFile, Study
 from airlock.shared.bridge_protocol import CatalogResult, CatalogUpdate, WithdrawalReason, WithdrawalResult
 from airlock.shared.db import utcnow
 
@@ -34,7 +34,10 @@ def _withdraw(db: Session, study: Study, reason: WithdrawalReason, actor: str) -
         subject_id=study.id,
         details={"reason": reason.value, "patient": str(study.patient_id)},
     )
-    # M4: delete packs and previews, cancel open requests, alert staff (SPEC § 11).
+    # Requests holding the study are cancelled; their files go with the next purge (SPEC § 11).
+    from airlock.portal.services.retrieval import cancel_for_study
+
+    cancel_for_study(db, study.id, f"withdrawn:{reason.value}")
 
 
 def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogResult:
@@ -96,7 +99,9 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
             moved += 1
         study.accession, study.study_date, study.modality = s.accession, s.study_date, s.modality
         study.description, study.complete = s.description, s.complete
-        study.report_status, study.report_source = s.report_status, s.report_source
+        if study.report_source != "orthopedic" or study.report_status != "final":
+            # An orthopedic report attached by staff stays: HippoBridge does not know it (SPEC § 5.1).
+            study.report_status, study.report_source = s.report_status, s.report_source
         updated += 1
 
     if update.snapshot:
@@ -114,6 +119,7 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
             withdrawn += 1
 
     db.flush()
+    _fetch_reports(db, [uid for uid, s in incoming.items() if s.report_status == "final"])
     audit.record(
         db,
         actor_type="bridge",
@@ -132,6 +138,26 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
     return CatalogResult(
         patient_id=patient.id, added=added, updated=updated, withdrawn=withdrawn, moved=moved
     )
+
+
+def _fetch_reports(db: Session, uids: list[str]) -> None:
+    """Final radiology reports not yet on the portal are fetched by the bridge (report.fetch)."""
+    if not uids:
+        return
+    from airlock.portal.services.jobs_portal import enqueue_once
+    from airlock.shared.bridge_protocol import JobType
+
+    stmt = (
+        select(Study.study_uid)
+        .outerjoin(ReportFile, ReportFile.study_id == Study.id)
+        .where(
+            Study.study_uid.in_(uids),
+            ReportFile.id.is_(None),
+            Study.report_source.is_distinct_from("orthopedic"),
+        )
+    )
+    for uid in db.scalars(stmt):
+        enqueue_once(db, JobType.REPORT_FETCH, {"study_uid": uid})
 
 
 def withdraw(

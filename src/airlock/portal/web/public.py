@@ -23,7 +23,7 @@ from airlock.portal.access.deps import RequesterContext, client_ip, public, requ
 from airlock.portal.crypto import verify_password
 from airlock.portal.database import DB
 from airlock.portal.models import Requester, Ticket, WebSession
-from airlock.portal.services import otp, requesters, tickets
+from airlock.portal.services import otp, requesters, retrieval, tickets
 from airlock.portal.services.codes import mask_phone, normalise_phone, pow_challenge, pow_ok, ticket_key
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.sessions import AuthLevel, Sessions
@@ -542,6 +542,8 @@ def visits(request: Request, db: DB, ctx: Account) -> HTMLResponse:
         "visits.html",
         views=views,
         short_name=requesters.short_name,
+        requestable=retrieval.REQUESTABLE,
+        my_requests=retrieval.for_requester(db, ctx.requester.id, limit=20),
         account=ctx.requester,
         who=_who(ctx),
     )

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('preview.title') }} · airlock{% endblock %}
+{% block head %}<meta name="theme-color" content="#0d1015">{% endblock %}
+{% block body_class %}lightbox{% endblock %}
+{% block colophon %}{% endblock %}
+{% block masthead %}{% endblock %}
+{% block body %}
+<div class="lb" data-viewer data-source="url" data-frames-url="{{ frames_url }}">
+    <div class="lb__band" role="note">{{ _('preview.not_for_diagnosis') }}</div>
+    <div class="lb__bar">
+        <a href="{{ path('request_view', request_id=req.id) }}" class="lb__back" aria-label="{{ _('preview.back') }}"><span aria-hidden="true">←</span><span class="lb__wide"> {{ _('preview.back') }}</span></a>
+        <div class="lb__heading">
+            <div class="lb__title">{{ study.modality }} {{ study.description }}</div>
+            <div class="lb__meta">{{ patient_name }} · {{ study.study_date.isoformat() }}</div>
+        </div>
+        {% if has_report %}<a href="{{ path('request_report', request_id=req.id, study_id=study.id) }}" class="lb__report">{{ _('request.report') }}<span class="lb__wide"> (PDF)</span></a>{% endif %}
+    </div>
+    <div class="lb__stage" data-stage aria-label="{{ _('preview.stage') }}">
+        <canvas data-canvas width="768" height="768"></canvas>
+        <div class="lb__corner lb__corner--tl">{{ patient_name }}<br>{{ study.study_date.isoformat() }}</div>
+        <div class="lb__corner lb__corner--tr"><span data-series-label></span></div>
+        <div class="lb__corner lb__corner--bl">{{ _('preview.reduced') }}</div>
+    </div>
+    <div class="lb__dock">
+        <div class="lb__scrub">
+            <button class="lb__tool" type="button" data-prev aria-label="{{ _('preview.prev') }}">↑</button>
+            <input type="range" min="0" max="0" value="0" data-range aria-label="{{ _('preview.frame') }}">
+            <span class="lb__frame" data-frame aria-live="off"></span>
+            <button class="lb__tool" type="button" data-next aria-label="{{ _('preview.next') }}">↓</button>
+        </div>
+        <div class="lb__row">
+            <div class="lb__series" role="group" aria-label="{{ _('preview.series') }}">
+                {% for s in series %}
+                    <button class="lb__thumb" type="button" data-thumb data-label="{{ s.label }}" data-frames="{{ s.frames }}">
+                        <canvas width="112" height="112"></canvas>
+                        <span>{{ s.label }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+            <div class="lb__tools">
+                <button class="lb__tool" type="button" data-zoom-out aria-label="{{ _('preview.zoom_out') }}">−</button>
+                <button class="lb__tool" type="button" data-zoom-reset aria-label="{{ _('preview.zoom_reset') }}">1:1</button>
+                <button class="lb__tool" type="button" data-zoom-in aria-label="{{ _('preview.zoom_in') }}">+</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/viewer.js') }}" defer></script>{% endblock %}

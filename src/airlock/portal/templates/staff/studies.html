@@ -1,0 +1,107 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.studies.title') }} · {{ patient.display_name }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
+        <h1>{{ _('staff.studies.title') }}</h1>
+        <p class="lede">{{ _('staff.studies.lede') }}</p>
+    </header>
+
+    {% include 'staff/_error.html' %}
+
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">01</span><span>{{ _('staff.studies.heading') }}</span></h2>
+        {% if studies %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr>
+                <th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th>
+                <th>{{ _('staff.studies.report') }}</th><th>{{ _('staff.studies.release') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for s in studies %}
+                {% set hold = holds.get(s.id) %}{% set exc = exceptions.get(s.id) %}{% set rep = reports.get(s.id) %}
+                <tr>
+                    <td class="mono">{{ s.study_date.isoformat() }}<span class="sub">{{ s.accession or '—' }}</span></td>
+                    <td><span class="tag">{{ s.modality }}</span> {{ s.description }}
+                        {% if s.withdrawn_at %}<span class="sub">{{ _('staff.studies.withdrawn') }}: {{ s.withdraw_reason }}</span>{% elif not s.complete %}<span class="sub">{{ _('visits.reason.incomplete') }}</span>{% endif %}
+                    </td>
+                    <td>
+                        <span class="status status--{{ 'ok' if s.report_status == 'final' else 'wait' }}">{{ _('report_status.' ~ s.report_status) }}</span>
+                        {% if s.report_source %}<span class="sub">{{ _('report_source.' ~ s.report_source) }}</span>{% endif %}
+                        {% if rep %}<span class="sub"><a href="{{ path('staff_report_view', study_id=s.id) }}">PDF</a>{% if rep.attached_by %} · {{ staff_names.get(rep.attached_by, '—') }}{% endif %}</span>{% endif %}
+                        {% if ctx.can(Perm.ORTHO_REPORT_ATTACH) and not (s.report_source == 'radiology' and s.report_status == 'final') %}
+                        <details class="disclose">
+                            <summary>{{ _('staff.studies.attach') }}</summary>
+                            <form method="post" enctype="multipart/form-data" action="{{ path('staff_report_attach', study_id=s.id) }}">
+                                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                <input class="input" type="file" name="report" accept="application/pdf" required>
+                                <span class="hint">{{ _('staff.studies.attach_hint') }}</span>
+                                <button class="btn btn--ghost" type="submit">{{ _('staff.studies.attach_submit') }}</button>
+                            </form>
+                        </details>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if hold %}
+                            <span class="status status--held">{{ _('staff.studies.held') }}</span>
+                            <span class="sub">{{ hold.reason }} · {{ staff_names.get(hold.placed_by, '—') }}</span>
+                            {% if ctx.can(Perm.HOLD_MANAGE) %}
+                            <form method="post" action="{{ path('staff_hold_lift', study_id=s.id) }}">
+                                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                <button class="btn btn--quiet small" type="submit">{{ _('staff.studies.lift') }}</button>
+                            </form>
+                            {% endif %}
+                        {% else %}
+                            {% if exc %}<span class="status status--ok">{{ _('staff.studies.exception') }}</span><span class="sub">{{ _('exception.' ~ exc.reason_category) }} · {{ staff_names.get(exc.decided_by, '—') }}</span>{% endif %}
+                            {% if ctx.can(Perm.HOLD_MANAGE) %}
+                            <details class="disclose">
+                                <summary>{{ _('staff.studies.hold') }}</summary>
+                                <form method="post" action="{{ path('staff_hold_place', study_id=s.id) }}">
+                                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                    <label class="label" for="hr-{{ s.id }}">{{ _('staff.studies.hold_reason') }}</label>
+                                    <textarea class="textarea" id="hr-{{ s.id }}" name="reason" maxlength="2000" required></textarea>
+                                    <button class="btn btn--ghost" type="submit">{{ _('staff.studies.hold') }}</button>
+                                </form>
+                            </details>
+                            {% endif %}
+                            {% if ctx.can(Perm.RELEASE_EXCEPTION) and not exc and s.report_status != 'final' %}
+                            <details class="disclose">
+                                <summary>{{ _('staff.studies.release_early') }}</summary>
+                                <form method="post" action="{{ path('staff_exception', study_id=s.id) }}">
+                                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                    <label class="label" for="ec-{{ s.id }}">{{ _('staff.studies.category') }}</label>
+                                    <select class="select" id="ec-{{ s.id }}" name="category">{% for c in categories %}<option value="{{ c }}">{{ _('exception.' ~ c) }}</option>{% endfor %}</select>
+                                    <label class="label" for="em-{{ s.id }}">{{ _('staff.studies.motivation') }}</label>
+                                    <textarea class="textarea" id="em-{{ s.id }}" name="motivation" maxlength="4000" required></textarea>
+                                    <label class="label" for="ed-{{ s.id }}">{{ _('staff.restriction.document') }}</label>
+                                    <input class="input" id="ed-{{ s.id }}" name="document_ref" maxlength="200">
+                                    <button class="btn btn--ghost" type="submit">{{ _('staff.studies.release_early') }}</button>
+                                </form>
+                            </details>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}
+            <p class="muted">{{ _('staff.studies.none') }}</p>
+        {% endif %}
+    </section>
+
+    <section class="section" aria-labelledby="h-rq">
+        <h2 class="eyebrow" id="h-rq"><span class="mono">02</span><span>{{ _('staff.requests.title') }}</span></h2>
+        {% if requests %}
+        <ul class="index">
+        {% for r in requests %}
+            <li><a href="{{ path('staff_request', request_id=r.id) }}"><span class="index__title mono">{{ r.number }}</span><span class="index__desc">{{ r.received_at|local }} · {{ _('channel.' ~ r.channel) }} · {{ _('request_status.' ~ r.status) }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endfor %}
+        </ul>
+        {% else %}
+            <p class="muted">{{ _('staff.requests.none') }}</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

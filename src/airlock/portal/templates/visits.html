@@ -10,21 +10,42 @@
         <p class="notice notice--signal">{{ _('visits.email_pending') }}</p>
     {% endif %}
     {% for view in views %}
-        <section class="section" aria-labelledby="p-{{ loop.index }}">
-            <h2 class="eyebrow" id="p-{{ loop.index }}"><span class="mono">{{ '%02d'|format(loop.index) }}</span><span>{{ short_name(view.patient.display_name) }}</span></h2>
+        {% set pi = loop.index %}
+        <section class="section" aria-labelledby="p-{{ pi }}">
+            <h2 class="eyebrow" id="p-{{ pi }}"><span class="mono">{{ '%02d'|format(pi) }}</span><span>{{ short_name(view.patient.display_name) }}</span></h2>
             {% if view.studies %}
-                <div class="register-wrap"><table class="register">
-                    <thead><tr><th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th><th>{{ _('visits.state') }}</th></tr></thead>
-                    <tbody>
-                    {% for line in view.studies %}
-                        <tr>
-                            <td class="mono">{{ line.study.study_date.isoformat() }}</td>
-                            <td><span class="tag">{{ line.study.modality }}</span> {{ line.study.description }}</td>
-                            <td><span class="status status--{{ 'ok' if line.access.released else 'wait' }}">{{ _('visits.reason.' ~ line.access.reason) }}</span></td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table></div>
+                <form method="post" action="{{ path('request_create') }}">
+                    <input type="hidden" name="csrf" value="{{ who.csrf }}">
+                    <input type="hidden" name="patient_id" value="{{ view.patient.id }}">
+                    <div class="register-wrap"><table class="register">
+                        <thead><tr><th><span class="visually-hidden">{{ _('visits.select') }}</span></th><th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th><th>{{ _('visits.state') }}</th></tr></thead>
+                        <tbody>
+                        {% for line in view.studies %}
+                            {% set ok = line.access.reason in requestable %}
+                            <tr>
+                                <td><input type="checkbox" name="study[]" value="{{ line.study.id }}" aria-label="{{ _('visits.select') }} {{ line.study.study_date.isoformat() }}" {% if not ok %}disabled{% endif %}></td>
+                                <td class="mono">{{ line.study.study_date.isoformat() }}</td>
+                                <td><span class="tag">{{ line.study.modality }}</span> {{ line.study.description }}</td>
+                                <td><span class="status status--{{ 'ok' if line.access.released else 'wait' }}">{{ _('visits.reason.' ~ line.access.reason) }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table></div>
+                    <p class="small faint">{{ _('visits.window_note') }}</p>
+                    <div class="choice" role="group" aria-label="{{ _('visits.what') }}">
+                        <label><input type="checkbox" name="preview" value="true" checked> {{ _('visits.want_preview') }}</label>
+                        <label><input type="checkbox" name="pack" value="true" checked> {{ _('visits.want_pack') }}</label>
+                        <label><input type="checkbox" name="viewer" value="true"> {{ _('visits.want_viewer') }}</label>
+                    </div>
+                    <div class="field">
+                        <label for="v-{{ pi }}">{{ _('visits.variant') }}</label>
+                        <select class="select" id="v-{{ pi }}" name="variant">
+                            <option value="original">{{ _('variant.original') }}</option>
+                            <option value="j2k">{{ _('variant.j2k') }}</option>
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">{{ _('visits.request') }} <span class="arrow" aria-hidden="true">→</span></button>
+                </form>
             {% else %}
                 <p class="muted">{{ _('visits.no_studies') }}</p>
             {% endif %}
@@ -32,6 +53,16 @@
     {% else %}
         <p class="notice">{{ _('visits.none') }}</p>
     {% endfor %}
-    <p class="notice">{{ _('visits.next') }}</p>
+
+    {% if my_requests %}
+    <section class="section" aria-labelledby="h-req">
+        <h2 class="eyebrow" id="h-req"><span class="mono">··</span><span>{{ _('visits.requests') }}</span></h2>
+        <ul class="index">
+        {% for r in my_requests %}
+            <li><a href="{{ path('request_view', request_id=r.id) }}"><span class="index__title mono">{{ r.number }}</span><span class="index__desc">{{ r.received_at|local }} · {{ _('request_status.' ~ r.status) }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
 </div>
 {% endblock %}

@@ -6,6 +6,10 @@
         <h1>{{ _(title) }}</h1>
         <p class="lede">{{ _(text) }}</p>
     </header>
+    {% if back %}
+    <p><a class="btn" href="{{ back }}">{{ _('message.back') }}</a></p>
+    {% else %}
     <p><a class="btn" href="{{ path('home') }}">{{ _('message.home') }}</a></p>
+    {% endif %}
 </div>
 {% endblock %}

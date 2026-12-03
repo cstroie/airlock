@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('reauth.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('reauth.title') }}</h1>
+        <p class="lede">{{ _('reauth.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('reauth_post') }}">
+        <input type="hidden" name="csrf" value="{{ who.csrf }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="password">{{ _('login.password') }}</label>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required autofocus>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('reauth.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+</div>
+{% endblock %}

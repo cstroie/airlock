@@ -27,6 +27,9 @@ class Perm(StrEnum):
     UPLOAD_REVIEW = "upload.review"
     ORTHO_REPORT_ATTACH = "ortho_report.attach"
     MEDIA_DESK = "media.desk"
+    REQUEST_VIEW = "request.view"
+    REQUEST_APPROVE = "request.approve"
+    REQUEST_EXTEND = "request.extend"
     THIRD_PARTY_CREATE = "third_party.create"
     THIRD_PARTY_APPROVE = "third_party.approve"
     PROVIDER_ADMIN = "provider.admin"
@@ -45,6 +48,7 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.RESTRICTION_PLACE,
             Perm.RESTRICTION_LIFT_REQUEST,
             Perm.MEDIA_DESK,
+            Perm.REQUEST_VIEW,
         }
     ),
     Role.VERIFIER: frozenset({Perm.PATIENT_VIEW, Perm.IDENTITY_REMOTE, Perm.RESTRICTION_VIEW}),
@@ -56,6 +60,9 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.UPLOAD_REVIEW,
             Perm.ORTHO_REPORT_ATTACH,
             Perm.RESTRICTION_VIEW,
+            Perm.REQUEST_VIEW,
+            Perm.REQUEST_APPROVE,
+            Perm.REQUEST_EXTEND,
         }
     ),
     Role.RELEASE_OFFICER: frozenset({Perm.PATIENT_VIEW, Perm.THIRD_PARTY_CREATE}),
@@ -66,6 +73,8 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.RESTRICTION_LIFT_APPROVE,
             Perm.THIRD_PARTY_APPROVE,
             Perm.INDICATORS_READ,
+            Perm.REQUEST_VIEW,
+            Perm.REQUEST_EXTEND,
         }
     ),
     Role.PROVIDER_ADMIN: frozenset({Perm.PROVIDER_ADMIN}),

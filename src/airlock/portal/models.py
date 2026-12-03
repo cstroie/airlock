@@ -23,6 +23,7 @@ from sqlalchemy import (
     LargeBinary,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
 )
 from sqlalchemy.dialects import mysql
@@ -386,6 +387,140 @@ class ReleaseException(Base):
     decided_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
     decided_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ReportFile(Base):
+    """The report delivered with a study (SPEC § 5.1): radiology PDF fetched by the bridge
+    from HippoBridge, or an orthopedic report attached by staff (interim)."""
+
+    __tablename__ = "report_file"
+
+    id: Mapped[uuid.UUID] = _id()
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"), unique=True)
+    source: Mapped[str] = mapped_column(String(16))  # radiology | orthopedic
+    file_name: Mapped[str] = mapped_column(String(80))  # under files/reports/
+    size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    attached_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+# -- requests and deliveries (SPEC § 6 to § 8) -------------------------------------------------
+
+
+class RequestChannel(StrEnum):
+    ONLINE = "online"
+    DESK = "desk"
+    THIRD_PARTY = "third_party"
+
+
+class RequestStatus(StrEnum):
+    PENDING = "pending"  # awaiting radiology approval (outside the window)
+    APPROVED = "approved"  # jobs queued; the bridge is building
+    READY = "ready"
+    FAILED = "failed"
+    REJECTED = "rejected"
+    DELIVERED = "delivered"  # desk media handed over
+    EXPIRED = "expired"
+    CANCELLED = "cancelled"
+
+
+OPEN_REQUEST = (RequestStatus.PENDING, RequestStatus.APPROVED)
+
+
+class Variant(StrEnum):
+    ORIGINAL = "original"
+    J2K = "j2k"  # JPEG 2000 lossless; never lossy (SPEC § 7.1)
+
+
+class RetrievalRequest(Base):
+    """A request for preview and/or pack, with its legal deadline (SPEC § 8)."""
+
+    __tablename__ = "retrieval_request"
+
+    id: Mapped[uuid.UUID] = _id()
+    channel: Mapped[str] = mapped_column(String(16))
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    wants_preview: Mapped[bool] = mapped_column(Boolean, default=False)
+    wants_pack: Mapped[bool] = mapped_column(Boolean, default=True)
+    variant: Mapped[str] = mapped_column(String(16), default=Variant.ORIGINAL)
+    with_viewer: Mapped[bool] = mapped_column(Boolean, default=False)
+    wants_iso: Mapped[bool] = mapped_column(Boolean, default=False)  # desk media
+    status: Mapped[str] = mapped_column(String(16), default=RequestStatus.APPROVED, index=True)
+    received_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    due_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    extended_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    extension_reason: Mapped[str | None] = mapped_column(Text)
+    extended_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    created_by_staff: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    recipient_name: Mapped[str | None] = mapped_column(String(200))  # desk: who collects the media
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    ready_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_error: Mapped[str | None] = mapped_column(String(200))
+
+    studies: Mapped[list[RequestStudy]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+
+    @property
+    def number(self) -> str:
+        """Short reference for screens, phone calls and the pack name."""
+        return self.id.hex[-8:].upper()
+
+    @property
+    def study_ids(self) -> frozenset[uuid.UUID]:
+        return frozenset(s.study_id for s in self.studies)
+
+    @property
+    def deadline(self) -> datetime:
+        return self.extended_until or self.due_at
+
+
+class RequestStudy(Base):
+    __tablename__ = "request_study"
+
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("retrieval_request.id", ondelete="CASCADE"), primary_key=True
+    )
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"), primary_key=True)
+
+
+class Pack(Base):
+    """A built pack (zip) or desk ISO, stored under files/packs/ and sent by nginx."""
+
+    __tablename__ = "pack"
+
+    id: Mapped[uuid.UUID] = _id()
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("retrieval_request.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8), default="zip")  # zip | iso
+    file_name: Mapped[str] = mapped_column(String(80))
+    size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    ready_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    downloads: Mapped[int] = mapped_column(Integer, default=0)
+    max_downloads: Mapped[int] = mapped_column(Integer, default=3)
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    __table_args__ = (UniqueConstraint("request_id", "kind"),)
+
+
+class Preview(Base):
+    """Rendered frames of one study for one request: files/previews/<id>/<series>/<frame>.webp"""
+
+    __tablename__ = "preview"
+
+    id: Mapped[uuid.UUID] = _id()
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("retrieval_request.id"), index=True)
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"))
+    series: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)  # label, frames, width, height
+    ready_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    __table_args__ = (UniqueConstraint("request_id", "study_id"),)
 
 
 # -- audit (append-only, hash-chained) ------------------------------------------------------

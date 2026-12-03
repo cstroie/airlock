@@ -229,6 +229,7 @@ def bridge() -> Callable[..., Coroutine[Any, Any, str]]:
 
     async def dependency(request: Request) -> str:
         body = await request.body()
+        request.state.bridge_body = body  # for synchronous upload routes
         path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
 
         def check() -> str:

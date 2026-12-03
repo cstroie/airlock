@@ -453,3 +453,7 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D49 | Requester second factor in M3 is an SMS code to the phone confirmed at the desk; requester TOTP and WebAuthn in M9 | 2026-12-03 |
 | D50 | Tickets: 60-bit code, keyed hash only, 30 days, single use; 5 wrong SMS codes lock it; the QR carries the code in the URL fragment | 2026-12-03 |
 | D51 | One account per phone number; a second ticket for the same phone joins that account after its password | 2026-12-03 |
+| D52 | Access is re-decided at every file request (pack, preview frame, report); a hold, withdrawal, restriction or 18th birthday blocks files already built. Preview frames reuse the decision for at most 15 s | 2026-12-03 |
+| D53 | Download re-authentication: a password entered within 10 minutes; the login itself counts. A download counts toward the 3 when it starts at byte 0; resumed ranges do not | 2026-12-03 |
+| D54 | Identical requests (same studies and options) that are open or ready are merged into the existing one. Studies outside the window make the whole request wait for radiology | 2026-12-03 |
+| D55 | Orthopedic reports attached by staff mark the study final (source orthopedic) and are kept across catalogue syncs; the bridge never overwrites them | 2026-12-03 |

@@ -101,3 +101,31 @@ GRANT SELECT, DELETE ON airlock.notification  TO 'airlock-admin'@'localhost';
 -- Metrics (counts only).
 GRANT SELECT ON airlock.ticket       TO 'airlock-bridgeapi'@'localhost';
 GRANT SELECT ON airlock.notification TO 'airlock-bridgeapi'@'localhost';
+
+-- M4: release and retrieval.
+-- Public: requests, file metadata and download counters; reads holds, exceptions, reports.
+GRANT SELECT, INSERT, UPDATE ON airlock.retrieval_request TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT ON airlock.request_study             TO 'airlock-public'@'localhost';
+GRANT SELECT, UPDATE ON airlock.pack                      TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.preview                           TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.report_file                       TO 'airlock-public'@'localhost';
+-- Staff: decisions, extensions, desk requests, orthopedic reports.
+GRANT SELECT, INSERT, UPDATE ON airlock.retrieval_request TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT ON airlock.request_study             TO 'airlock-staff'@'localhost';
+GRANT SELECT, UPDATE ON airlock.pack                      TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.preview                           TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.report_file       TO 'airlock-staff'@'localhost';
+GRANT UPDATE ON airlock.study                             TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT ON airlock.notification              TO 'airlock-staff'@'localhost';
+-- Bridge API: deliveries, readiness, failures, withdrawal cancels requests.
+GRANT SELECT, UPDATE ON airlock.retrieval_request         TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT ON airlock.request_study                     TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.pack              TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.preview           TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.report_file       TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT ON airlock.requester                         TO 'airlock-bridgeapi'@'localhost';
+GRANT INSERT ON airlock.notification                      TO 'airlock-bridgeapi'@'localhost';
+-- Housekeeping: expiry and purge of packs and previews.
+GRANT SELECT, UPDATE ON airlock.retrieval_request         TO 'airlock-admin'@'localhost';
+GRANT SELECT, UPDATE ON airlock.pack                      TO 'airlock-admin'@'localhost';
+GRANT SELECT, UPDATE ON airlock.preview                   TO 'airlock-admin'@'localhost';

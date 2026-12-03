@@ -66,6 +66,22 @@ class PortalSettings(BaseSettings):
     sms_allowed_prefixes: list[str] = ["+407"]
     sms_daily_budget: int = 500
 
+    # Retrieval (SPEC § 6, ARCHITECTURE § 9). Files live on the encrypted data volume and
+    # are sent by nginx (X-Accel-Redirect to /_protected/); the app serves them only in dev/test.
+    files_dir: Path = Path("/var/lib/airlock/files")
+    accel_redirect: bool = True
+    pack_days: int = 7
+    pack_max_downloads: int = 3
+    preview_days: int = 7
+    reauth_minutes: int = 10  # SECURITY § 4: re-authentication before download
+    max_studies_per_request: int = 20
+    max_open_requests: int = 5  # per requester (SECURITY § 3.2)
+    max_requests_per_patient_day: int = 10
+    max_queued_packs: int = 50
+    disk_refuse_percent: int = 90  # SECURITY § 3.4 watermarks
+    viewer_download_url: str = ""  # Weasis portable, offered as a separate download
+    digest_recipients: list[str] = []  # daily deadline digest (radiology, head)
+
     # Bridge channel (ARCHITECTURE § 3, SECURITY § 7). JSON object {key id: base64 key};
     # two entries during a rotation. Bridge API process only.
     bridge_hmac_keys: dict[str, SecretStr] = {}

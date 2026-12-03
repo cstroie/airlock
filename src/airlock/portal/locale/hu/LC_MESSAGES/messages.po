@@ -972,3 +972,462 @@ msgstr "E-mail-cím megerősítése — Airlock"
 
 msgid "notify.email.verify.body"
 msgstr "Jó napot!\n\nErősítse meg Airlock-fiókja e-mail-címét a link megnyitásával:\n%(site)s%(path)s\n\nA link 2 napig érvényes. Ha nem hozott létre fiókot, hagyja figyelmen kívül ezt az üzenetet.\n\nA kórház soha nem kéri e-mailben a jelszavát vagy a kódjait."
+
+msgid "message.back"
+msgstr "Vissza"
+
+msgid "lock.received"
+msgstr "Kérés beérkezett"
+
+msgid "lock.chamber"
+msgstr "Előkészítés alatt"
+
+msgid "lock.ready"
+msgstr "Letölthető"
+
+msgid "visits.select"
+msgstr "Kijelölés"
+
+msgid "visits.window_note"
+msgstr "A szokásos időszaknál régebbi vizsgálatok is kérhetők; ezeket a radiológiai osztály hagyja jóvá."
+
+msgid "visits.what"
+msgstr "Mit szeretne"
+
+msgid "visits.want_preview"
+msgstr "Előnézet telefonon"
+
+msgid "visits.want_pack"
+msgstr "Csomag az orvosnak (DICOM)"
+
+msgid "visits.want_viewer"
+msgstr "Megjelenítő program mellékelve"
+
+msgid "visits.variant"
+msgstr "Csomag formátuma"
+
+msgid "visits.request"
+msgstr "Előkészítés"
+
+msgid "visits.requests"
+msgstr "Kéréseim"
+
+msgid "variant.original"
+msgstr "Eredeti (alapértelmezett)"
+
+msgid "variant.j2k"
+msgstr "JPEG 2000 veszteségmentes (kisebb)"
+
+msgid "request.title"
+msgstr "%(number)s. számú kérés"
+
+msgid "request.refused.title"
+msgstr "A kérést nem lehetett rögzíteni"
+
+msgid "request.heading.pending"
+msgstr "A kérés jóváhagyásra vár."
+
+msgid "request.heading.approved"
+msgstr "Előkészítjük a vizsgálatokat."
+
+msgid "request.heading.ready"
+msgstr "A vizsgálatok elkészültek."
+
+msgid "request.heading.failed"
+msgstr "Az előkészítés késik."
+
+msgid "request.heading.rejected"
+msgstr "A kérést nem hagyták jóvá."
+
+msgid "request.heading.delivered"
+msgstr "A pultnál átadva."
+
+msgid "request.heading.expired"
+msgstr "A fájlok lejártak."
+
+msgid "request.heading.cancelled"
+msgstr "A kérést törölték."
+
+msgid "request.lede.pending"
+msgstr "Régebbi vizsgálatokat is kért; a radiológiai osztály ellenőrzi a kérést. Értesítjük."
+
+msgid "request.lede.approved"
+msgstr "A képeket az archívumból töltjük le és ellenőrizzük. SMS-ben és e-mailben értesítjük, ha elkészültek."
+
+msgid "request.lede.ready"
+msgstr "A letöltéshez újra meg kell adnia a jelszavát. A fájlok 7 napig érhetők el."
+
+msgid "request.lede.failed"
+msgstr "Műszaki hiba történt; a kórház munkatársai értesültek, és újrapróbálják."
+
+msgid "request.lede.rejected"
+msgstr "Az indoklás alább látható. Kérdés esetén forduljon a radiológiai osztályhoz."
+
+msgid "request.lede.delivered"
+msgstr "Az adathordozót a pultnál átadták."
+
+msgid "request.lede.expired"
+msgstr "Új kérést a vizsgálatok oldalán indíthat."
+
+msgid "request.lede.cancelled"
+msgstr "Az egyik vizsgálat már nem érhető el. Új kérést indíthat."
+
+msgid "request.details"
+msgstr "Részletek"
+
+msgid "request.number"
+msgstr "Szám"
+
+msgid "request.patient"
+msgstr "Beteg"
+
+msgid "request.received"
+msgstr "Beérkezett"
+
+msgid "request.asked"
+msgstr "Kért tartalom"
+
+msgid "request.deadline"
+msgstr "Törvényes határidő"
+
+msgid "request.extended"
+msgstr "Határidő meghosszabbítva"
+
+msgid "request.note"
+msgstr "Megjegyzés"
+
+msgid "request.files"
+msgstr "Fájlok"
+
+msgid "request.blocked"
+msgstr "Az egyik vizsgálat már nem érhető el a fiókja számára; a csomag nem tölthető le."
+
+msgid "request.pack"
+msgstr "DICOM-csomag"
+
+msgid "request.pack_desc"
+msgstr "%(size)s MB · még %(left)s letöltés · eddig: %(until)s"
+
+msgid "request.viewer"
+msgstr "Megjelenítő program"
+
+msgid "request.viewer_desc"
+msgstr "Számítógépre. Eszközönként egyszer."
+
+msgid "request.studies"
+msgstr "Vizsgálatok"
+
+msgid "request.unavailable"
+msgstr "Nem elérhető"
+
+msgid "request.preview"
+msgstr "Előnézet"
+
+msgid "request.report"
+msgstr "Lelet"
+
+msgid "request.report_pending"
+msgstr "A lelet később lesz elérhető."
+
+msgid "request_status.pending"
+msgstr "Jóváhagyásra vár"
+
+msgid "request_status.approved"
+msgstr "Előkészítés alatt"
+
+msgid "request_status.ready"
+msgstr "Kész"
+
+msgid "request_status.failed"
+msgstr "Előkészítési hiba"
+
+msgid "request_status.rejected"
+msgstr "Elutasítva"
+
+msgid "request_status.delivered"
+msgstr "Átadva"
+
+msgid "request_status.expired"
+msgstr "Lejárt"
+
+msgid "request_status.cancelled"
+msgstr "Törölve"
+
+msgid "channel.online"
+msgstr "Online"
+
+msgid "channel.desk"
+msgstr "Pult"
+
+msgid "channel.third_party"
+msgstr "Harmadik fél"
+
+msgid "report_status.none"
+msgstr "Nincs lelet"
+
+msgid "report_status.preliminary"
+msgstr "Előzetes lelet"
+
+msgid "report_status.final"
+msgstr "Végleges lelet"
+
+msgid "report_source.radiology"
+msgstr "Radiológia"
+
+msgid "report_source.orthopedic"
+msgstr "Ortopédia"
+
+msgid "exception.urgent_consultation"
+msgstr "Sürgős konzultáció máshol"
+
+msgid "exception.transfer_of_care"
+msgstr "Ellátás átadása"
+
+msgid "exception.parent_request_clinical_agreement"
+msgstr "Szülői kérés klinikai egyetértéssel"
+
+msgid "exception.other"
+msgstr "Egyéb ok"
+
+msgid "request.nothing_chosen"
+msgstr "Válasszon előnézetet, csomagot vagy mindkettőt."
+
+msgid "request.no_studies"
+msgstr "Válasszon legalább egy vizsgálatot."
+
+msgid "request.too_many_studies"
+msgstr "Túl sok vizsgálat egy kérésben."
+
+msgid "request.bad_variant"
+msgstr "Ismeretlen formátum."
+
+msgid "request.no_access"
+msgstr "Nincs hozzáférése ehhez a beteghez."
+
+msgid "request.not_releasable"
+msgstr "Az egyik kiválasztott vizsgálat most nem adható ki."
+
+msgid "request.too_many_open"
+msgstr "Már túl sok folyamatban lévő kérése van. Várja meg, amíg elkészülnek."
+
+msgid "request.too_many_today"
+msgstr "Ma túl sok kérés érkezett ehhez a beteghez. Próbálja újra holnap."
+
+msgid "request.capacity"
+msgstr "A rendszer nagyon leterhelt. Próbálja újra később."
+
+msgid "request.not_pending"
+msgstr "A kérés már nem vár döntésre."
+
+msgid "request.not_open"
+msgstr "A kérés már nincs nyitva."
+
+msgid "request.not_failed"
+msgstr "A kérés nem hibás."
+
+msgid "request.note_required"
+msgstr "Írja meg az indoklást."
+
+msgid "request.extension_reason"
+msgstr "A hosszabbításhoz indoklás kell (legalább 10 karakter)."
+
+msgid "request.extension_range"
+msgstr "A dátum a jelenlegi határidő utáni, és legfeljebb 2 hónappal az eredeti utáni lehet."
+
+msgid "request.extension_late"
+msgstr "A hosszabbításról az első hónapban kell dönteni."
+
+msgid "report.not_pdf"
+msgstr "A fájl nem PDF."
+
+msgid "report.too_large"
+msgstr "A fájl meghaladja a 20 MB-ot."
+
+msgid "report.radiology_exists"
+msgstr "A vizsgálatnak már van végleges radiológiai lelete."
+
+msgid "reauth.title"
+msgstr "Jelszó megerősítése"
+
+msgid "reauth.lede"
+msgstr "A letöltéshez adja meg újra a fiókja jelszavát."
+
+msgid "reauth.submit"
+msgstr "Tovább"
+
+msgid "preview.title"
+msgstr "Előnézet"
+
+msgid "preview.not_for_diagnosis"
+msgstr "Előnézet — diagnózisra nem alkalmas"
+
+msgid "preview.back"
+msgstr "Vissza"
+
+msgid "preview.stage"
+msgstr "Kép. Görgessen vagy húzza függőlegesen a szeletek közötti lépéshez."
+
+msgid "preview.reduced"
+msgstr "Csökkentett kép"
+
+msgid "preview.prev"
+msgstr "Előző szelet"
+
+msgid "preview.next"
+msgstr "Következő szelet"
+
+msgid "preview.frame"
+msgstr "Szelet"
+
+msgid "preview.series"
+msgstr "Sorozatok"
+
+msgid "preview.zoom_in"
+msgstr "Nagyítás"
+
+msgid "preview.zoom_out"
+msgstr "Kicsinyítés"
+
+msgid "preview.zoom_reset"
+msgstr "Eredeti méret"
+
+msgid "staff.studies.title"
+msgstr "Vizsgálatok és kiadás"
+
+msgid "staff.studies.lede"
+msgstr "Leletek, zárolások és lelet előtti kiadások. Minden művelet naplózva."
+
+msgid "staff.studies.heading"
+msgstr "Vizsgálatok"
+
+msgid "staff.studies.none"
+msgstr "Nincs vizsgálat a katalógusban."
+
+msgid "staff.studies.report"
+msgstr "Lelet"
+
+msgid "staff.studies.release"
+msgstr "Kiadás"
+
+msgid "staff.studies.withdrawn"
+msgstr "Visszavonva"
+
+msgid "staff.studies.attach"
+msgstr "Ortopédiai lelet csatolása"
+
+msgid "staff.studies.attach_hint"
+msgstr "PDF, legfeljebb 20 MB."
+
+msgid "staff.studies.attach_submit"
+msgstr "Csatolás"
+
+msgid "staff.studies.held"
+msgstr "Zárolva"
+
+msgid "staff.studies.hold"
+msgstr "Zárolás"
+
+msgid "staff.studies.hold_reason"
+msgstr "Indoklás (a kérelmező nem látja)"
+
+msgid "staff.studies.lift"
+msgstr "Zárolás feloldása"
+
+msgid "staff.studies.exception"
+msgstr "Lelet nélkül kiadva"
+
+msgid "staff.studies.release_early"
+msgstr "Kiadás lelet nélkül"
+
+msgid "staff.studies.category"
+msgstr "Kategória"
+
+msgid "staff.studies.motivation"
+msgstr "Indoklás (kötelező)"
+
+msgid "staff.home.requests_desc"
+msgstr "Törvényes határidők, jóváhagyások, hibás előkészítések."
+
+msgid "staff.requests.title"
+msgstr "Kérések"
+
+msgid "staff.requests.lede"
+msgstr "Nyitott kérések határidő szerint. A törvényes határidő a beérkezéstől számított egy hónap."
+
+msgid "staff.requests.none"
+msgstr "Nincs kérés."
+
+msgid "staff.requests.state"
+msgstr "Állapot"
+
+msgid "staff.requests.overdue"
+msgstr "Lejárt"
+
+msgid "staff.requests.due_soon"
+msgstr "Hamarosan"
+
+msgid "staff.requests.on_time"
+msgstr "Határidőn belül"
+
+msgid "staff.requests.requester"
+msgstr "Kérelmező"
+
+msgid "staff.requests.decision"
+msgstr "Döntés"
+
+msgid "staff.requests.waiting_for"
+msgstr "Hiányzó részek"
+
+msgid "staff.requests.decide"
+msgstr "Döntés"
+
+msgid "staff.requests.approve"
+msgstr "Jóváhagyás"
+
+msgid "staff.requests.reject"
+msgstr "Elutasítás"
+
+msgid "staff.requests.reject_note"
+msgstr "Indoklás (a kérelmező látja)"
+
+msgid "staff.requests.retry"
+msgstr "Előkészítés újra"
+
+msgid "staff.requests.extend"
+msgstr "Határidő meghosszabbítása"
+
+msgid "staff.requests.extend_until"
+msgstr "Eddig"
+
+msgid "staff.requests.extend_hint"
+msgstr "Legfeljebb 2 hónappal az eredeti határidő után. A kérelmezőt értesítjük."
+
+msgid "staff.requests.extend_reason"
+msgstr "Indoklás (a kérelmező látja)"
+
+msgid "notify.sms.ready.body"
+msgstr "Airlock: a %(number)s keres elkeszult. Belepes: %(site)s"
+
+msgid "notify.sms.rejected.body"
+msgstr "Airlock: a %(number)s kerest nem hagytak jova. Reszletek: %(site)s"
+
+msgid "notify.sms.extended.body"
+msgstr "Airlock: a %(number)s keres hataridejet meghosszabbitottak. Reszletek: %(site)s"
+
+msgid "notify.email.ready.subject"
+msgstr "A %(number)s kérés elkészült — Airlock"
+
+msgid "notify.email.ready.body"
+msgstr "Jó napot!\n\nA %(number)s kérés elkészült. Jelentkezzen be a megtekintéshez:\n%(site)s%(path)s\n\nA fájlok 7 napig érhetők el."
+
+msgid "notify.email.rejected.subject"
+msgstr "A %(number)s kérést nem hagyták jóvá — Airlock"
+
+msgid "notify.email.rejected.body"
+msgstr "Jó napot!\n\nA %(number)s kérést nem hagyták jóvá. Az indoklás a fiókjában látható:\n%(site)s%(path)s"
+
+msgid "notify.email.extended.subject"
+msgstr "A %(number)s kérés határideje meghosszabbítva — Airlock"
+
+msgid "notify.email.extended.body"
+msgstr "Jó napot!\n\nA %(number)s kérés határidejét meghosszabbították. Az új határidő és az indoklás a fiókjában látható:\n%(site)s%(path)s"

@@ -8,12 +8,14 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from sqlalchemy import select
 
-from airlock.portal import metrics, notify
+from airlock.portal import files, metrics, notify
 from airlock.portal.access.deps import bridge
 from airlock.portal.database import DB
-from airlock.portal.services import catalog, otp
+from airlock.portal.models import Study
+from airlock.portal.services import catalog, deliveries, otp, retrieval
 from airlock.shared import jobs
 from airlock.shared.bridge_protocol import (
     Ack,
@@ -26,10 +28,12 @@ from airlock.shared.bridge_protocol import (
     Heartbeat,
     JobOut,
     JobType,
+    Uid,
     WithdrawalResult,
     Withdrawals,
 )
 from airlock.shared.db import utcnow
+from airlock.shared.jobs import Job, JobStatus
 
 router = APIRouter(prefix="/bridge")
 Bridge = Annotated[str, Depends(bridge())]
@@ -80,6 +84,9 @@ def complete(job_id: uuid.UUID, body: Complete, db: DB, key: Bridge) -> Ack:
 def fail(job_id: uuid.UUID, body: Fail, db: DB, key: Bridge) -> Ack:
     if not jobs.fail(db, job_id, body.worker, body.error, retryable=body.retryable):
         raise _lost()
+    job = db.get(Job, job_id)
+    if job is not None and job.status == JobStatus.FAILED:
+        retrieval.job_failed(db, job)
     return Ack(ok=True)
 
 
@@ -99,3 +106,71 @@ def metrics_text(request: Request, db: DB, key: Bridge) -> PlainTextResponse:
     today = notify.sms_sent_since(db, otp.local_midnight(utcnow(), settings.timezone))
     body = metrics.render(db, sms_budget=settings.sms_daily_budget, sms_today=today)
     return PlainTextResponse(body, media_type="text/plain; version=0.0.4")
+
+
+# -- deliveries (SPEC § 7) -------------------------------------------------------------------------
+
+
+def _refused(exc: deliveries.UploadError) -> JSONResponse:
+    body: dict[str, object] = {"error": exc.reason}
+    if exc.offset is not None:
+        body["offset"] = exc.offset
+    return JSONResponse(body, status_code=exc.status)
+
+
+@router.put("/packs/{request_id}/{kind}", name="bridge_pack_put")
+def pack_put(
+    request: Request, db: DB, request_id: uuid.UUID, kind: str, sha256: str, key: Bridge
+) -> Response:
+    """One chunk of a pack (zip or ISO); ``Content-Range`` and the SHA-256 of the whole file."""
+    try:
+        result = deliveries.pack_chunk(
+            db,
+            request.app.state.settings,
+            request_id=request_id,
+            kind=kind,
+            content_range=request.headers.get("content-range", ""),
+            sha256=sha256,
+            body=request.state.bridge_body,
+        )
+    except deliveries.UploadError as exc:
+        db.rollback()
+        return _refused(exc)
+    return JSONResponse({"received": result.received, "complete": result.complete})
+
+
+@router.put("/previews/{request_id}/{study_uid}", name="bridge_preview_put")
+def preview_put(request: Request, db: DB, request_id: uuid.UUID, study_uid: Uid, key: Bridge) -> Response:
+    try:
+        deliveries.preview_zip(
+            db,
+            request.app.state.settings,
+            request_id=request_id,
+            study_uid=study_uid,
+            body=request.state.bridge_body,
+        )
+    except deliveries.UploadError as exc:
+        db.rollback()
+        return _refused(exc)
+    return JSONResponse({"ok": True})
+
+
+@router.put("/reports/{study_uid}", name="bridge_report_put")
+def report_put(request: Request, db: DB, study_uid: Uid, key: Bridge) -> Response:
+    try:
+        deliveries.report_from_bridge(db, request.app.state.settings, study_uid, request.state.bridge_body)
+    except deliveries.UploadError as exc:
+        db.rollback()
+        return _refused(exc)
+    return JSONResponse({"ok": True})
+
+
+@router.get("/reports/{study_uid}", name="bridge_report_get")
+def report_get(request: Request, db: DB, study_uid: Uid, key: Bridge) -> Response:
+    """The report PDF for the pack's REPORTS/ folder (radiology or orthopedic)."""
+    study = db.scalar(select(Study).where(Study.study_uid == study_uid))
+    row = deliveries.report_for(db, study.id) if study is not None else None
+    if row is None:
+        return Response(status_code=404)
+    data = files.path(request.app.state.settings, "reports", row.file_name).read_bytes()
+    return Response(data, media_type="application/pdf", headers={"x-airlock-sha256": row.sha256})

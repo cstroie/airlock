@@ -136,60 +136,85 @@ def short_name(display_name: str) -> str:
     return f"{parts[0]} {parts[-1][0]}."
 
 
+def patient_view(
+    db: Session,
+    requester_id: uuid.UUID,
+    patient: Patient,
+    *,
+    now: datetime,
+    tz: str,
+    window_years: int,
+    grants: list[AccessGrant] | None = None,
+    history_approved: frozenset[uuid.UUID] = frozenset(),
+) -> PatientView | None:
+    """This requester's view of one patient, or None without an effective grant. Every
+    decision goes through ``access.policy``; studies not listed are not shown at all."""
+    if grants is None:
+        grants = list(
+            db.scalars(
+                select(AccessGrant).where(
+                    AccessGrant.requester_id == requester_id, AccessGrant.patient_id == patient.id
+                )
+            )
+        )
+    restrictions = list(db.scalars(select(Restriction).where(Restriction.patient_id == patient.id)))
+    effective = [
+        g
+        for g in grants
+        if g.patient_id == patient.id and grant_effective(g, patient, restrictions, now=now, tz=tz)
+    ]
+    if not effective:
+        return None
+    today: date = local_date(now, tz)
+    studies = list(
+        db.scalars(select(Study).where(Study.patient_id == patient.id).order_by(Study.study_date.desc()))
+    )
+    ids = [s.id for s in studies]
+    held = set(
+        db.scalars(
+            select(StudyHold.study_id).where(StudyHold.study_id.in_(ids), StudyHold.lifted_at.is_(None))
+        )
+    )
+    excepted = set(
+        db.scalars(
+            select(ReleaseException.study_id).where(
+                ReleaseException.study_id.in_(ids), ReleaseException.revoked_at.is_(None)
+            )
+        )
+    )
+    lines = []
+    for study in studies:
+        best: StudyAccess | None = None
+        for g in effective:
+            a = study_access(
+                g,
+                study,
+                held=study.id in held,
+                exception=study.id in excepted,
+                history_approved=study.id in history_approved,
+                today=today,
+                window_years=window_years,
+            )
+            if a.listed and (best is None or (a.released and not best.released)):
+                best = a
+        if best is not None:
+            lines.append(StudyLine(study, best))
+    return PatientView(patient, effective, lines)
+
+
 def visible(
     db: Session, requester_id: uuid.UUID, *, now: datetime, tz: str, window_years: int
 ) -> list[PatientView]:
-    """Patients and studies this requester may see now. Every decision goes through
-    ``access.policy``; studies not listed are not shown at all."""
+    """Patients and studies this requester may see now."""
     out: list[PatientView] = []
     all_grants = list(db.scalars(select(AccessGrant).where(AccessGrant.requester_id == requester_id)))
-    today: date = local_date(now, tz)
     for patient_id in sorted({g.patient_id for g in all_grants}, key=str):
         patient = db.get(Patient, patient_id)
         if patient is None:
             continue
-        restrictions = list(db.scalars(select(Restriction).where(Restriction.patient_id == patient_id)))
-        effective = [
-            g
-            for g in all_grants
-            if g.patient_id == patient_id and grant_effective(g, patient, restrictions, now=now, tz=tz)
-        ]
-        if not effective:
-            continue
-        studies = list(
-            db.scalars(select(Study).where(Study.patient_id == patient_id).order_by(Study.study_date.desc()))
+        view = patient_view(
+            db, requester_id, patient, now=now, tz=tz, window_years=window_years, grants=all_grants
         )
-        held = set(
-            db.scalars(
-                select(StudyHold.study_id).where(
-                    StudyHold.study_id.in_([s.id for s in studies]), StudyHold.lifted_at.is_(None)
-                )
-            )
-        )
-        excepted = set(
-            db.scalars(
-                select(ReleaseException.study_id).where(
-                    ReleaseException.study_id.in_([s.id for s in studies]),
-                    ReleaseException.revoked_at.is_(None),
-                )
-            )
-        )
-        lines = []
-        for study in studies:
-            best: StudyAccess | None = None
-            for g in effective:
-                a = study_access(
-                    g,
-                    study,
-                    held=study.id in held,
-                    exception=study.id in excepted,
-                    history_approved=False,
-                    today=today,
-                    window_years=window_years,
-                )
-                if a.listed and (best is None or (a.released and not best.released)):
-                    best = a
-            if best is not None:
-                lines.append(StudyLine(study, best))
-        out.append(PatientView(patient, effective, lines))
+        if view is not None:
+            out.append(view)
     return out
