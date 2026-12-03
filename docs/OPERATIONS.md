@@ -337,4 +337,6 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   resetting every provider user.
 - **Lost phone or password:** *Reset password and code*. **Leaving staff / ended contract:**
   disable the user, or the institution (all its users at once).
-
+- **Uploads from provider accounts** go to the radiology queue when the declared patient is
+  not found exactly (*unknown patient*, *declared mismatch*). These cannot be imported until
+  SPEC Q4 is decided: contact the provider, then discard with a reason.

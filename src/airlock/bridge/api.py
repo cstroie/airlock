@@ -24,6 +24,7 @@ from airlock.shared.bridge_protocol import (
     ClaimRequest,
     ClaimResponse,
     Complete,
+    DeclaredIdentity,
     Fail,
     Heartbeat,
     JobOut,
@@ -219,6 +220,13 @@ class BridgeApi:
                 offset, resumed = end + 1, False
 
     # -- uploads (SPEC § 10.4) -----------------------------------------------------------------------------
+
+    def get_declared(self, upload_id: str) -> DeclaredIdentity:
+        path = f"/bridge/uploads/{upload_id}/declared"
+        r = self.http.get(path)
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/uploads/declared")
+        return DeclaredIdentity.model_validate_json(r.content)
 
     def get_upload_file(self, upload_id: str, file_id: str, dest: Path, *, sha256: str | None) -> None:
         """Stream one scanned upload file to ``dest`` and check its hash."""

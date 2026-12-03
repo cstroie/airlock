@@ -2838,3 +2838,96 @@ msgstr "A user with this email already exists."
 
 msgid "provider.inactive"
 msgstr "The institution is disabled."
+
+msgid "provider.upload.new"
+msgstr "New upload"
+
+msgid "provider.upload.how"
+msgstr "Identify the patient as in their documents. Images import automatically only if the ID, name and date of birth match the hospital's records exactly; otherwise a radiologist checks them."
+
+msgid "provider.upload.id_kind"
+msgstr "Identification"
+
+msgid "provider.upload.cnp"
+msgstr "CNP (national ID)"
+
+msgid "provider.upload.hospital_id"
+msgstr "Hospital patient ID"
+
+msgid "provider.upload.id"
+msgstr "Number"
+
+msgid "provider.upload.family"
+msgstr "Family name"
+
+msgid "provider.upload.given"
+msgstr "Given names"
+
+msgid "provider.upload.birth"
+msgstr "Date of birth"
+
+msgid "provider.upload.start"
+msgstr "Continue to files"
+
+msgid "provider.upload.sent"
+msgstr "Your institution's uploads"
+
+msgid "provider.upload.none"
+msgstr "No uploads yet."
+
+msgid "provider.upload.for"
+msgstr "For %(name)s, born %(birth)s"
+
+msgid "provider.after.submitted"
+msgstr "The files arrived and are being scanned."
+
+msgid "provider.after.scanned"
+msgstr "The files are checked and being imported."
+
+msgid "provider.after.rejected"
+msgstr "The files could not be accepted and were deleted."
+
+msgid "provider.after.review"
+msgstr "A radiologist is checking the upload."
+
+msgid "provider.after.imported"
+msgstr "The images were imported into the hospital archive."
+
+msgid "provider.after.discarded"
+msgstr "The upload was discarded."
+
+msgid "provider.after.failed"
+msgstr "The import failed. The hospital has been told."
+
+msgid "staff.upload_review.unknown_patient"
+msgstr "Patient not identified"
+
+msgid "staff.upload_review.declared"
+msgstr "Declared by the provider"
+
+msgid "staff.upload_review.no_patient"
+msgstr "The declared patient was not found exactly in the hospital system. Import is not possible; contact the provider or discard."
+
+msgid "import_reason.unknown_patient"
+msgstr "Patient unknown to the hospital"
+
+msgid "import_reason.declared_mismatch"
+msgstr "The declared ID belongs to someone else (name or date differ)"
+
+msgid "upload.bad_cnp"
+msgstr "Invalid CNP."
+
+msgid "upload.bad_hospital_id"
+msgstr "Invalid patient ID."
+
+msgid "upload.bad_id_kind"
+msgstr "Choose the kind of identification."
+
+msgid "upload.name_required"
+msgstr "Enter the family and given names."
+
+msgid "upload.bad_birth_date"
+msgstr "Invalid date of birth."
+
+msgid "upload.no_patient"
+msgstr "The patient is not identified; import is not possible."

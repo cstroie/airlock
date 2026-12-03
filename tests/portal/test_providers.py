@@ -160,3 +160,59 @@ def test_provider_admin_only(
     # provider routes exist only on the public site, staff routes only on the staff site
     assert make_client().get("/providers").status_code == 404
     assert staff.get("/provider/login").status_code == 404
+
+
+def test_provider_upload_flow_and_isolation(
+    make_client: Callable[..., TestClient],
+    db_factory: sessionmaker[Session],
+    clock: Clock,
+    settings: object,
+) -> None:
+    from tests.portal.test_uploads import DICOM, _send
+
+    _s, secret = make_staff(db_factory, "padmin", [Role.PROVIDER_ADMIN])
+    staff = make_client(vhost=Vhost.STAFF)
+    csrf = login(staff, "padmin", secret, clock)
+    temps = {}
+    for name in ("Clinica Unu", "Clinica Doi"):
+        r = staff.post("/providers", data={"csrf": csrf, "name": name}, follow_redirects=False)
+        inst = r.headers["location"].removeprefix("http://testserver")
+        user = f"dr@{name.split()[1].lower()}.example"
+        r = staff.post(f"{inst}/users", data={"csrf": csrf, "username": user, "display_name": "Dr. Test"})
+        temps[user] = _issued(r.text)
+
+    one, two = make_client(), make_client()
+    _first_sign_in(one, "dr@unu.example", temps["dr@unu.example"], clock)
+    _first_sign_in(two, "dr@doi.example", temps["dr@doi.example"], clock)
+    home = one.get("/provider")
+    c = csrf_of(home.text)
+    form = {
+        "csrf": c,
+        "id_kind": "cnp",
+        "id_value": "5160411400128",
+        "family": "Pop",
+        "given": "Ana",
+        "birth": "2016-04-11",
+    }
+    assert one.post("/provider/uploads", data=form).status_code == 400  # bad check digit
+    r = one.post("/provider/uploads", data=form | {"id_value": "5160411400129"}, follow_redirects=False)
+    assert r.status_code == 303
+    page = r.headers["location"].removeprefix("http://testserver")
+    upload_id = page.rsplit("/", 1)[1]
+    text = one.get(page).text
+    assert "*********0129" in text and "5160411400129" not in text  # CNP not echoed back
+    _send(one, f"/provider/uploads/{upload_id}/files", c, "IM0001", DICOM)
+    r = one.post(f"/provider/uploads/{upload_id}/submit", data={"csrf": c}, follow_redirects=False)
+    assert r.status_code == 303
+    assert "upload_status" not in one.get("/provider").text and upload_id in one.get("/provider").text
+
+    # another institution sees nothing of it and cannot write to it
+    assert two.get(page).status_code == 404
+    assert upload_id not in two.get("/provider").text
+    h = {"tus-resumable": "1.0.0", "x-csrf-token": csrf_of(two.get("/provider").text)}
+    assert (
+        two.post(f"/provider/uploads/{upload_id}/files", headers=h | {"upload-length": "10"}).status_code
+        == 404
+    )
+    # a parent's session is not a provider session
+    assert make_client().get(page, follow_redirects=False).status_code == 303

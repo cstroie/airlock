@@ -110,6 +110,16 @@ class HippoClient:
                 return str(ident["value"])
         return None
 
+    def patient_by_cnp(self, cnp: str) -> PatientInfo | None:
+        """The hospital patient with this national ID, if exactly one (provider uploads)."""
+        if not self.s.cnp_identifier_system:
+            return None
+        found = list(self._search("Patient", {"identifier": f"{self.s.cnp_identifier_system}|{cnp}"}))
+        if len(found) != 1 or self._identifier(found[0], self.s.cnp_identifier_system) != cnp:
+            return None
+        key = self._identifier(found[0], self.s.patient_identifier_system)
+        return self.patient(key) if key else None
+
     def patient(self, hospital_key: str) -> PatientInfo | None:
         found = list(
             self._search("Patient", {"identifier": f"{self.s.patient_identifier_system}|{hospital_key}"})

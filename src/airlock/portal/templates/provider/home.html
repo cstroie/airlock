@@ -7,6 +7,40 @@
         <h1>{{ _('provider.home.title') }}</h1>
         <p class="lede">{{ _('provider.home.lede') }}</p>
     </header>
-    {% block provider_body %}<p class="notice">{{ _('provider.home.soon') }}</p>{% endblock %}
+    {% include 'staff/_error.html' %}
+    <section class="section" aria-labelledby="h-new">
+        <h2 class="eyebrow" id="h-new"><span class="mono">01</span><span>{{ _('provider.upload.new') }}</span></h2>
+        <p>{{ _('provider.upload.how') }}</p>
+        <form class="form-narrow" method="post" action="{{ path('provider_upload_start') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <fieldset class="field">
+                <legend>{{ _('provider.upload.id_kind') }}</legend>
+                <label class="check"><input type="radio" name="id_kind" value="cnp" checked> {{ _('provider.upload.cnp') }}</label>
+                <label class="check"><input type="radio" name="id_kind" value="hospital"> {{ _('provider.upload.hospital_id') }}</label>
+            </fieldset>
+            <div class="field"><label for="pi">{{ _('provider.upload.id') }}</label><input class="input mono" id="pi" name="id_value" maxlength="64" autocomplete="off" required></div>
+            <div class="field"><label for="pf">{{ _('provider.upload.family') }}</label><input class="input" id="pf" name="family" maxlength="64" autocomplete="off" required></div>
+            <div class="field"><label for="pg">{{ _('provider.upload.given') }}</label><input class="input" id="pg" name="given" maxlength="64" autocomplete="off" required></div>
+            <div class="field"><label for="pb">{{ _('provider.upload.birth') }}</label><input class="input" id="pb" name="birth" type="date" min="1900-01-01" max="{{ today }}" required></div>
+            <button class="btn" type="submit">{{ _('provider.upload.start') }} <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+    </section>
+    <section class="section" aria-labelledby="h-list">
+        <h2 class="eyebrow" id="h-list"><span class="mono">02</span><span>{{ _('provider.upload.sent') }}</span></h2>
+        {% if rows %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('upload.started') }}</th><th>{{ _('upload.status') }}</th><th>{{ _('upload.js.files') }}</th></tr></thead>
+            <tbody>
+            {% for u in rows %}
+                <tr>
+                    <td class="when"><a href="{{ path('provider_upload', upload_id=u.id) }}">{{ u.created_at|local }}</a></td>
+                    <td>{{ _('upload_status.' ~ u.status) }}</td>
+                    <td class="mono">{{ u.file_count }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p class="muted">{{ _('provider.upload.none') }}</p>{% endif %}
+    </section>
 </div>
 {% endblock %}

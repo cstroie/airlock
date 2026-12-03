@@ -2837,3 +2837,96 @@ msgstr "Există deja un utilizator cu acest email."
 
 msgid "provider.inactive"
 msgstr "Instituția este dezactivată."
+
+msgid "provider.upload.new"
+msgstr "Trimitere nouă"
+
+msgid "provider.upload.how"
+msgstr "Indicați pacientul așa cum apare în documentele lui. Imaginile se importă automat doar dacă ID-ul, numele și data nașterii corespund exact cu datele spitalului; altfel le verifică un radiolog."
+
+msgid "provider.upload.id_kind"
+msgstr "Identificare"
+
+msgid "provider.upload.cnp"
+msgstr "CNP"
+
+msgid "provider.upload.hospital_id"
+msgstr "ID pacient la spital"
+
+msgid "provider.upload.id"
+msgstr "Număr"
+
+msgid "provider.upload.family"
+msgstr "Nume de familie"
+
+msgid "provider.upload.given"
+msgstr "Prenume"
+
+msgid "provider.upload.birth"
+msgstr "Data nașterii"
+
+msgid "provider.upload.start"
+msgstr "Continuă la fișiere"
+
+msgid "provider.upload.sent"
+msgstr "Trimiteri ale instituției"
+
+msgid "provider.upload.none"
+msgstr "Nicio trimitere încă."
+
+msgid "provider.upload.for"
+msgstr "Pentru %(name)s, născut %(birth)s"
+
+msgid "provider.after.submitted"
+msgstr "Fișierele au ajuns și sunt verificate antivirus."
+
+msgid "provider.after.scanned"
+msgstr "Fișierele sunt verificate și se importă."
+
+msgid "provider.after.rejected"
+msgstr "Fișierele nu au putut fi acceptate și au fost șterse."
+
+msgid "provider.after.review"
+msgstr "Un radiolog verifică trimiterea."
+
+msgid "provider.after.imported"
+msgstr "Imaginile au fost importate în arhiva spitalului."
+
+msgid "provider.after.discarded"
+msgstr "Trimiterea a fost anulată."
+
+msgid "provider.after.failed"
+msgstr "Importul a eșuat. Spitalul a fost anunțat."
+
+msgid "staff.upload_review.unknown_patient"
+msgstr "Pacient neidentificat"
+
+msgid "staff.upload_review.declared"
+msgstr "Declarat de furnizor"
+
+msgid "staff.upload_review.no_patient"
+msgstr "Pacientul declarat nu a fost găsit exact în sistemul spitalului. Importul nu este posibil; contactați furnizorul sau renunțați."
+
+msgid "import_reason.unknown_patient"
+msgstr "Pacient necunoscut spitalului"
+
+msgid "import_reason.declared_mismatch"
+msgstr "ID-ul declarat aparține altei persoane (nume sau dată diferite)"
+
+msgid "upload.bad_cnp"
+msgstr "CNP nevalid."
+
+msgid "upload.bad_hospital_id"
+msgstr "ID de pacient nevalid."
+
+msgid "upload.bad_id_kind"
+msgstr "Alegeți tipul de identificare."
+
+msgid "upload.name_required"
+msgstr "Completați numele și prenumele."
+
+msgid "upload.bad_birth_date"
+msgstr "Data nașterii nevalidă."
+
+msgid "upload.no_patient"
+msgstr "Pacientul nu este identificat; importul nu este posibil."

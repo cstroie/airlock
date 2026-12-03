@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import socket
@@ -20,7 +21,7 @@ import uuid
 import zipfile
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -33,6 +34,7 @@ from airlock.portal.crypto import SecretBox, new_token, token_hash
 from airlock.portal.models import (
     OPEN_UPLOAD,
     Patient,
+    ProviderUser,
     Upload,
     UploadChannel,
     UploadFile,
@@ -99,11 +101,12 @@ def _new(
     db: Session,
     *,
     channel: UploadChannel,
-    patient: Patient,
+    patient: Patient | None,
     ip: str | None,
     requester_id: uuid.UUID | None = None,
     link_id: uuid.UUID | None = None,
     staff_id: uuid.UUID | None = None,
+    provider_user_id: uuid.UUID | None = None,
     settings: PortalSettings,
 ) -> Upload:
     try:
@@ -115,10 +118,11 @@ def _new(
         id=uuid.uuid4(),
         channel=channel,
         status=UploadStatus.OPEN,
-        patient_id=patient.id,
+        patient_id=patient.id if patient else None,
         requester_id=requester_id,
         link_id=link_id,
         staff_id=staff_id,
+        provider_user_id=provider_user_id,
         ip=ip,
         summary={},
         match_result={},
@@ -128,11 +132,13 @@ def _new(
     db.flush()
     audit.record(
         db,
-        actor_type="staff" if staff_id else ("requester" if requester_id else "anonymous"),
-        actor_id=staff_id or requester_id,
+        actor_type="staff"
+        if staff_id
+        else ("requester" if requester_id else ("provider" if provider_user_id else "anonymous")),
+        actor_id=staff_id or requester_id or provider_user_id,
         action="upload.start",
-        subject_type="patient",
-        subject_id=patient.id,
+        subject_type="patient" if patient else "upload",
+        subject_id=patient.id if patient else upload.id,
         ip=ip,
         details={
             "upload": str(upload.id),
@@ -612,13 +618,16 @@ def scan_one(
 
 
 def enqueue_import(db: Session, upload: Upload, *, approved: dict[str, Any] | None = None) -> None:
-    patient = db.get(Patient, upload.patient_id)
-    assert patient is not None
+    patient = db.get(Patient, upload.patient_id) if upload.patient_id else None
+    key = patient.hospital_key if patient else (upload.hospital_key or "")
     payload: dict[str, Any] = {
         "upload_id": str(upload.id),
         "channel": upload.channel,
         "provenance": upload.provenance,
-        "hospital_key": patient.hospital_key,
+        "hospital_key": key,
+        # a provider account's upload whose patient is not verified yet: the bridge fetches
+        # the declared identity over the bridge channel and resolves it in HippoBridge
+        "declared": not key,
         "automatic": upload.channel in (UploadChannel.LINK, UploadChannel.PROVIDER),
         "files": [
             {"id": str(f.id), "name": f.name, "length": f.length, "sha256": f.sha256, "kind": f.kind}
@@ -701,13 +710,17 @@ def record_result(db: Session, settings: PortalSettings, upload_id: uuid.UUID, r
         return
     now = utcnow()
     upload.match_result = result.model_dump()
+    if upload.patient_id is None and result.hospital_key:
+        _attach(db, upload, result.hospital_key)
     if result.outcome == "imported":
         upload.status, upload.closed_at = UploadStatus.IMPORTED, now
         upload.imported_study_uids = [s.study_uid for s in result.studies if s.imported]
+        upload.declared_enc = None
         delete_files(settings, upload)
-        patient = db.get(Patient, upload.patient_id)
-        if patient is not None and upload.imported_study_uids:
-            enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": patient.hospital_key})
+        patient = db.get(Patient, upload.patient_id) if upload.patient_id else None
+        key = patient.hospital_key if patient else upload.hospital_key
+        if key and upload.imported_study_uids:
+            enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": key})
         action = "upload.imported"
     else:
         upload.status = UploadStatus.REVIEW
@@ -789,6 +802,8 @@ def approve(
         raise RuleViolation("upload.nothing_chosen")
     if exact_only and any(allowed[uid].get("differences") for uid in chosen):
         raise RuleViolation("upload.needs_reviewer")
+    if upload.patient_id is None and not upload.hospital_key:
+        raise RuleViolation("upload.no_patient")  # the declared patient was not found (SPEC Q4)
     now = utcnow()
     upload.status = UploadStatus.SCANNED
     upload.reviewed_by, upload.reviewed_at = staff_id, now
@@ -816,6 +831,7 @@ def discard_review(
     now = utcnow()
     upload.status, upload.closed_at = UploadStatus.DISCARDED, now
     upload.reviewed_by, upload.reviewed_at, upload.review_note = staff_id, now, reason
+    upload.declared_enc = None
     delete_files(settings, upload)
     audit.record(
         db,
@@ -826,3 +842,121 @@ def discard_review(
         subject_id=upload.patient_id,
         details={"upload": str(upload.id)},
     )
+
+
+# -- provider accounts (M7b) ------------------------------------------------------------------------
+
+HOSPITAL_KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
+CNP_WEIGHTS = (2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9)
+
+
+def cnp_valid(value: str) -> bool:
+    """Romanian personal numeric code: 13 digits, check digit (mod 11, 10 → 1)."""
+    if not re.fullmatch(r"[1-9]\d{12}", value):
+        return False
+    total = sum(int(d) * w for d, w in zip(value[:12], CNP_WEIGHTS, strict=True)) % 11
+    return int(value[12]) == (1 if total == 10 else total)
+
+
+def declare(*, id_kind: str, id_value: str, family: str, given: str, birth: date) -> dict[str, str]:
+    """The identity a provider gives for the patient; checked for shape only. The bridge
+    resolves it in HippoBridge and imports only on an exact match."""
+    value = id_value.strip().replace(" ", "")
+    if id_kind == "cnp":
+        if not cnp_valid(value):
+            raise RuleViolation("upload.bad_cnp")
+    elif id_kind == "hospital":
+        if not HOSPITAL_KEY_RE.fullmatch(value):
+            raise RuleViolation("upload.bad_hospital_id")
+    else:
+        raise RuleViolation("upload.bad_id_kind")
+    family, given = " ".join(family.split())[:64], " ".join(given.split())[:64]
+    if not family or not given:
+        raise RuleViolation("upload.name_required")
+    if not date(1900, 1, 1) <= birth <= utcnow().date():
+        raise RuleViolation("upload.bad_birth_date")
+    return {"id_kind": id_kind, "id": value, "family": family, "given": given, "birth": birth.isoformat()}
+
+
+def _declared_purpose(upload_id: uuid.UUID) -> str:
+    return f"declared:{upload_id}"
+
+
+def start_provider(
+    db: Session,
+    settings: PortalSettings,
+    *,
+    provider_user_id: uuid.UUID,
+    declared: dict[str, str],
+    ip: str | None,
+) -> Upload:
+    count = db.scalar(
+        select(Upload.id)
+        .where(Upload.provider_user_id == provider_user_id, Upload.status == UploadStatus.OPEN)
+        .limit(1)
+        .offset(4)
+    )
+    if count is not None:
+        raise RuleViolation("upload.too_many_open")
+    upload = _new(
+        db,
+        channel=UploadChannel.PROVIDER,
+        patient=None,
+        provider_user_id=provider_user_id,
+        settings=settings,
+        ip=ip,
+    )
+    raw = json.dumps(declared, separators=(",", ":"), sort_keys=True).encode()
+    upload.declared_enc = box_for(settings).seal(raw, _declared_purpose(upload.id))
+    return upload
+
+
+def declared_identity(settings: PortalSettings, upload: Upload) -> dict[str, str] | None:
+    if upload.declared_enc is None:
+        return None
+    raw = box_for(settings).open(upload.declared_enc, _declared_purpose(upload.id))
+    data: dict[str, str] = json.loads(raw)
+    return data
+
+
+def masked(declared: dict[str, str]) -> dict[str, str]:
+    """For staff pages: a CNP shows only its last four digits."""
+    out = dict(declared)
+    if out.get("id_kind") == "cnp":
+        out["id"] = "*********" + out["id"][-4:]
+    return out
+
+
+def for_institution(db: Session, institution_id: uuid.UUID, limit: int = 100) -> list[Upload]:
+    return list(
+        db.scalars(
+            select(Upload)
+            .join(ProviderUser, ProviderUser.id == Upload.provider_user_id)
+            .where(ProviderUser.institution_id == institution_id)
+            .order_by(Upload.created_at.desc())
+            .limit(limit)
+        )
+    )
+
+
+def _attach(db: Session, upload: Upload, key: str) -> None:
+    """The bridge verified the declared patient: link the upload to the portal's patient,
+    or ask the bridge to publish that patient first (the catalog update links it then)."""
+    upload.hospital_key = key[:64]
+    patient = db.scalar(select(Patient).where(Patient.hospital_key == key))
+    if patient is not None:
+        upload.patient_id = patient.id
+    else:
+        enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": key})
+
+
+def attach_waiting(db: Session, patient: Patient) -> int:
+    """Called when the catalog creates a patient: uploads verified for that hospital key."""
+    waiting = list(
+        db.scalars(
+            select(Upload).where(Upload.patient_id.is_(None), Upload.hospital_key == patient.hospital_key)
+        )
+    )
+    for upload in waiting:
+        upload.patient_id = patient.id
+    return len(waiting)

@@ -91,7 +91,11 @@ class FakeHippo:
         params = request.url.params
         if resource == "Patient":
             system, _, key = params.get("identifier", "").partition("|")
-            found = [self.patients[key]] if system == PATIENT_SYSTEM and key in self.patients else []
+            found = [
+                p
+                for p in self.patients.values()
+                if any(i.get("system") == system and i.get("value") == key for i in p["identifier"])
+            ]
             return self._bundle(request, found)
         subject = params.get("subject", "")
         pool = {"DiagnosticReport": self.reports, "ServiceRequest": self.orders}.get(resource)

@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from airlock.portal import audit
 from airlock.portal.models import Patient, ReportFile, Study
+from airlock.portal.services import uploads
 from airlock.shared.bridge_protocol import CatalogResult, CatalogUpdate, WithdrawalReason, WithdrawalResult
 from airlock.shared.db import utcnow
 
@@ -49,6 +50,7 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
         )
         db.add(patient)
         db.flush()
+        uploads.attach_waiting(db, patient)  # provider uploads verified before the patient existed here
     else:
         patient.display_name, patient.birth_date, patient.sex = p.display_name, p.birth_date, p.sex
 

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from airlock.portal.access.deps import StaffContext, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.database import DB
-from airlock.portal.models import Patient, Staff, Upload, UploadChannel, UploadLink
+from airlock.portal.models import Patient, ProviderUser, Staff, Upload, UploadChannel, UploadLink
 from airlock.portal.services import uploads
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.web.staff_release import _page, _see_other, _settings
@@ -46,7 +46,7 @@ def _exact_only(ctx: StaffContext) -> bool:
 @router.get("/uploads/review", name="staff_upload_queue", response_class=HTMLResponse)
 def queue(request: Request, db: DB, ctx: Reviewer) -> HTMLResponse:
     rows = uploads.review_queue(db)
-    ids = {u.patient_id for u in rows}
+    ids = {u.patient_id for u in rows if u.patient_id}
     patients = {p.id: p for p in db.scalars(select(Patient).where(Patient.id.in_(ids)))} if ids else {}
     return _page(request, "staff/upload_queue.html", ctx, rows=rows, patients=patients)
 
@@ -68,7 +68,9 @@ def _review_page(
         ctx,
         status_code=status_code,
         upload=upload,
-        patient=db.get(Patient, upload.patient_id),
+        patient=db.get(Patient, upload.patient_id) if upload.patient_id else None,
+        declared=uploads.masked(d) if (d := uploads.declared_identity(_settings(request), upload)) else None,
+        provider_user=db.get(ProviderUser, upload.provider_user_id) if upload.provider_user_id else None,
         result=upload.match_result or {},
         importable={s["study_uid"] for s in uploads.importable(upload)},
         link=link,

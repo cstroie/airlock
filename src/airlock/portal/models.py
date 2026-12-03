@@ -770,10 +770,18 @@ class Upload(Base):
     id: Mapped[uuid.UUID] = _id()
     channel: Mapped[str] = mapped_column(String(10))
     status: Mapped[str] = mapped_column(String(10), default=UploadStatus.OPEN, index=True)
-    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    # None only for a provider-account upload whose declared patient is not (yet) on the portal.
+    patient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patient.id"), index=True)
     requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
     link_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("upload_link.id"))
     staff_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))  # desk ingest
+    provider_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("provider_user.id"), index=True)
+    # Provider accounts: the identity the provider declared (ID, CNP, name, birth date),
+    # sealed with the upload key; the bridge resolves it in HippoBridge.
+    declared_enc: Mapped[bytes | None] = mapped_column(
+        LargeBinary().with_variant(mysql.VARBINARY(1024), "mysql", "mariadb")
+    )
+    hospital_key: Mapped[str | None] = mapped_column(String(64), index=True)  # as resolved by the bridge
     file_count: Mapped[int] = mapped_column(Integer, default=0)
     total_bytes: Mapped[int] = mapped_column(BigInteger, default=0)  # declared
     # What the browser read from the DICOM headers (untrusted; shown beside the bridge's own reading).

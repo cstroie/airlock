@@ -231,3 +231,16 @@ class UploadImportResult(_Msg):
     documents: int = Field(default=0, ge=0)  # PDF / images converted (one study)
     invalid: int = Field(default=0, ge=0)  # files that are not readable DICOM
     skipped: int = Field(default=0, ge=0)  # DICOMDIR, unknown types
+    # Provider accounts: the hospital key the declared identity resolved to (exact match only).
+    hospital_key: str = Field(default="", max_length=64)
+
+
+class DeclaredIdentity(_Msg):
+    """What a provider declared for the patient of an upload (M7b). Sent to the bridge only;
+    the CNP never comes back to the portal."""
+
+    id_kind: str = Field(pattern=r"^(cnp|hospital)$")
+    id: str = Field(min_length=1, max_length=64)
+    family: str = Field(min_length=1, max_length=64)
+    given: str = Field(min_length=1, max_length=64)
+    birth: date

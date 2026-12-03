@@ -7,6 +7,9 @@ Same state machine as the staff login, on a separate session kind and cookie
 from __future__ import annotations
 
 import base64
+import json
+import uuid
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -18,11 +21,12 @@ from airlock.portal import audit, ratelimit
 from airlock.portal.access.deps import ProviderContext, client_ip, provider, public
 from airlock.portal.crypto import SecretBox, verify_password
 from airlock.portal.database import DB
-from airlock.portal.models import ProviderUser, WebSession
+from airlock.portal.models import ProviderUser, Upload, UploadStatus, WebSession
 from airlock.portal.services import providers, uploads
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.portal.templating import render
+from airlock.portal.web import tus
 from airlock.portal.web.staff import _qr_data_uri
 from airlock.shared.db import utcnow
 
@@ -299,6 +303,146 @@ def provider_nav(ctx: ProviderContext) -> dict[str, str]:
     }
 
 
+def _home(
+    request: Request, db: Session, ctx: ProviderContext, *, error: str | None = None, status_code: int = 200
+) -> HTMLResponse:
+    return _page(
+        request,
+        "provider/home.html",
+        status_code=status_code,
+        pro_nav=provider_nav(ctx),
+        ctx=ctx,
+        rows=uploads.for_institution(db, ctx.user.institution_id),
+        error=error,
+        today=utcnow().date().isoformat(),
+    )
+
+
 @router.get("", name="provider_home", response_class=HTMLResponse)
 def home(request: Request, db: DB, ctx: Provider) -> HTMLResponse:
-    return _page(request, "provider/home.html", pro_nav=provider_nav(ctx), ctx=ctx)
+    return _home(request, db, ctx)
+
+
+@router.post("/uploads", name="provider_upload_start")
+def upload_start(
+    request: Request,
+    db: DB,
+    ctx: Provider,
+    id_kind: Annotated[str, Form(max_length=16)] = "",
+    id_value: Annotated[str, Form(max_length=64)] = "",
+    family: Annotated[str, Form(max_length=64)] = "",
+    given: Annotated[str, Form(max_length=64)] = "",
+    birth: Annotated[str, Form(max_length=10)] = "",
+) -> Response:
+    try:
+        try:
+            born = date.fromisoformat(birth)
+        except ValueError as exc:
+            raise RuleViolation("upload.bad_birth_date") from exc
+        declared = uploads.declare(id_kind=id_kind, id_value=id_value, family=family, given=given, birth=born)
+        upload = uploads.start_provider(
+            db, _settings(request), provider_user_id=ctx.user.id, declared=declared, ip=client_ip(request)
+        )
+    except RuleViolation as exc:
+        db.rollback()
+        return _home(request, db, ctx, error=exc.code, status_code=400)
+    return _see_other(str(request.url_for("provider_upload", upload_id=upload.id)))
+
+
+def _own(db: Session, ctx: ProviderContext, upload_id: uuid.UUID, *, lock: bool = False) -> Upload:
+    """Uploads of the user's own institution only."""
+    upload = db.get(Upload, upload_id, with_for_update=lock)
+    if upload is None or upload.provider_user_id is None:
+        raise HTTPException(status_code=404, headers=tus.BASE)
+    author = upload.provider_user_id == ctx.user.id or (
+        (other := db.get(ProviderUser, upload.provider_user_id)) is not None
+        and other.institution_id == ctx.user.institution_id
+    )
+    if not author:
+        raise HTTPException(status_code=404, headers=tus.BASE)
+    return upload
+
+
+@router.get("/uploads/{upload_id}", name="provider_upload", response_class=HTMLResponse)
+def upload_page(request: Request, db: DB, ctx: Provider, upload_id: uuid.UUID) -> HTMLResponse:
+    upload = _own(db, ctx, upload_id)
+    declared = uploads.declared_identity(_settings(request), upload)
+    return _page(
+        request,
+        "provider/upload.html",
+        pro_nav=provider_nav(ctx),
+        upload=upload,
+        declared=uploads.masked(declared) if declared else None,
+        csrf=ctx.session.csrf_token,
+        writable=upload.provider_user_id == ctx.user.id and upload.status == UploadStatus.OPEN,
+        max_bytes=_settings(request).upload_max_bytes,
+        chunk=min(_settings(request).upload_chunk_max, 8 * 1024 * 1024),
+        error=request.query_params.get("error"),
+    )
+
+
+def _writer(db: Session, ctx: ProviderContext, upload_id: uuid.UUID, *, lock: bool = False) -> Upload:
+    upload = _own(db, ctx, upload_id, lock=lock)
+    if upload.provider_user_id != ctx.user.id:
+        raise HTTPException(status_code=404, headers=tus.BASE)
+    return upload
+
+
+@router.post("/uploads/{upload_id}/files", name="provider_upload_files")
+def upload_create_file(request: Request, db: DB, ctx: Provider, upload_id: uuid.UUID) -> Response:
+    upload = _writer(db, ctx, upload_id, lock=True)
+    return tus.create(
+        request,
+        db,
+        upload,
+        lambda fid: str(request.url_for("provider_upload_file", upload_id=upload.id, file_id=fid).path),
+    )
+
+
+@router.head("/uploads/{upload_id}/files/{file_id}", name="provider_upload_file")
+def upload_head(
+    request: Request, db: DB, ctx: Provider, upload_id: uuid.UUID, file_id: uuid.UUID
+) -> Response:
+    return tus.head(db, _writer(db, ctx, upload_id), file_id)
+
+
+@router.patch("/uploads/{upload_id}/files/{file_id}", name="provider_upload_patch")
+async def upload_patch(
+    request: Request, db: DB, ctx: Provider, upload_id: uuid.UUID, file_id: uuid.UUID
+) -> Response:
+    upload = _writer(db, ctx, upload_id)
+    return await tus.patch(request, db, upload, file_id)
+
+
+@router.post("/uploads/{upload_id}/submit", name="provider_upload_submit")
+def upload_submit(
+    request: Request,
+    db: DB,
+    ctx: Provider,
+    upload_id: uuid.UUID,
+    summary: Annotated[str, Form(max_length=32000)] = "{}",
+    note: Annotated[str, Form(max_length=1000)] = "",
+) -> Response:
+    upload = _writer(db, ctx, upload_id, lock=True)
+    try:
+        parsed = json.loads(summary)
+    except ValueError:
+        parsed = {}
+    target = str(request.url_for("provider_upload", upload_id=upload.id))
+    try:
+        uploads.submit(
+            db, upload, summary=parsed if isinstance(parsed, dict) else {}, note=note, ip=client_ip(request)
+        )
+    except RuleViolation as exc:
+        return _see_other(f"{target}?error={exc.code}")
+    return _see_other(target)
+
+
+@router.post("/uploads/{upload_id}/discard", name="provider_upload_discard")
+def upload_discard(request: Request, db: DB, ctx: Provider, upload_id: uuid.UUID) -> Response:
+    upload = _writer(db, ctx, upload_id, lock=True)
+    if upload.status != UploadStatus.OPEN:
+        raise HTTPException(status_code=409)
+    upload.declared_enc = None
+    uploads.discard(db, _settings(request), upload, actor=("provider", ctx.user.id), ip=client_ip(request))
+    return _see_other(str(request.url_for("provider_home")))

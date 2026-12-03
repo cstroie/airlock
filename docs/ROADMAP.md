@@ -145,7 +145,7 @@ Partner providers via one-time links, patient uploads, desk ingest. Measure K12�
 ## M7 — Provider accounts (S)
 
 - [x] Institution registry, provider users with 2FA; provider sign-in on the public site (M7a)
-- [ ] Uploads from provider accounts with a declared patient identity, resolved on the bridge (M7b; unknown patients: SPEC Q4)
+- [x] Uploads from provider accounts with a declared patient identity, resolved on the bridge (M7b; unknown patients: SPEC Q4)
 
 ## M8 — ROeID / eIDAS (S–M)
 

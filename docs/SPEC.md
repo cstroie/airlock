@@ -292,7 +292,7 @@ Implemented in M5c (D62–D65).
 |---|---|---|
 | Patient / parent account | The uploader's own grants | **Always reviewed** |
 | One-time provider link | Staff, when creating the link | Automatic on exact match |
-| Provider account | Provider enters CNP or hospital patient ID, name, birth date | Automatic on exact match; unknown patient **[OPEN]** |
+| Provider account | Provider enters CNP or hospital patient ID, name, birth date | Automatic on exact match (D78–D80); unknown patient **[OPEN]**: reviewed, discard only |
 | **Front-desk CD ingest** | Staff, at ingest | Staff confirm the match on the ingest screen (review done in place) |
 
 ### 10.2 Client side
@@ -482,3 +482,6 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D75 | The front desk confirms its own CD in place (`upload.ingest`), but only studies with no demographic difference; differences go to the radiology queue | 2026-12-03 |
 | D76 | Provider accounts: institutions registered by staff (`provider.admin`); users identified by work email, one-time password handed over by phone, forced change and TOTP at first sign-in; disabling an institution blocks all its users at the next request | 2026-12-03 |
 | D77 | Providers sign in on the public site with their own session kind and cookie; their TOTP secrets are sealed with the upload key (the public site never holds the data key) | 2026-12-03 |
+| D78 | Provider-account uploads carry a declared identity (CNP or hospital ID, names, birth date), sealed with the upload key and erased when the upload closes; it reaches the bridge only through the bridge channel, never the job queue, and the CNP never comes back to the portal | 2026-12-03 |
+| D79 | The bridge resolves the declaration in HippoBridge and accepts it only if ID, names and birth date all match; then the usual automatic-import rules apply. Not found → review (*unknown patient*, discard only: SPEC Q4 stays open); ID of someone else → review (*declared mismatch*) | 2026-12-03 |
+| D80 | A verified provider upload for a patient not yet on the portal is imported, then linked to the patient when the catalog publishes it | 2026-12-03 |

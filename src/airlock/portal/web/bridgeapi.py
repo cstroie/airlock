@@ -25,6 +25,7 @@ from airlock.shared.bridge_protocol import (
     ClaimRequest,
     ClaimResponse,
     Complete,
+    DeclaredIdentity,
     Fail,
     Heartbeat,
     JobOut,
@@ -199,6 +200,16 @@ def report_get(request: Request, db: DB, study_uid: Uid, key: Bridge) -> Respons
 
 
 # -- uploads (SPEC § 10.4) ----------------------------------------------------------------------------
+
+
+@router.get("/uploads/{upload_id}/declared", name="bridge_upload_declared")
+def upload_declared(request: Request, db: DB, upload_id: uuid.UUID, key: Bridge) -> DeclaredIdentity:
+    """The identity a provider declared, for the bridge to resolve; only while it waits for it."""
+    upload = db.get(Upload, upload_id)
+    if upload is None or upload.status != UploadStatus.SCANNED or upload.declared_enc is None:
+        raise HTTPException(status_code=404)
+    declared = uploads.declared_identity(request.app.state.settings, upload)
+    return DeclaredIdentity.model_validate(declared)
 
 
 @router.get("/uploads/{upload_id}/files/{file_id}", name="bridge_upload_file")

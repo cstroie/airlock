@@ -2838,3 +2838,96 @@ msgstr "Már létezik felhasználó ezzel az e-maillel."
 
 msgid "provider.inactive"
 msgstr "Az intézmény le van tiltva."
+
+msgid "provider.upload.new"
+msgstr "Új feltöltés"
+
+msgid "provider.upload.how"
+msgstr "Azonosítsa a beteget az iratai szerint. A képek csak akkor importálódnak automatikusan, ha az azonosító, a név és a születési dátum pontosan egyezik a kórház adataival; különben radiológus ellenőrzi."
+
+msgid "provider.upload.id_kind"
+msgstr "Azonosítás"
+
+msgid "provider.upload.cnp"
+msgstr "CNP (személyi szám)"
+
+msgid "provider.upload.hospital_id"
+msgstr "Kórházi betegazonosító"
+
+msgid "provider.upload.id"
+msgstr "Szám"
+
+msgid "provider.upload.family"
+msgstr "Családnév"
+
+msgid "provider.upload.given"
+msgstr "Utónév"
+
+msgid "provider.upload.birth"
+msgstr "Születési dátum"
+
+msgid "provider.upload.start"
+msgstr "Tovább a fájlokhoz"
+
+msgid "provider.upload.sent"
+msgstr "Az intézmény feltöltései"
+
+msgid "provider.upload.none"
+msgstr "Még nincs feltöltés."
+
+msgid "provider.upload.for"
+msgstr "%(name)s részére, szül. %(birth)s"
+
+msgid "provider.after.submitted"
+msgstr "A fájlok megérkeztek, víruskeresés folyik."
+
+msgid "provider.after.scanned"
+msgstr "A fájlok ellenőrizve, importálás folyik."
+
+msgid "provider.after.rejected"
+msgstr "A fájlokat nem lehetett elfogadni, törölve lettek."
+
+msgid "provider.after.review"
+msgstr "Egy radiológus ellenőrzi a feltöltést."
+
+msgid "provider.after.imported"
+msgstr "A képek bekerültek a kórházi archívumba."
+
+msgid "provider.after.discarded"
+msgstr "A feltöltés elvetve."
+
+msgid "provider.after.failed"
+msgstr "Az importálás sikertelen. A kórház értesült."
+
+msgid "staff.upload_review.unknown_patient"
+msgstr "Azonosítatlan beteg"
+
+msgid "staff.upload_review.declared"
+msgstr "A szolgáltató megadása"
+
+msgid "staff.upload_review.no_patient"
+msgstr "A megadott beteg nem található pontosan a kórházi rendszerben. Az importálás nem lehetséges; vegye fel a kapcsolatot a szolgáltatóval vagy vesse el."
+
+msgid "import_reason.unknown_patient"
+msgstr "A kórház számára ismeretlen beteg"
+
+msgid "import_reason.declared_mismatch"
+msgstr "A megadott azonosító másik személyé (név vagy dátum eltér)"
+
+msgid "upload.bad_cnp"
+msgstr "Érvénytelen CNP."
+
+msgid "upload.bad_hospital_id"
+msgstr "Érvénytelen betegazonosító."
+
+msgid "upload.bad_id_kind"
+msgstr "Válassza ki az azonosítás módját."
+
+msgid "upload.name_required"
+msgstr "Adja meg a család- és utónevet."
+
+msgid "upload.bad_birth_date"
+msgstr "Érvénytelen születési dátum."
+
+msgid "upload.no_patient"
+msgstr "A beteg nincs azonosítva; az importálás nem lehetséges."

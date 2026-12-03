@@ -10,6 +10,7 @@ import io
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from pydicom import dcmread, examples
@@ -22,13 +23,14 @@ from airlock.bridge.worker import Worker
 from airlock.config import PortalSettings
 from airlock.portal.models import Patient, Role, Upload, UploadStatus
 from airlock.portal.services import uploads
+from airlock.portal.services.errors import RuleViolation
 from airlock.shared import jobs
 from airlock.shared.jobs import Job, JobStatus
 from tests.bridge.fake_pacs import PATIENT_ID, STUDY_UID, FakePacs
 from tests.bridge.test_sync_e2e import Clock, pacs, world  # noqa: F401  (fixtures)
 from tests.portal.staff_support import make_staff
 
-CNP = "5160411400123"
+CNP = "5160411400129"
 PDF = b"%PDF-1.7\n% external report\n%%EOF\n"
 
 
@@ -237,3 +239,131 @@ def test_import_failure_marks_upload(
     assert r.status == UploadStatus.FAILED
     with db_factory() as db:
         assert db.scalars(select(Job).where(Job.type == "upload.import")).one().status == JobStatus.FAILED
+
+
+# -- provider accounts (M7b) --------------------------------------------------------------------------
+
+
+def _stage_provider(
+    factory: sessionmaker[Session],
+    settings: PortalSettings,
+    items: list[tuple[str, bytes]],
+    declared: dict[str, str],
+) -> Upload:
+    from datetime import date
+
+    from airlock.portal.models import ProviderInstitution, ProviderUser
+
+    staff, _ = make_staff(factory, f"padmin{uuid4().hex[:6]}", [Role.PROVIDER_ADMIN])
+    box = uploads.box_for(settings)
+    with factory.begin() as db:
+        inst = ProviderInstitution(name="Centrul Imagistic Nord", created_by=staff.id)
+        db.add(inst)
+        db.flush()
+        user = ProviderUser(
+            institution_id=inst.id,
+            username=f"dr{uuid4().hex[:6]}@cin.example",
+            display_name="Dr. Pop",
+            password_hash="x",
+            created_by=staff.id,
+        )
+        db.add(user)
+        db.flush()
+        identity = uploads.declare(
+            id_kind=declared["kind"],
+            id_value=declared["id"],
+            family=declared["family"],
+            given=declared["given"],
+            birth=date.fromisoformat(declared["birth"]),
+        )
+        up = uploads.start_provider(db, settings, provider_user_id=user.id, declared=identity, ip=None)
+        for name, data in items:
+            f = uploads.create_file(db, settings, up, name=name, length=len(data))
+            db.flush()
+            uploads.append(db, settings, box, up, f, offset=0, data=data)
+        db.flush()
+        db.refresh(up)
+        uploads.submit(db, up, summary={}, note="", ip=None)
+        upload_id = up.id
+    with factory() as db:
+        uploads.scan_pending(db, settings, box, None)
+        db.commit()
+        job = db.scalars(
+            select(Job).where(Job.type == "upload.import").order_by(Job.created_at.desc())
+        ).first()
+        assert job is not None and job.payload["declared"] is True and job.payload["hospital_key"] == ""
+        assert CNP not in str(job.payload)  # the declared identity is not in the queue
+    return _reload(factory, upload_id)
+
+
+def test_provider_account_declared_identity(
+    synced: Worker,
+    world: tuple[Worker, object, Clock],
+    pacs: FakePacs,
+    db_factory: sessionmaker[Session],
+    settings: PortalSettings,
+) -> None:
+    _w, hippo, _c = world
+    matei = {"kind": "cnp", "id": CNP, "family": "Mărinescu", "given": "Matei", "birth": "2016-04-11"}
+
+    # exact match by CNP: automatic import, attached to the portal's patient, declaration erased
+    up = _stage_provider(db_factory, settings, [("a.zip", _zip(external_study(patient_id=CNP)))], matei)
+    _drain(synced)
+    r = _reload(db_factory, up.id)
+    assert r.status == UploadStatus.IMPORTED, r.match_result
+    assert r.hospital_key == PATIENT_ID and r.patient_id is not None and r.declared_enc is None
+    assert CNP not in str(r.match_result)
+    assert all(ds.PatientID == PATIENT_ID for ds in pacs.stored)
+
+    # the CNP is valid but belongs to nobody here: review, no patient, cannot be approved
+    nobody = matei | {"id": "6160411400550"}
+    up = _stage_provider(db_factory, settings, [("b.zip", _zip(external_study(patient_id=CNP)))], nobody)
+    _drain(synced)
+    r = _reload(db_factory, up.id)
+    assert (r.status, r.match_result["reason"], r.patient_id) == (
+        UploadStatus.REVIEW,
+        "unknown_patient",
+        None,
+    )
+    staff, _ = make_staff(db_factory, "rev", [Role.RADIOLOGY])
+    with db_factory.begin() as db:
+        pending = db.get(Upload, up.id)
+        assert pending is not None
+        with pytest.raises(RuleViolation, match=r"upload\.no_patient"):
+            uploads.approve(
+                db,
+                pending,
+                staff_id=staff.id,
+                studies=[r.match_result["studies"][0]["study_uid"]],
+                documents=False,
+                note="",
+                exact_only=False,
+            )
+
+    # right CNP, wrong child's birth date: the ID must not pick another patient
+    up = _stage_provider(
+        db_factory, settings, [("c.zip", _zip(external_study()))], matei | {"birth": "2016-04-12"}
+    )
+    _drain(synced)
+    r = _reload(db_factory, up.id)
+    assert (r.match_result["reason"], r.hospital_key) == ("declared_mismatch", None)
+
+    # a hospital patient not yet on the portal: imported, then the catalog brings the patient
+    # and the upload is attached to it
+    hippo.add_patient("P0099001", "Ionescu", "Ana", "2019-02-03", gender="female")  # type: ignore[attr-defined]
+    ana = {"kind": "hospital", "id": "P0099001", "family": "Ionescu", "given": "Ana", "birth": "2019-02-03"}
+    study = external_study(patient_id="P0099001", name="IONESCU^ANA", birth="20190203")
+    for i in range(len(study)):
+        ds = dcmread(io.BytesIO(study[i]))
+        ds.PatientSex = "F"
+        buf = io.BytesIO()
+        ds.save_as(buf, enforce_file_format=True)
+        study[i] = buf.getvalue()
+    up = _stage_provider(db_factory, settings, [("d.zip", _zip(study))], ana)
+    _drain(synced)
+    r = _reload(db_factory, up.id)
+    assert r.status == UploadStatus.IMPORTED, r.match_result
+    assert r.hospital_key == "P0099001" and r.patient_id is not None
+    with db_factory() as db:
+        patient = db.get(Patient, r.patient_id)
+        assert patient is not None and patient.hospital_key == "P0099001"

@@ -14,7 +14,7 @@
         {% for u in rows %}
             <tr>
                 <td class="when"><a href="{{ path('staff_upload_review', upload_id=u.id) }}">{{ (u.submitted_at or u.created_at)|local }}</a></td>
-                <td>{{ patients[u.patient_id].display_name if patients[u.patient_id] else '—' }}</td>
+                <td>{{ patients[u.patient_id].display_name if u.patient_id in patients else _('staff.upload_review.unknown_patient') }}</td>
                 <td>{{ _('upload_channel.' ~ u.channel) }} <span class="tag">{{ u.provenance }}</span></td>
                 <td>{{ _('import_reason.' ~ (u.match_result.get('reason') or 'none')) }}</td>
                 <td class="mono">{{ u.match_result.get('studies', [])|length }}{% if u.match_result.get('documents') %} + {{ u.match_result.get('documents') }} {{ _('staff.upload_review.docs_short') }}{% endif %}</td>

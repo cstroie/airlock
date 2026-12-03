@@ -30,11 +30,12 @@ from pydicom.errors import InvalidDicomError
 from pydicom.uid import generate_uid
 
 from airlock.bridge.dicom import importing, preview
-from airlock.bridge.dicom.match import Expected, match
+from airlock.bridge.dicom.match import Expected, match, normalise_name
 from airlock.bridge.dicom.pacs import valid_uid
 from airlock.bridge.dicom.provenance import Source, mark
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.bridge.handlers.retrieval import KEY_RE, _workdir
+from airlock.bridge.hippo import PatientInfo
 from airlock.shared.bridge_protocol import ImportedStudy, UploadImportResult
 
 KINDS = ("dicom", "zip", "pdf", "jpeg", "png")
@@ -111,7 +112,7 @@ def _payload(
     except ValueError as exc:
         raise PermanentError("invalid upload_id") from exc
     key = str(payload.get("hospital_key", ""))
-    if not KEY_RE.fullmatch(key):
+    if not KEY_RE.fullmatch(key) and not (payload.get("declared") and key == ""):
         raise PermanentError("invalid hospital_key")
     try:
         source = Source(str(payload.get("provenance", "")))
@@ -131,11 +132,42 @@ def _payload(
     )
 
 
+def _resolve(ctx: BridgeContext, upload_id: str) -> tuple[PatientInfo | None, Expected, str]:
+    """Provider account: find the declared patient in HippoBridge. Only an exact match on
+    the ID *and* name and birth date counts (a mistyped ID must not point at another child);
+    otherwise the reason for review."""
+    declared = ctx.api.get_declared(upload_id)
+    if declared.id_kind == "cnp":
+        found = ctx.hippo.patient_by_cnp(declared.id)
+    else:
+        found = ctx.hippo.patient(declared.id) if KEY_RE.fullmatch(declared.id) else None
+    expected = Expected(
+        patient_id=None,
+        family=declared.family,
+        given=declared.given,
+        birth_date=declared.birth.strftime("%Y%m%d"),
+    )
+    if found is None:
+        return None, expected, "unknown_patient"
+    same = (
+        normalise_name(found.family) == normalise_name(declared.family)
+        and normalise_name(found.given) == normalise_name(declared.given)
+        and found.birth_date == declared.birth
+    )
+    return (found, expected, "") if same else (None, expected, "declared_mismatch")
+
+
 def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     upload_id, key, source, automatic, approved, listed = _payload(payload)
-    patient = ctx.hippo.patient(key)
-    if patient is None:
-        raise PermanentError("patient not found in HippoBridge")
+    unresolved = ""
+    declared_expected: Expected | None = None
+    if payload.get("declared"):
+        patient, declared_expected, unresolved = _resolve(ctx, upload_id)
+        key = patient.hospital_key if patient else ""
+    else:
+        patient = ctx.hippo.patient(key)
+        if patient is None:
+            raise PermanentError("patient not found in HippoBridge")
     now = ctx.clock()
     with _workdir(ctx, "import") as work:
         raw = work / "raw"
@@ -199,14 +231,18 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 )
             )
 
-        expected = Expected(
-            patient_id=key,
-            family=patient.family,
-            given=patient.given,
-            birth_date=patient.birth_date.strftime("%Y%m%d"),
-            sex=patient.sex,
-        )
-        ours = {key} | ({patient.cnp} if patient.cnp else set())
+        if patient is not None:
+            expected = Expected(
+                patient_id=key,
+                family=patient.family,
+                given=patient.given,
+                birth_date=patient.birth_date.strftime("%Y%m%d"),
+                sex=patient.sex,
+            )
+            ours = {key} | ({patient.cnp} if patient.cnp else set())
+        else:  # unresolved provider declaration: compare with what the provider declared
+            assert declared_expected is not None
+            expected, ours = declared_expected, set()
         journal = ctx.state.imported(upload_id)
         studies: list[ImportedStudy] = []
         for uid, paths in sorted(by_study.items()):
@@ -234,7 +270,10 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
 
         # -- decide ---------------------------------------------------------------------------------
         reason = ""
-        if approved is not None:
+        if unresolved:
+            reason = unresolved
+            chosen, take_docs = set(), False
+        elif approved is not None:
             chosen = {str(u) for u in approved.get("studies", []) if isinstance(u, str)}
             take_docs = bool(approved.get("documents"))
         else:
@@ -255,7 +294,7 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 reason = "already_in_pacs"
             else:
                 chosen = {s.study_uid for s in studies}
-        if approved is None and reason:
+        if reason:
             studies = [s.model_copy(update={"thumbnail": _thumbnail(by_study[s.study_uid])}) for s in studies]
             return UploadImportResult(
                 outcome="review",
@@ -264,9 +303,11 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 documents=len(documents),
                 invalid=invalid,
                 skipped=skipped,
+                hospital_key=key if patient is not None else "",
             ).model_dump()
 
         # -- import ---------------------------------------------------------------------------------
+        assert patient is not None  # an unresolved declaration always goes to review
         out = work / "out"
         out.mkdir()
         stored: dict[str, list[Path]] = defaultdict(list)
@@ -315,5 +356,10 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 )
             )
         return UploadImportResult(
-            outcome="imported", studies=imported, documents=len(documents), invalid=invalid, skipped=skipped
+            outcome="imported",
+            studies=imported,
+            documents=len(documents),
+            invalid=invalid,
+            skipped=skipped,
+            hospital_key=key,
         ).model_dump()

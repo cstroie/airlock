@@ -9,8 +9,9 @@
     </header>
 
     <dl class="sheet">
-        <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}{{ patient.display_name }}<span class="sub mono">{{ patient.birth_date.isoformat() }} · {{ patient.hospital_key }}</span>{% endif %}</dd>
-        <dt>{{ _('staff.uploads.channel') }}</dt><dd>{{ _('upload_channel.' ~ upload.channel) }}{% if link %}<span class="sub">{{ link.provider_name }}</span>{% endif %}</dd>
+        <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}{{ patient.display_name }}<span class="sub mono">{{ patient.birth_date.isoformat() }} · {{ patient.hospital_key }}</span>{% else %}{{ _('staff.upload_review.unknown_patient') }}{% endif %}</dd>
+        {% if declared %}<dt>{{ _('staff.upload_review.declared') }}</dt><dd>{{ declared.family }} {{ declared.given }}<span class="sub mono">{{ declared.birth }} · {{ _('provider.upload.cnp') if declared.id_kind == 'cnp' else _('provider.upload.hospital_id') }} {{ declared.id }}</span></dd>{% endif %}
+        <dt>{{ _('staff.uploads.channel') }}</dt><dd>{{ _('upload_channel.' ~ upload.channel) }}{% if link %}<span class="sub">{{ link.provider_name }}</span>{% endif %}{% if provider_user %}<span class="sub">{{ provider_user.institution.name }} · {{ provider_user.display_name }}</span>{% endif %}</dd>
         <dt>{{ _('upload.status') }}</dt><dd>{{ _('upload_status.' ~ upload.status) }}</dd>
         {% if result.get('reason') %}<dt>{{ _('staff.upload_review.reason') }}</dt><dd>{{ _('import_reason.' ~ result.reason) }}</dd>{% endif %}
         {% if upload.note %}<dt>{{ _('staff.upload_review.uploader_note') }}</dt><dd>{{ upload.note }}</dd>{% endif %}
@@ -19,7 +20,7 @@
         {% if reviewer %}<dt>{{ _('staff.upload_review.decided') }}</dt><dd>{{ reviewer.display_name }} · {{ upload.reviewed_at|local }}{% if upload.review_note %}<span class="sub">{{ upload.review_note }}</span>{% endif %}</dd>{% endif %}
     </dl>
 
-    {% set can_decide = upload.status == 'review' %}
+    {% set can_decide = upload.status == 'review' %}{% set can_import = can_decide and (patient or upload.hospital_key) %}
     <form method="post" action="{{ path('staff_upload_approve', upload_id=upload.id) }}">
     <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
     <section class="section" aria-labelledby="h-st">
@@ -40,7 +41,7 @@
                 {% if s.differences %}<p class="small">{{ _('staff.upload_review.differences') }}: {% for d in s.differences %}<span class="status status--bad">{{ _('match_diff.' ~ d) }}</span> {% endfor %}</p>{% endif %}
                 {% if s.exists %}<p class="small"><span class="status">{{ _('staff.upload_review.exists') }}</span></p>
                 {% elif s.imported %}<p class="small"><span class="status status--ok">{{ _('upload_status.imported') }}</span></p>
-                {% elif can_decide and s.study_uid in importable and not (exact_only and s.differences) %}
+                {% elif can_import and s.study_uid in importable and not (exact_only and s.differences) %}
                     <label class="check"><input type="checkbox" name="study" value="{{ s.study_uid }}"{% if not s.differences %} checked{% endif %}> {{ _('staff.upload_review.import_this') }}</label>
                 {% elif can_decide and exact_only %}<p class="small">{{ _('staff.upload_review.needs_reviewer') }}</p>{% endif %}
             </div>
@@ -48,10 +49,11 @@
         {% else %}<p class="muted">{{ _('staff.upload_review.no_studies') }}</p>{% endfor %}
         {% if result.get('documents') %}
             <p>{{ _('staff.upload_review.documents', n=result.documents) }}</p>
-            {% if can_decide %}<label class="check"><input type="checkbox" name="documents" value="1"> {{ _('staff.upload_review.import_docs') }}</label>{% endif %}
+            {% if can_import %}<label class="check"><input type="checkbox" name="documents" value="1"> {{ _('staff.upload_review.import_docs') }}</label>{% endif %}
         {% endif %}
     </section>
-    {% if can_decide %}
+    {% if can_decide and not can_import %}<p class="notice">{{ _('staff.upload_review.no_patient') }}</p>{% endif %}
+    {% if can_import %}
     <section class="section form-narrow" aria-labelledby="h-dec">
         <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
         <p class="lede">{{ _('staff.upload_review.decide_lede') }}</p>

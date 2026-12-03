@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('upload.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('provider_home') }}">{{ _('provider.home.title') }}</a></nav>
+        <h1>{{ _('upload.title') }} <span class="tag">EXT-PRV</span></h1>
+        {% if declared %}<p class="lede">{{ _('provider.upload.for', name=declared.family ~ ' ' ~ declared.given, birth=declared.birth) }} <span class="mono">· {{ declared.id }}</span></p>{% endif %}
+    </header>
+    {% include 'partials/error.html' %}
+    {% include 'partials/upload_status.html' %}
+    {% if writable %}
+        {% with create_url=path('provider_upload_files', upload_id=upload.id), submit_url=path('provider_upload_submit', upload_id=upload.id), form_id='upload-submit' %}{% include 'partials/uploader.html' %}{% endwith %}
+        <form method="post" action="{{ path('provider_upload_discard', upload_id=upload.id) }}" class="small">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="btn btn--quiet small" type="submit">{{ _('upload.discard') }}</button>
+        </form>
+    {% elif upload.status != 'open' %}
+        <p class="notice">{{ _('provider.after.' ~ upload.status) }}</p>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/upload.js') }}" defer></script>{% endblock %}

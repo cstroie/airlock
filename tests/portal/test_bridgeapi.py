@@ -52,7 +52,7 @@ def _update(key: str, studies: list[dict[str, object]], snapshot: bool = True) -
 def test_every_bridge_route_uses_the_bridge_policy(api: BridgeClient) -> None:
     marks = {path: route_policy(r) for path, r in iter_api_routes(api.app.routes)}  # type: ignore[attr-defined]
     bridge_paths = [p for p in marks if p.startswith("/bridge/")]
-    assert len(bridge_paths) == 11
+    assert len(bridge_paths) == 12
     assert all(marks[p] == ["bridge"] for p in bridge_paths)
 
 
