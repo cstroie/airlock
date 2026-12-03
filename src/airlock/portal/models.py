@@ -467,6 +467,19 @@ class Notification(Base):
     last_error: Mapped[str | None] = mapped_column(String(200))
 
 
+class StagingMessage(Base):
+    """Staging only (M11c): what the sender would have sent to a synthetic number
+    (``+40 700 000 …``), shown on the staff site's staging outbox. Kept 24 hours."""
+
+    __tablename__ = "staging_message"
+
+    id: Mapped[uuid.UUID] = _id()
+    channel: Mapped[str] = mapped_column(String(8))
+    recipient: Mapped[str] = mapped_column(String(254))
+    body: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+
+
 # -- release rules (SPEC § 5) -----------------------------------------------------------
 
 

@@ -201,8 +201,10 @@ checks with synthetic data.
   TOTP), Shift+Tab retraces it; every stop shows a focus ring. A form error takes focus,
   marks its field `aria-invalid`, describes it and links to it (`form_errors.ERROR_FIELDS`,
   `js/form-error.js`)
-- Staging SMS outbox: messages to the synthetic `+40 700 000` range shown on a staging-only
-  staff page instead of the journal
+- [x] Staging SMS outbox: `AIRLOCK_NOTIFY_SMS_BACKEND=staging` keeps messages to the
+  synthetic `+40 700 000` range for 24 hours and refuses every other number;
+  `AIRLOCK_STAGING=true` shows them on the staff site (`/staging/outbox`); preflight flags
+  both (STAGING § 3)
 - Go-live checklist (`docs/GO-LIVE.md`) from the M1–M10 exit criteria
 
 Exit: no automated WCAG violations; the manual review (M9) starts from a clean baseline.

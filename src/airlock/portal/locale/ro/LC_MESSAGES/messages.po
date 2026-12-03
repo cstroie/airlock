@@ -3206,3 +3206,30 @@ msgstr "Dezactivează aplicația"
 
 msgid "security.sms_always"
 msgstr "Codul prin SMS rămâne mereu disponibil ca alternativă."
+
+msgid "staff.staging.title"
+msgstr "Mesaje staging"
+
+msgid "staff.staging.lede"
+msgstr "Doar pe staging: SMS-urile către numerele sintetice +40 700 000 …, păstrate 24 de ore. Nu se trimite nimic."
+
+msgid "staff.staging.phone"
+msgstr "Număr de telefon"
+
+msgid "staff.staging.filter"
+msgstr "Filtrează"
+
+msgid "staff.staging.when"
+msgstr "Ora"
+
+msgid "staff.staging.to"
+msgstr "Către"
+
+msgid "staff.staging.text"
+msgstr "Text"
+
+msgid "staff.staging.none"
+msgstr "Niciun mesaj în ultimele 24 de ore."
+
+msgid "staff.home.staging_desc"
+msgstr "Codurile SMS trimise numerelor sintetice"

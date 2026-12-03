@@ -201,3 +201,9 @@ GRANT SELECT, DELETE ON airlock.webauthn_challenge                  TO 'airlock-
 -- M10: airlock-admin preflight compares the schema revision with the code.
 GRANT SELECT ON airlock.alembic_version TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost',
     'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost', 'airlock-notify'@'localhost';
+
+-- M11: staging outbox. The sender keeps messages to synthetic numbers when
+-- AIRLOCK_NOTIFY_SMS_BACKEND=staging and prunes them after 24 hours; the staff site shows
+-- them when AIRLOCK_STAGING=true. The table stays empty in production.
+GRANT SELECT, INSERT, DELETE ON airlock.staging_message TO 'airlock-notify'@'localhost';
+GRANT SELECT ON airlock.staging_message                 TO 'airlock-staff'@'localhost';

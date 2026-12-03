@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests.a11y.support import LOCALES, Site, browser, crawl
+from tests.a11y.support import LOCALES, MAX_PAGES, Site, browser, crawl
 
 AXE = (Path(__file__).parent / "axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
@@ -83,3 +83,5 @@ def test_crawler_sees_the_main_pages(sites: list[Site]) -> None:
         assert "/visits" in found["requester"] and "/account" in found["requester"]
         assert "/provider" in found["provider"]
         assert len(found["staff"]) >= 10, found["staff"]
+        assert "/staging/outbox" in found["staff"], found["staff"]
+        assert all(len(v) < MAX_PAGES for v in found.values()), "crawl cut short: raise MAX_PAGES"

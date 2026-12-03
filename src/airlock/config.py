@@ -44,6 +44,7 @@ class PortalSettings(BaseSettings):
     staff_origin: str = "https://airlock-staff.internal"
     # Static files are served by nginx in production; the app serves them only in dev/test.
     serve_static: bool = False
+    staging: bool = False  # staging host only: the SMS outbox page (STAGING § 3)
     cookie_secure: bool = True
 
     timezone: str = "Europe/Bucharest"  # ages, birthdays and deadlines are local dates
@@ -145,7 +146,8 @@ class NotifySettings(BaseSettings):
     poll_interval: float = 2.0
     max_attempts: int = 5
     # SMS gateway (ROADMAP O5): "console" logs (dev and test only); "http" posts JSON
-    # {"to", "text", "sender"} with a bearer token, adapted once the contract is known.
+    # {"to", "text", "sender"} with a bearer token, adapted once the contract is known;
+    # "staging" keeps messages to synthetic numbers for the staff site and sends nothing.
     sms_backend: str = "console"
     sms_url: str = ""
     sms_token: SecretStr = SecretStr("")

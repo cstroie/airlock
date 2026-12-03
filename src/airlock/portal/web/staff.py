@@ -506,7 +506,7 @@ def logout(
 
 @router.get("/", name="staff_home", response_class=HTMLResponse)
 def home(request: Request, ctx: Annotated[StaffContext, Depends(require(Perm.STAFF_HOME))]) -> HTMLResponse:
-    return _page(request, "staff/home.html", ctx, Perm=Perm)
+    return _page(request, "staff/home.html", ctx, Perm=Perm, staging=request.app.state.settings.staging)
 
 
 # -- patients and restrictions -------------------------------------------------------------

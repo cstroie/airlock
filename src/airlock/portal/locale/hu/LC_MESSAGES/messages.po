@@ -3207,3 +3207,30 @@ msgstr "Alkalmazás kikapcsolása"
 
 msgid "security.sms_always"
 msgstr "Az SMS-kód mindig elérhető marad alternatívaként."
+
+msgid "staff.staging.title"
+msgstr "Staging üzenetek"
+
+msgid "staff.staging.lede"
+msgstr "Csak staging: SMS-ek a +40 700 000 … szintetikus számokra, 24 óráig megőrizve. Semmi sem kerül elküldésre."
+
+msgid "staff.staging.phone"
+msgstr "Telefonszám"
+
+msgid "staff.staging.filter"
+msgstr "Szűrés"
+
+msgid "staff.staging.when"
+msgstr "Idő"
+
+msgid "staff.staging.to"
+msgstr "Címzett"
+
+msgid "staff.staging.text"
+msgstr "Szöveg"
+
+msgid "staff.staging.none"
+msgstr "Nincs üzenet az elmúlt 24 órában."
+
+msgid "staff.home.staging_desc"
+msgstr "Szintetikus számokra küldött SMS-kódok"

@@ -120,6 +120,9 @@ def _keys(r: _Report, s: PortalSettings, role: str) -> None:
             pair = False
         r.check(pair, "document key pair matches", bad="document public and private keys do not match")
 
+    if s.staging:
+        r.warn("AIRLOCK_STAGING=true: the staging outbox page is mounted (staging hosts only)")
+
     if role == "bridgeapi":
         keys: dict[str, SecretStr] = s.bridge_hmac_keys
         if not keys:
@@ -252,7 +255,11 @@ def _database(r: _Report, url: str) -> None:
 def _notify(r: _Report, n: NotifySettings) -> None:
     r.check(n.env is Env.PROD, "AIRLOCK_NOTIFY_ENV=prod", bad=f"AIRLOCK_NOTIFY_ENV={n.env.value}", soft=True)
     prod = n.env is Env.PROD
-    r.check(n.sms_backend != "console" or not prod, "SMS gateway configured", bad="SMS backend is console")
+    r.check(
+        n.sms_backend not in ("console", "staging") or not prod,
+        "SMS gateway configured",
+        bad=f"SMS backend is {n.sms_backend}",
+    )
     if n.sms_backend == "http":
         r.check(n.sms_url.startswith("https://"), "SMS gateway is https")
         r.check(bool(n.sms_token.get_secret_value()), "SMS gateway token set")

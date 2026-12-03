@@ -3207,3 +3207,30 @@ msgstr "Turn the app off"
 
 msgid "security.sms_always"
 msgstr "The SMS code always stays available as an alternative."
+
+msgid "staff.staging.title"
+msgstr "Staging messages"
+
+msgid "staff.staging.lede"
+msgstr "Staging only: SMS to the synthetic numbers +40 700 000 …, kept for 24 hours. Nothing is sent."
+
+msgid "staff.staging.phone"
+msgstr "Phone number"
+
+msgid "staff.staging.filter"
+msgstr "Filter"
+
+msgid "staff.staging.when"
+msgstr "Time"
+
+msgid "staff.staging.to"
+msgstr "To"
+
+msgid "staff.staging.text"
+msgstr "Text"
+
+msgid "staff.staging.none"
+msgstr "No messages in the last 24 hours."
+
+msgid "staff.home.staging_desc"
+msgstr "SMS codes sent to synthetic numbers"

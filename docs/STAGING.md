@@ -50,10 +50,19 @@ The testers' sheet: `env $(cat /etc/airlock/staging.env | xargs) /opt/airlock/ve
 
 ## 3. Notifications
 
-Until the SMS gateway is contracted (O5) and the mail relay is set up (O9), run the sender
-with `AIRLOCK_NOTIFY_ENV=dev` and the `console` backends: SMS codes and e-mails appear in
-`journalctl -u airlock-notify`. `preflight --role notify` reports this as a warning and two
-failures; that is expected on staging only.
+Until the SMS gateway is contracted (O5) and the mail relay is set up (O9):
+
+- Sender (`/etc/airlock/notify.env`): `AIRLOCK_NOTIFY_SMS_BACKEND=staging`. Messages to the
+  synthetic range `+40 700 000 …` are kept in the database for 24 hours; every other
+  number is refused (the message is marked failed), so staging never texts a real phone.
+  E-mail stays on `console` (`journalctl -u airlock-notify`) with `AIRLOCK_NOTIFY_ENV=dev`.
+- Staff site (`/etc/airlock/staff.env`): `AIRLOCK_STAGING=true` mounts **Staging messages**
+  (`/staging/outbox`, any signed-in staff member): time, number and text of each kept
+  message, filterable by number. Testers read their SMS codes there.
+
+`preflight --role notify` reports the staging SMS backend and the console e-mail as
+failures and `preflight --role staff` warns about `AIRLOCK_STAGING`; expected on staging
+only. In production neither setting is present and the table stays empty.
 
 ## 4. First run
 
@@ -63,7 +72,7 @@ failures; that is expected on staging only.
    security key for at least one.
 3. At the desk, look up a `SYN` patient from the sheet: the bridge's `catalog.refresh`
    brings the patient and studies (staff patient page). Issue a ticket to the parent.
-4. As the parent, redeem the ticket (SMS code from the journal), see the visit, request
+4. As the parent, redeem the ticket (SMS code from **Staging messages**), see the visit, request
    the studies, download the pack and the report.
 5. Upload: as the patient, send a study from the roster (any `.dcm` written by C-GET) and
    the EICAR test file; check the review queue, the import into the stand-in PACS and the
@@ -77,7 +86,7 @@ failures; that is expected on staging only.
 |---|---|---|
 | M1 restore on the staging host | yes | — |
 | M2 sync, withdrawal within one cycle | yes (`catalog.refresh`, `reconcile`) | O2, O3 for the final run |
-| M3 ticket to visit | yes (console SMS) | O5 for SMS delivery |
+| M3 ticket to visit | yes (staging outbox) | O5 for SMS delivery |
 | M4 retrieval, packs, reports | yes | O3 (transfer syntaxes, sizes) |
 | M6 uploads, scanning, import | yes (stand-in PACS stores) | O3 (C-STORE acceptance) |
 | Load test | yes (`deploy/scripts/load-test.py`) | — |

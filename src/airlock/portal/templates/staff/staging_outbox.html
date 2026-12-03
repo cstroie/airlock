@@ -1,0 +1,31 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.staging.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.staging.title') }}</nav>
+        <h1>{{ _('staff.staging.title') }}</h1>
+        <p class="lede">{{ _('staff.staging.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="get" action="{{ path('staff_staging_outbox') }}">
+        <div class="field">
+            <label for="phone">{{ _('staff.staging.phone') }}</label>
+            <input class="input mono" id="phone" name="phone" type="tel" maxlength="16" value="{{ phone }}" placeholder="+40700000001">
+        </div>
+        <button class="btn btn--ghost" type="submit">{{ _('staff.staging.filter') }}</button>
+    </form>
+    {% if messages %}
+    <div class="register-wrap"><table class="register">
+        <caption class="visually-hidden">{{ _('staff.staging.title') }}</caption>
+        <thead><tr><th scope="col">{{ _('staff.staging.when') }}</th><th scope="col">{{ _('staff.staging.to') }}</th><th scope="col">{{ _('staff.staging.text') }}</th></tr></thead>
+        <tbody>
+        {% for m in messages %}
+            <tr><td class="mono">{{ m.created_at|local }}</td><td class="mono">{{ m.recipient }}</td><td>{{ m.body }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="notice">{{ _('staff.staging.none') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

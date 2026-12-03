@@ -34,6 +34,9 @@
         {% if ctx.can(Perm.INDICATORS_READ) %}
             <li><a href="{{ path('staff_indicators') }}"><span class="index__title">{{ _('staff.indicators.title') }}</span><span class="index__desc">{{ _('staff.home.indicators_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% endif %}
+        {% if staging %}
+            <li><a href="{{ path('staff_staging_outbox') }}"><span class="index__title">{{ _('staff.staging.title') }}</span><span class="index__desc">{{ _('staff.home.staging_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
         <li><a href="{{ path('staff_keys') }}"><span class="index__title">{{ _('staff.keys.title') }}</span><span class="index__desc">{{ _('staff.home.keys_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% if ctx.can(Perm.STAFF_ADMIN) %}
             <li><a href="{{ path('staff_admin') }}"><span class="index__title">{{ _('staff.home.staff') }}</span><span class="index__desc">{{ _('staff.home.staff_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>

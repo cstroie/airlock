@@ -23,12 +23,12 @@ from email.message import EmailMessage
 from typing import Any, Protocol
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from airlock.config import Env, NotifySettings
 from airlock.portal.i18n import current_locale, gettext
-from airlock.portal.models import Notification, NotificationStatus
+from airlock.portal.models import Notification, NotificationStatus, StagingMessage
 from airlock.shared.db import make_engine, make_sessionmaker, utcnow
 
 log = logging.getLogger("airlock.notify")
@@ -154,10 +154,41 @@ class SmtpBackend:
             raise DeliveryError(type(exc).__name__) from exc
 
 
+SYNTHETIC_PREFIX = "+40700000"  # the staging roster's numbers (airlock.staging.synthetic)
+STAGING_KEEP = timedelta(hours=24)
+
+
+class StagingBackend:
+    """Staging only (M11c): keeps messages to synthetic numbers for the staff site's outbox
+    and refuses every other number, so a staging host never texts a real phone."""
+
+    def __init__(self) -> None:
+        self.kept: list[StagingMessage] = []
+
+    def send(self, recipient: str, subject: str, body: str) -> None:
+        if not recipient.startswith(SYNTHETIC_PREFIX):
+            raise ValueError("staging: not a synthetic number")
+        self.kept.append(StagingMessage(channel=SMS, recipient=recipient, body=body[:1000]))
+        log.info("staging outbox: message to %s kept", recipient)
+
+    def record(self, db: Session, now: datetime) -> None:
+        db.execute(delete(StagingMessage).where(StagingMessage.created_at < now - STAGING_KEEP))
+        for m in self.kept:
+            m.created_at = now
+            db.add(m)
+        self.kept.clear()
+
+
 def backends(settings: NotifySettings) -> dict[str, Backend]:
     if settings.env is Env.PROD and "console" in (settings.sms_backend, settings.email_backend):
         raise RuntimeError("console notification backends are for development only")
-    sms: Backend = HttpSmsBackend(settings) if settings.sms_backend == "http" else ConsoleBackend()
+    sms: Backend
+    if settings.sms_backend == "http":
+        sms = HttpSmsBackend(settings)
+    elif settings.sms_backend == "staging":
+        sms = StagingBackend()
+    else:
+        sms = ConsoleBackend()
     email: Backend = SmtpBackend(settings) if settings.email_backend == "smtp" else ConsoleBackend()
     return {SMS: sms, EMAIL: email}
 
@@ -223,6 +254,9 @@ def deliver_once(
                 continue
             n.sent_at = now
             _finish(n, NotificationStatus.SENT, None)
+        for b in channels.values():
+            if isinstance(b, StagingBackend):
+                b.record(db, now)
     return handled
 
 

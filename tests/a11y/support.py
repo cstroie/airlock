@@ -7,7 +7,7 @@ import socket
 import threading
 import time
 import uuid
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urljoin, urlsplit
@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from airlock.config import PortalSettings, Vhost
 from airlock.portal.app import create_app
 from airlock.portal.crypto import hash_password
-from airlock.portal.models import ProviderInstitution, ProviderUser, Role
+from airlock.portal.models import ProviderInstitution, ProviderUser, Role, StagingMessage
 from airlock.portal.sessions import AuthLevel
 from tests.portal.staff_support import make_staff
 from tests.portal.test_retrieval import _setup
@@ -27,7 +27,8 @@ from tests.portal.test_retrieval import _setup
 playwright = pytest.importorskip("playwright.sync_api")
 
 LOCALES = [x for x in os.environ.get("AIRLOCK_A11Y_LOCALES", "ro").split(",") if x]
-MAX_PAGES = 80
+MAX_PAGES = 150
+VARIANTS = 2
 SKIP = (
     ".csv",
     ".pdf",
@@ -81,6 +82,7 @@ def serve_sites(settings: PortalSettings, db_factory: sessionmaker[Session]) -> 
         update={
             "public_origin": f"http://127.0.0.1:{pub_port}",
             "staff_origin": f"http://localhost:{staff_port}",  # another host name: own cookie jar
+            "staging": True,  # the staging outbox page is checked too
         }
     )
     public_app, staff_app = (
@@ -103,6 +105,7 @@ def serve_sites(settings: PortalSettings, db_factory: sessionmaker[Session]) -> 
             created_by=staff.id,
         )
         db.add(user)
+        db.add(StagingMessage(channel="sms", recipient="+40700000001", body="Airlock: code 482913"))
         db.flush()
 
         def session(app: object, attr: str, subject: uuid.UUID) -> tuple[str, str]:
@@ -133,8 +136,10 @@ def serve_sites(settings: PortalSettings, db_factory: sessionmaker[Session]) -> 
 
 
 def crawl(page: object, site: Site) -> list[str]:
-    """Same-origin pages reachable by links (GET only), breadth first."""
+    """Same-origin pages reachable by links (GET only), breadth first. A path is visited with
+    at most ``VARIANTS`` query strings, so paging and month links do not run on forever."""
     seen: list[str] = []
+    variants: Counter[str] = Counter()
     queue = deque(site.start)
     while queue and len(seen) < MAX_PAGES:
         path = queue.popleft()
@@ -161,7 +166,10 @@ def crawl(page: object, site: Site) -> list[str]:
                 and not any(target.startswith(x) or x in target for x in SKIP)
                 and "lang=" not in url.query
                 and target not in seen
+                and target not in queue
+                and (not url.query or variants[url.path] < VARIANTS)
             ):
+                variants[url.path] += bool(url.query)
                 queue.append(target)
     return seen
 
