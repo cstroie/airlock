@@ -115,7 +115,27 @@ systemctl enable --now airlock-portal@public airlock-portal@staff airlock-portal
 Put `/etc/airlock/backup-recipient.txt` (the age **public** key) in place before the first
 backup, and arrange the pull from the backup server (OPERATIONS § 4).
 
-### 2.8 First staff account
+### 2.8 Preflight
+
+Before enabling a service, check its configuration as the user it runs as, with its own
+environment file. Nothing is changed; any `FAIL` exits with status 1.
+
+```sh
+for role in public staff bridgeapi admin; do
+    sudo -u airlock-$role env $(cat /etc/airlock/portal-$role.env | xargs) \
+        /opt/airlock/venv/bin/airlock-admin preflight --role $role
+done
+sudo -u airlock-notify env $(cat /etc/airlock/notify.env | xargs) \
+    /opt/airlock/venv/bin/airlock-admin preflight --role notify
+```
+
+It checks: which keys the process holds (missing, misplaced, malformed, reused; the document
+key pair), production flags (https origins on different hosts, secure cookies, nginx file
+sending, proof of work, MariaDB), the time zone, the files directory (permissions, setgid,
+disk use), clamd (admin), the SMS and email backends (notify), and that the database
+answers at the schema revision the code expects. Repeat after every upgrade and key rotation.
+
+### 2.9 First staff account
 
 ```sh
 sudo -u airlock-admin env $(cat /etc/airlock/portal-admin.env | xargs) \
@@ -153,6 +173,7 @@ portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
 
 | Check | How | Expected |
 |---|---|---|
+| Preflight | § 2.8, every role | 0 failed |
 | Public site | `curl -sI https://<public>/` | 200, HSTS, CSP, no `Server` version |
 | Staff site from the Internet | from outside the hospital | refused (firewall) |
 | Bridge channel without certificate | `curl -k https://<portal>:8443/bridge/jobs` | TLS handshake refused |

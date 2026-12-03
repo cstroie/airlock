@@ -172,6 +172,20 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 
 Exit: go-live approved by management, IT security and the DPO.
 
+## M10 — Staging readiness (S)
+
+The staging host arrives before the hospital's test systems (O2–O4): deploy, check and
+exercise the portal there with synthetic data, then repeat the waiting acceptance items.
+
+- [x] `airlock-admin preflight --role <role>`: keys per process, production flags, files
+  directory, clamd, notification backends, schema revision (INSTALL § 2.8)
+- CI release build: wheel, hashed requirements per role, checksums; installed-wheel smoke test
+- Synthetic data on staging: seed command; fake HippoBridge and fake PACS runnable as services
+- Load-test script for staging
+
+Exit: a clean Debian 13 host installed from INSTALL.md passes preflight and the acceptance
+checks with synthetic data.
+
 ## Phase 2 (after go-live)
 
 - Communication: posters, leaflets, hospital web page, desk scripts

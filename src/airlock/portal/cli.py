@@ -270,6 +270,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("schedule-reconcile", help="queue the nightly catalogue reconcile (timer)").set_defaults(
         func=cmd_schedule_reconcile
     )
+    p = sub.add_parser("preflight", help="check this process's configuration before enabling it")
+    p.add_argument("--role", required=True, choices=("public", "staff", "bridgeapi", "admin", "notify"))
+    p.set_defaults(func=None, key="preflight")
     sub.add_parser("generate-bridge-key", help="print a new bridge HMAC key (base64)").set_defaults(
         func=None, key="bridge"
     )
@@ -283,7 +286,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None, *, database_url: str | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.func is None:  # key generation: no database
+    if args.func is None:  # key generation and preflight: no transaction
+        if getattr(args, "key", None) == "preflight":
+            from airlock.portal import preflight
+
+            return preflight.main(args.role)
         if getattr(args, "key", None) == "document":
             private, public = generate_document_keypair()
             print(f"AIRLOCK_DOCUMENT_PRIVATE_KEY={private}  # staff vhost only")

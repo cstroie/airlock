@@ -197,3 +197,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.webauthn_credential TO 'airlock-
 GRANT SELECT, INSERT, DELETE ON airlock.webauthn_challenge          TO 'airlock-staff'@'localhost', 'airlock-public'@'localhost';
 GRANT SELECT, DELETE ON airlock.webauthn_credential                 TO 'airlock-admin'@'localhost';
 GRANT SELECT, DELETE ON airlock.webauthn_challenge                  TO 'airlock-admin'@'localhost';
+
+-- M10: airlock-admin preflight compares the schema revision with the code.
+GRANT SELECT ON airlock.alembic_version TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost',
+    'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost', 'airlock-notify'@'localhost';
