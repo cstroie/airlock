@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from airlock.config import Vhost
+from airlock.config import PortalSettings, Vhost
 from airlock.portal.models import ProviderInstitution, ProviderUser, Role
 from airlock.portal.services import staff_accounts
 from tests.portal.staff_support import Clock, csrf_of, login, make_staff
@@ -166,7 +166,7 @@ def test_provider_upload_flow_and_isolation(
     make_client: Callable[..., TestClient],
     db_factory: sessionmaker[Session],
     clock: Clock,
-    settings: object,
+    settings: PortalSettings,
 ) -> None:
     from tests.portal.test_uploads import DICOM, _send
 

@@ -41,8 +41,9 @@ def db(db_factory: sessionmaker[Session]) -> Iterator[Session]:
 
 
 @pytest.fixture
-def settings() -> PortalSettings:
+def settings(tmp_path: Path) -> PortalSettings:
     return PortalSettings(
+        files_dir=tmp_path / "files",
         env=Env.TEST,
         serve_static=True,
         cookie_secure=False,
