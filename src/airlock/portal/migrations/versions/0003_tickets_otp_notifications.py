@@ -139,19 +139,9 @@ def downgrade() -> None:
         batch_op.drop_column("email_verified_at")
         batch_op.drop_column("phone_verified_at")
 
+    # Tables only: their indexes go with them, and MariaDB refuses to drop an index that
+    # backs a foreign key on its own.
     op.drop_table("ticket_accession")
-    with op.batch_alter_table("ticket", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_ticket_requester_id"))
-        batch_op.drop_index(batch_op.f("ix_ticket_phone_e164"))
-        batch_op.drop_index(batch_op.f("ix_ticket_patient_id"))
-
     op.drop_table("ticket")
-    with op.batch_alter_table("otp_challenge", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_otp_challenge_expires_at"))
-
     op.drop_table("otp_challenge")
-    with op.batch_alter_table("notification", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_notification_status"))
-        batch_op.drop_index(batch_op.f("ix_notification_created_at"))
-
     op.drop_table("notification")
