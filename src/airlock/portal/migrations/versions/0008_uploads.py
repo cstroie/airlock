@@ -113,21 +113,10 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Tables are dropped with their indexes: MariaDB refuses to drop an index that backs a
+    # foreign key while the constraint exists.
     with op.batch_alter_table("web_session", schema=None) as batch_op:
         batch_op.drop_column("upload_link_id")
-
-    with op.batch_alter_table("upload_file", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_upload_file_upload_id"))
-
     op.drop_table("upload_file")
-    with op.batch_alter_table("upload", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_upload_status"))
-        batch_op.drop_index(batch_op.f("ix_upload_requester_id"))
-        batch_op.drop_index(batch_op.f("ix_upload_patient_id"))
-        batch_op.drop_index(batch_op.f("ix_upload_created_at"))
-
     op.drop_table("upload")
-    with op.batch_alter_table("upload_link", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_upload_link_patient_id"))
-
     op.drop_table("upload_link")
