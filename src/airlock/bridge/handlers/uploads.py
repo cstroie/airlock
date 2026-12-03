@@ -22,11 +22,11 @@ import re
 import uuid
 import zipfile
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
-from pydicom import dcmread
-from pydicom.errors import InvalidDicomError
+from pydicom import Dataset, dcmread
 from pydicom.uid import generate_uid
 
 from airlock.bridge.dicom import importing, preview
@@ -60,8 +60,39 @@ def _sniff(path: Path) -> str:
     return "other"
 
 
+@dataclass(frozen=True, slots=True)
+class Header:
+    ds: Dataset
+    sop_class: str
+    uids: tuple[str, str, str]  # study, series, instance
+    identity: tuple[str, str, str]  # PatientID, PatientName, PatientBirthDate
+
+
+def read_header(path: Path) -> Header | None:
+    """The fields the import needs, or None for a file that is not readable DICOM. The
+    elements are decoded here, so that a malformed value cannot fail the job later."""
+    try:
+        ds = dcmread(path, stop_before_pixels=True)
+        sop_class = str(ds.get("SOPClassUID", "") or ds.file_meta.get("MediaStorageSOPClassUID", ""))
+        uids = (
+            str(ds.get("StudyInstanceUID", "") or ""),
+            str(ds.get("SeriesInstanceUID", "") or ""),
+            str(ds.get("SOPInstanceUID", "") or ""),
+        )
+        identity = (
+            str(ds.get("PatientID", "")),
+            str(ds.get("PatientName", "")),
+            str(ds.get("PatientBirthDate", "")),
+        )
+    except Exception as exc:  # untrusted bytes: pydicom raises many kinds of errors on garbage
+        log.info("unreadable DICOM file: %s", type(exc).__name__)
+        return None
+    return Header(ds, sop_class, uids, identity)
+
+
 def _expand(archive: Path, dest: Path, ctx: BridgeContext, budget: list[int]) -> list[Path]:
-    """Regular files only, flat names, within the file-count and size budget (shared per job)."""
+    """Regular files only, flat names, within the file-count and size budget (shared per job).
+    Whatever the archive's bytes make the decoders raise is a refusal, not a job failure."""
     out: list[Path] = []
     try:
         with zipfile.ZipFile(archive) as z:
@@ -75,15 +106,39 @@ def _expand(archive: Path, dest: Path, ctx: BridgeContext, budget: list[int]) ->
                 target = dest / uuid.uuid4().hex
                 with z.open(info) as src, target.open("wb") as dst:
                     written = 0
-                    for block in iter(lambda: src.read(1 << 20), b""):
+                    while block := _read(src):
                         written += len(block)
                         if written > info.file_size:  # lying header
                             raise PermanentError("archive entry larger than declared")
                         dst.write(block)
                 out.append(target)
-    except zipfile.BadZipFile as exc:
+    except PermanentError:
+        raise
+    except _ARCHIVE_ERRORS as exc:
         raise PermanentError("unreadable archive") from exc
     return out
+
+
+class _Unreadable(Exception):
+    """An archive member that cannot be decompressed."""
+
+
+_ARCHIVE_ERRORS = (
+    zipfile.BadZipFile,
+    zipfile.LargeZipFile,
+    NotImplementedError,
+    RuntimeError,
+    ValueError,
+    EOFError,
+    _Unreadable,
+)
+
+
+def _read(src: IO[bytes]) -> bytes:
+    try:
+        return src.read(1 << 20)
+    except Exception as exc:  # zlib, bz2, lzma errors and bad CRCs on hostile input
+        raise _Unreadable(type(exc).__name__) from exc
 
 
 def _thumbnail(paths: list[Path]) -> str:
@@ -206,30 +261,19 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
         variants: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
         invalid = 0
         for path in candidates:
-            try:
-                ds = dcmread(path, stop_before_pixels=True)
-            except (InvalidDicomError, OSError, ValueError, KeyError):
+            header = read_header(path)
+            if header is None:
                 invalid += 1
                 continue
-            sop_class = str(ds.get("SOPClassUID", "") or ds.file_meta.get("MediaStorageSOPClassUID", ""))
-            if sop_class == importing.DICOMDIR_CLASS:
+            if header.sop_class == importing.DICOMDIR_CLASS:
                 skipped += 1
                 continue
-            uids = [
-                str(ds.get(k, "") or "") for k in ("StudyInstanceUID", "SeriesInstanceUID", "SOPInstanceUID")
-            ]
-            if not all(valid_uid(u) for u in uids) or not valid_uid(sop_class):
+            if not all(valid_uid(u) for u in header.uids) or not valid_uid(header.sop_class):
                 invalid += 1
                 continue
-            by_study[uids[0]].append(path)
-            headers.setdefault(uids[0], ds)
-            variants[uids[0]].add(
-                (
-                    str(ds.get("PatientID", "")),
-                    str(ds.get("PatientName", "")),
-                    str(ds.get("PatientBirthDate", "")),
-                )
-            )
+            by_study[header.uids[0]].append(path)
+            headers.setdefault(header.uids[0], header.ds)
+            variants[header.uids[0]].add(header.identity)
 
         if patient is not None:
             expected = Expected(

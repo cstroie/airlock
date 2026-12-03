@@ -159,7 +159,10 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 
 ## M9 — Hardening and go-live (M)
 
-- External penetration test and fixes; fuzzing of upload handling
+- External penetration test and fixes
+- [x] Fuzzing of upload handling (`tests/fuzz`: names, archives, DICOM headers, tus headers;
+  `AIRLOCK_FUZZ_ITERATIONS` for long runs). Found and fixed: unicode digits in tus headers
+  (500), decoder errors escaping archive expansion, a leading `/` in truncated file names
 - WebAuthn for staff (SPEC D47); TOTP and WebAuthn as options for requesters (SPEC D49)
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
 - [x] `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)

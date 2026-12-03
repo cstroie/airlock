@@ -73,8 +73,9 @@ def clean_name(raw: str) -> str | None:
         if part in ("", ".", ".."):
             continue
         parts.append(part)
-    name = "/".join(parts)[-255:]
-    return name or None
+    while parts and len("/".join(parts)) > 255:
+        parts.pop(0)  # keep the deepest folders, whole
+    return "/".join(parts) or None
 
 
 def _sealed_path(settings: PortalSettings, upload_id: uuid.UUID, file_id: uuid.UUID) -> Path:

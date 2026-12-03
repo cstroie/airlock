@@ -47,7 +47,7 @@ def _metadata(raw: str) -> dict[str, str]:
 
 def _int_header(request: Request, name: str) -> int:
     raw = request.headers.get(name, "")
-    if not raw.isdigit() or len(raw) > 15:
+    if not (raw.isascii() and raw.isdigit()) or len(raw) > 15:  # not "²" or "١٢"
         raise HTTPException(status_code=400, headers=BASE)
     return int(raw)
 
