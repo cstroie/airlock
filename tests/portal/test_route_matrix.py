@@ -90,7 +90,8 @@ def test_staff_route_role_matrix(
                 if method == "POST"
                 else None
             )
-            r = client.request(method, path, data=data, follow_redirects=False)
+            headers = {"x-csrf-token": csrf} if method in ("PATCH", "PUT", "DELETE") else None
+            r = client.request(method, path, data=data, headers=headers, follow_redirects=False)
             allowed = _expect_allowed(mark, who)
             if mark.startswith("public"):
                 ok = r.status_code < 500

@@ -667,6 +667,122 @@ class Preview(Base):
 # -- audit (append-only, hash-chained) ------------------------------------------------------
 
 
+class UploadChannel(StrEnum):
+    PATIENT = "patient"  # account holder for a patient they hold a grant on: always reviewed
+    LINK = "link"  # one-time provider link created by staff
+    PROVIDER = "provider"  # provider account (M7)
+    DESK = "desk"  # front-desk CD ingest
+
+
+class UploadStatus(StrEnum):
+    OPEN = "open"  # files arriving
+    SUBMITTED = "submitted"  # complete; waiting for the scanner
+    SCANNED = "scanned"  # clean; upload.import queued for the bridge
+    REJECTED = "rejected"  # malware, archive limits, unreadable — files deleted
+    REVIEW = "review"  # the bridge could not import automatically
+    IMPORTED = "imported"
+    DISCARDED = "discarded"  # by the uploader, by review, or never finished
+    FAILED = "failed"
+
+
+OPEN_UPLOAD = (UploadStatus.OPEN, UploadStatus.SUBMITTED, UploadStatus.SCANNED, UploadStatus.REVIEW)
+
+PROVENANCE = {
+    UploadChannel.PATIENT: "EXT-PAT",
+    UploadChannel.LINK: "EXT-PRV",
+    UploadChannel.PROVIDER: "EXT-PRV",
+    UploadChannel.DESK: "EXT-CD",
+}
+
+
+class UploadLink(Base):
+    """SPEC § 10.1: a one-time link for an outside provider, fixed to one patient. The
+    provider opens it with a PIN given separately (phone or SMS)."""
+
+    __tablename__ = "upload_link"
+
+    id: Mapped[uuid.UUID] = _id()
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    pin_hash: Mapped[str] = mapped_column(String(64))
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    provider_name: Mapped[str] = mapped_column(String(200))
+    note: Mapped[str | None] = mapped_column(String(500))
+    quota_bytes: Mapped[int] = mapped_column(BigInteger)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    pin_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    locked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # the upload was submitted
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Upload(Base):
+    """A batch of files sent together (a CD folder, loose DICOM, a ZIP, PDFs, images)."""
+
+    __tablename__ = "upload"
+
+    id: Mapped[uuid.UUID] = _id()
+    channel: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10), default=UploadStatus.OPEN, index=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
+    link_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("upload_link.id"))
+    staff_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))  # desk ingest
+    file_count: Mapped[int] = mapped_column(Integer, default=0)
+    total_bytes: Mapped[int] = mapped_column(BigInteger, default=0)  # declared
+    # What the browser read from the DICOM headers (untrusted; shown beside the bridge's own reading).
+    summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    note: Mapped[str | None] = mapped_column(String(1000))  # from the uploader
+    scan_result: Mapped[str | None] = mapped_column(String(200))
+    match_result: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # from the bridge
+    imported_study_uids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    review_note: Mapped[str | None] = mapped_column(Text)
+    ip: Mapped[str | None] = mapped_column(String(45))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    scanned_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    files_deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    files: Mapped[list[UploadFile]] = relationship(
+        back_populates="upload", cascade="all, delete-orphan", lazy="selectin", order_by="UploadFile.name"
+    )
+
+    @property
+    def provenance(self) -> str:
+        return PROVENANCE[UploadChannel(self.channel)]
+
+    @property
+    def received_bytes(self) -> int:
+        return sum(f.offset for f in self.files)
+
+
+class UploadFile(Base):
+    """One tus resource. Stored as sealed frames (``services.uploads``), never in clear."""
+
+    __tablename__ = "upload_file"
+
+    id: Mapped[uuid.UUID] = _id()
+    upload_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("upload.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(255))  # relative path in the batch, cleaned
+    length: Mapped[int] = mapped_column(BigInteger)
+    offset: Mapped[int] = mapped_column(BigInteger, default=0)
+    frames: Mapped[int] = mapped_column(Integer, default=0)
+    stored: Mapped[int] = mapped_column(BigInteger, default=0)  # sealed bytes on disk, committed
+    sha256: Mapped[str | None] = mapped_column(String(64))  # of the clear content, when complete
+    kind: Mapped[str | None] = mapped_column(String(16))  # dicom | zip | pdf | jpeg | png | dropped
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    upload: Mapped[Upload] = relationship(back_populates="files")
+
+    @property
+    def complete(self) -> bool:
+        return self.offset == self.length
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
 
@@ -720,6 +836,7 @@ class WebSession(Base):
     pending_recovery_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pending_phone: Mapped[str | None] = mapped_column(String(16))  # confirmed by SMS, not yet used
     release_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # third-party link opened with its PIN
+    upload_link_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # provider link opened with its PIN
     otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pow_seq: Mapped[int] = mapped_column(Integer, default=0)
 

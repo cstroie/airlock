@@ -19,7 +19,7 @@ from starlette.responses import FileResponse, Response
 
 from airlock.config import PortalSettings
 
-KINDS = ("packs", "previews", "reports", "staging")
+KINDS = ("packs", "previews", "reports", "staging", "uploads")
 _SAFE = re.compile(r"[A-Za-z0-9._-]{1,80}")
 
 

@@ -1,0 +1,19 @@
+# Scan submitted uploads with ClamAV (clamd socket) and check archive limits; clean uploads
+# are queued for the bridge (upload.import). SPEC § 10.3.
+[Unit]
+Description=Airlock upload scanning
+After=mariadb.service clamav-daemon.service
+
+[Service]
+Type=oneshot
+User=airlock-admin
+Group=airlock-admin
+SupplementaryGroups=airlock-files clamav
+EnvironmentFile=/etc/airlock/admin.env
+ExecStart=/opt/airlock/venv/bin/airlock-admin scan-uploads
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/airlock/files

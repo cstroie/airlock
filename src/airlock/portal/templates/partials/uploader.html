@@ -1,0 +1,25 @@
+{# The uploader: create_url (tus creation endpoint), submit_url, csrf, form_id, max_bytes, chunk. #}
+<div class="uploader" data-uploader data-create="{{ create_url }}" data-csrf="{{ csrf }}" data-chunk="{{ chunk }}" data-max="{{ max_bytes }}" data-form="{{ form_id }}"
+     data-t-patient="{{ _('upload.js.patient') }}" data-t-date="{{ _('upload.js.date') }}" data-t-modality="{{ _('upload.js.modality') }}" data-t-description="{{ _('upload.js.description') }}" data-t-files="{{ _('upload.js.files') }}"
+     data-t-files-count="{{ _('upload.js.files_count') }}" data-t-other="{{ _('upload.js.other') }}" data-t-dropped="{{ _('upload.js.dropped') }}" data-t-several="{{ _('upload.js.several') }}" data-t-too-big="{{ _('upload.js.too_big') }}"
+     data-t-sending="{{ _('upload.js.sending') }}" data-t-failed="{{ _('upload.js.failed') }}" data-t-done="{{ _('upload.js.done') }}">
+    <div class="field">
+        <label for="up-files">{{ _('upload.pick_files') }}</label>
+        <input class="input" id="up-files" type="file" multiple>
+    </div>
+    <div class="field">
+        <label for="up-folder">{{ _('upload.pick_folder') }}</label>
+        <input class="input" id="up-folder" type="file" webkitdirectory>
+        <span class="hint">{{ _('upload.pick_hint', gb=(max_bytes / 1073741824)|round(1)) }}</span>
+    </div>
+    <div data-summary aria-live="polite"></div>
+    <progress max="1000" value="0" hidden></progress>
+    <p class="small" data-status aria-live="polite"></p>
+    <button class="btn" type="button" data-start hidden>{{ _('upload.send') }}</button>
+    <noscript><p class="alert">{{ _('upload.needs_js') }}</p></noscript>
+</div>
+<form id="{{ form_id }}" method="post" action="{{ submit_url }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="summary" value="{}">
+    <div class="field"><label for="up-note">{{ _('upload.note') }}</label><textarea class="textarea" id="up-note" name="note" maxlength="1000" rows="2"></textarea></div>
+</form>

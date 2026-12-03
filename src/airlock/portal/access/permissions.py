@@ -25,6 +25,8 @@ class Perm(StrEnum):
     HOLD_MANAGE = "hold.manage"
     RELEASE_EXCEPTION = "release.exception"
     UPLOAD_REVIEW = "upload.review"
+    UPLOAD_INGEST = "upload.ingest"
+    UPLOAD_LINK = "upload.link"
     ORTHO_REPORT_ATTACH = "ortho_report.attach"
     MEDIA_DESK = "media.desk"
     REQUEST_VIEW = "request.view"
@@ -49,6 +51,8 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.RESTRICTION_LIFT_REQUEST,
             Perm.MEDIA_DESK,
             Perm.REQUEST_VIEW,
+            Perm.UPLOAD_INGEST,
+            Perm.UPLOAD_LINK,
         }
     ),
     Role.VERIFIER: frozenset({Perm.PATIENT_VIEW, Perm.IDENTITY_REMOTE, Perm.RESTRICTION_VIEW}),
@@ -58,6 +62,7 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
             Perm.HOLD_MANAGE,
             Perm.RELEASE_EXCEPTION,
             Perm.UPLOAD_REVIEW,
+            Perm.UPLOAD_LINK,
             Perm.ORTHO_REPORT_ATTACH,
             Perm.RESTRICTION_VIEW,
             Perm.REQUEST_VIEW,

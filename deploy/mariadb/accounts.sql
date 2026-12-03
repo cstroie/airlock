@@ -152,3 +152,18 @@ GRANT SELECT (id, request_id, recipient_kind, recipient_institution, recipient_p
 GRANT UPDATE (pin_attempts, locked_at, opened_at) ON airlock.third_party_release TO 'airlock-public'@'localhost';
 GRANT SELECT (id, request_id, recipient_kind, recipient_institution, recipient_person, recipient_email, recipient_phone, legal_basis, motivation, document_type, document_size, delivery, confidential, needs_approval, locale, created_by, created_at, approved_by, approved_at, token_hash, pin_hash, pin_attempts, locked_at, link_sent_at, opened_at) ON airlock.third_party_release TO 'airlock-bridgeapi'@'localhost';
 GRANT UPDATE (token_hash, pin_hash, link_sent_at) ON airlock.third_party_release TO 'airlock-bridgeapi'@'localhost';
+
+-- M6a: uploads (SPEC § 10). The public site creates and fills uploads (patients, provider
+-- links); staff ingest CDs and manage links; the bridge API reads scanned files and
+-- records results; the admin account scans and expires them.
+GRANT SELECT, INSERT, UPDATE ON airlock.upload           TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.upload_file      TO 'airlock-public'@'localhost';
+GRANT SELECT, UPDATE ON airlock.upload_link              TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.upload           TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.upload_file      TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.upload_link      TO 'airlock-staff'@'localhost';
+GRANT SELECT, UPDATE ON airlock.upload                   TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT ON airlock.upload_file                      TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, UPDATE ON airlock.upload                   TO 'airlock-admin'@'localhost';
+GRANT SELECT, UPDATE ON airlock.upload_file              TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.upload_link                      TO 'airlock-admin'@'localhost';

@@ -8,14 +8,14 @@ from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response, StreamingResponse
 from sqlalchemy import select
 
 from airlock.portal import files, metrics, notify
 from airlock.portal.access.deps import bridge
 from airlock.portal.database import DB
-from airlock.portal.models import Study
-from airlock.portal.services import catalog, deliveries, otp, retrieval
+from airlock.portal.models import Study, Upload, UploadFile, UploadStatus
+from airlock.portal.services import catalog, deliveries, otp, retrieval, uploads
 from airlock.shared import jobs
 from airlock.shared.bridge_protocol import (
     Ack,
@@ -178,3 +178,27 @@ def report_get(request: Request, db: DB, study_uid: Uid, key: Bridge) -> Respons
         return Response(status_code=404)
     data = files.path(request.app.state.settings, "reports", row.file_name).read_bytes()
     return Response(data, media_type="application/pdf", headers={"x-airlock-sha256": row.sha256})
+
+
+# -- uploads (SPEC § 10.4) ----------------------------------------------------------------------------
+
+
+@router.get("/uploads/{upload_id}/files/{file_id}", name="bridge_upload_file")
+def upload_file(request: Request, db: DB, upload_id: uuid.UUID, file_id: uuid.UUID, key: Bridge) -> Response:
+    """A scanned file, in clear, for ``upload.import``; only while the upload waits for it."""
+    upload = db.get(Upload, upload_id)
+    f = db.get(UploadFile, file_id)
+    if (
+        upload is None
+        or f is None
+        or f.upload_id != upload.id
+        or upload.status != UploadStatus.SCANNED
+        or upload.files_deleted_at is not None
+    ):
+        return Response(status_code=404)
+    settings = request.app.state.settings
+    return StreamingResponse(
+        uploads.read(settings, uploads.box_for(settings), f),
+        media_type="application/octet-stream",
+        headers={"x-airlock-sha256": f.sha256 or "", "content-length": str(f.length)},
+    )

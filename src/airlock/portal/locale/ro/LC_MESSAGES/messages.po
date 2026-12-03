@@ -2315,3 +2315,276 @@ msgstr "Bună ziua,\n\nSpitalul v-a eliberat imagini în baza solicitării dumne
 
 msgid "notify.sms.release_pin.body"
 msgstr "Airlock: PIN pentru cererea %(number)s: %(pin)s. Linkul a fost trimis prin email."
+
+msgid "upload.disk_full"
+msgstr "Spațiul pentru încărcări este plin. Încercați mai târziu."
+
+msgid "upload.too_many_open"
+msgstr "Aveți deja încărcări neterminate. Terminați-le sau renunțați la ele."
+
+msgid "upload.closed"
+msgstr "Această încărcare este închisă."
+
+msgid "upload.bad_name"
+msgstr "Nume de fișier nevalid."
+
+msgid "upload.dropped_file"
+msgstr "Tip de fișier neacceptat (programe, autorun)."
+
+msgid "upload.empty_file"
+msgstr "Fișier gol."
+
+msgid "upload.too_many_files"
+msgstr "Prea multe fișiere într-o încărcare."
+
+msgid "upload.too_large"
+msgstr "Încărcarea depășește dimensiunea maximă."
+
+msgid "upload.offset"
+msgstr "Poziție greșită în fișier; se reia."
+
+msgid "upload.chunk_too_large"
+msgstr "Bucată prea mare."
+
+msgid "upload.past_end"
+msgstr "Date peste lungimea declarată."
+
+msgid "upload.no_files"
+msgstr "Nu a fost trimis niciun fișier."
+
+msgid "upload.incomplete"
+msgstr "Unele fișiere nu au ajuns complet. Trimiteți din nou."
+
+msgid "upload.provider_required"
+msgstr "Completați numele furnizorului."
+
+msgid "upload.bad_days"
+msgstr "Valabilitate în afara limitelor."
+
+msgid "upload.unavailable"
+msgstr "Încărcările nu sunt disponibile acum."
+
+msgid "upload.link_locked"
+msgstr "Prea multe încercări greșite. Cereți spitalului un link nou."
+
+msgid "upload_status.open"
+msgstr "În curs de trimitere"
+
+msgid "upload_status.submitted"
+msgstr "Trimisă, în verificare antivirus"
+
+msgid "upload_status.scanned"
+msgstr "Verificată, în import"
+
+msgid "upload_status.rejected"
+msgstr "Respinsă"
+
+msgid "upload_status.review"
+msgstr "În verificare la radiologie"
+
+msgid "upload_status.imported"
+msgstr "Importată"
+
+msgid "upload_status.discarded"
+msgstr "Renunțată"
+
+msgid "upload_status.failed"
+msgstr "Eșuată"
+
+msgid "upload_channel.patient"
+msgstr "Pacient / părinte"
+
+msgid "upload_channel.link"
+msgstr "Link furnizor"
+
+msgid "upload_channel.provider"
+msgstr "Cont furnizor"
+
+msgid "upload_channel.desk"
+msgstr "CD la ghișeu"
+
+msgid "upload.after.submitted"
+msgstr "Fișierele au ajuns și sunt verificate antivirus."
+
+msgid "upload.after.scanned"
+msgstr "Fișierele sunt curate și se importă în arhiva spitalului."
+
+msgid "upload.after.rejected"
+msgstr "Fișierele nu au putut fi acceptate și au fost șterse."
+
+msgid "upload.after.review"
+msgstr "Un radiolog verifică imaginile înainte de import."
+
+msgid "upload.after.imported"
+msgstr "Imaginile au fost importate în arhiva spitalului."
+
+msgid "upload.after.discarded"
+msgstr "Încărcarea a fost anulată."
+
+msgid "upload.after.failed"
+msgstr "Importul a eșuat. Spitalul a fost anunțat."
+
+msgid "upload.rejected_hint"
+msgstr "Contactați spitalul dacă fișierele sunt în regulă."
+
+msgid "upload.js.patient"
+msgstr "Pacient"
+
+msgid "upload.js.date"
+msgstr "Data"
+
+msgid "upload.js.modality"
+msgstr "Tip"
+
+msgid "upload.js.description"
+msgstr "Descriere"
+
+msgid "upload.js.files"
+msgstr "Fișiere"
+
+msgid "upload.js.files_count"
+msgstr "fișiere"
+
+msgid "upload.js.other"
+msgstr "fișiere non-DICOM (PDF, imagini, altele)"
+
+msgid "upload.js.dropped"
+msgstr "omise (programe, autorun)"
+
+msgid "upload.js.several"
+msgstr "Atenție: fișierele par să aparțină mai multor pacienți. Vor fi verificate de radiologie."
+
+msgid "upload.js.too_big"
+msgstr "Selecția depășește dimensiunea maximă."
+
+msgid "upload.js.sending"
+msgstr "Se trimite"
+
+msgid "upload.js.failed"
+msgstr "Trimiterea s-a întrerupt. Apăsați din nou pentru a continua."
+
+msgid "upload.js.done"
+msgstr "Toate fișierele au ajuns."
+
+msgid "upload.pick_files"
+msgstr "Fișiere (DICOM, ZIP, PDF, JPEG, PNG)"
+
+msgid "upload.pick_folder"
+msgstr "Sau un dosar întreg (de pe CD)"
+
+msgid "upload.pick_hint"
+msgstr "Cel mult %(gb)s GB. Programele de vizualizare de pe CD nu sunt trimise."
+
+msgid "upload.send"
+msgstr "Trimite"
+
+msgid "upload.needs_js"
+msgstr "Trimiterea fișierelor necesită JavaScript."
+
+msgid "upload.note"
+msgstr "Mesaj pentru radiologie (opțional)"
+
+msgid "upload.status"
+msgstr "Stare"
+
+msgid "upload.started"
+msgstr "Începută"
+
+msgid "upload.submitted"
+msgstr "Trimisă"
+
+msgid "upload.title"
+msgstr "Încărcare imagini"
+
+msgid "upload.link"
+msgstr "Trimiteți imagini făcute în altă parte"
+
+msgid "upload.lede_patient"
+msgstr "Imagini făcute în alte clinici (CD, fișiere). Un radiolog le verifică înainte de a fi adăugate în arhiva spitalului."
+
+msgid "upload.start"
+msgstr "Încărcare nouă"
+
+msgid "upload.mine"
+msgstr "Încărcările dumneavoastră"
+
+msgid "upload.review_notice"
+msgstr "Imaginile primite sunt marcate ca externe (EXT-PAT), ca medicii să știe de unde provin."
+
+msgid "upload.for_patient"
+msgstr "Pentru pacientul %(name)s."
+
+msgid "upload.discard"
+msgstr "Renunță la această încărcare"
+
+msgid "upload.link_title"
+msgstr "Trimitere imagini către spital"
+
+msgid "upload.link_lede"
+msgstr "Link pentru %(provider)s. Introduceți PIN-ul primit de la spital."
+
+msgid "upload.link_pin_hint"
+msgstr "6 cifre. Linkul se folosește o singură dată."
+
+msgid "upload.link_gone.title"
+msgstr "Link indisponibil"
+
+msgid "upload.link_gone.text"
+msgstr "Linkul a expirat, a fost deja folosit sau anulat. Cereți spitalului unul nou."
+
+msgid "staff.uploads.heading"
+msgstr "Imagini externe"
+
+msgid "staff.uploads.channel"
+msgstr "Sursă"
+
+msgid "staff.ingest.title"
+msgstr "Preluare CD la ghișeu"
+
+msgid "staff.ingest.start"
+msgstr "Preia un CD pentru acest pacient"
+
+msgid "staff.ingest.lede"
+msgstr "Pacient: %(name)s, născut %(birth)s, %(hkey)s."
+
+msgid "staff.ingest.confirm"
+msgstr "Comparați numele și data nașterii din rezumat cu pacientul de mai sus înainte de a trimite. Imaginile vor fi marcate EXT-CD."
+
+msgid "staff.upload_link.title"
+msgstr "Link de încărcare pentru furnizor"
+
+msgid "staff.upload_link.once"
+msgstr "Linkul și PIN-ul se afișează o singură dată. Transmiteți linkul pe email și PIN-ul la telefon."
+
+msgid "staff.upload_link.provider"
+msgstr "Furnizor (clinică, medic)"
+
+msgid "staff.upload_link.note"
+msgstr "Notă internă"
+
+msgid "staff.upload_link.days"
+msgstr "Valabil (zile)"
+
+msgid "staff.upload_link.create"
+msgstr "Creează link de încărcare"
+
+msgid "staff.upload_link.url"
+msgstr "Link"
+
+msgid "staff.upload_link.expires"
+msgstr "Expiră"
+
+msgid "staff.upload_link.how"
+msgstr "Imaginile trimise de furnizor se importă automat dacă datele pacientului corespund exact; altfel ajung la verificare."
+
+msgid "staff.upload_link.revoked"
+msgstr "anulat"
+
+msgid "staff.upload_link.used"
+msgstr "folosit"
+
+msgid "staff.upload_link.active"
+msgstr "activ"
+
+msgid "staff.upload_link.revoke"
+msgstr "Anulează"

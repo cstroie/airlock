@@ -1,0 +1,690 @@
+"""Uploads (SPEC § 10.1-10.3): batches of files sent with tus, staged encrypted, scanned,
+then handed to the bridge (``upload.import``). The portal never parses DICOM; it only
+recognises file types by their first bytes and checks archives against limits.
+
+Staging format: ``files/uploads/<upload>/<file>.sealed`` is a sequence of frames, each a
+4-byte big-endian length and ``SecretBox.seal(chunk, "upload:<file>:<n>")``; the frame
+number in the purpose keeps frames from being reordered or moved between files.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import secrets
+import socket
+import struct
+import tempfile
+import uuid
+import zipfile
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
+from datetime import timedelta
+from pathlib import Path
+from typing import Any, Protocol
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from airlock.config import PortalSettings
+from airlock.portal import audit, files
+from airlock.portal.crypto import SecretBox, new_token, token_hash
+from airlock.portal.models import (
+    OPEN_UPLOAD,
+    Patient,
+    Upload,
+    UploadChannel,
+    UploadFile,
+    UploadLink,
+    UploadStatus,
+)
+from airlock.portal.services.errors import RuleViolation
+from airlock.portal.services.jobs_portal import enqueue_once
+from airlock.shared.bridge_protocol import JobType
+from airlock.shared.db import utcnow
+
+FRAME = struct.Struct(">I")
+MAX_PIN_ATTEMPTS = 5
+# Never forwarded (SPEC § 10.2); the browser drops them first, the server refuses them.
+DROPPED_NAMES = re.compile(
+    r"(^|/)(autorun\.inf|desktop\.ini|thumbs\.db|\.ds_store)$|"
+    r"\.(exe|dll|com|bat|cmd|scr|msi|ps1|vbs|js|jar|sh|app|lnk|cpl|sys|drv|ocx)$",
+    re.IGNORECASE,
+)
+_NAME_PART = re.compile(r"[^\w .()+,=@-]", re.UNICODE)
+
+
+class UploadError(Exception):
+    """A tus request that cannot be applied; ``status`` is the HTTP status for the client."""
+
+    def __init__(self, status: int, reason: str, offset: int | None = None) -> None:
+        super().__init__(reason)
+        self.status, self.reason, self.offset = status, reason, offset
+
+
+def clean_name(raw: str) -> str | None:
+    """A relative path inside the batch: no drive, no ``..``, harmless characters."""
+    parts = []
+    for part in raw.replace("\\", "/").split("/"):
+        part = _NAME_PART.sub("_", part.strip())[:100]
+        if part in ("", ".", ".."):
+            continue
+        parts.append(part)
+    name = "/".join(parts)[-255:]
+    return name or None
+
+
+def _sealed_path(settings: PortalSettings, upload_id: uuid.UUID, file_id: uuid.UUID) -> Path:
+    folder = files.path(settings, "uploads", upload_id.hex)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / f"{file_id.hex}.sealed"
+
+
+def box_for(settings: PortalSettings) -> SecretBox:
+    key = settings.upload_key.get_secret_value()
+    if not key:
+        raise RuleViolation("upload.unavailable")
+    return SecretBox(key)
+
+
+def _purpose(file_id: uuid.UUID, n: int) -> str:
+    return f"upload:{file_id}:{n}"
+
+
+# -- creating uploads ------------------------------------------------------------------------------------
+
+
+def _new(
+    db: Session,
+    *,
+    channel: UploadChannel,
+    patient: Patient,
+    ip: str | None,
+    requester_id: uuid.UUID | None = None,
+    link_id: uuid.UUID | None = None,
+    staff_id: uuid.UUID | None = None,
+    settings: PortalSettings,
+) -> Upload:
+    try:
+        if files.used_percent(settings) >= settings.disk_refuse_percent:
+            raise RuleViolation("upload.disk_full")
+    except OSError:
+        pass
+    upload = Upload(
+        id=uuid.uuid4(),
+        channel=channel,
+        status=UploadStatus.OPEN,
+        patient_id=patient.id,
+        requester_id=requester_id,
+        link_id=link_id,
+        staff_id=staff_id,
+        ip=ip,
+        summary={},
+        match_result={},
+        imported_study_uids=[],
+    )
+    db.add(upload)
+    db.flush()
+    audit.record(
+        db,
+        actor_type="staff" if staff_id else ("requester" if requester_id else "anonymous"),
+        actor_id=staff_id or requester_id,
+        action="upload.start",
+        subject_type="patient",
+        subject_id=patient.id,
+        ip=ip,
+        details={
+            "upload": str(upload.id),
+            "channel": str(channel),
+            "link": str(link_id) if link_id else None,
+        },
+    )
+    return upload
+
+
+def start_patient(
+    db: Session, *, requester_id: uuid.UUID, patient: Patient, settings: PortalSettings, ip: str | None
+) -> Upload:
+    """An account holder with an effective grant (checked by the caller); always reviewed."""
+    count = db.scalar(
+        select(Upload.id)
+        .where(Upload.requester_id == requester_id, Upload.status == UploadStatus.OPEN)
+        .limit(1)
+        .offset(2)
+    )
+    if count is not None:
+        raise RuleViolation("upload.too_many_open")
+    return _new(
+        db,
+        channel=UploadChannel.PATIENT,
+        patient=patient,
+        requester_id=requester_id,
+        settings=settings,
+        ip=ip,
+    )
+
+
+def start_desk(
+    db: Session, *, staff_id: uuid.UUID, patient: Patient, settings: PortalSettings, ip: str | None
+) -> Upload:
+    return _new(db, channel=UploadChannel.DESK, patient=patient, staff_id=staff_id, settings=settings, ip=ip)
+
+
+def create_file(
+    db: Session, settings: PortalSettings, upload: Upload, *, name: str, length: int
+) -> UploadFile:
+    if upload.status != UploadStatus.OPEN:
+        raise UploadError(409, "upload.closed")
+    clean = clean_name(name)
+    if clean is None:
+        raise UploadError(400, "upload.bad_name")
+    if DROPPED_NAMES.search(clean):
+        raise UploadError(415, "upload.dropped_file")
+    if length <= 0:
+        raise UploadError(400, "upload.empty_file")
+    if upload.file_count >= settings.upload_max_files:
+        raise UploadError(413, "upload.too_many_files")
+    quota = settings.upload_max_bytes
+    if upload.link_id is not None:
+        link = db.get(UploadLink, upload.link_id)
+        quota = min(quota, link.quota_bytes) if link else quota
+    if upload.total_bytes + length > quota:
+        raise UploadError(413, "upload.too_large")
+    f = UploadFile(
+        id=uuid.uuid4(), upload_id=upload.id, name=clean, length=length, offset=0, frames=0, stored=0
+    )
+    db.add(f)
+    upload.file_count += 1
+    upload.total_bytes += length
+    db.flush()
+    _sealed_path(settings, upload.id, f.id).touch()
+    return f
+
+
+def append(
+    db: Session,
+    settings: PortalSettings,
+    box: SecretBox,
+    upload: Upload,
+    f: UploadFile,
+    *,
+    offset: int,
+    data: bytes,
+) -> int:
+    """tus PATCH: ``data`` goes at ``offset``, which must be where the file stands now."""
+    if upload.status != UploadStatus.OPEN:
+        raise UploadError(409, "upload.closed")
+    if offset != f.offset:
+        raise UploadError(409, "upload.offset", offset=f.offset)
+    if not data:
+        return f.offset
+    if len(data) > settings.upload_chunk_max:
+        raise UploadError(413, "upload.chunk_too_large")
+    if f.offset + len(data) > f.length:
+        raise UploadError(400, "upload.past_end", offset=f.offset)
+    sealed = box.seal(data, _purpose(f.id, f.frames))
+    target = _sealed_path(settings, upload.id, f.id)
+    frame = FRAME.pack(len(sealed)) + sealed
+    with target.open("r+b") as out:
+        out.truncate(f.stored)  # drop a frame whose transaction did not commit
+        out.seek(f.stored)
+        out.write(frame)
+        out.flush()
+    f.stored += len(frame)
+    f.frames += 1
+    f.offset += len(data)
+    return f.offset
+
+
+def read(settings: PortalSettings, box: SecretBox, f: UploadFile) -> Iterator[bytes]:
+    """The clear content, frame by frame."""
+    target = _sealed_path(settings, f.upload_id, f.id)
+    with target.open("rb") as src:
+        for n in range(f.frames):
+            head = src.read(FRAME.size)
+            if len(head) != FRAME.size:
+                raise ValueError("truncated staging file")
+            (size,) = FRAME.unpack(head)
+            yield box.open(src.read(size), _purpose(f.id, n))
+
+
+def submit(db: Session, upload: Upload, *, summary: dict[str, Any], note: str, ip: str | None) -> None:
+    if upload.status != UploadStatus.OPEN:
+        raise RuleViolation("upload.closed")
+    if not upload.files:
+        raise RuleViolation("upload.no_files")
+    if not all(f.complete for f in upload.files):
+        raise RuleViolation("upload.incomplete")
+    upload.status, upload.submitted_at = UploadStatus.SUBMITTED, utcnow()
+    upload.summary = _bounded_summary(summary)
+    upload.note = " ".join(note.split())[:1000] or None
+    if upload.link_id is not None:
+        link = db.get(UploadLink, upload.link_id)
+        if link is not None:
+            link.used_at = utcnow()
+    audit.record(
+        db,
+        actor_type="staff" if upload.staff_id else ("requester" if upload.requester_id else "anonymous"),
+        actor_id=upload.staff_id or upload.requester_id,
+        action="upload.submit",
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        ip=ip,
+        details={"upload": str(upload.id), "files": upload.file_count, "bytes": upload.total_bytes},
+    )
+
+
+def _bounded_summary(raw: dict[str, Any]) -> dict[str, Any]:
+    """The browser's reading of the headers: kept small and of plain types (display only)."""
+    studies = raw.get("studies") if isinstance(raw, dict) else None
+    out: list[dict[str, str]] = []
+    if isinstance(studies, list):
+        for s in studies[:50]:
+            if isinstance(s, dict):
+                out.append({k: str(v)[:128] for k, v in list(s.items())[:12] if isinstance(k, str)})
+    return {"studies": out}
+
+
+def discard(
+    db: Session,
+    settings: PortalSettings,
+    upload: Upload,
+    *,
+    actor: tuple[str, uuid.UUID | None],
+    ip: str | None,
+    reason: str = "",
+) -> None:
+    if upload.status not in (UploadStatus.OPEN, UploadStatus.REVIEW, UploadStatus.SUBMITTED):
+        raise RuleViolation("upload.closed")
+    upload.status, upload.closed_at = UploadStatus.DISCARDED, utcnow()
+    delete_files(settings, upload)
+    audit.record(
+        db,
+        actor_type=actor[0],
+        actor_id=actor[1],
+        action="upload.discard",
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        ip=ip,
+        details={"upload": str(upload.id), "reason": reason[:200]},
+    )
+
+
+def delete_files(settings: PortalSettings, upload: Upload) -> None:
+    files.remove(files.path(settings, "uploads", upload.id.hex))
+    upload.files_deleted_at = utcnow()
+
+
+def for_patient(db: Session, patient_id: uuid.UUID, limit: int = 50) -> list[Upload]:
+    return list(
+        db.scalars(
+            select(Upload)
+            .where(Upload.patient_id == patient_id)
+            .order_by(Upload.created_at.desc())
+            .limit(limit)
+        )
+    )
+
+
+def for_requester(db: Session, requester_id: uuid.UUID, patient_id: uuid.UUID) -> list[Upload]:
+    return list(
+        db.scalars(
+            select(Upload)
+            .where(Upload.requester_id == requester_id, Upload.patient_id == patient_id)
+            .order_by(Upload.created_at.desc())
+            .limit(20)
+        )
+    )
+
+
+# -- one-time provider links --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class NewLink:
+    link: UploadLink
+    token: str
+    pin: str
+
+
+def _pin_hash(link_id: uuid.UUID, pin: str) -> str:
+    return token_hash(f"upload-link:{link_id}:{pin}")
+
+
+def create_link(
+    db: Session,
+    *,
+    patient: Patient,
+    provider_name: str,
+    note: str,
+    days: int,
+    staff_id: uuid.UUID,
+    settings: PortalSettings,
+    ip: str | None,
+) -> NewLink:
+    name = " ".join(provider_name.split())[:200]
+    if len(name) < 3:
+        raise RuleViolation("upload.provider_required")
+    if not 1 <= days <= settings.upload_link_days:
+        raise RuleViolation("upload.bad_days")
+    token, pin = new_token(), f"{secrets.randbelow(10**6):06d}"
+    link = UploadLink(
+        id=uuid.uuid4(),
+        token_hash=token_hash(token),
+        patient_id=patient.id,
+        provider_name=name,
+        note=" ".join(note.split())[:500] or None,
+        quota_bytes=settings.upload_max_bytes,
+        created_by=staff_id,
+        expires_at=utcnow() + timedelta(days=days),
+        pin_attempts=0,
+    )
+    link.pin_hash = _pin_hash(link.id, pin)
+    db.add(link)
+    db.flush()
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=staff_id,
+        action="upload.link_create",
+        subject_type="patient",
+        subject_id=patient.id,
+        ip=ip,
+        details={"link": str(link.id), "provider": name, "days": days},
+    )
+    return NewLink(link, token, pin)
+
+
+def link_usable(link: UploadLink | None) -> bool:
+    return (
+        link is not None
+        and link.revoked_at is None
+        and link.used_at is None
+        and link.locked_at is None
+        and link.expires_at > utcnow()
+    )
+
+
+def link_by_token(db: Session, token: str) -> UploadLink | None:
+    if not token or len(token) > 128:
+        return None
+    link = db.scalar(select(UploadLink).where(UploadLink.token_hash == token_hash(token)))
+    return link if link_usable(link) else None
+
+
+def check_link_pin(db: Session, link: UploadLink, pin: str, *, ip: str | None) -> bool:
+    digits = "".join(ch for ch in pin if ch.isdigit())[:6]
+    if hmac.compare_digest(_pin_hash(link.id, digits), link.pin_hash):
+        return True
+    link.pin_attempts += 1
+    if link.pin_attempts >= MAX_PIN_ATTEMPTS:
+        link.locked_at = utcnow()
+        audit.record(
+            db,
+            actor_type="anonymous",
+            actor_id=None,
+            action="upload.link_locked",
+            subject_type="patient",
+            subject_id=link.patient_id,
+            ip=ip,
+            details={"link": str(link.id)},
+        )
+    return False
+
+
+def upload_for_link(db: Session, link: UploadLink, *, settings: PortalSettings, ip: str | None) -> Upload:
+    """The link's one upload: reopened while it is still being sent."""
+    existing = db.scalar(select(Upload).where(Upload.link_id == link.id, Upload.status == UploadStatus.OPEN))
+    if existing is not None:
+        return existing
+    patient = db.get(Patient, link.patient_id)
+    assert patient is not None
+    return _new(db, channel=UploadChannel.LINK, patient=patient, link_id=link.id, settings=settings, ip=ip)
+
+
+def revoke_link(db: Session, link: UploadLink, *, staff_id: uuid.UUID, ip: str | None) -> None:
+    if link.revoked_at is not None:
+        return
+    link.revoked_at = utcnow()
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=staff_id,
+        action="upload.link_revoke",
+        subject_type="patient",
+        subject_id=link.patient_id,
+        ip=ip,
+        details={"link": str(link.id)},
+    )
+
+
+def links_for_patient(db: Session, patient_id: uuid.UUID) -> list[UploadLink]:
+    return list(
+        db.scalars(
+            select(UploadLink)
+            .where(UploadLink.patient_id == patient_id)
+            .order_by(UploadLink.created_at.desc())
+            .limit(20)
+        )
+    )
+
+
+# -- scanning (SPEC § 10.3) ------------------------------------------------------------------------------
+
+
+class Scanner(Protocol):
+    def scan(self, chunks: Iterable[bytes]) -> str | None:
+        """The malware name, or None when clean. Raises OSError when the scanner is unreachable."""
+
+
+class Clamd:
+    """clamd INSTREAM over its Unix socket. clamd's ``StreamMaxLength`` must cover the
+    largest single file (OPERATIONS § 14)."""
+
+    def __init__(self, socket_path: str, timeout: float = 300.0) -> None:
+        self.socket_path, self.timeout = socket_path, timeout
+
+    def scan(self, chunks: Iterable[bytes]) -> str | None:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(self.timeout)
+            s.connect(self.socket_path)
+            s.sendall(b"zINSTREAM\0")
+            for chunk in chunks:
+                for i in range(0, len(chunk), 1 << 20):
+                    part = chunk[i : i + (1 << 20)]
+                    s.sendall(FRAME.pack(len(part)) + part)
+            s.sendall(FRAME.pack(0))
+            reply = b""
+            while not reply.endswith(b"\0"):
+                more = s.recv(4096)
+                if not more:
+                    break
+                reply += more
+        text = reply.rstrip(b"\0").decode(errors="replace")
+        if text.endswith("OK"):
+            return None
+        if text.endswith("FOUND"):
+            return text.removeprefix("stream:").removesuffix("FOUND").strip()[:100] or "unknown"
+        raise OSError(f"clamd: {text[:100]}")
+
+
+def sniff(head: bytes) -> str:
+    if len(head) >= 132 and head[128:132] == b"DICM":
+        return "dicom"
+    if head.startswith(b"PK\x03\x04") or head.startswith(b"PK\x05\x06"):
+        return "zip"
+    if head.startswith(b"%PDF-"):
+        return "pdf"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    return "other"  # DICOMDIR-less raw DICOM, text, viewer files: not forwarded
+
+
+def _archive_problem(path: Path, settings: PortalSettings) -> str | None:
+    try:
+        with zipfile.ZipFile(path) as z:
+            infos = z.infolist()
+            if len(infos) > settings.archive_max_entries:
+                return "archive:entries"
+            expanded = 0
+            for info in infos:
+                name = info.filename.replace("\\", "/")
+                if name.startswith("/") or ".." in name.split("/") or ":" in name.split("/")[0]:
+                    return "archive:path"
+                if info.flag_bits & 0x1:
+                    return "archive:encrypted"
+                expanded += info.file_size
+                if info.compress_size and info.file_size / info.compress_size > settings.archive_max_ratio:
+                    return "archive:ratio"
+            if expanded > settings.archive_max_expanded:
+                return "archive:size"
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return "archive:unreadable"
+    return None
+
+
+class _Tap:
+    """Passes the clear chunks through while hashing them and keeping the first bytes."""
+
+    def __init__(self, source: Iterator[bytes]) -> None:
+        self.source, self.digest, self.head = source, hashlib.sha256(), b""
+
+    def __iter__(self) -> Iterator[bytes]:
+        for chunk in self.source:
+            if len(self.head) < 132:
+                self.head += chunk[: 132 - len(self.head)]
+            self.digest.update(chunk)
+            yield chunk
+
+
+def scan_one(
+    db: Session, settings: PortalSettings, box: SecretBox, scanner: Scanner | None, upload: Upload
+) -> str:
+    """Scan a submitted upload. Returns the new status."""
+    problem: str | None = None
+    forwarded = 0
+    for f in upload.files:
+        tap = _Tap(read(settings, box, f))
+        if scanner is not None:
+            found = scanner.scan(tap)
+            if found:
+                problem = f"malware:{found}"
+                break
+        else:
+            for _ in tap:
+                pass
+        f.sha256 = tap.digest.hexdigest()
+        f.kind = sniff(tap.head)
+        if f.kind == "zip":
+            with tempfile.NamedTemporaryFile(dir=files.root(settings, "uploads"), suffix=".zip") as tmp:
+                for chunk in read(settings, box, f):
+                    tmp.write(chunk)
+                tmp.flush()
+                problem = _archive_problem(Path(tmp.name), settings)
+            if problem:
+                break
+        if f.kind != "other":
+            forwarded += 1
+    if problem is None and forwarded == 0:
+        problem = "nothing_usable"
+    upload.scanned_at = utcnow()
+    if problem:
+        upload.status, upload.scan_result, upload.closed_at = UploadStatus.REJECTED, problem[:200], utcnow()
+        delete_files(settings, upload)
+        action = "upload.rejected"
+    else:
+        upload.status, upload.scan_result = UploadStatus.SCANNED, "clean" if scanner else "not_scanned"
+        enqueue_import(db, upload)
+        action = "upload.scanned"
+    audit.record(
+        db,
+        actor_type="system",
+        actor_id=None,
+        action=action,
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        details={"upload": str(upload.id), "result": upload.scan_result},
+    )
+    return str(upload.status)
+
+
+def enqueue_import(db: Session, upload: Upload) -> None:
+    patient = db.get(Patient, upload.patient_id)
+    assert patient is not None
+    enqueue_once(
+        db,
+        JobType.UPLOAD_IMPORT,
+        {
+            "upload_id": str(upload.id),
+            "channel": upload.channel,
+            "provenance": upload.provenance,
+            "hospital_key": patient.hospital_key,
+            "automatic": upload.channel in (UploadChannel.LINK, UploadChannel.PROVIDER),
+            "files": [
+                {"id": str(f.id), "name": f.name, "length": f.length, "sha256": f.sha256, "kind": f.kind}
+                for f in upload.files
+                if f.kind not in (None, "other")
+            ],
+        },
+    )
+
+
+def scan_pending(
+    db: Session, settings: PortalSettings, box: SecretBox, scanner: Scanner | None, limit: int = 20
+) -> dict[str, int]:
+    """Portal worker (``airlock-admin scan-uploads``): one transaction per upload."""
+    if scanner is None and settings.scan_required:
+        raise RuntimeError("scanning required but no clamd socket configured")
+    counts: dict[str, int] = {}
+    ids = list(
+        db.scalars(
+            select(Upload.id)
+            .where(Upload.status == UploadStatus.SUBMITTED)
+            .order_by(Upload.submitted_at)
+            .limit(limit)
+        )
+    )
+    for upload_id in ids:
+        upload = db.get(Upload, upload_id, with_for_update=True)
+        if upload is None or upload.status != UploadStatus.SUBMITTED:
+            continue
+        status = scan_one(db, settings, box, scanner, upload)
+        db.commit()
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+
+def scanner_for(settings: PortalSettings) -> Scanner | None:
+    return Clamd(settings.clamd_socket) if settings.clamd_socket else None
+
+
+# -- expiry (SPEC § 13) ----------------------------------------------------------------------------------
+
+
+def purge(db: Session, settings: PortalSettings) -> dict[str, int]:
+    now = utcnow()
+    out = {"abandoned": 0, "files": 0}
+    stale = db.scalars(
+        select(Upload).where(
+            Upload.status == UploadStatus.OPEN,
+            Upload.created_at < now - timedelta(hours=settings.upload_open_hours),
+        )
+    )
+    for upload in stale:
+        upload.status, upload.closed_at = UploadStatus.DISCARDED, now
+        delete_files(settings, upload)
+        out["abandoned"] += 1
+    done = db.scalars(
+        select(Upload).where(
+            Upload.status.not_in(OPEN_UPLOAD),
+            Upload.files_deleted_at.is_(None),
+            Upload.closed_at < now - timedelta(days=settings.upload_keep_days),
+        )
+    )
+    for upload in done:
+        delete_files(settings, upload)
+        out["files"] += 1
+    return out

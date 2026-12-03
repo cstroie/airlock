@@ -290,3 +290,27 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
 - **Database rights.** The supporting document column is readable by the
   staff account only; the public account may update only the PIN counters.
 
+## 14. Uploads and scanning
+
+- **Keys.** `AIRLOCK_UPLOAD_KEY` (generate with `airlock-admin generate-data-key`, a value
+  different from the data key) goes to the public, staff, bridgeapi and admin environment
+  files. Changing it makes staged uploads unreadable: let them finish first.
+- **ClamAV.** Install `clamav-daemon` and `clamav-freshclam` (signatures through the
+  allowed mirror). In `/etc/clamav/clamd.conf` raise `StreamMaxLength` to at least the
+  largest single file accepted (e.g. `4096M`) and keep `LocalSocket` at
+  `/run/clamav/clamd.ctl`. `airlock-scan.timer` runs `airlock-admin scan-uploads` every
+  minute; if clamd is down the unit fails and the uploads wait. `AIRLOCK_SCAN_REQUIRED`
+  stays on in production.
+- **Outcomes.** Clean: queued for the bridge (`upload.import`). Malware, archive limits
+  or nothing usable: rejected, files deleted at once; the result is on the patient's
+  studies page.
+- **Provider links.** Front desk or radiology: on the patient's page, "Create upload
+  link". The link and PIN are shown once: send the link by email, give the PIN by phone.
+  A link serves one upload, expires after the chosen days (at most 14) and locks after 5
+  wrong PINs; revoke it from the same page.
+- **Desk CD ingest.** Front desk: open the patient, "Ingest a CD", choose the CD folder,
+  compare the name and date of birth in the summary with the patient, send.
+- **Expiry.** Unfinished uploads are discarded after `AIRLOCK_UPLOAD_OPEN_HOURS` (24);
+  staged files are deleted `AIRLOCK_UPLOAD_KEEP_DAYS` (7) after the decision
+  (`purge-files`, hourly).
+

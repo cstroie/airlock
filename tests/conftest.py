@@ -51,6 +51,9 @@ def settings() -> PortalSettings:
         public_origin="http://testserver",
         ticket_key=SecretStr(base64.b64encode(bytes(range(200, 232))).decode()),
         pow_bits=0,
+        upload_key=SecretStr(base64.b64encode(bytes(range(100, 132))).decode()),
+        clamd_socket="",
+        scan_required=False,
         bridge_hmac_keys={BRIDGE_KEY_ID: SecretStr(base64.b64encode(BRIDGE_KEY).decode())},
     )
 

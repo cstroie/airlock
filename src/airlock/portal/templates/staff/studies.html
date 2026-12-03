@@ -144,6 +144,50 @@
     </section>
     {% endif %}
 
+    {% if ctx.can(Perm.UPLOAD_INGEST) or ctx.can(Perm.UPLOAD_LINK) or uploads %}
+    <section class="section" aria-labelledby="h-up">
+        <h2 class="eyebrow" id="h-up"><span class="mono">04</span><span>{{ _('staff.uploads.heading') }}</span></h2>
+        {% if uploads %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('upload.started') }}</th><th>{{ _('staff.uploads.channel') }}</th><th>{{ _('upload.status') }}</th><th>{{ _('upload.js.files') }}</th></tr></thead>
+            <tbody>
+            {% for u in uploads %}
+                <tr>
+                    <td class="when">{% if u.channel == 'desk' and u.status == 'open' and ctx.can(Perm.UPLOAD_INGEST) %}<a href="{{ path('staff_ingest', upload_id=u.id) }}">{{ u.created_at|local }}</a>{% else %}{{ u.created_at|local }}{% endif %}</td>
+                    <td>{{ _('upload_channel.' ~ u.channel) }} <span class="tag">{{ u.provenance }}</span></td>
+                    <td>{{ _('upload_status.' ~ u.status) }}{% if u.scan_result and u.status == 'rejected' %}<span class="sub mono">{{ u.scan_result }}</span>{% endif %}</td>
+                    <td class="num">{{ u.file_count }} · {{ (u.total_bytes / 1048576)|round(1) }} MB</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% endif %}
+        {% if ctx.can(Perm.UPLOAD_INGEST) %}
+        <form method="post" action="{{ path('staff_ingest_start', patient_id=patient.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <button class="btn" type="submit">{{ _('staff.ingest.start') }}</button>
+        </form>
+        {% endif %}
+        {% if ctx.can(Perm.UPLOAD_LINK) %}
+        <form class="form-narrow" method="post" action="{{ path('staff_upload_link_create', patient_id=patient.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field"><label for="lp">{{ _('staff.upload_link.provider') }}</label><input class="input" id="lp" name="provider_name" maxlength="200" required minlength="3"></div>
+            <div class="field"><label for="ln">{{ _('staff.upload_link.note') }}</label><input class="input" id="ln" name="note" maxlength="500"></div>
+            <div class="field"><label for="ld">{{ _('staff.upload_link.days') }}</label><input class="input mono" id="ld" name="days" type="number" min="1" max="14" value="7"></div>
+            <button class="btn btn--ghost" type="submit">{{ _('staff.upload_link.create') }}</button>
+        </form>
+        {% if upload_links %}
+        <ul class="index small">
+        {% for l in upload_links %}
+            <li><span class="index__title">{{ l.provider_name }}</span><span class="index__desc">{{ l.created_at|local }} → {{ l.expires_at|local }} · {% if l.revoked_at %}{{ _('staff.upload_link.revoked') }}{% elif l.used_at %}{{ _('staff.upload_link.used') }}{% elif l.locked_at %}{{ _('staff.release.locked') }}{% else %}{{ _('staff.upload_link.active') }}{% endif %}</span>
+                {% if not l.revoked_at and not l.used_at %}<form method="post" action="{{ path('staff_upload_link_revoke', link_id=l.id) }}" class="inline"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.upload_link.revoke') }}</button></form>{% endif %}</li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+    </section>
+    {% endif %}
+
     <section class="section" aria-labelledby="h-rq">
         <h2 class="eyebrow" id="h-rq"><span class="mono">03</span><span>{{ _('staff.requests.title') }}</span></h2>
         {% if requests %}

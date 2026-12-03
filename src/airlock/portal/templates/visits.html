@@ -15,6 +15,7 @@
         <section class="section" aria-labelledby="p-{{ pi }}">
             <h2 class="eyebrow" id="p-{{ pi }}"><span class="mono">{{ '%02d'|format(pi) }}</span><span>{{ short_name(view.patient.display_name) }}</span></h2>
             <p class="small"><a href="{{ path('patient_history', patient_id=view.patient.id) }}">{{ _('history.link') }}</a></p>
+            <p class="small"><a href="{{ path('patient_uploads', patient_id=view.patient.id) }}">{{ _('upload.link') }}</a></p>
             {% if view.studies %}
                 <form method="post" action="{{ path('request_create') }}">
                     <input type="hidden" name="csrf" value="{{ who.csrf }}">

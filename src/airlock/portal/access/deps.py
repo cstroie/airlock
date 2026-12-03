@@ -56,6 +56,10 @@ def client_ip(request: Request) -> str | None:
 async def _form_csrf(request: Request) -> str:
     if request.method in SAFE_METHODS:
         return ""
+    content_type = request.headers.get("content-type", "")
+    if not content_type.startswith(("multipart/form-data", "application/x-www-form-urlencoded")):
+        # tus requests carry the token in a header; the body is file data, never parsed.
+        return request.headers.get("x-csrf-token", "")[:128]
     form = await request.form()
     value = form.get("csrf")
     return value if isinstance(value, str) else ""

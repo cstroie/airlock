@@ -2316,3 +2316,276 @@ msgstr "Tisztelt Címzett!\n\nA kórház kérésére képeket adott ki (%(number
 
 msgid "notify.sms.release_pin.body"
 msgstr "Airlock: PIN a(z) %(number)s kereshez: %(pin)s. A linket e-mailben kuldtuk."
+
+msgid "upload.disk_full"
+msgstr "A feltöltési tárhely megtelt. Próbálja később."
+
+msgid "upload.too_many_open"
+msgstr "Már vannak befejezetlen feltöltései. Fejezze be vagy vesse el őket."
+
+msgid "upload.closed"
+msgstr "Ez a feltöltés lezárult."
+
+msgid "upload.bad_name"
+msgstr "Érvénytelen fájlnév."
+
+msgid "upload.dropped_file"
+msgstr "Nem elfogadott fájltípus (programok, autorun)."
+
+msgid "upload.empty_file"
+msgstr "Üres fájl."
+
+msgid "upload.too_many_files"
+msgstr "Túl sok fájl egy feltöltésben."
+
+msgid "upload.too_large"
+msgstr "A feltöltés meghaladja a legnagyobb méretet."
+
+msgid "upload.offset"
+msgstr "Hibás pozíció a fájlban; folytatás."
+
+msgid "upload.chunk_too_large"
+msgstr "Túl nagy darab."
+
+msgid "upload.past_end"
+msgstr "Adat a megadott hosszon túl."
+
+msgid "upload.no_files"
+msgstr "Nem küldött fájlt."
+
+msgid "upload.incomplete"
+msgstr "Néhány fájl nem érkezett meg teljesen. Küldje újra."
+
+msgid "upload.provider_required"
+msgstr "Adja meg a szolgáltató nevét."
+
+msgid "upload.bad_days"
+msgstr "Az érvényesség a határokon kívül esik."
+
+msgid "upload.unavailable"
+msgstr "A feltöltés most nem érhető el."
+
+msgid "upload.link_locked"
+msgstr "Túl sok hibás próbálkozás. Kérjen új linket a kórháztól."
+
+msgid "upload_status.open"
+msgstr "Küldés alatt"
+
+msgid "upload_status.submitted"
+msgstr "Elküldve, víruskeresés alatt"
+
+msgid "upload_status.scanned"
+msgstr "Ellenőrizve, importálás alatt"
+
+msgid "upload_status.rejected"
+msgstr "Elutasítva"
+
+msgid "upload_status.review"
+msgstr "Radiológiai ellenőrzés alatt"
+
+msgid "upload_status.imported"
+msgstr "Importálva"
+
+msgid "upload_status.discarded"
+msgstr "Elvetve"
+
+msgid "upload_status.failed"
+msgstr "Sikertelen"
+
+msgid "upload_channel.patient"
+msgstr "Beteg / szülő"
+
+msgid "upload_channel.link"
+msgstr "Szolgáltatói link"
+
+msgid "upload_channel.provider"
+msgstr "Szolgáltatói fiók"
+
+msgid "upload_channel.desk"
+msgstr "CD a pultnál"
+
+msgid "upload.after.submitted"
+msgstr "A fájlok megérkeztek, víruskeresés folyik."
+
+msgid "upload.after.scanned"
+msgstr "A fájlok tiszták, importálás a kórházi archívumba."
+
+msgid "upload.after.rejected"
+msgstr "A fájlokat nem lehetett elfogadni, törölve lettek."
+
+msgid "upload.after.review"
+msgstr "Egy radiológus ellenőrzi a képeket importálás előtt."
+
+msgid "upload.after.imported"
+msgstr "A képek bekerültek a kórházi archívumba."
+
+msgid "upload.after.discarded"
+msgstr "A feltöltés elvetve."
+
+msgid "upload.after.failed"
+msgstr "Az importálás sikertelen. A kórház értesült."
+
+msgid "upload.rejected_hint"
+msgstr "Forduljon a kórházhoz, ha a fájlok rendben vannak."
+
+msgid "upload.js.patient"
+msgstr "Beteg"
+
+msgid "upload.js.date"
+msgstr "Dátum"
+
+msgid "upload.js.modality"
+msgstr "Modalitás"
+
+msgid "upload.js.description"
+msgstr "Leírás"
+
+msgid "upload.js.files"
+msgstr "Fájlok"
+
+msgid "upload.js.files_count"
+msgstr "fájl"
+
+msgid "upload.js.other"
+msgstr "nem DICOM fájl (PDF, kép, egyéb)"
+
+msgid "upload.js.dropped"
+msgstr "kihagyva (programok, autorun)"
+
+msgid "upload.js.several"
+msgstr "Figyelem: a fájlok több beteghez tartozónak tűnnek. A radiológia ellenőrzi őket."
+
+msgid "upload.js.too_big"
+msgstr "A kijelölés meghaladja a legnagyobb méretet."
+
+msgid "upload.js.sending"
+msgstr "Küldés"
+
+msgid "upload.js.failed"
+msgstr "A küldés megszakadt. Nyomja meg újra a folytatáshoz."
+
+msgid "upload.js.done"
+msgstr "Minden fájl megérkezett."
+
+msgid "upload.pick_files"
+msgstr "Fájlok (DICOM, ZIP, PDF, JPEG, PNG)"
+
+msgid "upload.pick_folder"
+msgstr "Vagy egy teljes mappa (CD-ről)"
+
+msgid "upload.pick_hint"
+msgstr "Legfeljebb %(gb)s GB. A CD-n lévő megjelenítő programokat nem küldjük."
+
+msgid "upload.send"
+msgstr "Küldés"
+
+msgid "upload.needs_js"
+msgstr "A fájlküldéshez JavaScript szükséges."
+
+msgid "upload.note"
+msgstr "Üzenet a radiológiának (nem kötelező)"
+
+msgid "upload.status"
+msgstr "Állapot"
+
+msgid "upload.started"
+msgstr "Elkezdve"
+
+msgid "upload.submitted"
+msgstr "Elküldve"
+
+msgid "upload.title"
+msgstr "Képek feltöltése"
+
+msgid "upload.link"
+msgstr "Máshol készült képek küldése"
+
+msgid "upload.lede_patient"
+msgstr "Más klinikákon készült képek (CD, fájlok). Egy radiológus ellenőrzi őket, mielőtt a kórházi archívumba kerülnek."
+
+msgid "upload.start"
+msgstr "Új feltöltés"
+
+msgid "upload.mine"
+msgstr "Az Ön feltöltései"
+
+msgid "upload.review_notice"
+msgstr "A beérkezett képeket külsőként jelöljük (EXT-PAT), hogy az orvosok tudják, honnan származnak."
+
+msgid "upload.for_patient"
+msgstr "Beteg: %(name)s."
+
+msgid "upload.discard"
+msgstr "Feltöltés elvetése"
+
+msgid "upload.link_title"
+msgstr "Képek küldése a kórháznak"
+
+msgid "upload.link_lede"
+msgstr "Link a következőnek: %(provider)s. Adja meg a kórháztól kapott PIN-t."
+
+msgid "upload.link_pin_hint"
+msgstr "6 számjegy. A link egyszer használható."
+
+msgid "upload.link_gone.title"
+msgstr "A link nem érhető el"
+
+msgid "upload.link_gone.text"
+msgstr "A link lejárt, már felhasználták vagy visszavonták. Kérjen újat a kórháztól."
+
+msgid "staff.uploads.heading"
+msgstr "Külső képek"
+
+msgid "staff.uploads.channel"
+msgstr "Forrás"
+
+msgid "staff.ingest.title"
+msgstr "CD átvétele a pultnál"
+
+msgid "staff.ingest.start"
+msgstr "CD átvétele ehhez a beteghez"
+
+msgid "staff.ingest.lede"
+msgstr "Beteg: %(name)s, szül. %(birth)s, %(hkey)s."
+
+msgid "staff.ingest.confirm"
+msgstr "Küldés előtt vesse össze az összesítő nevét és születési dátumát a fenti beteggel. A képek EXT-CD jelölést kapnak."
+
+msgid "staff.upload_link.title"
+msgstr "Feltöltési link szolgáltatónak"
+
+msgid "staff.upload_link.once"
+msgstr "A link és a PIN csak egyszer jelenik meg. A linket e-mailben, a PIN-t telefonon adja át."
+
+msgid "staff.upload_link.provider"
+msgstr "Szolgáltató (klinika, orvos)"
+
+msgid "staff.upload_link.note"
+msgstr "Belső megjegyzés"
+
+msgid "staff.upload_link.days"
+msgstr "Érvényes (nap)"
+
+msgid "staff.upload_link.create"
+msgstr "Feltöltési link létrehozása"
+
+msgid "staff.upload_link.url"
+msgstr "Link"
+
+msgid "staff.upload_link.expires"
+msgstr "Lejár"
+
+msgid "staff.upload_link.how"
+msgstr "A szolgáltató képei automatikusan importálódnak, ha a beteg adatai pontosan egyeznek; különben ellenőrzésre kerülnek."
+
+msgid "staff.upload_link.revoked"
+msgstr "visszavonva"
+
+msgid "staff.upload_link.used"
+msgstr "felhasználva"
+
+msgid "staff.upload_link.active"
+msgstr "aktív"
+
+msgid "staff.upload_link.revoke"
+msgstr "Visszavonás"

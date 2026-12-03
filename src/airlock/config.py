@@ -88,6 +88,23 @@ class PortalSettings(BaseSettings):
     max_queued_packs: int = 50
     disk_refuse_percent: int = 90  # SECURITY § 3.4 watermarks
     viewer_download_url: str = ""  # Weasis portable, offered as a separate download
+    # Uploads (SPEC § 10, SECURITY § 5): one upload is a batch of files sent with tus.
+    # Seals staged upload files (public, staff, bridgeapi, admin); not the data key, which
+    # stays with the staff process (airlock-admin generate-data-key).
+    upload_key: SecretStr = SecretStr("")
+    upload_max_bytes: int = 4 * 1024**3
+    upload_max_files: int = 5000
+    upload_chunk_max: int = 32 * 1024 * 1024  # one tus PATCH; nginx allows a little more
+    upload_open_hours: int = 24  # an unfinished upload is discarded after this
+    upload_keep_days: int = 7  # staged files after the decision
+    upload_link_days: int = 14
+    # Archive limits (zip bombs): entries, expanded size, compression ratio.
+    archive_max_entries: int = 20000
+    archive_max_expanded: int = 8 * 1024**3
+    archive_max_ratio: int = 200
+    # ClamAV (clamd). Empty socket: scanning is skipped, allowed only with scan_required off.
+    clamd_socket: str = "/run/clamav/clamd.ctl"
+    scan_required: bool = True
     digest_recipients: list[str] = []  # daily deadline digest (radiology)
     escalation_recipients: list[str] = []  # overdue requests (head of department)
 

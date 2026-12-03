@@ -1,0 +1,19 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.upload_link.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_studies', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
+        <h1>{{ _('staff.upload_link.title') }}</h1>
+        <p class="lede">{{ _('staff.upload_link.once') }}</p>
+    </header>
+    <dl class="sheet">
+        <dt>{{ _('staff.upload_link.provider') }}</dt><dd>{{ link.provider_name }}</dd>
+        <dt>{{ _('staff.upload_link.url') }}</dt><dd class="mono">{{ url }}</dd>
+        <dt>{{ _('release.pin') }}</dt><dd><span class="pt-code">{{ pin }}</span></dd>
+        <dt>{{ _('staff.upload_link.expires') }}</dt><dd>{{ link.expires_at|local }}</dd>
+    </dl>
+    <p class="notice">{{ _('staff.upload_link.how') }}</p>
+    <p><a class="btn" href="{{ path('staff_studies', patient_id=patient.id) }}">{{ _('message.back') }}</a></p>
+</div>
+{% endblock %}

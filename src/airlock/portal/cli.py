@@ -164,12 +164,25 @@ def cmd_schedule_reconcile(db: Session, _args: argparse.Namespace) -> int:
 def cmd_purge_files(db: Session, _args: argparse.Namespace) -> int:
     """Expired or used-up packs and previews, closed requests' files, stale uploads (SPEC § 13)."""
     from airlock.portal.services.housekeeping import purge_files
+    from airlock.portal.services.uploads import purge as purge_uploads
 
     out = purge_files(db, portal_settings())
+    up = purge_uploads(db, portal_settings())
     print(
         f"purged {out.packs} packs, {out.previews} previews, {out.staging} partial uploads; "
-        f"{out.expired_requests} requests expired"
+        f"{out.expired_requests} requests expired; uploads: {up['abandoned']} abandoned, "
+        f"{up['files']} staged sets deleted"
     )
+    return 0
+
+
+def cmd_scan_uploads(db: Session, _args: argparse.Namespace) -> int:
+    """Submitted uploads through ClamAV and the archive limits; clean ones go to the bridge."""
+    from airlock.portal.services import uploads
+
+    settings = portal_settings()
+    counts = uploads.scan_pending(db, settings, uploads.box_for(settings), uploads.scanner_for(settings))
+    print(" ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing to scan")
     return 0
 
 
@@ -219,6 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("purge-files", help="delete expired packs and previews (timer)").set_defaults(
         func=cmd_purge_files
     )
+    sub.add_parser("scan-uploads", help="scan submitted uploads (timer)").set_defaults(func=cmd_scan_uploads)
     sub.add_parser("deadline-digest", help="queue the daily request-deadline digest (timer)").set_defaults(
         func=cmd_deadline_digest
     )

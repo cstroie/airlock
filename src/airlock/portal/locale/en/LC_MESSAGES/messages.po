@@ -2316,3 +2316,276 @@ msgstr "Hello,\n\nThe hospital has released images following your request (reque
 
 msgid "notify.sms.release_pin.body"
 msgstr "Airlock: PIN for request %(number)s: %(pin)s. The link was sent by email."
+
+msgid "upload.disk_full"
+msgstr "Upload space is full. Try again later."
+
+msgid "upload.too_many_open"
+msgstr "You already have unfinished uploads. Finish or discard them."
+
+msgid "upload.closed"
+msgstr "This upload is closed."
+
+msgid "upload.bad_name"
+msgstr "Invalid file name."
+
+msgid "upload.dropped_file"
+msgstr "File type not accepted (programs, autorun)."
+
+msgid "upload.empty_file"
+msgstr "Empty file."
+
+msgid "upload.too_many_files"
+msgstr "Too many files in one upload."
+
+msgid "upload.too_large"
+msgstr "The upload exceeds the maximum size."
+
+msgid "upload.offset"
+msgstr "Wrong position in the file; resuming."
+
+msgid "upload.chunk_too_large"
+msgstr "Chunk too large."
+
+msgid "upload.past_end"
+msgstr "Data beyond the declared length."
+
+msgid "upload.no_files"
+msgstr "No files were sent."
+
+msgid "upload.incomplete"
+msgstr "Some files did not arrive completely. Send again."
+
+msgid "upload.provider_required"
+msgstr "Enter the provider's name."
+
+msgid "upload.bad_days"
+msgstr "Validity out of range."
+
+msgid "upload.unavailable"
+msgstr "Uploads are not available right now."
+
+msgid "upload.link_locked"
+msgstr "Too many wrong attempts. Ask the hospital for a new link."
+
+msgid "upload_status.open"
+msgstr "Being sent"
+
+msgid "upload_status.submitted"
+msgstr "Sent, being scanned"
+
+msgid "upload_status.scanned"
+msgstr "Scanned, being imported"
+
+msgid "upload_status.rejected"
+msgstr "Rejected"
+
+msgid "upload_status.review"
+msgstr "Under review by radiology"
+
+msgid "upload_status.imported"
+msgstr "Imported"
+
+msgid "upload_status.discarded"
+msgstr "Discarded"
+
+msgid "upload_status.failed"
+msgstr "Failed"
+
+msgid "upload_channel.patient"
+msgstr "Patient / parent"
+
+msgid "upload_channel.link"
+msgstr "Provider link"
+
+msgid "upload_channel.provider"
+msgstr "Provider account"
+
+msgid "upload_channel.desk"
+msgstr "Desk CD"
+
+msgid "upload.after.submitted"
+msgstr "The files arrived and are being scanned."
+
+msgid "upload.after.scanned"
+msgstr "The files are clean and being imported into the hospital archive."
+
+msgid "upload.after.rejected"
+msgstr "The files could not be accepted and were deleted."
+
+msgid "upload.after.review"
+msgstr "A radiologist checks the images before import."
+
+msgid "upload.after.imported"
+msgstr "The images were imported into the hospital archive."
+
+msgid "upload.after.discarded"
+msgstr "The upload was discarded."
+
+msgid "upload.after.failed"
+msgstr "The import failed. The hospital has been told."
+
+msgid "upload.rejected_hint"
+msgstr "Contact the hospital if the files are fine."
+
+msgid "upload.js.patient"
+msgstr "Patient"
+
+msgid "upload.js.date"
+msgstr "Date"
+
+msgid "upload.js.modality"
+msgstr "Modality"
+
+msgid "upload.js.description"
+msgstr "Description"
+
+msgid "upload.js.files"
+msgstr "Files"
+
+msgid "upload.js.files_count"
+msgstr "files"
+
+msgid "upload.js.other"
+msgstr "non-DICOM files (PDF, images, other)"
+
+msgid "upload.js.dropped"
+msgstr "left out (programs, autorun)"
+
+msgid "upload.js.several"
+msgstr "Note: the files seem to belong to several patients. Radiology will check them."
+
+msgid "upload.js.too_big"
+msgstr "The selection exceeds the maximum size."
+
+msgid "upload.js.sending"
+msgstr "Sending"
+
+msgid "upload.js.failed"
+msgstr "Sending stopped. Press again to continue."
+
+msgid "upload.js.done"
+msgstr "All files arrived."
+
+msgid "upload.pick_files"
+msgstr "Files (DICOM, ZIP, PDF, JPEG, PNG)"
+
+msgid "upload.pick_folder"
+msgstr "Or a whole folder (from a CD)"
+
+msgid "upload.pick_hint"
+msgstr "At most %(gb)s GB. Viewer programs on the CD are not sent."
+
+msgid "upload.send"
+msgstr "Send"
+
+msgid "upload.needs_js"
+msgstr "Sending files needs JavaScript."
+
+msgid "upload.note"
+msgstr "Message for radiology (optional)"
+
+msgid "upload.status"
+msgstr "Status"
+
+msgid "upload.started"
+msgstr "Started"
+
+msgid "upload.submitted"
+msgstr "Submitted"
+
+msgid "upload.title"
+msgstr "Upload images"
+
+msgid "upload.link"
+msgstr "Send images taken elsewhere"
+
+msgid "upload.lede_patient"
+msgstr "Images from other clinics (CD, files). A radiologist checks them before they are added to the hospital archive."
+
+msgid "upload.start"
+msgstr "New upload"
+
+msgid "upload.mine"
+msgstr "Your uploads"
+
+msgid "upload.review_notice"
+msgstr "Received images are marked as external (EXT-PAT), so doctors know where they came from."
+
+msgid "upload.for_patient"
+msgstr "For patient %(name)s."
+
+msgid "upload.discard"
+msgstr "Discard this upload"
+
+msgid "upload.link_title"
+msgstr "Send images to the hospital"
+
+msgid "upload.link_lede"
+msgstr "Link for %(provider)s. Enter the PIN you received from the hospital."
+
+msgid "upload.link_pin_hint"
+msgstr "6 digits. The link is used once."
+
+msgid "upload.link_gone.title"
+msgstr "Link unavailable"
+
+msgid "upload.link_gone.text"
+msgstr "The link has expired, was already used or was revoked. Ask the hospital for a new one."
+
+msgid "staff.uploads.heading"
+msgstr "External images"
+
+msgid "staff.uploads.channel"
+msgstr "Source"
+
+msgid "staff.ingest.title"
+msgstr "Desk CD ingest"
+
+msgid "staff.ingest.start"
+msgstr "Ingest a CD for this patient"
+
+msgid "staff.ingest.lede"
+msgstr "Patient: %(name)s, born %(birth)s, %(hkey)s."
+
+msgid "staff.ingest.confirm"
+msgstr "Compare the name and date of birth in the summary with the patient above before sending. The images will be marked EXT-CD."
+
+msgid "staff.upload_link.title"
+msgstr "Upload link for a provider"
+
+msgid "staff.upload_link.once"
+msgstr "The link and PIN are shown only once. Send the link by email and give the PIN by phone."
+
+msgid "staff.upload_link.provider"
+msgstr "Provider (clinic, doctor)"
+
+msgid "staff.upload_link.note"
+msgstr "Internal note"
+
+msgid "staff.upload_link.days"
+msgstr "Valid (days)"
+
+msgid "staff.upload_link.create"
+msgstr "Create upload link"
+
+msgid "staff.upload_link.url"
+msgstr "Link"
+
+msgid "staff.upload_link.expires"
+msgstr "Expires"
+
+msgid "staff.upload_link.how"
+msgstr "Images sent by the provider import automatically when the patient's details match exactly; otherwise they go to review."
+
+msgid "staff.upload_link.revoked"
+msgstr "revoked"
+
+msgid "staff.upload_link.used"
+msgstr "used"
+
+msgid "staff.upload_link.active"
+msgstr "active"
+
+msgid "staff.upload_link.revoke"
+msgstr "Revoke"

@@ -31,7 +31,7 @@ from airlock.portal.models import (
     Study,
     StudyHold,
 )
-from airlock.portal.services import deliveries, release, retrieval, thirdparty
+from airlock.portal.services import deliveries, release, retrieval, thirdparty, uploads
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.templating import render
 from airlock.shared.db import utcnow
@@ -122,6 +122,8 @@ def _studies_page(
         requests=reqs,
         categories=release.EXCEPTION_CATEGORIES,
         recipient_kinds=thirdparty.RECIPIENT_KINDS,
+        uploads=uploads.for_patient(db, patient.id, limit=20),
+        upload_links=uploads.links_for_patient(db, patient.id),
         legal_bases=thirdparty.LEGAL_BASES,
         releasable={
             s.id

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('upload.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        {% if upload.requester_id %}<nav class="crumbs"><a href="{{ path('patient_uploads', patient_id=upload.patient_id) }}">{{ _('upload.title') }}</a> / {{ patient_name }}</nav>{% endif %}
+        <h1>{{ _('upload.title') }}{% if provider %} · {{ provider }}{% endif %}</h1>
+        <p class="lede">{{ _('upload.for_patient', name=patient_name) }}</p>
+    </header>
+    {% include 'partials/error.html' %}
+    {% include 'partials/upload_status.html' %}
+    {% if upload.status == 'open' %}
+        {% with create_url=path('upload_files', upload_id=upload.id), submit_url=path('upload_submit', upload_id=upload.id), form_id='upload-submit' %}{% include 'partials/uploader.html' %}{% endwith %}
+        <form method="post" action="{{ path('upload_discard', upload_id=upload.id) }}" class="small">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="btn btn--quiet small" type="submit">{{ _('upload.discard') }}</button>
+        </form>
+    {% else %}
+        <p class="notice">{{ _('upload.after.' ~ upload.status) }}</p>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/upload.js') }}" defer></script>{% endblock %}
