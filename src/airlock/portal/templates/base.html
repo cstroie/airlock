@@ -17,10 +17,11 @@
 <body class="{% block body_class %}{% endblock %}">
     <a class="skip" href="#main">{{ _('a11y.skip') }}</a>
     {% block masthead %}{% include 'partials/masthead.html' %}{% endblock %}
-    <main id="main">
+    <main id="main" tabindex="-1">
         {% block body %}{% endblock %}
     </main>
     {% block colophon %}{% include 'partials/colophon.html' %}{% endblock %}
+    <script src="{{ asset('js/form-error.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -16,6 +16,7 @@ from starlette.responses import HTMLResponse
 
 from airlock.config import LOCALES
 from airlock.portal.access.permissions import Perm
+from airlock.portal.form_errors import error_field
 from airlock.portal.i18n import current_locale, gettext
 
 PORTAL_DIR = Path(__file__).resolve().parent
@@ -57,7 +58,7 @@ def _environment() -> Environment:
         lstrip_blocks=True,
         auto_reload=False,
     )
-    env.globals.update(_=gettext, asset=asset, locales=LOCALES, Perm=Perm)
+    env.globals.update(_=gettext, asset=asset, locales=LOCALES, Perm=Perm, error_field=error_field)
     env.filters["local"] = local_time
     return env
 

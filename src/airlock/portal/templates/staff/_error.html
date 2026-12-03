@@ -1,1 +1,1 @@
-{% if error %}<div class="alert" role="alert">{{ _(error) }}</div>{% endif %}
+{% if error %}{% set field = error_field(error) %}<div class="alert" role="alert" id="form-error" tabindex="-1"{% if field %} data-field="{{ field }}" data-fix="{{ _('a11y.fix') }}"{% endif %}>{{ _(error) }}</div>{% endif %}

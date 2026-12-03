@@ -470,6 +470,9 @@ small, .small { font-size: 0.875rem; }
 
 .alert { border: 1px solid var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--paper)); padding: 0.9rem 1rem; margin: 0 0 1.5rem; }
 .alert strong { color: var(--bad); }
+.alert__fix { white-space: nowrap; }
+.alert:focus { outline: none; box-shadow: var(--focus); }
+main:focus { outline: none; }
 
 .panel { background: var(--paper-raised); border: var(--hair); padding: 1.25rem; }
 .panel h2 { font-size: 1.2rem; margin-bottom: 0.75rem; }

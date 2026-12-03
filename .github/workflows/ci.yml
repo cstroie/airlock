@@ -102,7 +102,8 @@ jobs:
 
   accessibility:
     # WCAG 2.1 A/AA with axe-core on every page the crawler reaches, as anonymous, requester,
-    # staff and provider, light and dark, RO/EN/HU (tests/a11y, ROADMAP M11).
+    # staff and provider, light and dark, RO/EN/HU; keyboard and focus on the same pages
+    # (tests/a11y, ROADMAP M11).
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

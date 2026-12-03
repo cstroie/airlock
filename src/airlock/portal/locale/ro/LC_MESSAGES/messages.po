@@ -9,6 +9,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+msgid "a11y.fix"
+msgstr "Mergi la câmp"
+
 msgid "a11y.language"
 msgstr "Limba"
 

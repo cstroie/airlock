@@ -195,8 +195,12 @@ checks with synthetic data.
   requester, staff and provider, light and dark, RO/EN/HU (`tests/a11y`, CI job
   `accessibility`). Found and fixed: contrast of faint text, the signal colour and the
   waiting status on light paper; the staff masthead subtitle in both schemes
-- Keyboard and focus: skip link, focus order, error summary linked to fields, no traps
-  (upload, WebAuthn, TOTP)
+- [x] Keyboard and focus on every crawled page (`tests/a11y/test_keyboard.py`): the first Tab
+  is the skip link and it moves focus into `main`; Tab follows document order, reaches every
+  visible link and button and leaves the page (no traps: code cells, uploader, WebAuthn,
+  TOTP), Shift+Tab retraces it; every stop shows a focus ring. A form error takes focus,
+  marks its field `aria-invalid`, describes it and links to it (`form_errors.ERROR_FIELDS`,
+  `js/form-error.js`)
 - Staging SMS outbox: messages to the synthetic `+40 700 000` range shown on a staging-only
   staff page instead of the journal
 - Go-live checklist (`docs/GO-LIVE.md`) from the M1–M10 exit criteria
