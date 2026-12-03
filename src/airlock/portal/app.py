@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session, sessionmaker
@@ -15,6 +16,7 @@ from starlette.responses import PlainTextResponse, RedirectResponse, Response
 
 from airlock import __version__
 from airlock.config import Env, PortalSettings, Vhost, portal_settings
+from airlock.portal import oidc
 from airlock.portal.access.deps import (
     LoginRequired,
     ProviderLoginRequired,
@@ -29,6 +31,7 @@ from airlock.portal.templating import STATIC_DIR
 from airlock.portal.web import (
     bridgeapi,
     design,
+    eid_public,
     health,
     provider_public,
     public,
@@ -87,6 +90,8 @@ def create_app(
                 raise RuntimeError("public site needs AIRLOCK_TICKET_KEY")
             app.include_router(public.router)
             app.include_router(provider_public.router)
+            app.include_router(eid_public.router)
+            app.state.oidc = oidc.Client(settings, httpx.Client())
             app.include_router(requests_public.router)
             app.include_router(remote_public.router)
             app.include_router(release_public.router)

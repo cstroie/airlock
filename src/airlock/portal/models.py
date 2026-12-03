@@ -695,6 +695,51 @@ PROVENANCE = {
 }
 
 
+class EidIdentity(Base):
+    """A ROeID / eIDAS identity linked to a requester account (SPEC § 4.1 method E). Only a
+    hash of issuer and subject is kept; the CNP is never stored here."""
+
+    __tablename__ = "eid_identity"
+
+    id: Mapped[uuid.UUID] = _id()
+    requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("requester.id"), unique=True)
+    subject_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256(issuer + " " + sub)
+    linked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class EidFlowStatus(StrEnum):
+    STARTED = "started"  # sent to the provider
+    MATCHING = "matching"  # signed in; the bridge is matching the CNP
+    DONE = "done"
+    FAILED = "failed"
+
+
+class EidFlow(Base):
+    """One ROeID sign-in, from the redirect to the match result. Short-lived: purged after
+    an hour; the sealed CNP is erased as soon as the bridge has answered."""
+
+    __tablename__ = "eid_flow"
+
+    id: Mapped[uuid.UUID] = _id()
+    session_id: Mapped[str] = mapped_column(String(64), index=True)  # WebSession.id that started it
+    state_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    nonce: Mapped[str] = mapped_column(String(64))
+    verifier: Mapped[str] = mapped_column(String(128))
+    purpose: Mapped[str] = mapped_column(String(8))  # login | link
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"))
+    status: Mapped[str] = mapped_column(String(10), default=EidFlowStatus.STARTED)
+    # After sign-in, until matched: CNP, names and birth date sealed with the eID key.
+    identity_enc: Mapped[bytes | None] = mapped_column(
+        LargeBinary().with_variant(mysql.VARBINARY(1024), "mysql", "mariadb")
+    )
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    hospital_key: Mapped[str | None] = mapped_column(String(64))  # set by the bridge on a match
+    result: Mapped[str | None] = mapped_column(String(32))  # granted | no_match | too_young | ...
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+
+
 class ProviderInstitution(Base):
     """A registered external provider (clinic, imaging centre, hospital) (SPEC § 3.2, M7)."""
 

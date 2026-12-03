@@ -340,3 +340,18 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
 - **Uploads from provider accounts** go to the radiology queue when the declared patient is
   not found exactly (*unknown patient*, *declared mismatch*). These cannot be imported until
   SPEC Q4 is decided: contact the provider, then discard with a reason.
+
+## 16. ROeID sign-in
+
+- **Configure** the `AIRLOCK_EID_*` variables once the relying party is registered (O6):
+  issuer, authorize, token and JWKS URLs, client id and secret, and the redirect URI
+  `https://<public site>/eid/callback`. `AIRLOCK_EID_KEY` (32 random bytes, base64) seals
+  the CNP while the bridge matches it; it is separate from the other keys and can be
+  rotated at any time (flows in progress then fail and are retried by the person).
+- The button appears on the sign-in and account pages only when everything is set and
+  `AIRLOCK_EID_ENABLED=true`.
+- **Refused sign-ins** are audited as `eid.refused` with the reason (signature, issuer,
+  nonce…). A burst of them after a provider key rotation clears itself (JWKS refreshed on
+  an unknown key); otherwise check the clock and the configured issuer.
+- Unfinished flows are removed by `airlock-portal purge-sessions`.
+

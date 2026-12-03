@@ -2930,3 +2930,87 @@ msgstr "Data nașterii nevalidă."
 
 msgid "upload.no_patient"
 msgstr "Pacientul nu este identificat; importul nu este posibil."
+
+msgid "eid.title"
+msgstr "ROeID"
+
+msgid "eid.login.button"
+msgstr "Intră cu ROeID"
+
+msgid "eid.login.hint"
+msgstr "Identitate electronică: vedeți direct propriile investigații."
+
+msgid "eid.link.button"
+msgstr "Leagă contul de ROeID"
+
+msgid "eid.link.hint"
+msgstr "După legare, vedeți propriile investigații fără vizită la ghișeu."
+
+msgid "eid.wait.title"
+msgstr "Vă căutăm în evidențele spitalului"
+
+msgid "eid.wait.lede"
+msgstr "Durează de obicei câteva secunde. Pagina se reîncarcă singură."
+
+msgid "eid.wait.check"
+msgstr "Verifică acum"
+
+msgid "eid.done.title"
+msgstr "Autentificare reușită"
+
+msgid "eid.done.continue"
+msgstr "Continuă"
+
+msgid "eid.outcome.no_cnp"
+msgstr "Identitatea nu conține un CNP românesc; pentru acces la investigații, mergeți la ghișeu."
+
+msgid "eid.outcome.no_match"
+msgstr "Nu v-am găsit exact în evidențele spitalului. Mergeți la ghișeu."
+
+msgid "eid.outcome.no_patient"
+msgstr "Nu aveți investigații la acest spital."
+
+msgid "eid.outcome.too_young"
+msgstr "Accesul propriu este posibil de la vârsta majoratului; părinții primesc accesul la ghișeu."
+
+msgid "eid.outcome.match_failed"
+msgstr "Căutarea nu a putut fi făcută acum. Încercați mai târziu."
+
+msgid "eid.outcome.pending"
+msgstr "Căutarea este încă în curs."
+
+msgid "eid.outcome.matched"
+msgstr "Identitate confirmată."
+
+msgid "eid.outcome.granted"
+msgstr "Acces acordat la propriile investigații."
+
+msgid "eid.outcome.cancelled"
+msgstr "Autentificarea a fost anulată."
+
+msgid "eid.outcome.provider_error"
+msgstr "Furnizorul de identitate a răspuns greșit."
+
+msgid "eid.expired"
+msgstr "Sesiunea de autentificare a expirat. Reîncercați."
+
+msgid "eid.cancelled"
+msgstr "Autentificarea ROeID a fost anulată."
+
+msgid "eid.failed"
+msgstr "Autentificarea ROeID nu a reușit. Reîncercați mai târziu."
+
+msgid "eid.linked_elsewhere"
+msgstr "Această identitate ROeID este legată de alt cont."
+
+msgid "eid.other_identity"
+msgstr "Contul este deja legat de altă identitate ROeID."
+
+msgid "eid.account_closed"
+msgstr "Contul legat de această identitate a fost închis."
+
+msgid "eid.account_gone"
+msgstr "Contul nu mai există."
+
+msgid "eid.bad_purpose"
+msgstr "Cerere nevalidă."

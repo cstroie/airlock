@@ -2931,3 +2931,87 @@ msgstr "Érvénytelen születési dátum."
 
 msgid "upload.no_patient"
 msgstr "A beteg nincs azonosítva; az importálás nem lehetséges."
+
+msgid "eid.title"
+msgstr "ROeID"
+
+msgid "eid.login.button"
+msgstr "Belépés ROeID-vel"
+
+msgid "eid.login.hint"
+msgstr "Elektronikus azonosítás: saját vizsgálatai közvetlenül."
+
+msgid "eid.link.button"
+msgstr "Fiók összekapcsolása ROeID-vel"
+
+msgid "eid.link.hint"
+msgstr "Összekapcsolás után saját vizsgálatai ügyintézés nélkül láthatók."
+
+msgid "eid.wait.title"
+msgstr "Keresés a kórházi nyilvántartásban"
+
+msgid "eid.wait.lede"
+msgstr "Általában néhány másodperc. Az oldal magától frissül."
+
+msgid "eid.wait.check"
+msgstr "Ellenőrzés most"
+
+msgid "eid.done.title"
+msgstr "Sikeres belépés"
+
+msgid "eid.done.continue"
+msgstr "Tovább"
+
+msgid "eid.outcome.no_cnp"
+msgstr "Az azonosítás nem tartalmaz román CNP-t; a vizsgálatokhoz forduljon az ügyfélszolgálathoz."
+
+msgid "eid.outcome.no_match"
+msgstr "Nem találtuk pontosan a kórházi nyilvántartásban. Forduljon az ügyfélszolgálathoz."
+
+msgid "eid.outcome.no_patient"
+msgstr "Nincs vizsgálata ebben a kórházban."
+
+msgid "eid.outcome.too_young"
+msgstr "Saját hozzáférés nagykorúságtól lehetséges; a szülők az ügyfélszolgálaton kapnak hozzáférést."
+
+msgid "eid.outcome.match_failed"
+msgstr "A keresés most nem sikerült. Próbálja később."
+
+msgid "eid.outcome.pending"
+msgstr "A keresés még folyamatban."
+
+msgid "eid.outcome.matched"
+msgstr "Azonosítás megerősítve."
+
+msgid "eid.outcome.granted"
+msgstr "Hozzáférés megadva saját vizsgálataihoz."
+
+msgid "eid.outcome.cancelled"
+msgstr "A belépés megszakadt."
+
+msgid "eid.outcome.provider_error"
+msgstr "Az azonosítás-szolgáltató hibásan válaszolt."
+
+msgid "eid.expired"
+msgstr "A belépési munkamenet lejárt. Próbálja újra."
+
+msgid "eid.cancelled"
+msgstr "A ROeID belépés megszakadt."
+
+msgid "eid.failed"
+msgstr "A ROeID belépés sikertelen. Próbálja később."
+
+msgid "eid.linked_elsewhere"
+msgstr "Ez a ROeID azonosító másik fiókhoz kapcsolódik."
+
+msgid "eid.other_identity"
+msgstr "A fiók már másik ROeID azonosítóhoz kapcsolódik."
+
+msgid "eid.account_closed"
+msgstr "Az azonosítóhoz kapcsolt fiók megszűnt."
+
+msgid "eid.account_gone"
+msgstr "A fiók már nem létezik."
+
+msgid "eid.bad_purpose"
+msgstr "Érvénytelen kérés."

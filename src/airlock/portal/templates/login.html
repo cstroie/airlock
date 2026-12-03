@@ -19,6 +19,7 @@
         </div>
         <button class="btn btn--wide" type="submit">{{ _('login.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>
+    {% with purpose='login' %}{% include 'partials/eid_button.html' %}{% endwith %}
     <p class="notice">{{ _('login.no_account') }}</p>
     <p class="small"><a href="{{ path('register') }}">{{ _('login.register') }}</a> · <a href="{{ path('register') }}?goal=recovery">{{ _('login.lost_phone') }}</a></p>
 </div>

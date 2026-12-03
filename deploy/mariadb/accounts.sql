@@ -175,3 +175,11 @@ GRANT SELECT, INSERT, UPDATE ON airlock.provider_user        TO 'airlock-staff'@
 GRANT SELECT ON airlock.provider_institution                 TO 'airlock-public'@'localhost';
 GRANT SELECT ON airlock.provider_user                        TO 'airlock-public'@'localhost';
 GRANT UPDATE (password_hash, must_change_password, totp_secret_enc, totp_last_step, last_login_at) ON airlock.provider_user TO 'airlock-public'@'localhost';
+
+-- M8: ROeID sign-in. The public site runs the flow and links identities; the bridge API
+-- reads the sealed identity for matching and records the result; admin purges flows.
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.eid_flow  TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.eid_identity      TO 'airlock-public'@'localhost';
+GRANT SELECT, UPDATE ON airlock.eid_flow                  TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, DELETE ON airlock.eid_flow                  TO 'airlock-admin'@'localhost';
+GRANT SELECT, DELETE ON airlock.eid_identity              TO 'airlock-staff'@'localhost';

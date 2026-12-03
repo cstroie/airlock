@@ -151,6 +151,10 @@ Partner providers via one-time links, patient uploads, desk ingest. Measure K12�
 
 OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depends on O6.
 
+- [x] M8a: OIDC relying party (PKCE, state, nonce, JWKS signature check), sign-in and
+  account creation, linking from the account page, sealed CNP, own-records grant (SPEC D81–D84)
+- [ ] M8b: `eid.match` on the bridge (HippoBridge lookup by CNP, exact names and birth date)
+
 ## M9 — Hardening and go-live (M)
 
 - External penetration test and fixes; fuzzing of upload handling

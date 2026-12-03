@@ -105,6 +105,21 @@ class PortalSettings(BaseSettings):
     # ClamAV (clamd). Empty socket: scanning is skipped, allowed only with scan_required off.
     clamd_socket: str = "/run/clamav/clamd.ctl"
     scan_required: bool = True
+    # ROeID / eIDAS sign-in (SPEC § 4.1 method E, M8): OpenID Connect, authorization code
+    # with PKCE. Off until the hospital is a registered relying party (ROADMAP O6).
+    eid_enabled: bool = False
+    eid_issuer: str = ""
+    eid_authorize_url: str = ""
+    eid_token_url: str = ""
+    eid_jwks_url: str = ""
+    eid_client_id: str = ""
+    eid_client_secret: SecretStr = SecretStr("")
+    eid_scopes: str = "openid profile"
+    eid_cnp_claim: str = "cnp"  # claim carrying the national ID; absent for foreign eIDAS users
+    eid_algorithms: list[str] = ["RS256", "PS256", "ES256"]
+    # Seals the CNP while the bridge matches it (public, bridgeapi); erased when matched.
+    eid_key: SecretStr = SecretStr("")
+    eid_min_age: int = 18  # 16 if ROeID accepts minors and the DPO agrees (SPEC Q3, § 4.4)
     digest_recipients: list[str] = []  # daily deadline digest (radiology)
     escalation_recipients: list[str] = []  # overdue requests (head of department)
 

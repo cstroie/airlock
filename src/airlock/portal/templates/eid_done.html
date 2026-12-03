@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('eid.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('eid.done.title') }}</h1>
+        <p class="lede">{{ _('eid.outcome.' ~ outcome) }}</p>
+    </header>
+    <p><a class="btn" href="{{ path('visits') }}">{{ _('eid.done.continue') }} <span class="arrow" aria-hidden="true">→</span></a></p>
+</div>
+{% endblock %}

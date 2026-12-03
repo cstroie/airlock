@@ -1,0 +1,9 @@
+{# ROeID sign-in or linking: purpose ('login' | 'link'), csrf. Shown only when configured. #}
+{% if request.app.state.oidc is defined and request.app.state.oidc.ready %}
+<form method="post" action="{{ path('eid_start') }}" class="eid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="purpose" value="{{ purpose }}">
+    <button class="btn btn--ghost btn--wide" type="submit">{{ _('eid.' ~ purpose ~ '.button') }}</button>
+    <span class="hint">{{ _('eid.' ~ purpose ~ '.hint') }}</span>
+</form>
+{% endif %}

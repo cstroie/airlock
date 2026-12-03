@@ -2931,3 +2931,87 @@ msgstr "Invalid date of birth."
 
 msgid "upload.no_patient"
 msgstr "The patient is not identified; import is not possible."
+
+msgid "eid.title"
+msgstr "ROeID"
+
+msgid "eid.login.button"
+msgstr "Sign in with ROeID"
+
+msgid "eid.login.hint"
+msgstr "Electronic identity: see your own examinations directly."
+
+msgid "eid.link.button"
+msgstr "Link this account to ROeID"
+
+msgid "eid.link.hint"
+msgstr "Once linked, you see your own examinations without visiting the desk."
+
+msgid "eid.wait.title"
+msgstr "Looking you up in the hospital records"
+
+msgid "eid.wait.lede"
+msgstr "This usually takes a few seconds. The page reloads by itself."
+
+msgid "eid.wait.check"
+msgstr "Check now"
+
+msgid "eid.done.title"
+msgstr "Signed in"
+
+msgid "eid.done.continue"
+msgstr "Continue"
+
+msgid "eid.outcome.no_cnp"
+msgstr "Your identity carries no Romanian CNP; for access to examinations, visit the desk."
+
+msgid "eid.outcome.no_match"
+msgstr "We did not find you exactly in the hospital records. Please visit the desk."
+
+msgid "eid.outcome.no_patient"
+msgstr "You have no examinations at this hospital."
+
+msgid "eid.outcome.too_young"
+msgstr "Own access is possible from adulthood; parents get access at the desk."
+
+msgid "eid.outcome.match_failed"
+msgstr "The lookup could not be done now. Please try later."
+
+msgid "eid.outcome.pending"
+msgstr "The lookup is still running."
+
+msgid "eid.outcome.matched"
+msgstr "Identity confirmed."
+
+msgid "eid.outcome.granted"
+msgstr "Access granted to your own examinations."
+
+msgid "eid.outcome.cancelled"
+msgstr "The sign-in was cancelled."
+
+msgid "eid.outcome.provider_error"
+msgstr "The identity provider answered wrongly."
+
+msgid "eid.expired"
+msgstr "The sign-in session expired. Please try again."
+
+msgid "eid.cancelled"
+msgstr "The ROeID sign-in was cancelled."
+
+msgid "eid.failed"
+msgstr "The ROeID sign-in failed. Please try later."
+
+msgid "eid.linked_elsewhere"
+msgstr "This ROeID identity is linked to another account."
+
+msgid "eid.other_identity"
+msgstr "The account is already linked to another ROeID identity."
+
+msgid "eid.account_closed"
+msgstr "The account linked to this identity was closed."
+
+msgid "eid.account_gone"
+msgstr "The account no longer exists."
+
+msgid "eid.bad_purpose"
+msgstr "Invalid request."

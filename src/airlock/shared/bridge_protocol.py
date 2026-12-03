@@ -98,6 +98,7 @@ class JobType(StrEnum):
     REPORT_FETCH = "report.fetch"
     UPLOAD_IMPORT = "upload.import"
     TICKET_RESOLVE = "ticket.resolve"
+    EID_MATCH = "eid.match"
 
 
 class _Msg(BaseModel):

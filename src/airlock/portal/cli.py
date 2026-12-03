@@ -126,10 +126,11 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
     from sqlalchemy import delete
 
     from airlock.portal.models import BridgeNonce, Notification, NotificationStatus
-    from airlock.portal.services import otp
+    from airlock.portal.services import eid, otp
     from airlock.shared.db import utcnow
 
     now = utcnow()
+    flows = eid.purge(db)
     nonces = db.execute(delete(BridgeNonce).where(BridgeNonce.seen_at < now - timedelta(minutes=10)))
     codes = otp.purge(db, now - timedelta(days=1))
     # Delivered or abandoned messages: kept 30 days for support questions, then removed.
@@ -142,7 +143,7 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
     )
     print(
         f"purged {purge_expired(db)} expired sessions, {int(nonces.rowcount)} bridge nonces, "  # type: ignore[attr-defined]
-        f"{codes} SMS codes, {int(old.rowcount)} old notifications"  # type: ignore[attr-defined]
+        f"{codes} SMS codes, {int(old.rowcount)} old notifications, {flows} eID flows"  # type: ignore[attr-defined]
     )
     return 0
 
