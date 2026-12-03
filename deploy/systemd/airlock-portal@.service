@@ -1,7 +1,9 @@
 # Portal application, one instance per virtual host (DMZ host):
 #   systemctl enable --now airlock-portal@public airlock-portal@staff airlock-portal@bridgeapi
 # Each instance runs as its own user (airlock-public, airlock-staff, airlock-bridgeapi)
-# with its own MariaDB account (ADR 0017) and environment file.
+# with its own MariaDB account (ADR 0017) and environment file. Packs, previews and
+# reports live in /var/lib/airlock/files (root:airlock-files 2770): bridgeapi writes,
+# public and staff read, nginx (www-data, in airlock-files) sends.
 [Unit]
 Description=Airlock portal (%i)
 After=network-online.target mariadb.service
@@ -11,7 +13,7 @@ Wants=network-online.target
 Type=exec
 User=airlock-%i
 Group=airlock-%i
-SupplementaryGroups=www-data
+SupplementaryGroups=www-data airlock-files
 EnvironmentFile=/etc/airlock/portal-%i.env
 RuntimeDirectory=airlock
 RuntimeDirectoryPreserve=yes

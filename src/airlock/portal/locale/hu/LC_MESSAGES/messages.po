@@ -1431,3 +1431,138 @@ msgstr "A %(number)s kérés határideje meghosszabbítva — Airlock"
 
 msgid "notify.email.extended.body"
 msgstr "Jó napot!\n\nA %(number)s kérés határidejét meghosszabbították. Az új határidő és az indoklás a fiókjában látható:\n%(site)s%(path)s"
+
+msgid "request.recipient_required"
+msgstr "Az adathordozót átvevő személy neve kötelező."
+
+msgid "request.bad_media"
+msgstr "Válasszon CD-t vagy USB-kulcsot."
+
+msgid "request.not_ready"
+msgstr "A kérés még nem adható át."
+
+msgid "staff.desk.heading"
+msgstr "Adathordozó a pultnál"
+
+msgid "staff.desk.lede"
+msgstr "Személyesen megjelent, igazolt személyazonosságú kérelmezőnek. Csak kiadható vizsgálatok választhatók."
+
+msgid "staff.desk.recipient"
+msgstr "Átvevő"
+
+msgid "staff.desk.recipient_hint"
+msgstr "Teljes név a személyi igazolvány szerint."
+
+msgid "staff.desk.media"
+msgstr "Adathordozó"
+
+msgid "staff.desk.cd"
+msgstr "CD/DVD (ISO-kép)"
+
+msgid "staff.desk.usb"
+msgstr "USB-kulcs (zip-archívum)"
+
+msgid "staff.desk.submit"
+msgstr "Adathordozó előkészítése"
+
+msgid "staff.desk.download_iso"
+msgstr "ISO-kép letöltése"
+
+msgid "staff.desk.download_zip"
+msgstr "Zip-archívum letöltése"
+
+msgid "staff.desk.burn_hint"
+msgstr "Írja ki az ISO-képet lemezre, vagy bontsa ki a zip-et a kulcs gyökerébe, majd ellenőrizze, hogy a DICOMDIR megvan."
+
+msgid "staff.desk.delivered"
+msgstr "Átadottnak jelöl"
+
+msgid "history.link"
+msgstr "Ki fért hozzá az adatokhoz"
+
+msgid "history.title"
+msgstr "Hozzáférési előzmények"
+
+msgid "history.lede"
+msgstr "Ki nyitotta meg, kérte vagy töltötte le a beteg vizsgálatait. A kórházi munkatársak név nélkül jelennek meg."
+
+msgid "history.none"
+msgstr "Nincsenek bejegyzések."
+
+msgid "history.when"
+msgstr "Mikor"
+
+msgid "history.who"
+msgstr "Ki"
+
+msgid "history.what"
+msgstr "Mi"
+
+msgid "history.who.you"
+msgstr "Ön"
+
+msgid "history.who.account"
+msgstr "Másik fiók"
+
+msgid "history.who.staff"
+msgstr "Kórházi munkatárs"
+
+msgid "history.who.system"
+msgstr "A rendszer"
+
+msgid "history.action.ticket.redeem"
+msgstr "Hozzáférés jeggyel aktiválva"
+
+msgid "history.action.grant.create"
+msgstr "Hozzáférés megadva"
+
+msgid "history.action.grant.revoke"
+msgstr "Hozzáférés visszavonva"
+
+msgid "history.action.request.create"
+msgstr "Online kérés"
+
+msgid "history.action.request.desk_create"
+msgstr "Kérés a pultnál"
+
+msgid "history.action.request.approve"
+msgstr "Kérés jóváhagyva"
+
+msgid "history.action.request.reject"
+msgstr "Kérés elutasítva"
+
+msgid "history.action.request.ready"
+msgstr "Fájlok előkészítve"
+
+msgid "history.action.request.delivered"
+msgstr "Adathordozó átadva"
+
+msgid "history.action.pack.download"
+msgstr "Csomag letöltve"
+
+msgid "history.action.media.download"
+msgstr "Adathordozó előkészítve átadásra"
+
+msgid "history.action.preview.view"
+msgstr "Előnézet megnyitva"
+
+msgid "history.action.report.view"
+msgstr "Lelet megnyitva"
+
+msgid "history.action.patient.view"
+msgstr "Beteg megtekintve"
+
+msgid "history.action.patient.studies_view"
+msgstr "Vizsgálatlista megtekintve"
+
+msgid "notify.email.digest.subject"
+msgstr "Képalkotási kérések: %(open)s nyitott, %(overdue)s lejárt — Airlock"
+
+msgid "notify.email.digest.body"
+msgstr "A kérések állapota:\n\nNyitott: %(open)s\nJóváhagyásra vár: %(pending)s\nSikertelen: %(failed)s\n7 napon belül esedékes: %(due_soon)s\nLejárt határidő: %(overdue)s\n\n%(site)s%(path)s"
+
+msgid "notify.email.escalation.subject"
+msgstr "Lejárt törvényes határidő: %(overdue)s kérés — Airlock"
+
+msgid "notify.email.escalation.body"
+msgstr "%(overdue)s kérés túllépte a törvényes válaszadási határidőt (nyitott: %(open)s, jóváhagyásra vár: %(pending)s, sikertelen: %(failed)s, 7 napon belül esedékes: %(due_soon)s).\n\n%(site)s%(path)s"

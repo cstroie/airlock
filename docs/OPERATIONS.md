@@ -103,8 +103,8 @@ Target: one working day (ARCHITECTURE § 10).
 
 ## 7. Housekeeping
 
-`airlock-housekeeping.timer` (hourly): purge expired sessions, verify the
-audit chain. A broken chain fails the unit → alert → treat as a security
+`airlock-housekeeping.timer` (hourly): purge expired sessions, purge release
+files (`purge-files`, § 11), verify the audit chain. A broken chain fails the unit → alert → treat as a security
 incident: preserve the database, do not "repair" rows.
 
 ## 8. Bridge channel keys and certificates
@@ -186,3 +186,42 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   systems) before issuing; check ID and relationship; read any restriction
   shown; confirm the phone aloud; print (80 mm or A5). The code is shown
   once; a lost or locked ticket is revoked and re-issued.
+
+## 11. Release files, desk media and deadlines
+
+- **Files.** `/var/lib/airlock/files` (`AIRLOCK_FILES_DIR`), owned
+  `root:airlock-files`, mode `2770` (setgid: new files keep the group).
+  `airlock-public`, `airlock-staff`, `airlock-bridgeapi`, `airlock-admin` and
+  `www-data` are members (`SupplementaryGroups=` in the units; the portal runs
+  with `UMask=0007`). Sub-folders: `packs/`, `previews/`, `reports/`,
+  `staging/` (partial uploads). nginx serves them only through
+  `X-Accel-Redirect` to the internal `/_protected/` location, after the
+  application has decided access.
+  ```sh
+  groupadd --system airlock-files
+  for u in airlock-public airlock-staff airlock-bridgeapi airlock-admin www-data; do usermod -aG airlock-files "$u"; done
+  install -d -o root -g airlock-files -m 2770 /var/lib/airlock/files
+  ```
+- **Expiry.** `airlock-admin purge-files` (hourly, housekeeping) deletes packs
+  after 7 days or 3 downloads, previews after 7 days, files of closed
+  requests, and partial uploads older than 2 days; a ready request with
+  nothing left becomes `expired`. Reports are kept while the study is
+  released (they are small and rebuilt from HippoBridge otherwise).
+- **Capacity.** New pack builds are refused at `AIRLOCK_DISK_REFUSE_PERCENT`
+  (90 %) or `AIRLOCK_MAX_QUEUED_PACKS` (50) queued builds; requesters see
+  "try later". Alert on `airlock_files_used_percent` > 80.
+- **Desk media (SPEC § 7.3).** Front desk: patient → studies → "Media at the
+  desk": tick releasable studies, recipient's name as on the ID, CD (ISO) or
+  USB (zip). The request is approved at once; when ready, download the ISO
+  or zip from the request page, burn it or unpack it at the root of the
+  stick, check `DICOMDIR`, hand it over and press "Mark as handed over".
+  Downloads and the hand-over are audited. Use finalised discs only.
+- **Deadlines (SPEC § 8).** The staff "Requests" page lists open requests by
+  due date. `airlock-digest.timer` (Mon–Fri 07:40) mails counts only (no
+  patient data) to `AIRLOCK_DIGEST_RECIPIENTS`, and to
+  `AIRLOCK_ESCALATION_RECIPIENTS` as well when a request is past its legal
+  deadline. Metric: `airlock_requests_overdue` > 0 → alert.
+- **Access history.** Each account holder sees, per patient, who opened,
+  requested or downloaded the data: other accounts by short name, hospital
+  staff without names (SPEC § 6).
+

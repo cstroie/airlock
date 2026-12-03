@@ -104,7 +104,11 @@ def withdrawals(body: Withdrawals, db: DB, key: Bridge) -> WithdrawalResult:
 def metrics_text(request: Request, db: DB, key: Bridge) -> PlainTextResponse:
     settings = request.app.state.settings
     today = notify.sms_sent_since(db, otp.local_midnight(utcnow(), settings.timezone))
-    body = metrics.render(db, sms_budget=settings.sms_daily_budget, sms_today=today)
+    try:
+        used: float | None = files.used_percent(settings)
+    except OSError:
+        used = None
+    body = metrics.render(db, sms_budget=settings.sms_daily_budget, sms_today=today, files_used_percent=used)
     return PlainTextResponse(body, media_type="text/plain; version=0.0.4")
 
 

@@ -1430,3 +1430,138 @@ msgstr "Termenul cererii %(number)s a fost prelungit — Airlock"
 
 msgid "notify.email.extended.body"
 msgstr "Bună ziua,\n\nTermenul cererii %(number)s a fost prelungit. Noul termen și motivul sunt afișate în cont:\n%(site)s%(path)s"
+
+msgid "request.recipient_required"
+msgstr "Numele persoanei care primește suportul este obligatoriu."
+
+msgid "request.bad_media"
+msgstr "Alegeți CD sau stick USB."
+
+msgid "request.not_ready"
+msgstr "Cererea nu este gata de predare."
+
+msgid "staff.desk.heading"
+msgstr "Suport la ghișeu"
+
+msgid "staff.desk.lede"
+msgstr "Pentru solicitantul prezent, cu identitatea verificată. Se pot alege doar investigațiile care pot fi eliberate."
+
+msgid "staff.desk.recipient"
+msgstr "Primește"
+
+msgid "staff.desk.recipient_hint"
+msgstr "Numele complet, ca în actul de identitate."
+
+msgid "staff.desk.media"
+msgstr "Suport"
+
+msgid "staff.desk.cd"
+msgstr "CD/DVD (imagine ISO)"
+
+msgid "staff.desk.usb"
+msgstr "Stick USB (arhivă zip)"
+
+msgid "staff.desk.submit"
+msgstr "Pregătește suportul"
+
+msgid "staff.desk.download_iso"
+msgstr "Descarcă imaginea ISO"
+
+msgid "staff.desk.download_zip"
+msgstr "Descarcă arhiva zip"
+
+msgid "staff.desk.burn_hint"
+msgstr "Inscripționați imaginea ISO pe disc sau dezarhivați zip-ul în rădăcina stick-ului, apoi verificați că DICOMDIR există."
+
+msgid "staff.desk.delivered"
+msgstr "Marchează ca predat"
+
+msgid "history.link"
+msgstr "Cine a accesat datele"
+
+msgid "history.title"
+msgstr "Istoricul accesului"
+
+msgid "history.lede"
+msgstr "Cine a deschis, cerut sau descărcat investigațiile acestui pacient. Personalul spitalului apare fără nume."
+
+msgid "history.none"
+msgstr "Nu există înregistrări."
+
+msgid "history.when"
+msgstr "Când"
+
+msgid "history.who"
+msgstr "Cine"
+
+msgid "history.what"
+msgstr "Ce"
+
+msgid "history.who.you"
+msgstr "Dumneavoastră"
+
+msgid "history.who.account"
+msgstr "Alt cont"
+
+msgid "history.who.staff"
+msgstr "Personalul spitalului"
+
+msgid "history.who.system"
+msgstr "Sistemul"
+
+msgid "history.action.ticket.redeem"
+msgstr "Acces activat cu tichet"
+
+msgid "history.action.grant.create"
+msgstr "Acces acordat"
+
+msgid "history.action.grant.revoke"
+msgstr "Acces retras"
+
+msgid "history.action.request.create"
+msgstr "Cerere online"
+
+msgid "history.action.request.desk_create"
+msgstr "Cerere la ghișeu"
+
+msgid "history.action.request.approve"
+msgstr "Cerere aprobată"
+
+msgid "history.action.request.reject"
+msgstr "Cerere respinsă"
+
+msgid "history.action.request.ready"
+msgstr "Fișiere pregătite"
+
+msgid "history.action.request.delivered"
+msgstr "Suport predat"
+
+msgid "history.action.pack.download"
+msgstr "Pachet descărcat"
+
+msgid "history.action.media.download"
+msgstr "Suport pregătit pentru predare"
+
+msgid "history.action.preview.view"
+msgstr "Previzualizare deschisă"
+
+msgid "history.action.report.view"
+msgstr "Rezultat deschis"
+
+msgid "history.action.patient.view"
+msgstr "Pacient vizualizat"
+
+msgid "history.action.patient.studies_view"
+msgstr "Lista investigațiilor vizualizată"
+
+msgid "notify.email.digest.subject"
+msgstr "Cereri de imagistică: %(open)s deschise, %(overdue)s depășite — Airlock"
+
+msgid "notify.email.digest.body"
+msgstr "Situația cererilor:\n\nDeschise: %(open)s\nAșteaptă aprobare: %(pending)s\nEșuate: %(failed)s\nTermen în 7 zile: %(due_soon)s\nTermen depășit: %(overdue)s\n\n%(site)s%(path)s"
+
+msgid "notify.email.escalation.subject"
+msgstr "Termen legal depășit: %(overdue)s cereri — Airlock"
+
+msgid "notify.email.escalation.body"
+msgstr "%(overdue)s cereri au depășit termenul legal de răspuns (deschise: %(open)s, așteaptă aprobare: %(pending)s, eșuate: %(failed)s, termen în 7 zile: %(due_soon)s).\n\n%(site)s%(path)s"

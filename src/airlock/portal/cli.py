@@ -161,6 +161,29 @@ def cmd_schedule_reconcile(db: Session, _args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_purge_files(db: Session, _args: argparse.Namespace) -> int:
+    """Expired or used-up packs and previews, closed requests' files, stale uploads (SPEC § 13)."""
+    from airlock.portal.services.housekeeping import purge_files
+
+    out = purge_files(db, portal_settings())
+    print(
+        f"purged {out.packs} packs, {out.previews} previews, {out.staging} partial uploads; "
+        f"{out.expired_requests} requests expired"
+    )
+    return 0
+
+
+def cmd_deadline_digest(db: Session, _args: argparse.Namespace) -> int:
+    """Daily counts of open, due-soon and overdue requests to radiology; overdue to the head."""
+    from airlock.portal.services.housekeeping import queue_digest
+
+    d = queue_digest(db, portal_settings())
+    print(
+        f"open {d.open}, pending {d.pending}, failed {d.failed}, due soon {d.due_soon}, overdue {d.overdue}"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="airlock-admin", description=__doc__.split("\n", 1)[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -192,6 +215,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_parser("purge-sessions", help="delete expired sessions (timer)").set_defaults(
         func=cmd_purge_sessions
+    )
+    sub.add_parser("purge-files", help="delete expired packs and previews (timer)").set_defaults(
+        func=cmd_purge_files
+    )
+    sub.add_parser("deadline-digest", help="queue the daily request-deadline digest (timer)").set_defaults(
+        func=cmd_deadline_digest
     )
     sub.add_parser("schedule-reconcile", help="queue the nightly catalogue reconcile (timer)").set_defaults(
         func=cmd_schedule_reconcile

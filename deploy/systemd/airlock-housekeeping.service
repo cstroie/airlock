@@ -1,18 +1,21 @@
-# Purge expired sessions and verify the audit chain. A broken chain fails the unit,
+# Purge expired sessions, packs and previews, and verify the audit chain. A broken chain fails the unit,
 # which the monitoring system reports (ARCHITECTURE § 11: "audit chain mismatch").
 [Unit]
-Description=Airlock housekeeping (sessions, audit chain)
+Description=Airlock housekeeping (sessions, files, audit chain)
 After=mariadb.service
 
 [Service]
 Type=oneshot
 User=airlock-admin
 Group=airlock-admin
+SupplementaryGroups=airlock-files
 EnvironmentFile=/etc/airlock/admin.env
 ExecStart=/opt/airlock/venv/bin/airlock-admin purge-sessions
+ExecStart=/opt/airlock/venv/bin/airlock-admin purge-files
 ExecStart=/opt/airlock/venv/bin/airlock-admin audit-verify
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
 CapabilityBoundingSet=
+ReadWritePaths=/var/lib/airlock/files

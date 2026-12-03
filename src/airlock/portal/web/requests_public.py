@@ -22,7 +22,7 @@ from airlock.portal.access.deps import RequesterContext, client_ip, requester
 from airlock.portal.crypto import verify_password
 from airlock.portal.database import DB
 from airlock.portal.models import Patient, RequestStatus, RetrievalRequest, Study
-from airlock.portal.services import deliveries, retrieval
+from airlock.portal.services import deliveries, housekeeping, requesters, retrieval
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.requesters import short_name
 from airlock.portal.templating import render
@@ -331,4 +331,42 @@ def frame(
         f"{frame}.webp",
         media_type="image/webp",
         inline=True,
+    )
+
+
+# -- access history (SPEC § 6) -----------------------------------------------------------------------
+
+
+@router.get("/patients/{patient_id}/history", name="patient_history", response_class=HTMLResponse)
+def history(request: Request, db: DB, ctx: Account, patient_id: uuid.UUID) -> HTMLResponse:
+    """Who opened, requested or downloaded this patient's data: for any account holder
+    with an effective grant on the patient."""
+    settings = _settings(request)
+    patient = db.get(Patient, patient_id)
+    view = (
+        requesters.patient_view(
+            db,
+            ctx.requester.id,
+            patient,
+            now=utcnow(),
+            tz=settings.timezone,
+            window_years=settings.window_years,
+        )
+        if patient is not None
+        else None
+    )
+    if view is None or patient is None:
+        raise HTTPException(status_code=404)
+    lines = housekeeping.access_history(db, patient.id, viewer_id=ctx.requester.id)
+    audit.record(
+        db,
+        actor_type="requester",
+        actor_id=ctx.requester.id,
+        action="history.view",
+        subject_type="patient",
+        subject_id=patient.id,
+        ip=client_ip(request),
+    )
+    return render(
+        request, "history.html", patient_name=short_name(patient.display_name), lines=lines, who=_who(ctx)
     )

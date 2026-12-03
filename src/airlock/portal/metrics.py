@@ -9,7 +9,17 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from airlock.portal.models import AuditHead, Notification, Patient, RateCounter, Study, Ticket, WebSession
+from airlock.portal.models import (
+    OPEN_REQUEST,
+    AuditHead,
+    Notification,
+    Patient,
+    RateCounter,
+    RetrievalRequest,
+    Study,
+    Ticket,
+    WebSession,
+)
 from airlock.shared.db import utcnow
 from airlock.shared.jobs import Job, JobStatus
 
@@ -21,7 +31,13 @@ def _line(name: str, value: float, labels: dict[str, str] | None = None) -> str:
     return f"{name} {value:g}"
 
 
-def render(db: Session, *, sms_budget: int | None = None, sms_today: int | None = None) -> str:
+def render(
+    db: Session,
+    *,
+    sms_budget: int | None = None,
+    sms_today: int | None = None,
+    files_used_percent: float | None = None,
+) -> str:
     now = utcnow()
     out = [
         "# HELP airlock_jobs Jobs by type and status.",
@@ -115,6 +131,30 @@ def render(db: Session, *, sms_budget: int | None = None, sms_today: int | None 
             "# HELP airlock_sms_budget Daily SMS budget.",
             "# TYPE airlock_sms_budget gauge",
             _line("airlock_sms_budget", sms_budget),
+        ]
+
+    out += [
+        "# HELP airlock_requests Retrieval requests by channel and status.",
+        "# TYPE airlock_requests gauge",
+    ]
+    for channel, status, n in db.execute(
+        select(RetrievalRequest.channel, RetrievalRequest.status, func.count()).group_by(
+            RetrievalRequest.channel, RetrievalRequest.status
+        )
+    ):
+        out.append(_line("airlock_requests", n, {"channel": channel, "status": status}))
+    open_rows = db.scalars(select(RetrievalRequest).where(RetrievalRequest.status.in_(OPEN_REQUEST)))
+    overdue = sum(1 for r in open_rows if r.deadline <= now)
+    out += [
+        "# HELP airlock_requests_overdue Open requests past their legal deadline (SPEC § 8).",
+        "# TYPE airlock_requests_overdue gauge",
+        _line("airlock_requests_overdue", overdue),
+    ]
+    if files_used_percent is not None:
+        out += [
+            "# HELP airlock_files_used_percent Data volume use (alert at 80 %, refuse builds at 90 %).",
+            "# TYPE airlock_files_used_percent gauge",
+            _line("airlock_files_used_percent", round(files_used_percent, 1)),
         ]
 
     head = db.get(AuditHead, 1)

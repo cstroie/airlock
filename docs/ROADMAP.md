@@ -98,15 +98,15 @@ build; on staging once the SMS gateway (O5) is contracted.
 
 ## M4 — Release and retrieval (L)
 
-- Report gate; orthopedic report attachment (interim); exceptions with motivation; holds
-- Requests: preview and/or pack; variant; limits; duplicate merging
-- `preview.render` + mobile preview viewer ("not for diagnosis")
-- `pack.build`: C-GET, DICOMDIR, JPEG 2000 option, reports, README, manifest; viewer as separate download
-- Downloads: re-authentication, `X-Accel-Redirect`, Range, 7 days / 3 downloads
-- **Desk requests and CD/USB export** (ISO option)
-- **Deadline tracking** dashboard and escalation
-- Per-patient access history page
-- Capacity controls (ARCHITECTURE § 9)
+- [x] Report gate; orthopedic report attachment (interim); exceptions with motivation; holds
+- [x] Requests: preview and/or pack; variant; limits; duplicate merging
+- [x] `preview.render` + mobile preview viewer ("not for diagnosis")
+- [x] `pack.build`: C-GET, DICOMDIR, JPEG 2000 option, reports, README, manifest; viewer as separate download
+- [x] Downloads: re-authentication, `X-Accel-Redirect`, Range, 7 days / 3 downloads
+- [x] **Desk requests and CD/USB export** (ISO option)
+- [x] **Deadline tracking** dashboard and escalation
+- [x] Per-patient access history page
+- [x] Capacity controls (ARCHITECTURE § 9)
 
 Exit: on staging, a released CT is previewed on a phone in < 5 min and its pack opens in Weasis and imports into a PACS; a desk CD is produced from the same pipeline.
 

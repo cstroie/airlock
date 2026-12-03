@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('history.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('visits') }}">{{ _('visits.title') }}</a> / {{ patient_name }}</nav>
+        <h1>{{ _('history.title') }}</h1>
+        <p class="lede">{{ _('history.lede') }}</p>
+    </header>
+    {% if lines %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('history.when') }}</th><th>{{ _('history.who') }}</th><th>{{ _('history.what') }}</th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+            <tr>
+                <td class="when">{{ l.ts|local }}</td>
+                <td>{% if l.name %}{{ l.name }}{% else %}{{ _('history.who.' ~ l.who) }}{% endif %}</td>
+                <td>{{ _('history.action.' ~ l.action) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+        <p class="muted">{{ _('history.none') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

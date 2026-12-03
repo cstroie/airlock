@@ -1431,3 +1431,138 @@ msgstr "The deadline of request %(number)s was extended — Airlock"
 
 msgid "notify.email.extended.body"
 msgstr "Hello,\n\nThe deadline of request %(number)s was extended. The new deadline and the reason are shown in your account:\n%(site)s%(path)s"
+
+msgid "request.recipient_required"
+msgstr "The name of the person receiving the media is required."
+
+msgid "request.bad_media"
+msgstr "Choose CD or USB stick."
+
+msgid "request.not_ready"
+msgstr "The request is not ready to hand over."
+
+msgid "staff.desk.heading"
+msgstr "Media at the desk"
+
+msgid "staff.desk.lede"
+msgstr "For a requester in person, identity checked. Only releasable studies can be chosen."
+
+msgid "staff.desk.recipient"
+msgstr "Received by"
+
+msgid "staff.desk.recipient_hint"
+msgstr "Full name, as on the identity document."
+
+msgid "staff.desk.media"
+msgstr "Media"
+
+msgid "staff.desk.cd"
+msgstr "CD/DVD (ISO image)"
+
+msgid "staff.desk.usb"
+msgstr "USB stick (zip archive)"
+
+msgid "staff.desk.submit"
+msgstr "Prepare the media"
+
+msgid "staff.desk.download_iso"
+msgstr "Download the ISO image"
+
+msgid "staff.desk.download_zip"
+msgstr "Download the zip archive"
+
+msgid "staff.desk.burn_hint"
+msgstr "Burn the ISO image to disc or unpack the zip at the root of the stick, then check that DICOMDIR is there."
+
+msgid "staff.desk.delivered"
+msgstr "Mark as handed over"
+
+msgid "history.link"
+msgstr "Who accessed the data"
+
+msgid "history.title"
+msgstr "Access history"
+
+msgid "history.lede"
+msgstr "Who opened, requested or downloaded this patient's studies. Hospital staff appear without names."
+
+msgid "history.none"
+msgstr "There are no entries."
+
+msgid "history.when"
+msgstr "When"
+
+msgid "history.who"
+msgstr "Who"
+
+msgid "history.what"
+msgstr "What"
+
+msgid "history.who.you"
+msgstr "You"
+
+msgid "history.who.account"
+msgstr "Another account"
+
+msgid "history.who.staff"
+msgstr "Hospital staff"
+
+msgid "history.who.system"
+msgstr "The system"
+
+msgid "history.action.ticket.redeem"
+msgstr "Access activated with a ticket"
+
+msgid "history.action.grant.create"
+msgstr "Access granted"
+
+msgid "history.action.grant.revoke"
+msgstr "Access revoked"
+
+msgid "history.action.request.create"
+msgstr "Online request"
+
+msgid "history.action.request.desk_create"
+msgstr "Desk request"
+
+msgid "history.action.request.approve"
+msgstr "Request approved"
+
+msgid "history.action.request.reject"
+msgstr "Request rejected"
+
+msgid "history.action.request.ready"
+msgstr "Files prepared"
+
+msgid "history.action.request.delivered"
+msgstr "Media handed over"
+
+msgid "history.action.pack.download"
+msgstr "Pack downloaded"
+
+msgid "history.action.media.download"
+msgstr "Media prepared for handover"
+
+msgid "history.action.preview.view"
+msgstr "Preview opened"
+
+msgid "history.action.report.view"
+msgstr "Report opened"
+
+msgid "history.action.patient.view"
+msgstr "Patient viewed"
+
+msgid "history.action.patient.studies_view"
+msgstr "Study list viewed"
+
+msgid "notify.email.digest.subject"
+msgstr "Imaging requests: %(open)s open, %(overdue)s overdue — Airlock"
+
+msgid "notify.email.digest.body"
+msgstr "Request status:\n\nOpen: %(open)s\nAwaiting approval: %(pending)s\nFailed: %(failed)s\nDue within 7 days: %(due_soon)s\nOverdue: %(overdue)s\n\n%(site)s%(path)s"
+
+msgid "notify.email.escalation.subject"
+msgstr "Legal deadline passed: %(overdue)s requests — Airlock"
+
+msgid "notify.email.escalation.body"
+msgstr "%(overdue)s requests are past the legal response deadline (open: %(open)s, awaiting approval: %(pending)s, failed: %(failed)s, due within 7 days: %(due_soon)s).\n\n%(site)s%(path)s"

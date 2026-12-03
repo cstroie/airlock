@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Airlock request-deadline digest (working days)
+
+[Timer]
+OnCalendar=Mon..Fri 07:40
+Persistent=true
+
+[Install]
+WantedBy=timers.target

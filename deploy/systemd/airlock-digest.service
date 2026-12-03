@@ -1,0 +1,18 @@
+# Daily request-deadline digest (SPEC § 8): counts only, to radiology
+# (AIRLOCK_DIGEST_RECIPIENTS); to the head of department as well when a request is
+# past its legal deadline (AIRLOCK_ESCALATION_RECIPIENTS). Sent by airlock-notify.
+[Unit]
+Description=Airlock request-deadline digest
+After=mariadb.service
+
+[Service]
+Type=oneshot
+User=airlock-admin
+Group=airlock-admin
+EnvironmentFile=/etc/airlock/admin.env
+ExecStart=/opt/airlock/venv/bin/airlock-admin deadline-digest
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=

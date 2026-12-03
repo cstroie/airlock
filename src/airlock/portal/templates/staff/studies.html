@@ -91,8 +91,30 @@
         {% endif %}
     </section>
 
+    {% if ctx.can(Perm.MEDIA_DESK) and releasable %}
+    <section class="section" aria-labelledby="h-desk">
+        <h2 class="eyebrow" id="h-desk"><span class="mono">02</span><span>{{ _('staff.desk.heading') }}</span></h2>
+        <p class="lede">{{ _('staff.desk.lede') }}</p>
+        <form class="form-narrow" method="post" action="{{ path('staff_desk_request', patient_id=patient.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <ul class="checklist">
+            {% for s in studies if s.id in releasable %}
+                <li><label class="check"><input type="checkbox" name="study[]" value="{{ s.id }}"> <span><span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }}</span></label></li>
+            {% endfor %}
+            </ul>
+            <div class="field"><label for="dn">{{ _('staff.desk.recipient') }}</label><input class="input" id="dn" name="recipient_name" maxlength="200" required><span class="hint">{{ _('staff.desk.recipient_hint') }}</span></div>
+            <div class="choice" role="group" aria-label="{{ _('staff.desk.media') }}">
+                <label><input type="radio" name="media" value="cd" checked> {{ _('staff.desk.cd') }}</label>
+                <label><input type="radio" name="media" value="usb"> {{ _('staff.desk.usb') }}</label>
+            </div>
+            <div class="field"><label for="dv">{{ _('visits.variant') }}</label><select class="select" id="dv" name="variant"><option value="original">{{ _('variant.original') }}</option><option value="j2k">{{ _('variant.j2k') }}</option></select></div>
+            <button class="btn" type="submit">{{ _('staff.desk.submit') }}</button>
+        </form>
+    </section>
+    {% endif %}
+
     <section class="section" aria-labelledby="h-rq">
-        <h2 class="eyebrow" id="h-rq"><span class="mono">02</span><span>{{ _('staff.requests.title') }}</span></h2>
+        <h2 class="eyebrow" id="h-rq"><span class="mono">03</span><span>{{ _('staff.requests.title') }}</span></h2>
         {% if requests %}
         <ul class="index">
         {% for r in requests %}

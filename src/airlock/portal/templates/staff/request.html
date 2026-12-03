@@ -27,6 +27,21 @@
         </ul>
     </section>
 
+    {% if req.channel == 'desk' and req.status == 'ready' and ctx.can(Perm.MEDIA_DESK) %}
+    <section class="section" aria-labelledby="h-media">
+        <h2 class="eyebrow" id="h-media"><span class="mono">02</span><span>{{ _('staff.desk.media') }}</span></h2>
+        <p>
+            {% if req.wants_iso %}<a class="btn" href="{{ path('staff_media', request_id=req.id, kind='iso') }}">{{ _('staff.desk.download_iso') }}</a>{% endif %}
+            {% if req.wants_pack %}<a class="btn" href="{{ path('staff_media', request_id=req.id, kind='zip') }}">{{ _('staff.desk.download_zip') }}</a>{% endif %}
+        </p>
+        <p class="hint">{{ _('staff.desk.burn_hint') }}</p>
+        <form method="post" action="{{ path('staff_request_delivered', request_id=req.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <button class="btn btn--ghost" type="submit">{{ _('staff.desk.delivered') }}</button>
+        </form>
+    </section>
+    {% endif %}
+
     {% if req.status == 'pending' and ctx.can(Perm.REQUEST_APPROVE) %}
     <section class="section" aria-labelledby="h-dec">
         <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>

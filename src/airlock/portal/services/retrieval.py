@@ -26,12 +26,15 @@ from airlock.portal.models import (
     Pack,
     Patient,
     Preview,
+    ReleaseException,
+    ReportStatus,
     RequestChannel,
     Requester,
     RequestStatus,
     RequestStudy,
     RetrievalRequest,
     Study,
+    StudyHold,
     Variant,
 )
 from airlock.portal.services import requesters
@@ -229,6 +232,87 @@ def create_online(
     if req.status == RequestStatus.APPROVED:
         enqueue_jobs(db, req, locale=requester.locale)
     return Created(req, False)
+
+
+def create_desk(
+    db: Session,
+    *,
+    patient_id: uuid.UUID,
+    study_ids: Iterable[uuid.UUID],
+    recipient_name: str,
+    media: str,
+    variant: str,
+    staff_id: uuid.UUID,
+    settings: PortalSettings,
+    locale: str = "ro",
+) -> RetrievalRequest:
+    """SPEC § 7.3: walk-in request, identity checked in person. The release rules apply
+    as online (report gate, holds, completeness); the window does not: the desk asks."""
+    ids = frozenset(study_ids)
+    name = " ".join(recipient_name.split())[:200]
+    if not name:
+        raise RuleViolation("request.recipient_required")
+    if media not in ("cd", "usb"):
+        raise RuleViolation("request.bad_media")
+    if variant not in tuple(Variant):
+        raise RuleViolation("request.bad_variant")
+    if not ids:
+        raise RuleViolation("request.no_studies")
+    if len(ids) > settings.max_studies_per_request:
+        raise RuleViolation("request.too_many_studies")
+    studies = list(db.scalars(select(Study).where(Study.id.in_(ids), Study.patient_id == patient_id)))
+    if len(studies) != len(ids):
+        raise RuleViolation("request.no_studies")
+    held = set(
+        db.scalars(
+            select(StudyHold.study_id).where(StudyHold.study_id.in_(ids), StudyHold.lifted_at.is_(None))
+        )
+    )
+    excepted = set(
+        db.scalars(
+            select(ReleaseException.study_id).where(
+                ReleaseException.study_id.in_(ids), ReleaseException.revoked_at.is_(None)
+            )
+        )
+    )
+    for s in studies:
+        if (
+            s.withdrawn_at is not None
+            or s.id in held
+            or not s.complete
+            or (s.report_status != ReportStatus.FINAL and s.id not in excepted)
+        ):
+            raise RuleViolation("request.not_releasable")
+    _capacity(db, settings)
+    now = utcnow()
+    req = RetrievalRequest(
+        channel=RequestChannel.DESK,
+        patient_id=patient_id,
+        wants_preview=False,
+        wants_pack=media == "usb",
+        wants_iso=media == "cd",
+        variant=variant,
+        status=RequestStatus.APPROVED,
+        received_at=now,
+        due_at=add_months(now, 1),
+        created_by_staff=staff_id,
+        recipient_name=name,
+        decided_by=staff_id,
+        decided_at=now,
+        studies=[RequestStudy(study_id=i) for i in sorted(ids, key=str)],
+    )
+    db.add(req)
+    db.flush()
+    _staff_audit(db, req, staff_id, "request.desk_create", media=media, studies=len(ids))
+    enqueue_jobs(db, req, locale=locale)
+    return req
+
+
+def mark_delivered(db: Session, req: RetrievalRequest, *, staff_id: uuid.UUID) -> None:
+    if req.channel != RequestChannel.DESK or req.status != RequestStatus.READY:
+        raise RuleViolation("request.not_ready")
+    req.status, req.closed_at = RequestStatus.DELIVERED, utcnow()
+    _staff_audit(db, req, staff_id, "request.delivered")
 
 
 def enqueue_jobs(db: Session, req: RetrievalRequest, *, locale: str) -> None:

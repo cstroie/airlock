@@ -80,7 +80,8 @@ class PortalSettings(BaseSettings):
     max_queued_packs: int = 50
     disk_refuse_percent: int = 90  # SECURITY § 3.4 watermarks
     viewer_download_url: str = ""  # Weasis portable, offered as a separate download
-    digest_recipients: list[str] = []  # daily deadline digest (radiology, head)
+    digest_recipients: list[str] = []  # daily deadline digest (radiology)
+    escalation_recipients: list[str] = []  # overdue requests (head of department)
 
     # Bridge channel (ARCHITECTURE § 3, SECURITY § 7). JSON object {key id: base64 key};
     # two entries during a rotation. Bridge API process only.

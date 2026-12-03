@@ -121,6 +121,14 @@ def _studies_page(
         reports=reports,
         requests=reqs,
         categories=release.EXCEPTION_CATEGORIES,
+        releasable={
+            s.id
+            for s in studies
+            if s.withdrawn_at is None
+            and s.complete
+            and s.id not in holds
+            and (s.report_status == "final" or s.id in exceptions)
+        },
         staff_names=names,
         error=error,
     )
@@ -425,3 +433,86 @@ def extend(
         req,
         lambda: retrieval.extend(db, req, staff_id=ctx.staff.id, until=end_of_day, reason=reason),
     )
+
+
+# -- desk media (SPEC § 7.3) ---------------------------------------------------------------------------
+
+
+@router.post("/patients/{patient_id}/desk-requests", name="staff_desk_request")
+def desk_request(
+    request: Request,
+    db: DB,
+    patient_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.MEDIA_DESK))],
+    recipient_name: Annotated[str, Form(max_length=200)],
+    media: Annotated[str, Form(max_length=8)],
+    study: Annotated[list[str] | None, Form(alias="study[]")] = None,
+    variant: Annotated[str, Form(max_length=16)] = "original",
+) -> Response:
+    patient = db.get(Patient, patient_id)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    try:
+        ids = [uuid.UUID(s) for s in (study or [])[:100]]
+        req = retrieval.create_desk(
+            db,
+            patient_id=patient.id,
+            study_ids=ids,
+            recipient_name=recipient_name,
+            media=media,
+            variant=variant,
+            staff_id=ctx.staff.id,
+            settings=_settings(request),
+        )
+    except ValueError:
+        raise HTTPException(status_code=400) from None
+    except RuleViolation as exc:
+        db.rollback()
+        return _studies_page(request, db, ctx, patient, error=exc.code, status_code=400)
+    return _see_other(str(request.url_for("staff_request", request_id=req.id)))
+
+
+@router.get("/requests/{request_id}/media/{kind}", name="staff_media")
+def media_download(
+    request: Request,
+    db: DB,
+    request_id: uuid.UUID,
+    kind: str,
+    ctx: Annotated[StaffContext, Depends(require(Perm.MEDIA_DESK))],
+) -> Response:
+    req = _request(db, request_id)
+    if req.channel != "desk" or req.status != RequestStatus.READY or kind not in ("zip", "iso"):
+        raise HTTPException(status_code=404)
+    pack = retrieval.live_pack(db, req, kind)
+    if pack is None:
+        raise HTTPException(status_code=404)
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=ctx.staff.id,
+        action="media.download",
+        subject_type="patient",
+        subject_id=req.patient_id,
+        ip=client_ip(request),
+        details={"request": str(req.id), "kind": kind, "sha256": pack.sha256},
+    )
+    media_type = "application/x-iso9660-image" if kind == "iso" else "application/zip"
+    return files.send(
+        _settings(request),
+        "packs",
+        req.id.hex,
+        pack.file_name,
+        download_name=pack.file_name,
+        media_type=media_type,
+    )
+
+
+@router.post("/requests/{request_id}/delivered", name="staff_request_delivered")
+def delivered(
+    request: Request,
+    db: DB,
+    request_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.MEDIA_DESK))],
+) -> Response:
+    req = _request(db, request_id)
+    return _decide(request, db, ctx, req, lambda: retrieval.mark_delivered(db, req, staff_id=ctx.staff.id))
