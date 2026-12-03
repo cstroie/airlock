@@ -99,3 +99,23 @@ jobs:
             | tee restore.txt
           grep -q "audit chain intact: 2 entries" restore.txt
           grep -q "restore: OK" restore.txt
+
+  release:
+    # The release as INSTALL.md installs it: wheel, hashed requirements per role, checksums;
+    # installed in clean virtual environments and started (deploy/scripts/smoke-release.sh).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: deploy/scripts/build-release.sh dist/release
+      - run: PYTHON=python3.13 deploy/scripts/smoke-release.sh dist/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airlock-release-${{ github.sha }}
+          path: dist/release/
+          retention-days: 90

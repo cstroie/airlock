@@ -179,7 +179,8 @@ exercise the portal there with synthetic data, then repeat the waiting acceptanc
 
 - [x] `airlock-admin preflight --role <role>`: keys per process, production flags, files
   directory, clamd, notification backends, schema revision (INSTALL § 2.8)
-- CI release build: wheel, hashed requirements per role, checksums; installed-wheel smoke test
+- [x] CI release build: wheel, hashed requirements per role, checksums; installed-wheel smoke test
+  (`build-release.sh`, `smoke-release.sh`). Found: the bridge extra lacked SQLAlchemy
 - Synthetic data on staging: seed command; fake HippoBridge and fake PACS runnable as services
 - Load-test script for staging
 

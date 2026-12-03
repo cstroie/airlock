@@ -28,6 +28,7 @@ bridge = [
     { name = "pylibjpeg-libjpeg" },
     { name = "pylibjpeg-openjpeg" },
     { name = "pynetdicom" },
+    { name = "sqlalchemy" },
 ]
 portal = [
     { name = "alembic" },
@@ -76,6 +77,7 @@ requires-dist = [
     { name = "pyotp", marker = "extra == 'portal'", specifier = ">=2.9" },
     { name = "python-multipart", marker = "extra == 'portal'", specifier = ">=0.0.18" },
     { name = "segno", marker = "extra == 'portal'", specifier = ">=1.6" },
+    { name = "sqlalchemy", marker = "extra == 'bridge'", specifier = ">=2.0.36" },
     { name = "sqlalchemy", marker = "extra == 'portal'", specifier = ">=2.0.36" },
     { name = "tzdata", marker = "extra == 'portal'", specifier = ">=2025.1" },
     { name = "uvicorn", extras = ["standard"], marker = "extra == 'portal'", specifier = ">=0.32" },

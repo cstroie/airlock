@@ -40,15 +40,22 @@ install -d -m 0750 /etc/airlock
 
 ### 2.2 Application
 
-Release wheels are built in CI with checksums (SECURITY § 10). Check the checksum; pin the
-dependencies from the committed `uv.lock`
-(`uv export --frozen --no-dev --extra portal --no-emit-project > requirements-portal.txt`), then:
+A release is built by `deploy/scripts/build-release.sh` (the CI job `release` keeps it as
+an artifact for 90 days, SECURITY § 10): the wheel, `requirements-portal.txt` and
+`requirements-bridge.txt` pinned with hashes from `uv.lock`, `alembic.ini`, `COMMIT` and
+`SHA256SUMS`. CI installs exactly these in clean environments and starts them
+(`deploy/scripts/smoke-release.sh`). Copy the directory to the host, then:
+
+```sh
+cd airlock-release && sha256sum --check SHA256SUMS
+```
 
 ```sh
 python3.13 -m venv /opt/airlock/venv
 /opt/airlock/venv/bin/pip install --require-hashes -r requirements-portal.txt
 /opt/airlock/venv/bin/pip install --no-deps airlock-<version>-py3-none-any.whl
 cp alembic.ini /opt/airlock/alembic.ini
+# upgrades: the same three steps, then alembic upgrade head (§ 2.3) and preflight (§ 2.8)
 ```
 
 ### 2.3 Database
@@ -151,7 +158,7 @@ The one-time password and the TOTP enrolment happen at the first sign-in on the 
 apt install python3.13 python3.13-venv
 useradd --system --home /nonexistent --shell /usr/sbin/nologin airlock-bridge
 python3.13 -m venv /opt/airlock/venv
-/opt/airlock/venv/bin/pip install --require-hashes -r requirements-bridge.txt   # uv export … --extra bridge
+/opt/airlock/venv/bin/pip install --require-hashes -r requirements-bridge.txt
 /opt/airlock/venv/bin/pip install --no-deps airlock-<version>-py3-none-any.whl
 install -d -o root -g airlock-bridge -m 0750 /etc/airlock /etc/airlock/bridge
 ```
