@@ -2589,3 +2589,150 @@ msgstr "active"
 
 msgid "staff.upload_link.revoke"
 msgstr "Revoke"
+
+msgid "staff.upload_review.queue"
+msgstr "External images to review"
+
+msgid "staff.upload_review.queue_lede"
+msgstr "Uploads the bridge could not import automatically. Oldest first."
+
+msgid "staff.upload_review.none"
+msgstr "Nothing to review."
+
+msgid "staff.upload_review.title"
+msgstr "External image review"
+
+msgid "staff.upload_review.reason"
+msgstr "Reason"
+
+msgid "staff.upload_review.studies"
+msgstr "Studies"
+
+msgid "staff.upload_review.docs_short"
+msgstr "docs"
+
+msgid "staff.upload_review.uploader_note"
+msgstr "Uploader's note"
+
+msgid "staff.upload_review.unreadable"
+msgstr "Invalid / skipped files"
+
+msgid "staff.upload_review.error"
+msgstr "Error"
+
+msgid "staff.upload_review.decided"
+msgstr "Decision"
+
+msgid "staff.upload_review.thumb"
+msgstr "Preview image, not for diagnosis"
+
+msgid "staff.upload_review.instances"
+msgstr "images"
+
+msgid "staff.upload_review.in_file"
+msgstr "In the files"
+
+msgid "staff.upload_review.hospital"
+msgstr "At the hospital"
+
+msgid "staff.upload_review.name"
+msgstr "Name"
+
+msgid "staff.upload_review.birth"
+msgstr "Date of birth"
+
+msgid "staff.upload_review.id"
+msgstr "Patient ID"
+
+msgid "staff.upload_review.differences"
+msgstr "Differences"
+
+msgid "staff.upload_review.exists"
+msgstr "Already in the PACS: not imported again"
+
+msgid "staff.upload_review.import_this"
+msgstr "Import this study for the patient above"
+
+msgid "staff.upload_review.needs_reviewer"
+msgstr "The details differ: a radiologist decides."
+
+msgid "staff.upload_review.no_studies"
+msgstr "No DICOM studies were found."
+
+msgid "staff.upload_review.documents"
+msgstr "%(n)s documents (PDF / images) will become one new study."
+
+msgid "staff.upload_review.import_docs"
+msgstr "Also import the documents"
+
+msgid "staff.upload_review.decide_lede"
+msgstr "The ticked studies are assigned to the patient above; the original ID is kept as another ID."
+
+msgid "staff.upload_review.note"
+msgstr "Note (optional)"
+
+msgid "staff.upload_review.approve"
+msgstr "Import the selection"
+
+msgid "staff.upload_review.discard"
+msgstr "Discard the upload and delete the files"
+
+msgid "staff.home.upload_review_desc"
+msgstr "Uploads from patients, providers and the desk waiting for a decision"
+
+msgid "staff.ingest.confirm_match"
+msgstr "Confirm the match and import →"
+
+msgid "import_reason.none"
+msgstr "—"
+
+msgid "import_reason.always_reviewed"
+msgstr "This source is always reviewed"
+
+msgid "import_reason.not_dicom_only"
+msgstr "Contains documents, not DICOM only"
+
+msgid "import_reason.invalid_files"
+msgstr "Invalid DICOM files"
+
+msgid "import_reason.no_studies"
+msgstr "No DICOM study"
+
+msgid "import_reason.id_mismatch"
+msgstr "Patient ID is neither the hospital's nor the CNP"
+
+msgid "import_reason.demographics"
+msgstr "Name or date of birth differs"
+
+msgid "import_reason.already_in_pacs"
+msgstr "Study already in the PACS"
+
+msgid "match_diff.family_name"
+msgstr "family name"
+
+msgid "match_diff.given_name"
+msgstr "given name"
+
+msgid "match_diff.birth_date"
+msgstr "date of birth"
+
+msgid "match_diff.sex"
+msgstr "sex"
+
+msgid "match_diff.inconsistent"
+msgstr "details differ between files"
+
+msgid "upload.not_in_review"
+msgstr "The upload no longer waits for a decision."
+
+msgid "upload.unknown_study"
+msgstr "Unknown study or already in the PACS."
+
+msgid "upload.nothing_chosen"
+msgstr "Choose at least one study or the documents."
+
+msgid "upload.needs_reviewer"
+msgstr "Studies with differences are decided by a radiologist."
+
+msgid "upload.reason_required"
+msgstr "Give the reason."

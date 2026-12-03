@@ -1,0 +1,27 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.upload_review.queue') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.upload_review.queue') }}</nav>
+        <h1>{{ _('staff.upload_review.queue') }}</h1>
+        <p class="lede">{{ _('staff.upload_review.queue_lede') }}</p>
+    </header>
+    {% if rows %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('upload.submitted') }}</th><th>{{ _('request.patient') }}</th><th>{{ _('staff.uploads.channel') }}</th><th>{{ _('staff.upload_review.reason') }}</th><th>{{ _('staff.upload_review.studies') }}</th></tr></thead>
+        <tbody>
+        {% for u in rows %}
+            <tr>
+                <td class="when"><a href="{{ path('staff_upload_review', upload_id=u.id) }}">{{ (u.submitted_at or u.created_at)|local }}</a></td>
+                <td>{{ patients[u.patient_id].display_name if patients[u.patient_id] else '—' }}</td>
+                <td>{{ _('upload_channel.' ~ u.channel) }} <span class="tag">{{ u.provenance }}</span></td>
+                <td>{{ _('import_reason.' ~ (u.match_result.get('reason') or 'none')) }}</td>
+                <td class="mono">{{ u.match_result.get('studies', [])|length }}{% if u.match_result.get('documents') %} + {{ u.match_result.get('documents') }} {{ _('staff.upload_review.docs_short') }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ _('staff.upload_review.none') }}</p>{% endif %}
+</div>
+{% endblock %}

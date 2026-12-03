@@ -2588,3 +2588,150 @@ msgstr "activ"
 
 msgid "staff.upload_link.revoke"
 msgstr "Anulează"
+
+msgid "staff.upload_review.queue"
+msgstr "Imagini externe de verificat"
+
+msgid "staff.upload_review.queue_lede"
+msgstr "Încărcări pe care puntea nu le-a putut importa automat. Cele mai vechi primele."
+
+msgid "staff.upload_review.none"
+msgstr "Nimic de verificat."
+
+msgid "staff.upload_review.title"
+msgstr "Verificare imagini externe"
+
+msgid "staff.upload_review.reason"
+msgstr "Motiv"
+
+msgid "staff.upload_review.studies"
+msgstr "Studii"
+
+msgid "staff.upload_review.docs_short"
+msgstr "doc."
+
+msgid "staff.upload_review.uploader_note"
+msgstr "Nota celui care a încărcat"
+
+msgid "staff.upload_review.unreadable"
+msgstr "Fișiere nevalide / ignorate"
+
+msgid "staff.upload_review.error"
+msgstr "Eroare"
+
+msgid "staff.upload_review.decided"
+msgstr "Decizie"
+
+msgid "staff.upload_review.thumb"
+msgstr "Imagine de previzualizare, nu pentru diagnostic"
+
+msgid "staff.upload_review.instances"
+msgstr "imagini"
+
+msgid "staff.upload_review.in_file"
+msgstr "În fișiere"
+
+msgid "staff.upload_review.hospital"
+msgstr "La spital"
+
+msgid "staff.upload_review.name"
+msgstr "Nume"
+
+msgid "staff.upload_review.birth"
+msgstr "Data nașterii"
+
+msgid "staff.upload_review.id"
+msgstr "ID pacient"
+
+msgid "staff.upload_review.differences"
+msgstr "Diferențe"
+
+msgid "staff.upload_review.exists"
+msgstr "Deja în PACS: nu se importă din nou"
+
+msgid "staff.upload_review.import_this"
+msgstr "Importă acest studiu pentru pacientul de mai sus"
+
+msgid "staff.upload_review.needs_reviewer"
+msgstr "Datele diferă: decide un radiolog."
+
+msgid "staff.upload_review.no_studies"
+msgstr "Nu s-au găsit studii DICOM."
+
+msgid "staff.upload_review.documents"
+msgstr "%(n)s documente (PDF / imagini) vor deveni un studiu nou."
+
+msgid "staff.upload_review.import_docs"
+msgstr "Importă și documentele"
+
+msgid "staff.upload_review.decide_lede"
+msgstr "Studiile bifate se atribuie pacientului de mai sus; ID-ul original se păstrează ca ID alternativ."
+
+msgid "staff.upload_review.note"
+msgstr "Notă (opțional)"
+
+msgid "staff.upload_review.approve"
+msgstr "Importă selecția"
+
+msgid "staff.upload_review.discard"
+msgstr "Renunță la încărcare și șterge fișierele"
+
+msgid "staff.home.upload_review_desc"
+msgstr "Încărcări de la pacienți, furnizori și ghișeu care așteaptă o decizie"
+
+msgid "staff.ingest.confirm_match"
+msgstr "Confirmați potrivirea și importați →"
+
+msgid "import_reason.none"
+msgstr "—"
+
+msgid "import_reason.always_reviewed"
+msgstr "Sursa se verifică întotdeauna"
+
+msgid "import_reason.not_dicom_only"
+msgstr "Conține documente, nu doar DICOM"
+
+msgid "import_reason.invalid_files"
+msgstr "Fișiere DICOM nevalide"
+
+msgid "import_reason.no_studies"
+msgstr "Niciun studiu DICOM"
+
+msgid "import_reason.id_mismatch"
+msgstr "ID-ul pacientului nu este al spitalului sau CNP-ul"
+
+msgid "import_reason.demographics"
+msgstr "Numele sau data nașterii diferă"
+
+msgid "import_reason.already_in_pacs"
+msgstr "Studiu deja în PACS"
+
+msgid "match_diff.family_name"
+msgstr "nume de familie"
+
+msgid "match_diff.given_name"
+msgstr "prenume"
+
+msgid "match_diff.birth_date"
+msgstr "data nașterii"
+
+msgid "match_diff.sex"
+msgstr "sex"
+
+msgid "match_diff.inconsistent"
+msgstr "date diferite între fișiere"
+
+msgid "upload.not_in_review"
+msgstr "Încărcarea nu mai așteaptă o decizie."
+
+msgid "upload.unknown_study"
+msgstr "Studiu necunoscut sau deja în PACS."
+
+msgid "upload.nothing_chosen"
+msgstr "Alegeți cel puțin un studiu sau documentele."
+
+msgid "upload.needs_reviewer"
+msgstr "Studiile cu diferențe le decide un radiolog."
+
+msgid "upload.reason_required"
+msgstr "Scrieți motivul."

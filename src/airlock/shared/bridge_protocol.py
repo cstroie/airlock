@@ -221,6 +221,7 @@ class ImportedStudy(_Msg):
     id_equal: bool = False
     exists: bool = False  # already in the PACS: never imported twice
     imported: bool = False
+    thumbnail: str = Field(default="", max_length=24000)  # base64 WebP of one image, for review
 
 
 class UploadImportResult(_Msg):

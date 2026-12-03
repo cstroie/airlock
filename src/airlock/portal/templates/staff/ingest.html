@@ -9,6 +9,8 @@
     </header>
     {% include 'staff/_error.html' %}
     {% include 'partials/upload_status.html' %}
+    {% if upload.status == 'review' %}<p class="notice"><a href="{{ path('staff_upload_review', upload_id=upload.id) }}">{{ _('staff.ingest.confirm_match') }}</a></p>
+    {% elif upload.status != 'open' %}<p><a href="{{ path('staff_upload_review', upload_id=upload.id) }}">{{ _('staff.upload_review.title') }}</a></p>{% endif %}
     {% if upload.status == 'open' %}
         <p class="notice">{{ _('staff.ingest.confirm') }}</p>
         {% with csrf=ctx.session.csrf_token, create_url=path('staff_ingest_files', upload_id=upload.id), submit_url=path('staff_ingest_submit', upload_id=upload.id), form_id='ingest-submit' %}{% include 'partials/uploader.html' %}{% endwith %}

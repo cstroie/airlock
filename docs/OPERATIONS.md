@@ -321,5 +321,8 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   (`state.sqlite`, table `import_journal`) lets a retried job continue after a partial import.
   Set `AIRLOCK_BRIDGE_ISSUER_OF_PATIENT_ID` to the issuer the PACS uses for hospital IDs and
   `AIRLOCK_HIPPO_CNP_IDENTIFIER_SYSTEM` to the CNP system in HippoBridge.
+- **Review.** Radiology works the queue at *External images to review* (staff home). Approval
+  re-queues `upload.import` with the chosen studies; discarding needs a reason and deletes
+  the staged files. Uploads waiting in review keep their files until decided or purged.
 - **Failed import.** After the last attempt the upload shows *failed*; the error is in the
   job and in the upload's match result. Files stay until `purge-files`.

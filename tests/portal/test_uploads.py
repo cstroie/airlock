@@ -305,3 +305,118 @@ def test_unfinished_uploads_are_discarded(
     with db_factory.begin() as db:
         assert uploads.purge(db, settings)["abandoned"] == 1
     assert _upload(db_factory).status == UploadStatus.DISCARDED
+
+
+def _in_review(
+    factory: sessionmaker[Session], settings: PortalSettings, patient_id: uuid.UUID, staff_id: uuid.UUID
+) -> Upload:
+    """A desk ingest that the bridge sent to review: one matching study, one that differs."""
+    from airlock.portal.models import Patient
+
+    box = uploads.box_for(settings)
+    with factory.begin() as db:
+        patient = db.get(Patient, patient_id)
+        assert patient is not None
+        up = uploads.start_desk(db, staff_id=staff_id, patient=patient, settings=settings, ip=None)
+        db.flush()
+        f = uploads.create_file(db, settings, up, name="IM1", length=len(DICOM))
+        db.flush()
+        uploads.append(db, settings, box, up, f, offset=0, data=DICOM)
+        db.flush()
+        db.refresh(up)
+        uploads.submit(db, up, summary={}, note="", ip=None)
+        upload_id = up.id
+    _scan(factory, settings, None)
+    study = {"study_date": "20261101", "modality": "CT", "instances": 3, "id_equal": False}
+    with factory.begin() as db:
+        uploads.record_result(
+            db,
+            settings,
+            upload_id,
+            {
+                "outcome": "review",
+                "reason": "always_reviewed",
+                "documents": 1,
+                "studies": [
+                    study
+                    | {"study_uid": "1.2.3.1", "source_name": "MARINESCU MATEI", "thumbnail": "UklGRg=="},
+                    study
+                    | {
+                        "study_uid": "1.2.3.2",
+                        "differences": ["birth_date"],
+                        "source_patient_id": "*********3456",
+                    },
+                    study | {"study_uid": "1.2.3.3", "exists": True},
+                ],
+            },
+        )
+    return _upload(factory)
+
+
+def test_review_queue_approve_and_discard(
+    world: World,
+    settings: PortalSettings,
+    db_factory: sessionmaker[Session],
+    make_client: Callable[..., TestClient],
+    clock: Clock,
+) -> None:
+    w = world
+    desk_staff, desk_secret = make_staff(db_factory, "desk", [Role.FRONT_DESK])
+    rad_staff, rad_secret = make_staff(db_factory, "rad", [Role.RADIOLOGY])
+    desk, rad = make_client(vhost=Vhost.STAFF), make_client(vhost=Vhost.STAFF)
+    desk_csrf = login(desk, "desk", desk_secret, clock)
+    rad_csrf = login(rad, "rad", rad_secret, clock)
+
+    up = _in_review(db_factory, settings, w.patient_id, desk_staff.id)
+    assert up.status == UploadStatus.REVIEW
+    assert desk.get("/uploads/review").status_code == 403
+    queue = rad.get("/uploads/review")
+    assert f"/uploads/{up.id}/review" in queue.text
+
+    page = desk.get(f"/uploads/{up.id}/review")
+    assert page.status_code == 200 and "data:image/webp;base64,UklGRg==" in page.text
+    assert 'value="1.2.3.1"' in page.text and 'value="1.2.3.2"' not in page.text  # desk: exact only
+    assert 'value="1.2.3.3"' not in page.text  # already in the PACS
+    assert "*********3456" in page.text
+    # the desk cannot take the differing study, nor one already in the PACS
+    for uid in ("1.2.3.2", "1.2.3.3"):
+        r = desk.post(f"/uploads/{up.id}/approve", data={"csrf": desk_csrf, "study": uid})
+        assert r.status_code == 400
+    assert desk.post(f"/uploads/{up.id}/approve", data={"csrf": desk_csrf}).status_code == 400  # nothing
+
+    # a reviewer may take the differing study and the documents
+    r = rad.post(
+        f"/uploads/{up.id}/approve",
+        data={
+            "csrf": rad_csrf,
+            "study": ["1.2.3.1", "1.2.3.2"],
+            "documents": "1",
+            "note": "same child, typo",
+        },
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    with db_factory() as db:
+        done = db.get(Upload, up.id)
+        assert done is not None and done.status == UploadStatus.SCANNED
+        assert done.reviewed_by == rad_staff.id and done.review_note == "same child, typo"
+        approved = [j for j in db.scalars(select(Job)) if "approved" in j.payload]
+        assert len(approved) == 1
+        assert approved[0].payload["approved"] == {"studies": ["1.2.3.1", "1.2.3.2"], "documents": True}
+    assert (
+        rad.post(f"/uploads/{up.id}/approve", data={"csrf": rad_csrf, "study": "1.2.3.1"}).status_code == 400
+    )
+
+    # discard: reason required, files deleted
+    up2 = _in_review(db_factory, settings, w.patient_id, desk_staff.id)
+    assert desk.post(f"/uploads/{up2.id}/reject", data={"csrf": desk_csrf, "note": ""}).status_code == 400
+    r = desk.post(
+        f"/uploads/{up2.id}/reject", data={"csrf": desk_csrf, "note": "wrong CD"}, follow_redirects=False
+    )
+    assert r.status_code == 303
+    with db_factory() as db:
+        gone = db.get(Upload, up2.id)
+        assert (
+            gone is not None and gone.status == UploadStatus.DISCARDED and gone.files_deleted_at is not None
+        )
+    assert not files.path(settings, "uploads", up2.id.hex).exists()

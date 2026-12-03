@@ -1,0 +1,71 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.upload_review.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a>{% if ctx.can(Perm.UPLOAD_REVIEW) %} / <a href="{{ path('staff_upload_queue') }}">{{ _('staff.upload_review.queue') }}</a>{% endif %}{% if patient %} / <a href="{{ path('staff_studies', patient_id=patient.id) }}">{{ patient.display_name }}</a>{% endif %}</nav>
+        <h1>{{ _('staff.upload_review.title') }} <span class="tag">{{ upload.provenance }}</span></h1>
+        {% include 'staff/_error.html' %}
+    </header>
+
+    <dl class="sheet">
+        <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}{{ patient.display_name }}<span class="sub mono">{{ patient.birth_date.isoformat() }} · {{ patient.hospital_key }}</span>{% endif %}</dd>
+        <dt>{{ _('staff.uploads.channel') }}</dt><dd>{{ _('upload_channel.' ~ upload.channel) }}{% if link %}<span class="sub">{{ link.provider_name }}</span>{% endif %}</dd>
+        <dt>{{ _('upload.status') }}</dt><dd>{{ _('upload_status.' ~ upload.status) }}</dd>
+        {% if result.get('reason') %}<dt>{{ _('staff.upload_review.reason') }}</dt><dd>{{ _('import_reason.' ~ result.reason) }}</dd>{% endif %}
+        {% if upload.note %}<dt>{{ _('staff.upload_review.uploader_note') }}</dt><dd>{{ upload.note }}</dd>{% endif %}
+        {% if result.get('invalid') or result.get('skipped') %}<dt>{{ _('staff.upload_review.unreadable') }}</dt><dd class="mono">{{ result.get('invalid', 0) }} / {{ result.get('skipped', 0) }}</dd>{% endif %}
+        {% if result.get('error') %}<dt>{{ _('staff.upload_review.error') }}</dt><dd class="mono">{{ result.error }}</dd>{% endif %}
+        {% if reviewer %}<dt>{{ _('staff.upload_review.decided') }}</dt><dd>{{ reviewer.display_name }} · {{ upload.reviewed_at|local }}{% if upload.review_note %}<span class="sub">{{ upload.review_note }}</span>{% endif %}</dd>{% endif %}
+    </dl>
+
+    {% set can_decide = upload.status == 'review' %}
+    <form method="post" action="{{ path('staff_upload_approve', upload_id=upload.id) }}">
+    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">01</span><span>{{ _('staff.upload_review.studies') }}</span></h2>
+        {% for s in result.get('studies', []) %}
+        <article class="review-study">
+            {% if s.thumbnail %}<img class="thumb" src="data:image/webp;base64,{{ s.thumbnail }}" alt="{{ _('staff.upload_review.thumb') }}" width="160">{% endif %}
+            <div>
+                <p><span class="mono">{{ s.study_date or '—' }}</span> <span class="tag">{{ s.modality or '—' }}</span> {{ s.description }} <span class="muted">· {{ s.instances }} {{ _('staff.upload_review.instances') }}</span></p>
+                <table class="register compare">
+                    <thead><tr><th></th><th>{{ _('staff.upload_review.in_file') }}</th><th>{{ _('staff.upload_review.hospital') }}</th></tr></thead>
+                    <tbody>
+                        <tr{% if 'family_name' in s.differences or 'given_name' in s.differences %} class="diff"{% endif %}><th>{{ _('staff.upload_review.name') }}</th><td>{{ s.source_name or '—' }}</td><td>{{ patient.display_name if patient else '' }}</td></tr>
+                        <tr{% if 'birth_date' in s.differences %} class="diff"{% endif %}><th>{{ _('staff.upload_review.birth') }}</th><td class="mono">{{ s.source_birth_date or '—' }}</td><td class="mono">{{ patient.birth_date.strftime('%Y%m%d') if patient else '' }}</td></tr>
+                        <tr{% if not s.id_equal %} class="diff"{% endif %}><th>{{ _('staff.upload_review.id') }}</th><td class="mono">{{ s.source_patient_id or '—' }}</td><td class="mono">{{ patient.hospital_key if patient else '' }}</td></tr>
+                    </tbody>
+                </table>
+                {% if s.differences %}<p class="small">{{ _('staff.upload_review.differences') }}: {% for d in s.differences %}<span class="status status--bad">{{ _('match_diff.' ~ d) }}</span> {% endfor %}</p>{% endif %}
+                {% if s.exists %}<p class="small"><span class="status">{{ _('staff.upload_review.exists') }}</span></p>
+                {% elif s.imported %}<p class="small"><span class="status status--ok">{{ _('upload_status.imported') }}</span></p>
+                {% elif can_decide and s.study_uid in importable and not (exact_only and s.differences) %}
+                    <label class="check"><input type="checkbox" name="study" value="{{ s.study_uid }}"{% if not s.differences %} checked{% endif %}> {{ _('staff.upload_review.import_this') }}</label>
+                {% elif can_decide and exact_only %}<p class="small">{{ _('staff.upload_review.needs_reviewer') }}</p>{% endif %}
+            </div>
+        </article>
+        {% else %}<p class="muted">{{ _('staff.upload_review.no_studies') }}</p>{% endfor %}
+        {% if result.get('documents') %}
+            <p>{{ _('staff.upload_review.documents', n=result.documents) }}</p>
+            {% if can_decide %}<label class="check"><input type="checkbox" name="documents" value="1"> {{ _('staff.upload_review.import_docs') }}</label>{% endif %}
+        {% endif %}
+    </section>
+    {% if can_decide %}
+    <section class="section form-narrow" aria-labelledby="h-dec">
+        <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
+        <p class="lede">{{ _('staff.upload_review.decide_lede') }}</p>
+        <div class="field"><label for="an">{{ _('staff.upload_review.note') }}</label><input class="input" id="an" name="note" maxlength="1000"></div>
+        <button class="btn" type="submit">{{ _('staff.upload_review.approve') }}</button>
+    </section>
+    {% endif %}
+    </form>
+    {% if can_decide %}
+    <form class="form-narrow" method="post" action="{{ path('staff_upload_reject', upload_id=upload.id) }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="note" maxlength="1000" minlength="3" rows="2" required></textarea></div>
+        <button class="btn btn--ghost" type="submit">{{ _('staff.upload_review.discard') }}</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

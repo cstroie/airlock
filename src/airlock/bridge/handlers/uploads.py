@@ -16,6 +16,8 @@ C-STORE and verified with C-FIND. Study UIDs are kept, so re-uploads are recogni
 
 from __future__ import annotations
 
+import base64
+import logging
 import re
 import uuid
 import zipfile
@@ -27,7 +29,7 @@ from pydicom import dcmread
 from pydicom.errors import InvalidDicomError
 from pydicom.uid import generate_uid
 
-from airlock.bridge.dicom import importing
+from airlock.bridge.dicom import importing, preview
 from airlock.bridge.dicom.match import Expected, match
 from airlock.bridge.dicom.pacs import valid_uid
 from airlock.bridge.dicom.provenance import Source, mark
@@ -36,6 +38,8 @@ from airlock.bridge.handlers.retrieval import KEY_RE, _workdir
 from airlock.shared.bridge_protocol import ImportedStudy, UploadImportResult
 
 KINDS = ("dicom", "zip", "pdf", "jpeg", "png")
+THUMB_SIZE = 160
+log = logging.getLogger(__name__)
 CNP_RE = re.compile(r"[1-9]\d{12}")
 
 
@@ -79,6 +83,20 @@ def _expand(archive: Path, dest: Path, ctx: BridgeContext, budget: list[int]) ->
     except zipfile.BadZipFile as exc:
         raise PermanentError("unreadable archive") from exc
     return out
+
+
+def _thumbnail(paths: list[Path]) -> str:
+    """A small WebP of the middle instance, for the reviewer; empty when it cannot be rendered."""
+    for path in (paths[len(paths) // 2], *paths[:3]):
+        try:
+            images = preview.frames(dcmread(path), max_size=THUMB_SIZE)
+        except Exception as exc:  # any decoder problem: try another instance or give none
+            log.info("no thumbnail from one instance: %s", type(exc).__name__)
+            continue
+        if images:
+            data = base64.b64encode(preview.webp(images[len(images) // 2], quality=60)).decode()
+            return data if len(data) <= 24000 else ""
+    return ""
 
 
 def _mask(patient_id: str) -> str:
@@ -238,6 +256,7 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
             else:
                 chosen = {s.study_uid for s in studies}
         if approved is None and reason:
+            studies = [s.model_copy(update={"thumbnail": _thumbnail(by_study[s.study_uid])}) for s in studies]
             return UploadImportResult(
                 outcome="review",
                 reason=reason,

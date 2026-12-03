@@ -153,7 +153,7 @@
             <tbody>
             {% for u in uploads %}
                 <tr>
-                    <td class="when">{% if u.channel == 'desk' and u.status == 'open' and ctx.can(Perm.UPLOAD_INGEST) %}<a href="{{ path('staff_ingest', upload_id=u.id) }}">{{ u.created_at|local }}</a>{% else %}{{ u.created_at|local }}{% endif %}</td>
+                    <td class="when">{% if u.channel == 'desk' and u.status == 'open' and ctx.can(Perm.UPLOAD_INGEST) %}<a href="{{ path('staff_ingest', upload_id=u.id) }}">{{ u.created_at|local }}</a>{% elif u.status != 'open' and (ctx.can(Perm.UPLOAD_REVIEW) or (u.channel == 'desk' and ctx.can(Perm.UPLOAD_INGEST))) %}<a href="{{ path('staff_upload_review', upload_id=u.id) }}">{{ u.created_at|local }}</a>{% else %}{{ u.created_at|local }}{% endif %}</td>
                     <td>{{ _('upload_channel.' ~ u.channel) }} <span class="tag">{{ u.provenance }}</span></td>
                     <td>{{ _('upload_status.' ~ u.status) }}{% if u.scan_result and u.status == 'rejected' %}<span class="sub mono">{{ u.scan_result }}</span>{% endif %}</td>
                     <td class="num">{{ u.file_count }} · {{ (u.total_bytes / 1048576)|round(1) }} MB</td>

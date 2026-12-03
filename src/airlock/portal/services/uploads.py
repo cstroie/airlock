@@ -611,25 +611,24 @@ def scan_one(
     return str(upload.status)
 
 
-def enqueue_import(db: Session, upload: Upload) -> None:
+def enqueue_import(db: Session, upload: Upload, *, approved: dict[str, Any] | None = None) -> None:
     patient = db.get(Patient, upload.patient_id)
     assert patient is not None
-    enqueue_once(
-        db,
-        JobType.UPLOAD_IMPORT,
-        {
-            "upload_id": str(upload.id),
-            "channel": upload.channel,
-            "provenance": upload.provenance,
-            "hospital_key": patient.hospital_key,
-            "automatic": upload.channel in (UploadChannel.LINK, UploadChannel.PROVIDER),
-            "files": [
-                {"id": str(f.id), "name": f.name, "length": f.length, "sha256": f.sha256, "kind": f.kind}
-                for f in upload.files
-                if f.kind not in (None, "other")
-            ],
-        },
-    )
+    payload: dict[str, Any] = {
+        "upload_id": str(upload.id),
+        "channel": upload.channel,
+        "provenance": upload.provenance,
+        "hospital_key": patient.hospital_key,
+        "automatic": upload.channel in (UploadChannel.LINK, UploadChannel.PROVIDER),
+        "files": [
+            {"id": str(f.id), "name": f.name, "length": f.length, "sha256": f.sha256, "kind": f.kind}
+            for f in upload.files
+            if f.kind not in (None, "other")
+        ],
+    }
+    if approved is not None:
+        payload["approved"] = approved
+    enqueue_once(db, JobType.UPLOAD_IMPORT, payload)
 
 
 def scan_pending(
@@ -740,6 +739,89 @@ def import_failed(db: Session, upload_id: uuid.UUID, error: str) -> None:
         actor_type="system",
         actor_id=None,
         action="upload.import_failed",
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        details={"upload": str(upload.id)},
+    )
+
+
+# -- review (SPEC § 10.5) ---------------------------------------------------------------------------
+
+
+def review_queue(db: Session, limit: int = 200) -> list[Upload]:
+    """Waiting for a decision, oldest first."""
+    return list(
+        db.scalars(
+            select(Upload)
+            .where(Upload.status == UploadStatus.REVIEW)
+            .order_by(Upload.submitted_at)
+            .limit(limit)
+        )
+    )
+
+
+def importable(upload: Upload) -> list[dict[str, Any]]:
+    """Studies of the bridge's reading that can still be imported (not already in the PACS)."""
+    return [s for s in upload.match_result.get("studies", []) if not s.get("exists")]
+
+
+def approve(
+    db: Session,
+    upload: Upload,
+    *,
+    staff_id: uuid.UUID,
+    studies: list[str],
+    documents: bool,
+    note: str,
+    exact_only: bool,
+) -> None:
+    """Import the chosen studies (and the converted documents). ``exact_only``: the front desk
+    confirming its own CD may take only studies whose demographics match the patient; anything
+    else needs a reviewer (``upload.review``)."""
+    if upload.status != UploadStatus.REVIEW:
+        raise RuleViolation("upload.not_in_review")
+    allowed = {s["study_uid"]: s for s in importable(upload)}
+    chosen = list(dict.fromkeys(studies))
+    if any(uid not in allowed for uid in chosen):
+        raise RuleViolation("upload.unknown_study")
+    documents = documents and int(upload.match_result.get("documents", 0)) > 0
+    if not chosen and not documents:
+        raise RuleViolation("upload.nothing_chosen")
+    if exact_only and any(allowed[uid].get("differences") for uid in chosen):
+        raise RuleViolation("upload.needs_reviewer")
+    now = utcnow()
+    upload.status = UploadStatus.SCANNED
+    upload.reviewed_by, upload.reviewed_at = staff_id, now
+    upload.review_note = " ".join(note.split())[:1000] or None
+    enqueue_import(db, upload, approved={"studies": chosen, "documents": documents})
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=str(staff_id),
+        action="upload.approved",
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        details={"upload": str(upload.id), "studies": chosen, "documents": documents},
+    )
+
+
+def discard_review(
+    db: Session, settings: PortalSettings, upload: Upload, *, staff_id: uuid.UUID, note: str
+) -> None:
+    if upload.status != UploadStatus.REVIEW:
+        raise RuleViolation("upload.not_in_review")
+    reason = " ".join(note.split())[:1000]
+    if len(reason) < 3:
+        raise RuleViolation("upload.reason_required")
+    now = utcnow()
+    upload.status, upload.closed_at = UploadStatus.DISCARDED, now
+    upload.reviewed_by, upload.reviewed_at, upload.review_note = staff_id, now, reason
+    delete_files(settings, upload)
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=str(staff_id),
+        action="upload.discarded",
         subject_type="patient",
         subject_id=upload.patient_id,
         details={"upload": str(upload.id)},

@@ -582,3 +582,9 @@ body.lightbox { background: var(--lb-bg); color: var(--lb-text); }
 details.disclose { margin: 0 0 1.5rem; }
 details.disclose > summary { cursor: pointer; font-weight: 500; padding: 0.5rem 0; }
 .colophon--desk { padding: 1.5rem 0; }
+
+/* Upload review (SPEC § 10.5): thumbnail beside the comparison table; differing rows marked. */
+.review-study { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.review-study .thumb { width: 160px; height: auto; background: #000; image-rendering: auto; }
+.compare tr.diff td, .compare tr.diff th { color: var(--bad); font-weight: 600; }
+@media (max-width: 40rem) { .review-study { grid-template-columns: 1fr; } }

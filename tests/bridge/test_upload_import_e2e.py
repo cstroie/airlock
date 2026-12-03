@@ -206,11 +206,14 @@ def test_approved_review_imports_documents(
     r = _reload(db_factory, up.id)
     assert r.status == UploadStatus.REVIEW
     uid = r.match_result["studies"][0]["study_uid"]
-    # what M6c's reviewer approval sends
+    assert r.match_result["studies"][0]["thumbnail"]  # rendered for the reviewer
+    staff, _ = make_staff(db_factory, "reviewer", [Role.RADIOLOGY])
     with db_factory.begin() as db:
-        job = db.scalars(select(Job).where(Job.type == "upload.import")).one()
-        jobs.enqueue(db, "upload.import", job.payload | {"approved": {"studies": [uid], "documents": True}})
-        db.get(Upload, up.id).status = UploadStatus.SCANNED  # type: ignore[union-attr]
+        pending = db.get(Upload, up.id)
+        assert pending is not None
+        uploads.approve(
+            db, pending, staff_id=staff.id, studies=[uid], documents=True, note="", exact_only=False
+        )
     _drain(synced)
     r = _reload(db_factory, up.id)
     assert r.status == UploadStatus.IMPORTED, r.match_result

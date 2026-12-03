@@ -478,3 +478,5 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D71 | Imported instances keep their UIDs; PatientID, issuer, name, birth date and sex are set to the hospital's, the original ID goes to OtherPatientIDsSequence; StudyDescription gets the `EXT-*` prefix and a private provenance block; each study is verified by C-FIND before the result is reported | 2026-12-03 |
 | D72 | PDF, JPEG and PNG are imported only after review, as one new study (Encapsulated PDF, Secondary Capture) | 2026-12-03 |
 | D73 | The bridge reports demographics of the files for review with a CNP masked to its last four digits; the CNP from HippoBridge never leaves the bridge | 2026-12-03 |
+| D74 | Review shows, per study, the files' name, birth date and ID beside the hospital's with differences marked, a 160 px thumbnail (not for diagnosis) and the reason; a reviewer (`upload.review`) imports chosen studies and the documents, or discards with a reason (files deleted) | 2026-12-03 |
+| D75 | The front desk confirms its own CD in place (`upload.ingest`), but only studies with no demographic difference; differences go to the radiology queue | 2026-12-03 |

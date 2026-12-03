@@ -2589,3 +2589,150 @@ msgstr "aktív"
 
 msgid "staff.upload_link.revoke"
 msgstr "Visszavonás"
+
+msgid "staff.upload_review.queue"
+msgstr "Ellenőrizendő külső képek"
+
+msgid "staff.upload_review.queue_lede"
+msgstr "Feltöltések, amelyeket a híd nem tudott automatikusan importálni. A legrégebbiek elöl."
+
+msgid "staff.upload_review.none"
+msgstr "Nincs ellenőrizendő tétel."
+
+msgid "staff.upload_review.title"
+msgstr "Külső képek ellenőrzése"
+
+msgid "staff.upload_review.reason"
+msgstr "Ok"
+
+msgid "staff.upload_review.studies"
+msgstr "Vizsgálatok"
+
+msgid "staff.upload_review.docs_short"
+msgstr "dok."
+
+msgid "staff.upload_review.uploader_note"
+msgstr "A feltöltő megjegyzése"
+
+msgid "staff.upload_review.unreadable"
+msgstr "Érvénytelen / kihagyott fájlok"
+
+msgid "staff.upload_review.error"
+msgstr "Hiba"
+
+msgid "staff.upload_review.decided"
+msgstr "Döntés"
+
+msgid "staff.upload_review.thumb"
+msgstr "Előnézeti kép, nem diagnosztikai célra"
+
+msgid "staff.upload_review.instances"
+msgstr "kép"
+
+msgid "staff.upload_review.in_file"
+msgstr "A fájlokban"
+
+msgid "staff.upload_review.hospital"
+msgstr "A kórházban"
+
+msgid "staff.upload_review.name"
+msgstr "Név"
+
+msgid "staff.upload_review.birth"
+msgstr "Születési dátum"
+
+msgid "staff.upload_review.id"
+msgstr "Betegazonosító"
+
+msgid "staff.upload_review.differences"
+msgstr "Eltérések"
+
+msgid "staff.upload_review.exists"
+msgstr "Már a PACS-ban: nem importáljuk újra"
+
+msgid "staff.upload_review.import_this"
+msgstr "A vizsgálat importálása a fenti beteghez"
+
+msgid "staff.upload_review.needs_reviewer"
+msgstr "Az adatok eltérnek: radiológus dönt."
+
+msgid "staff.upload_review.no_studies"
+msgstr "Nem található DICOM vizsgálat."
+
+msgid "staff.upload_review.documents"
+msgstr "%(n)s dokumentum (PDF / kép) egy új vizsgálat lesz."
+
+msgid "staff.upload_review.import_docs"
+msgstr "A dokumentumok importálása is"
+
+msgid "staff.upload_review.decide_lede"
+msgstr "A bejelölt vizsgálatok a fenti beteghez kerülnek; az eredeti azonosító másik azonosítóként megmarad."
+
+msgid "staff.upload_review.note"
+msgstr "Megjegyzés (nem kötelező)"
+
+msgid "staff.upload_review.approve"
+msgstr "A kijelöltek importálása"
+
+msgid "staff.upload_review.discard"
+msgstr "A feltöltés elvetése és a fájlok törlése"
+
+msgid "staff.home.upload_review_desc"
+msgstr "Betegektől, szolgáltatóktól és a pulttól érkezett, döntésre váró feltöltések"
+
+msgid "staff.ingest.confirm_match"
+msgstr "Egyezés megerősítése és importálás →"
+
+msgid "import_reason.none"
+msgstr "—"
+
+msgid "import_reason.always_reviewed"
+msgstr "Ez a forrás mindig ellenőrzésre kerül"
+
+msgid "import_reason.not_dicom_only"
+msgstr "Dokumentumokat is tartalmaz, nem csak DICOM-ot"
+
+msgid "import_reason.invalid_files"
+msgstr "Érvénytelen DICOM fájlok"
+
+msgid "import_reason.no_studies"
+msgstr "Nincs DICOM vizsgálat"
+
+msgid "import_reason.id_mismatch"
+msgstr "A betegazonosító sem a kórházé, sem a CNP"
+
+msgid "import_reason.demographics"
+msgstr "A név vagy a születési dátum eltér"
+
+msgid "import_reason.already_in_pacs"
+msgstr "A vizsgálat már a PACS-ban van"
+
+msgid "match_diff.family_name"
+msgstr "családnév"
+
+msgid "match_diff.given_name"
+msgstr "utónév"
+
+msgid "match_diff.birth_date"
+msgstr "születési dátum"
+
+msgid "match_diff.sex"
+msgstr "nem"
+
+msgid "match_diff.inconsistent"
+msgstr "a fájlok adatai eltérnek"
+
+msgid "upload.not_in_review"
+msgstr "A feltöltés már nem vár döntésre."
+
+msgid "upload.unknown_study"
+msgstr "Ismeretlen vagy már a PACS-ban lévő vizsgálat."
+
+msgid "upload.nothing_chosen"
+msgstr "Válasszon legalább egy vizsgálatot vagy a dokumentumokat."
+
+msgid "upload.needs_reviewer"
+msgstr "Az eltérő vizsgálatokról radiológus dönt."
+
+msgid "upload.reason_required"
+msgstr "Adja meg az okot."
