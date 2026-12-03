@@ -708,6 +708,35 @@ class EidIdentity(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
+class WebAuthnCredential(Base):
+    """A security key or passkey of a staff member or a requester (SPEC D47, D49; M9)."""
+
+    __tablename__ = "webauthn_credential"
+
+    id: Mapped[uuid.UUID] = _id()
+    owner_kind: Mapped[str] = mapped_column(String(10))  # staff | requester
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    credential_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 of the id
+    credential_id: Mapped[bytes] = mapped_column(LargeBinary(1023))
+    public_key: Mapped[bytes] = mapped_column(LargeBinary(1024))  # COSE_Key
+    sign_count: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class WebAuthnChallenge(Base):
+    """One challenge per session and purpose, used once (M9)."""
+
+    __tablename__ = "webauthn_challenge"
+
+    id: Mapped[uuid.UUID] = _id()
+    session_id: Mapped[str] = mapped_column(String(64), index=True)
+    purpose: Mapped[str] = mapped_column(String(16))  # register | login
+    challenge: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+
+
 class EidFlowStatus(StrEnum):
     STARTED = "started"  # sent to the provider
     MATCHING = "matching"  # signed in; the bridge is matching the CNP

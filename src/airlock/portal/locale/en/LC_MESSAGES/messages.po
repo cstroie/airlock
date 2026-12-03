@@ -3087,3 +3087,66 @@ msgstr "SMS sent"
 
 msgid "kpi.E1"
 msgstr "ROeID identities linked"
+
+msgid "staff.key.title"
+msgstr "Security key"
+
+msgid "staff.key.lede"
+msgstr "Insert your security key and touch it when it lights up."
+
+msgid "staff.key.submit"
+msgstr "Use the key"
+
+msgid "staff.key.use_totp"
+msgstr "Use the authenticator app instead"
+
+msgid "staff.totp.use_key"
+msgstr "Use a security key instead"
+
+msgid "staff.keys.title"
+msgstr "My security keys"
+
+msgid "staff.keys.lede"
+msgstr "A security key (FIDO2) replaces the app code at sign-in and cannot be fooled by a fake site. The app stays as a fallback."
+
+msgid "staff.keys.name"
+msgstr "Name"
+
+msgid "staff.keys.added"
+msgstr "Added"
+
+msgid "staff.keys.used"
+msgstr "Last used"
+
+msgid "staff.keys.remove"
+msgstr "Remove"
+
+msgid "staff.keys.none"
+msgstr "No key registered."
+
+msgid "staff.keys.add"
+msgstr "Add a key"
+
+msgid "staff.keys.register"
+msgstr "Register the key"
+
+msgid "staff.home.keys_desc"
+msgstr "Security keys for signing in"
+
+msgid "webauthn.browser"
+msgstr "The key could not be used. Check that the browser supports security keys and try again."
+
+msgid "webauthn.failed"
+msgstr "The key was not accepted."
+
+msgid "webauthn.expired"
+msgstr "The request expired. Please try again."
+
+msgid "webauthn.too_many"
+msgstr "The maximum number of keys (10) is reached."
+
+msgid "webauthn.duplicate"
+msgstr "The key is already registered."
+
+msgid "webauthn.not_found"
+msgstr "No such key."

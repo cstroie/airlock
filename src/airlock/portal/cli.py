@@ -74,9 +74,14 @@ def cmd_staff_roles(db: Session, args: argparse.Namespace) -> int:
 
 def cmd_staff_reset_totp(db: Session, args: argparse.Namespace) -> int:
     staff = _staff(db, args.username)
+    from airlock.portal.services import passkeys
+
     staff_accounts.reset_totp(db, staff, actor=_actor())
+    removed = passkeys.remove_all(db, "staff", staff.id)
     _end_sessions(db, staff)
-    print(f"{staff.username}: second factor cleared; enrolment at next login")
+    print(
+        f"{staff.username}: second factor cleared ({removed} security keys removed); enrolment at next login"
+    )
     return 0
 
 
@@ -126,11 +131,12 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
     from sqlalchemy import delete
 
     from airlock.portal.models import BridgeNonce, Notification, NotificationStatus
-    from airlock.portal.services import eid, otp
+    from airlock.portal.services import eid, otp, passkeys
     from airlock.shared.db import utcnow
 
     now = utcnow()
     flows = eid.purge(db)
+    challenges = passkeys.purge(db)
     nonces = db.execute(delete(BridgeNonce).where(BridgeNonce.seen_at < now - timedelta(minutes=10)))
     codes = otp.purge(db, now - timedelta(days=1))
     # Delivered or abandoned messages: kept 30 days for support questions, then removed.
@@ -143,7 +149,8 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
     )
     print(
         f"purged {purge_expired(db)} expired sessions, {int(nonces.rowcount)} bridge nonces, "  # type: ignore[attr-defined]
-        f"{codes} SMS codes, {int(old.rowcount)} old notifications, {flows} eID flows"  # type: ignore[attr-defined]
+        f"{codes} SMS codes, {int(old.rowcount)} old notifications, {flows} eID flows, "  # type: ignore[attr-defined]
+        f"{challenges} key challenges"
     )
     return 0
 

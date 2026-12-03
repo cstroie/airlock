@@ -191,3 +191,9 @@ GRANT SELECT ON airlock.study               TO 'airlock-admin'@'localhost';
 GRANT SELECT ON airlock.third_party_release TO 'airlock-admin'@'localhost';
 GRANT SELECT ON airlock.restriction         TO 'airlock-admin'@'localhost';
 GRANT SELECT ON airlock.eid_identity        TO 'airlock-admin'@'localhost';
+
+-- M9: WebAuthn security keys (staff) and passkeys (requesters), and their one-time challenges.
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.webauthn_credential TO 'airlock-staff'@'localhost', 'airlock-public'@'localhost';
+GRANT SELECT, INSERT, DELETE ON airlock.webauthn_challenge          TO 'airlock-staff'@'localhost', 'airlock-public'@'localhost';
+GRANT SELECT, DELETE ON airlock.webauthn_credential                 TO 'airlock-admin'@'localhost';
+GRANT SELECT, DELETE ON airlock.webauthn_challenge                  TO 'airlock-admin'@'localhost';

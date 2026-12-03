@@ -1,0 +1,21 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.key.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><span class="mono">2 / 2</span></nav>
+        <h1>{{ _('staff.key.title') }}</h1>
+        <p class="lede">{{ _('staff.key.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('staff_key_post') }}" data-webauthn="get" data-options="{{ options }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="credential_id"><input type="hidden" name="client_data">
+        <input type="hidden" name="authenticator_data"><input type="hidden" name="signature">
+        {% include 'staff/_error.html' %}
+        <p class="notice" data-webauthn-error hidden>{{ _('webauthn.browser') }}</p>
+        <button class="btn btn--wide" type="submit" autofocus>{{ _('staff.key.submit') }}</button>
+    </form>
+    <p><a href="{{ path('staff_totp') }}">{{ _('staff.key.use_totp') }}</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endblock %}

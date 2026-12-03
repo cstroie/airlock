@@ -1,0 +1,39 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.keys.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.keys.title') }}</nav>
+        <h1>{{ _('staff.keys.title') }}</h1>
+        <p class="lede">{{ _('staff.keys.lede') }}</p>
+    </header>
+    {% if keys %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('staff.keys.name') }}</th><th>{{ _('staff.keys.added') }}</th><th>{{ _('staff.keys.used') }}</th><th></th></tr></thead>
+        <tbody>
+        {% for k in keys %}
+            <tr>
+                <td>{{ k.name }}</td>
+                <td>{{ k.created_at|local }}</td>
+                <td>{% if k.last_used_at %}{{ k.last_used_at|local }}{% else %}—{% endif %}</td>
+                <td><form method="post" action="{{ path('staff_key_remove', key_id=k.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><button class="btn btn--ghost" type="submit">{{ _('staff.keys.remove') }}</button></form></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ _('staff.keys.none') }}</p>{% endif %}
+
+    <section class="section" aria-labelledby="h-add">
+        <h2 class="eyebrow" id="h-add"><span class="mono">+</span><span>{{ _('staff.keys.add') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_key_add') }}" data-webauthn="create" data-options="{{ options }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <input type="hidden" name="client_data"><input type="hidden" name="attestation">
+            {% include 'staff/_error.html' %}
+            <p class="notice" data-webauthn-error hidden>{{ _('webauthn.browser') }}</p>
+            <div class="field"><label for="kn">{{ _('staff.keys.name') }}</label><input class="input" id="kn" name="name" maxlength="60" required placeholder="YubiKey 5"></div>
+            <button class="btn" type="submit">{{ _('staff.keys.register') }}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endblock %}

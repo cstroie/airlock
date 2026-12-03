@@ -3087,3 +3087,66 @@ msgstr "Elküldött SMS-ek"
 
 msgid "kpi.E1"
 msgstr "Összekapcsolt ROeID azonosítók"
+
+msgid "staff.key.title"
+msgstr "Biztonsági kulcs"
+
+msgid "staff.key.lede"
+msgstr "Csatlakoztassa a biztonsági kulcsot, és érintse meg, amikor felvillan."
+
+msgid "staff.key.submit"
+msgstr "Kulcs használata"
+
+msgid "staff.key.use_totp"
+msgstr "Inkább a hitelesítő alkalmazást használom"
+
+msgid "staff.totp.use_key"
+msgstr "Inkább biztonsági kulcsot használok"
+
+msgid "staff.keys.title"
+msgstr "Biztonsági kulcsaim"
+
+msgid "staff.keys.lede"
+msgstr "A biztonsági kulcs (FIDO2) belépéskor kiváltja az alkalmazás kódját, és hamis oldal nem tudja becsapni. Az alkalmazás tartalékként megmarad."
+
+msgid "staff.keys.name"
+msgstr "Név"
+
+msgid "staff.keys.added"
+msgstr "Hozzáadva"
+
+msgid "staff.keys.used"
+msgstr "Utoljára használva"
+
+msgid "staff.keys.remove"
+msgstr "Eltávolítás"
+
+msgid "staff.keys.none"
+msgstr "Nincs regisztrált kulcs."
+
+msgid "staff.keys.add"
+msgstr "Kulcs hozzáadása"
+
+msgid "staff.keys.register"
+msgstr "Kulcs regisztrálása"
+
+msgid "staff.home.keys_desc"
+msgstr "Biztonsági kulcsok a belépéshez"
+
+msgid "webauthn.browser"
+msgstr "A kulcsot nem lehetett használni. Ellenőrizze, hogy a böngésző támogatja-e a biztonsági kulcsokat, és próbálja újra."
+
+msgid "webauthn.failed"
+msgstr "A kulcs nem lett elfogadva."
+
+msgid "webauthn.expired"
+msgstr "A kérés lejárt. Próbálja újra."
+
+msgid "webauthn.too_many"
+msgstr "Elérte a kulcsok maximális számát (10)."
+
+msgid "webauthn.duplicate"
+msgstr "A kulcs már regisztrálva van."
+
+msgid "webauthn.not_found"
+msgstr "Nincs ilyen kulcs."

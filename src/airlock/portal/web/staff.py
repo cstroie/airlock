@@ -42,7 +42,7 @@ from airlock.portal.models import (
     WebSession,
 )
 from airlock.portal.services import grants as grant_service
-from airlock.portal.services import restrictions, staff_accounts
+from airlock.portal.services import passkeys, restrictions, staff_accounts
 from airlock.portal.services import tickets as ticket_service
 from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
 from airlock.portal.services.errors import RuleViolation
@@ -164,6 +164,8 @@ def login(
         target = "staff_password"
     elif staff.totp_secret_enc is None:
         target = "staff_enrol"
+    elif passkeys.keys(db, "staff", staff.id):
+        target = "staff_key"
     else:
         target = "staff_totp"
     response = _see_other(str(request.url_for(target)))
@@ -323,6 +325,151 @@ def totp(request: Request, db: DB, ws: PreLogin, code: Annotated[str, Form(max_l
         )
     ratelimit.success(db, key)
     return _complete_login(request, db, ws, staff)
+
+
+# -- security keys (WebAuthn, SPEC D47) -----------------------------------------------------------
+
+
+def _origin(request: Request) -> str:
+    origin: str = request.app.state.settings.staff_origin
+    return origin
+
+
+def _key_page(
+    request: Request, db: Session, ws: WebSession, staff: Staff, *, error: str | None, status: int = 200
+) -> Response:
+    options = passkeys.request_options(
+        db, session_id=ws.id, kind="staff", owner_id=staff.id, origin=_origin(request)
+    )
+    return render(
+        request,
+        "staff/key.html",
+        status_code=status,
+        desk=_desk(None),
+        csrf=ws.csrf_token,
+        error=error,
+        options=passkeys.options_json(options),
+    )
+
+
+@router.get("/login/key", name="staff_key", response_class=HTMLResponse)
+def key_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    if not passkeys.keys(db, "staff", staff.id):
+        return _see_other(str(request.url_for("staff_totp")))
+    return _key_page(request, db, ws, staff, error=None)
+
+
+@router.post("/login/key", name="staff_key_post")
+def key_login(
+    request: Request,
+    db: DB,
+    ws: PreLogin,
+    credential_id: Annotated[str, Form(max_length=1400)] = "",
+    client_data: Annotated[str, Form(max_length=4000)] = "",
+    authenticator_data: Annotated[str, Form(max_length=4000)] = "",
+    signature: Annotated[str, Form(max_length=1000)] = "",
+) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    key = f"totp:{staff.id}"  # one budget for both second factors
+    if ratelimit.locked_until(db, key):
+        _sessions(request).end(db, ws)
+        response = _see_other(str(request.url_for("staff_login")))
+        _sessions(request).clear_cookie(response)
+        return response
+    form = {
+        "credential_id": credential_id,
+        "client_data": client_data,
+        "authenticator_data": authenticator_data,
+        "signature": signature,
+    }
+    try:
+        cred = passkeys.authenticate(
+            db, session_id=ws.id, kind="staff", owner_id=staff.id, form=form, origin=_origin(request)
+        )
+    except RuleViolation as exc:
+        ratelimit.failure(db, key, ratelimit.TOTP)
+        audit.record(
+            db,
+            actor_type="staff",
+            actor_id=staff.id,
+            action="staff.key_failed",
+            ip=client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+        return _key_page(request, db, ws, staff, error=exc.code, status=401)
+    ratelimit.success(db, key)
+    audit.record(
+        db, actor_type="staff", actor_id=staff.id, action="staff.key_used", details={"key": str(cred.id)}
+    )
+    return _complete_login(request, db, ws, staff)
+
+
+Me = Annotated[StaffContext, Depends(require(Perm.STAFF_HOME))]
+
+
+def _keys_page(
+    request: Request, db: Session, ctx: StaffContext, *, error: str | None = None, status: int = 200
+) -> HTMLResponse:
+    options = passkeys.creation_options(
+        db,
+        session_id=ctx.session.id,
+        kind="staff",
+        owner_id=ctx.staff.id,
+        user_name=ctx.staff.username,
+        display_name=ctx.staff.display_name,
+        origin=_origin(request),
+    )
+    return _page(
+        request,
+        "staff/keys.html",
+        ctx,
+        status_code=status,
+        keys=passkeys.keys(db, "staff", ctx.staff.id),
+        options=passkeys.options_json(options),
+        error=error,
+    )
+
+
+@router.get("/me/keys", name="staff_keys", response_class=HTMLResponse)
+def my_keys(request: Request, db: DB, ctx: Me) -> HTMLResponse:
+    return _keys_page(request, db, ctx)
+
+
+@router.post("/me/keys", name="staff_key_add")
+def key_add(
+    request: Request,
+    db: DB,
+    ctx: Me,
+    name: Annotated[str, Form(max_length=60)] = "",
+    client_data: Annotated[str, Form(max_length=4000)] = "",
+    attestation: Annotated[str, Form(max_length=8000)] = "",
+) -> Response:
+    try:
+        passkeys.register(
+            db,
+            session_id=ctx.session.id,
+            kind="staff",
+            owner_id=ctx.staff.id,
+            name=name,
+            form={"client_data": client_data, "attestation": attestation},
+            origin=_origin(request),
+            ip=client_ip(request),
+        )
+    except RuleViolation as exc:
+        return _keys_page(request, db, ctx, error=exc.code, status=400)
+    return _see_other(str(request.url_for("staff_keys")))
+
+
+@router.post("/me/keys/{key_id}/remove", name="staff_key_remove")
+def key_remove(request: Request, db: DB, ctx: Me, key_id: uuid.UUID) -> Response:
+    try:
+        passkeys.remove(db, kind="staff", owner_id=ctx.staff.id, key_id=key_id, ip=client_ip(request))
+    except RuleViolation:
+        raise HTTPException(status_code=404) from None
+    return _see_other(str(request.url_for("staff_keys")))
 
 
 def _complete_login(request: Request, db: Session, ws: WebSession, staff: Staff) -> Response:

@@ -45,10 +45,13 @@ All changes are audited with the operating-system user as actor.
 |---|---|
 | New account | `airlock-admin staff-create USER --name "Name" --role front_desk [--role …]` → one-time password, handed over in person |
 | Change roles | `airlock-admin staff-roles USER --role …` (ends the user's sessions) |
-| Lost phone | identity check in person → `airlock-admin staff-reset-totp USER` |
+| Lost phone or security key | identity check in person → `airlock-admin staff-reset-totp USER` (clears the TOTP app and every security key) |
 | Forgotten password | `airlock-admin staff-reset-password USER` |
 | Leaver | `airlock-admin staff-disable USER` on the last working day |
 | Review | `airlock-admin staff-list`; roles reviewed every 6 months (SECURITY § 4) |
+
+Security keys (FIDO2, SPEC D87): each staff member registers their own at *My security keys*;
+the TOTP app stays enrolled as fallback. A lost key is removed by its owner, or by the reset above.
 
 Roles: `front_desk`, `verifier`, `radiology`, `release_officer`, `head`,
 `provider_admin`, `auditor`, `admin` (SPEC § 3.2). `admin` sees no patient data.

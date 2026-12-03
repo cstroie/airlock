@@ -17,5 +17,6 @@
         <button class="btn btn--wide" type="submit">{{ _('staff.totp.submit') }}</button>
     </form>
     <p class="notice">{{ _('staff.totp.lost') }}</p>
+    <p><a href="{{ path('staff_key') }}">{{ _('staff.totp.use_key') }}</a></p>
 </div>
 {% endblock %}

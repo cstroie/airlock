@@ -3086,3 +3086,66 @@ msgstr "SMS-uri trimise"
 
 msgid "kpi.E1"
 msgstr "Identități ROeID legate"
+
+msgid "staff.key.title"
+msgstr "Cheie de securitate"
+
+msgid "staff.key.lede"
+msgstr "Conectați cheia de securitate și atingeți-o când se aprinde."
+
+msgid "staff.key.submit"
+msgstr "Folosește cheia"
+
+msgid "staff.key.use_totp"
+msgstr "Folosesc aplicația de autentificare"
+
+msgid "staff.totp.use_key"
+msgstr "Folosesc cheia de securitate"
+
+msgid "staff.keys.title"
+msgstr "Cheile mele de securitate"
+
+msgid "staff.keys.lede"
+msgstr "O cheie de securitate (FIDO2) înlocuiește codul din aplicație la autentificare și nu poate fi păcălită de un site fals. Aplicația rămâne ca rezervă."
+
+msgid "staff.keys.name"
+msgstr "Denumire"
+
+msgid "staff.keys.added"
+msgstr "Adăugată"
+
+msgid "staff.keys.used"
+msgstr "Ultima folosire"
+
+msgid "staff.keys.remove"
+msgstr "Elimină"
+
+msgid "staff.keys.none"
+msgstr "Nicio cheie înregistrată."
+
+msgid "staff.keys.add"
+msgstr "Adaugă o cheie"
+
+msgid "staff.keys.register"
+msgstr "Înregistrează cheia"
+
+msgid "staff.home.keys_desc"
+msgstr "Chei de securitate pentru autentificare"
+
+msgid "webauthn.browser"
+msgstr "Cheia nu a putut fi folosită. Verificați că browserul permite chei de securitate și reîncercați."
+
+msgid "webauthn.failed"
+msgstr "Cheia nu a fost acceptată."
+
+msgid "webauthn.expired"
+msgstr "Cererea a expirat. Reîncercați."
+
+msgid "webauthn.too_many"
+msgstr "S-a atins numărul maxim de chei (10)."
+
+msgid "webauthn.duplicate"
+msgstr "Cheia este deja înregistrată."
+
+msgid "webauthn.not_found"
+msgstr "Cheie inexistentă."
