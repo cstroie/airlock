@@ -4,9 +4,7 @@ Hospital service for **releasing imaging studies** to patients and the
 parents of minor patients, and for **receiving DICOM studies** performed
 elsewhere, from patients and external providers.
 
-Status: **design + skeleton**. Working: translated home page, page
-prototypes, job queue, PACS client (C-ECHO, C-FIND, C-GET, C-STORE),
-preview rendering, DICOMDIR packs. No user-facing features yet.
+Status: **feature-complete for go-live review (M1–M8)**; M9 hardening in progress.
 
 ## Documents
 
@@ -15,7 +13,8 @@ preview rendering, DICOMDIR packs. No user-facing features yet.
 | [docs/SPEC.md](docs/SPEC.md) | Specification: actors, identity and grants, flows, retention, decision log, open questions |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, pilots, hospital prerequisites |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threats, abuse and flood protection, authentication, keys, incident response |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Database accounts, staff administration, backups, restore test, recovery |
+| [docs/INSTALL.md](docs/INSTALL.md) | Installation of the portal and bridge hosts, acceptance checks |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Runbook: accounts, backups, restore, keys and rotation, queues, incidents |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Hosting options (two VMs / one server), server and front-desk hardware |
 | [docs/KPI.md](docs/KPI.md) | Indicators for management |
 | [docs/DESIGN.md](docs/DESIGN.md) | Visual design system and page prototypes (`/_design` in dev) |

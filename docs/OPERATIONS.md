@@ -1,6 +1,6 @@
 # Airlock Imaging Exchange — Operations
 
-Status: draft v0.1, 2026-12-03 (M1). Completed into a full runbook in M9.
+Status: v1.0, 2026-12-03 (M9). Installation: INSTALL.md.
 Applies to the portal host; the bridge host keeps only transient files and
 local bookkeeping (ADR 0017).
 
@@ -92,7 +92,7 @@ CI runs the same cycle on every push (`backup-restore` job).
 
 ## 6. Full recovery (portal host lost)
 
-1. New VM per HARDWARE § 3; install per INSTALL (M9); restore `/etc/airlock`
+1. New VM per HARDWARE § 3; install per INSTALL.md; restore `/etc/airlock`
    from the configuration backup; the data key from the offline copy.
 2. `restore-test.sh` with `AIRLOCK_RESTORE_DB=airlock AIRLOCK_RESTORE_KEEP=1`.
 3. `mariadb < deploy/mariadb/accounts.sql`; start the services.
@@ -354,4 +354,40 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   nonce…). A burst of them after a provider key rotation clears itself (JWKS refreshed on
   an unknown key); otherwise check the clock and the configured issuer.
 - Unfinished flows are removed by `airlock-portal purge-sessions`.
+
+## 17. Key rotation
+
+Generate the new key as in INSTALL § 2.4, keep the old one with the offline keys until the
+rotation is finished, restart the services that read it. What each rotation costs:
+
+| Key | Rotate | Effect, and what to do first |
+|---|---|---|
+| Bridge HMAC | yearly, on suspicion | None: add the new key id beside the old on the portal, switch the bridge, then remove the old id (§ 8) |
+| Bridge client certificate | yearly | None if the new fingerprint is added before the switch (§ 8) |
+| `AIRLOCK_TICKET_KEY` | on suspicion | Unredeemed tickets stop working; the desk reissues on request |
+| `AIRLOCK_DATA_KEY` | on suspicion, staff change in IT | Every staff member enrols TOTP again (`airlock-admin staff-reset-totp <user>` per account, § 3) |
+| `AIRLOCK_UPLOAD_KEY` | yearly, on suspicion | Wait until no upload is in progress (`Uploads` queue empty, nothing staged); every provider user re-enrols TOTP (*Reset password and code*, § 15) |
+| `AIRLOCK_DOCUMENT_*` | yearly | Wait until the verifier queue is empty (§ 12): pending documents cannot be opened with the new key |
+| `AIRLOCK_EID_KEY` | any time | Sign-ins being matched at that moment fail; the person signs in again (§ 16) |
+| ROeID client secret | per provider policy | Update `AIRLOCK_EID_CLIENT_SECRET`, restart the public site |
+| TLS certificates | automatic / yearly | `nginx -t && systemctl reload nginx` |
+
+Record each rotation (date, key, who) in the security log.
+
+## 18. Incidents
+
+Follow SECURITY § 12. First moves, in order of how much they stop:
+
+| Situation | Contain |
+|---|---|
+| Suspected abuse of one requester account | Staff site: revoke its grants or close the account (SPEC § 4.2); audit `requester` actions |
+| Suspected staff account compromise | `airlock-admin staff-roles <user>` to remove all roles; reset TOTP; review the account's audit trail |
+| Bridge host or channel compromised | Stop `airlock-portal@bridgeapi` (the portal then gets no new data and sends nothing in); remove the client fingerprint and HMAC key id; reissue (§ 8) |
+| Public site under attack or leaking | Stop `airlock-portal@public`; nginx answers 502 to everyone; staff site keeps working |
+| Malware found in an upload | It never left staging (scanned before the bridge can fetch it); check the AV hit in the audit log, nothing else to do |
+| Key leaked | Rotate it (§ 17), then judge which data it exposed (SECURITY § 7) |
+
+Then: keep logs and the audit chain (`airlock-admin audit-verify`, copy of the latest
+export), assess with the DPO whether ANSPDCP must be notified within 72 h and whether
+DNSC reporting applies (NIS2), recover from a known-good state (§ 6), and write the review.
 

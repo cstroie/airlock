@@ -1,0 +1,165 @@
+# Airlock Imaging Exchange — Installation
+
+Status: v1.0, 2026-12-03 (M9). Two hosts (HARDWARE § 3): the **portal** in the DMZ and the
+**bridge** on the internal network. Debian 13, as root unless stated. Paths match the files
+in `deploy/`; host names are examples.
+
+---
+
+## 1. Before you start
+
+| Need | From | Used by |
+|---|---|---|
+| Public DNS name and TLS certificate (ACME or the hospital's CA) | IT | nginx, public site |
+| Internal DNS name and certificate for the staff site | IT | nginx, staff site |
+| Firewall: Internet → portal 443; staff network → portal 443; bridge → portal 8443; backup server → portal 22 | IT | — |
+| Bridge → PACS (DICOM port), bridge → HippoBridge (HTTPS) | IT, PACS vendor | bridge |
+| PACS: an AE title for Airlock with C-FIND, C-GET (and C-STORE for imports) | PACS vendor | bridge |
+| HippoBridge FHIR token and identifier systems (patient, accession, CNP) | HIS team | bridge |
+| SMS gateway account, SMTP relay | IT, contracts | notification sender |
+| age key pair for backups (private part offline, two custodians) | IT security | backup |
+| ROeID relying-party registration (optional, M8) | IT, O6 | public site |
+
+## 2. Portal host (DMZ)
+
+### 2.1 Packages and users
+
+```sh
+apt install nginx mariadb-server clamav-daemon age zstd python3.13 python3.13-venv
+for u in public staff bridgeapi admin migrate backup notify; do
+    useradd --system --home /nonexistent --shell /usr/sbin/nologin airlock-$u
+done
+groupadd --system airlock-files
+usermod -aG airlock-files www-data
+for u in public staff bridgeapi admin; do usermod -aG airlock-files airlock-$u; done
+usermod -aG clamav airlock-admin            # scan-uploads talks to clamd's socket
+install -d -o root -g airlock-files -m 2770 /var/lib/airlock /var/lib/airlock/files
+install -d -o airlock-backup -m 0700 /var/lib/airlock-backup /var/lib/airlock-backup/outgoing
+install -d -m 0750 /etc/airlock
+```
+
+### 2.2 Application
+
+Release wheels are built in CI with checksums (SECURITY § 10). Check the checksum; pin the
+dependencies from the committed `uv.lock`
+(`uv export --frozen --no-dev --extra portal --no-emit-project > requirements-portal.txt`), then:
+
+```sh
+python3.13 -m venv /opt/airlock/venv
+/opt/airlock/venv/bin/pip install --require-hashes -r requirements-portal.txt
+/opt/airlock/venv/bin/pip install --no-deps airlock-<version>-py3-none-any.whl
+cp alembic.ini /opt/airlock/alembic.ini
+```
+
+### 2.3 Database
+
+```sh
+mariadb -e "CREATE DATABASE airlock CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mariadb -e "CREATE USER 'airlock-migrate'@'localhost' IDENTIFIED VIA unix_socket;
+            GRANT ALL ON airlock.* TO 'airlock-migrate'@'localhost'"
+sudo -u airlock-migrate env \
+    AIRLOCK_DATABASE_URL='mariadb+pymysql://airlock-migrate@localhost/airlock?unix_socket=/run/mysqld/mysqld.sock' \
+    /opt/airlock/venv/bin/alembic -c /opt/airlock/alembic.ini upgrade head
+mariadb < deploy/mariadb/accounts.sql       # every other account, least privilege (OPERATIONS § 1)
+```
+
+### 2.4 Keys
+
+Generate each on the host, write it only into the environment file that needs it, and keep
+a copy with the offline keys (SECURITY § 7). Every key is 32 random bytes in base64.
+
+| Key | Command | Goes to |
+|---|---|---|
+| `AIRLOCK_DATA_KEY` | `airlock-admin generate-data-key` | `portal-staff.env`, `portal-admin.env` |
+| `AIRLOCK_TICKET_KEY` | `airlock-admin generate-ticket-key` | `portal-public.env`, `portal-staff.env` |
+| `AIRLOCK_UPLOAD_KEY` | `openssl rand -base64 32` | public, staff, bridgeapi, admin |
+| `AIRLOCK_DOCUMENT_PUBLIC_KEY` / `_PRIVATE_KEY` | OPERATIONS § 12 | public (public key); staff (both) |
+| `AIRLOCK_EID_KEY` | `openssl rand -base64 32` | public, bridgeapi |
+| Bridge HMAC key | `airlock-admin generate-bridge-key` | `portal-bridgeapi.env` and `bridge.env` |
+
+### 2.5 Environment files
+
+From `deploy/env/`: `portal.env.sample` → `/etc/airlock/portal-public.env`,
+`portal-staff.env` and `portal-admin.env` (each with its own `AIRLOCK_DATABASE_URL` user);
+`bridgeapi.env.sample` → `portal-bridgeapi.env`; `notify.env.sample` → `notify.env`.
+Owner `root`, group the service user, mode `0640`. Leave out of each file the keys that
+process does not need (table above): the public site never holds the data key.
+
+### 2.6 Bridge channel certificates
+
+On an offline machine (OPERATIONS § 8):
+
+```sh
+deploy/scripts/bridge-pki.sh ca     /secure/bridge-ca
+deploy/scripts/bridge-pki.sh server /secure/bridge-ca airlock-portal.internal
+deploy/scripts/bridge-pki.sh client /secure/bridge-ca bridge-1
+```
+
+Copy `ca.crt`, `server.crt`, `server.key` to `/etc/ssl/airlock/` as `bridge-ca.crt`,
+`bridge-server.crt`, `bridge-server.key`; put the printed fingerprint in
+`AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS`. The CA key stays offline.
+
+### 2.7 nginx, ClamAV, services
+
+```sh
+cp deploy/nginx/airlock-portal.conf /etc/nginx/sites-available/airlock
+ln -s ../sites-available/airlock /etc/nginx/sites-enabled/   # edit server_name and certificates
+nginx -t && systemctl reload nginx
+systemctl enable --now clamav-daemon clamav-freshclam
+cp deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload
+systemctl enable --now airlock-portal@public airlock-portal@staff airlock-portal@bridgeapi \
+    airlock-notify airlock-backup.timer airlock-housekeeping.timer airlock-digest.timer \
+    airlock-reconcile.timer airlock-scan.timer
+```
+
+Put `/etc/airlock/backup-recipient.txt` (the age **public** key) in place before the first
+backup, and arrange the pull from the backup server (OPERATIONS § 4).
+
+### 2.8 First staff account
+
+```sh
+sudo -u airlock-admin env $(cat /etc/airlock/portal-admin.env | xargs) \
+    /opt/airlock/venv/bin/airlock-admin staff-create ana.pop --name "Ana Pop" --role admin
+```
+
+The one-time password and the TOTP enrolment happen at the first sign-in on the staff site
+(OPERATIONS § 3).
+
+## 3. Bridge host (internal)
+
+```sh
+apt install python3.13 python3.13-venv
+useradd --system --home /nonexistent --shell /usr/sbin/nologin airlock-bridge
+python3.13 -m venv /opt/airlock/venv
+/opt/airlock/venv/bin/pip install --require-hashes -r requirements-bridge.txt   # uv export … --extra bridge
+/opt/airlock/venv/bin/pip install --no-deps airlock-<version>-py3-none-any.whl
+install -d -o root -g airlock-bridge -m 0750 /etc/airlock /etc/airlock/bridge
+```
+
+Copy `bridge-1.crt`, `bridge-1.key` and the CA that signed the portal's bridge certificate to
+`/etc/airlock/bridge/`; `deploy/env/bridge.env.sample` → `/etc/airlock/bridge.env` (0640).
+Then check each link before enabling the service:
+
+```sh
+sudo -u airlock-bridge env $(cat /etc/airlock/bridge.env | xargs) /opt/airlock/venv/bin/python -m airlock.bridge echo
+cp deploy/systemd/airlock-bridge.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now airlock-bridge
+```
+
+The bridge has no inbound ports. If the hospital uses a TLS-inspecting proxy, exempt the
+portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
+
+## 4. Acceptance checks
+
+| Check | How | Expected |
+|---|---|---|
+| Public site | `curl -sI https://<public>/` | 200, HSTS, CSP, no `Server` version |
+| Staff site from the Internet | from outside the hospital | refused (firewall) |
+| Bridge channel without certificate | `curl -k https://<portal>:8443/bridge/jobs` | TLS handshake refused |
+| Bridge running | `journalctl -u airlock-bridge`; metrics textfile | jobs claimed, `airlock_bridge_last_cycle_timestamp_seconds` recent |
+| Catalogue | `airlock-admin schedule-reconcile` on a test patient | studies on the staff patient page |
+| Backup | `systemctl start airlock-backup`, then restore test (OPERATIONS § 5) | audit chain intact |
+| Audit | `airlock-admin audit-verify` | chain intact |
+| Upload scan | upload the EICAR test file on staging | rejected, AV hit audited |
+
+Record the results in the go-live checklist (ROADMAP M9).

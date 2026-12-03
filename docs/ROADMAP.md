@@ -162,7 +162,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 - External penetration test and fixes; fuzzing of upload handling
 - WebAuthn for staff (SPEC D47); TOTP and WebAuthn as options for requesters (SPEC D49)
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
-- `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
+- [x] `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU
 - Management dashboard and monthly KPI report
 
