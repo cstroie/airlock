@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('login_sms_send') }}" class="small muted">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {{ _('factor.other') }} <button class="btn btn--quiet small" type="submit">{{ _('factor.sms_instead') }}</button>
+</form>

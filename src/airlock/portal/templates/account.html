@@ -50,6 +50,8 @@
         </form>
     </section>
 
+    <p><a class="btn btn--ghost" href="{{ path('account_security') }}">{{ _('security.title') }} <span class="arrow" aria-hidden="true">→</span></a> <span class="muted small">{{ _('security.link_hint') }}</span></p>
+
     {% if request.app.state.oidc is defined and request.app.state.oidc.ready %}
     <section class="section" aria-labelledby="h-eid">
         <h2 class="eyebrow" id="h-eid"><span class="mono">eID</span><span>{{ _('eid.title') }}</span></h2>

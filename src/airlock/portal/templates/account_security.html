@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('security.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('account') }}">{{ _('account.title') }}</a> / {{ _('security.title') }}</nav>
+        <h1>{{ _('security.title') }}</h1>
+        <p class="lede">{{ _('security.lede') }}</p>
+    </header>
+    {% include 'partials/error.html' %}
+
+    <section class="section" aria-labelledby="h-pk">
+        <h2 class="eyebrow" id="h-pk"><span class="mono">01</span><span>{{ _('security.passkeys') }}</span></h2>
+        <p>{{ _('security.passkeys_lede') }}</p>
+        {% if keys %}
+        <ul>
+        {% for k in keys %}
+            <li>{{ k.name }} <span class="faint small">{{ k.created_at|local }}</span>
+                <form method="post" action="{{ path('account_key_remove', key_id=k.id) }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.keys.remove') }}</button></form>
+            </li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+        <form class="form-narrow" method="post" action="{{ path('account_key_add') }}" data-webauthn="create" data-options="{{ options }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="client_data"><input type="hidden" name="attestation">
+            <p class="notice" data-webauthn-error hidden>{{ _('webauthn.browser') }}</p>
+            <div class="field"><label for="kn">{{ _('staff.keys.name') }}</label><input class="input" id="kn" name="name" maxlength="60" required placeholder="{{ _('security.passkey_placeholder') }}"></div>
+            <button class="btn" type="submit">{{ _('security.passkey_add') }}</button>
+        </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-app">
+        <h2 class="eyebrow" id="h-app"><span class="mono">02</span><span>{{ _('security.app') }}</span></h2>
+        {% if totp %}
+            <p>{{ _('security.app_on') }}</p>
+            <form method="post" action="{{ path('account_totp_remove') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn--ghost" type="submit">{{ _('security.app_remove') }}</button></form>
+        {% elif sealed %}
+            <div class="enrol">
+                <img class="enrol__qr" src="{{ qr }}" width="220" height="220" alt="{{ _('staff.enrol.qr_alt') }}">
+                <div>
+                    <p>{{ _('staff.enrol.manual') }}</p>
+                    <p class="secret">{{ secret }}</p>
+                    <form class="form-narrow" method="post" action="{{ path('account_totp') }}">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <input type="hidden" name="sealed" value="{{ sealed }}">
+                        <div class="field">
+                            <label for="code">{{ _('staff.totp.code') }}</label>
+                            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+                        </div>
+                        <button class="btn" type="submit">{{ _('staff.enrol.submit') }}</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p>{{ _('security.app_lede') }}</p>
+            <form method="post" action="{{ path('account_totp_start') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">{{ _('security.app_start') }}</button></form>
+        {% endif %}
+    </section>
+    <p class="muted small">{{ _('security.sms_always') }}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/webauthn.js') }}" defer></script>{% endblock %}

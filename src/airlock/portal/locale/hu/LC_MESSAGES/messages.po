@@ -3150,3 +3150,57 @@ msgstr "A kulcs már regisztrálva van."
 
 msgid "webauthn.not_found"
 msgstr "Nincs ilyen kulcs."
+
+msgid "passkey.title"
+msgstr "Hozzáférési kulcs"
+
+msgid "passkey.lede"
+msgstr "Erősítse meg a telefonján, számítógépén vagy biztonsági kulcsán tárolt hozzáférési kulccsal."
+
+msgid "passkey.submit"
+msgstr "Hozzáférési kulcs használata"
+
+msgid "factor.other"
+msgstr "Nincs most kéznél?"
+
+msgid "factor.sms_instead"
+msgstr "Küldjenek SMS-kódot"
+
+msgid "security.title"
+msgstr "Belépési biztonság"
+
+msgid "security.lede"
+msgstr "Az SMS-kód helyett hozzáférési kulcsot vagy hitelesítő alkalmazást használhat. Biztonságosabbak, és térerő nélkül is működnek."
+
+msgid "security.link_hint"
+msgstr "Hozzáférési kulcsok, hitelesítő alkalmazás"
+
+msgid "security.passkeys"
+msgstr "Hozzáférési kulcsok"
+
+msgid "security.passkeys_lede"
+msgstr "A telefon vagy számítógép ujjlenyomattal, arccal vagy feloldókóddal erősít meg. A kulcs hamis oldalon nem használható."
+
+msgid "security.passkey_placeholder"
+msgstr "A telefonom"
+
+msgid "security.passkey_add"
+msgstr "Hozzáférési kulcs hozzáadása"
+
+msgid "security.app"
+msgstr "Hitelesítő alkalmazás"
+
+msgid "security.app_lede"
+msgstr "Egy alkalmazás, például a Google Authenticator vagy a Microsoft Authenticator, 30 másodpercenként új kódot készít."
+
+msgid "security.app_start"
+msgstr "Alkalmazás beállítása"
+
+msgid "security.app_on"
+msgstr "Az alkalmazás be van állítva, belépéskor kérjük."
+
+msgid "security.app_remove"
+msgstr "Alkalmazás kikapcsolása"
+
+msgid "security.sms_always"
+msgstr "Az SMS-kód mindig elérhető marad alternatívaként."

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from airlock.config import LOCALES
 from airlock.portal import audit, notify
 from airlock.portal.access.policy import StudyAccess, grant_effective, local_date, study_access
-from airlock.portal.crypto import hash_password, new_token, password_problems, token_hash
+from airlock.portal.crypto import SecretBox, hash_password, new_token, password_problems, token_hash
 from airlock.portal.models import (
     AccessGrant,
     Patient,
@@ -218,3 +218,54 @@ def visible(
         if view is not None:
             out.append(view)
     return out
+
+
+# -- authenticator app (optional second factor, SPEC D49; M9) -----------------------------------
+
+REQUESTER_TOTP = "requester-totp:"
+
+
+def enrol_totp(db: Session, account: Requester, secret: str, code: str, box: SecretBox) -> bool:
+    from airlock.portal.services.staff_accounts import totp_step
+
+    step = totp_step(code, secret)
+    if step is None:
+        return False
+    account.totp_secret_enc = box.seal(secret.encode(), REQUESTER_TOTP + str(account.id))
+    account.totp_last_step = step
+    audit.record(
+        db,
+        actor_type="requester",
+        actor_id=account.id,
+        action="requester.totp_enrol",
+        subject_type="requester",
+        subject_id=account.id,
+    )
+    return True
+
+
+def check_totp(account: Requester, code: str, box: SecretBox) -> bool:
+    """Valid and not used before (each code works once)."""
+    from airlock.portal.services.staff_accounts import totp_step
+
+    if account.totp_secret_enc is None:
+        return False
+    secret = box.open(account.totp_secret_enc, REQUESTER_TOTP + str(account.id)).decode()
+    step = totp_step(code, secret)
+    if step is None or (account.totp_last_step is not None and step <= account.totp_last_step):
+        return False
+    account.totp_last_step = step
+    return True
+
+
+def remove_totp(db: Session, account: Requester) -> None:
+    account.totp_secret_enc = None
+    account.totp_last_step = None
+    audit.record(
+        db,
+        actor_type="requester",
+        actor_id=account.id,
+        action="requester.totp_remove",
+        subject_type="requester",
+        subject_id=account.id,
+    )

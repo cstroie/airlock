@@ -23,7 +23,7 @@ from airlock.portal.access.deps import RequesterContext, client_ip, public, requ
 from airlock.portal.crypto import hash_password, password_problems, verify_password
 from airlock.portal.database import DB
 from airlock.portal.models import AccountRecovery, Requester, Ticket, WebSession
-from airlock.portal.services import otp, recovery, requesters, retrieval, tickets
+from airlock.portal.services import otp, passkeys, recovery, requesters, retrieval, tickets
 from airlock.portal.services.codes import mask_phone, normalise_phone, pow_challenge, pow_ok, ticket_key
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.sessions import AuthLevel, Sessions
@@ -519,7 +519,19 @@ def login(
     new_ws, token = _sessions(request).elevate(
         db, ws, subject_id=account.id, auth_level=AuthLevel.PASSWORD, ip=ip
     )
-    error = None
+    # A passkey or the authenticator app, when the person set one up (D49); else the SMS code.
+    response: Response
+    if passkeys.keys(db, "requester", account.id):
+        response = _see_other(str(request.url_for("login_key")))
+    elif account.totp_secret_enc is not None:
+        response = _see_other(str(request.url_for("login_totp")))
+    else:
+        response = send_login_sms(request, db, new_ws, account)
+    _sessions(request).set_cookie(response, token)
+    return response
+
+
+def send_login_sms(request: Request, db: Session, ws: WebSession, account: Requester) -> Response:
     try:
         challenge = otp.send(
             db,
@@ -527,16 +539,12 @@ def login(
             subject_key=f"requester:{account.id}",
             phone=account.phone_e164,
             locale=account.locale,
-            settings=settings,
+            settings=_settings(request),
         )
-        new_ws.otp_challenge_id = challenge.id
+        ws.otp_challenge_id = challenge.id
     except RuleViolation as exc:
-        error = exc.code
-    response: Response = _see_other(str(request.url_for("login_sms")))
-    if error:
-        response = _login_sms_page(request, db, new_ws, account, error, 429)
-    _sessions(request).set_cookie(response, token)
-    return response
+        return _login_sms_page(request, db, ws, account, exc.code, 429)
+    return _see_other(str(request.url_for("login_sms")))
 
 
 def _pending_login(db: Session, ws: WebSession | None) -> Requester | None:

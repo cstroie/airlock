@@ -110,6 +110,9 @@ class Requester(Base):
     # Login name and SMS second factor. Unique: one phone, one account (SPEC § 4.2).
     phone_e164: Mapped[str | None] = mapped_column(String(16), unique=True)
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Optional app second factor instead of the SMS code (D49), sealed with the upload key.
+    totp_secret_enc: Mapped[bytes | None] = mapped_column(SECRET_BYTES)
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
     locale: Mapped[str] = mapped_column(String(2), default="ro")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

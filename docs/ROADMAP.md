@@ -164,7 +164,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
   `AIRLOCK_FUZZ_ITERATIONS` for long runs). Found and fixed: unicode digits in tus headers
   (500), decoder errors escaping archive expansion, a leading `/` in truncated file names
 - [x] WebAuthn for staff (SPEC D47, D86–D87), in-house relying party
-- [ ] TOTP and WebAuthn as options for requesters (SPEC D49)
+- [x] TOTP and WebAuthn (passkeys) as options for requesters (SPEC D49, D88–D89)
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
 - [x] `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU

@@ -3150,3 +3150,57 @@ msgstr "The key is already registered."
 
 msgid "webauthn.not_found"
 msgstr "No such key."
+
+msgid "passkey.title"
+msgstr "Passkey"
+
+msgid "passkey.lede"
+msgstr "Confirm with the passkey saved on your phone, computer or security key."
+
+msgid "passkey.submit"
+msgstr "Use the passkey"
+
+msgid "factor.other"
+msgstr "Don't have it with you?"
+
+msgid "factor.sms_instead"
+msgstr "Send me an SMS code"
+
+msgid "security.title"
+msgstr "Sign-in security"
+
+msgid "security.lede"
+msgstr "Instead of the SMS code you can use a passkey or an authenticator app. They are safer and work without signal."
+
+msgid "security.link_hint"
+msgstr "Passkeys, authenticator app"
+
+msgid "security.passkeys"
+msgstr "Passkeys"
+
+msgid "security.passkeys_lede"
+msgstr "Your phone or computer confirms with your fingerprint, face or unlock code. The key cannot be used on a fake site."
+
+msgid "security.passkey_placeholder"
+msgstr "My phone"
+
+msgid "security.passkey_add"
+msgstr "Add a passkey"
+
+msgid "security.app"
+msgstr "Authenticator app"
+
+msgid "security.app_lede"
+msgstr "An app such as Google Authenticator or Microsoft Authenticator makes a new code every 30 seconds."
+
+msgid "security.app_start"
+msgstr "Set up the app"
+
+msgid "security.app_on"
+msgstr "The app is set up and asked for at sign-in."
+
+msgid "security.app_remove"
+msgstr "Turn the app off"
+
+msgid "security.sms_always"
+msgstr "The SMS code always stays available as an alternative."

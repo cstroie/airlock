@@ -32,7 +32,7 @@ from airlock.portal.models import (
     RequestStatus,
     RetrievalRequest,
 )
-from airlock.portal.services import grants
+from airlock.portal.services import grants, passkeys
 from airlock.portal.services.codes import code_hash, mask_phone, new_code, normalise_code
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.tickets import ID_DOCUMENTS
@@ -175,6 +175,9 @@ def complete(db: Session, rec: AccountRecovery, password: str, *, ip: str | None
     changed = requester.phone_e164 != rec.phone_e164
     requester.phone_e164, requester.phone_verified_at = rec.phone_e164, now
     requester.password_hash = hash_password(password)
+    # the lost phone may hold a passkey or the authenticator app: both go (D49)
+    requester.totp_secret_enc = requester.totp_last_step = None
+    factors = passkeys.remove_all(db, "requester", requester.id)
     rec.status, rec.used_at = RecoveryStatus.USED, now
     audit.record(
         db,
@@ -184,7 +187,12 @@ def complete(db: Session, rec: AccountRecovery, password: str, *, ip: str | None
         subject_type="requester",
         subject_id=requester.id,
         ip=ip,
-        details={"recovery": str(rec.id), "basis": rec.basis, "phone_changed": changed},
+        details={
+            "recovery": str(rec.id),
+            "basis": rec.basis,
+            "phone_changed": changed,
+            "passkeys_removed": factors,
+        },
     )
     return requester
 
@@ -228,6 +236,8 @@ def close(db: Session, requester: Requester, *, ip: str | None) -> None:
     ):
         rec.status = RecoveryStatus.REVOKED
     requester.phone_e164 = requester.email = requester.password_hash = None
+    requester.totp_secret_enc = requester.totp_last_step = None
+    passkeys.remove_all(db, "requester", requester.id)
     requester.email_verify_hash = requester.email_verify_expires = None
     requester.phone_verified_at = requester.email_verified_at = None
     requester.active, requester.closed_at = False, now

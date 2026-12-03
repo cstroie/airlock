@@ -375,7 +375,7 @@ rotation is finished, restart the services that read it. What each rotation cost
 | Bridge client certificate | yearly | None if the new fingerprint is added before the switch (§ 8) |
 | `AIRLOCK_TICKET_KEY` | on suspicion | Unredeemed tickets stop working; the desk reissues on request |
 | `AIRLOCK_DATA_KEY` | on suspicion, staff change in IT | Every staff member enrols TOTP again (`airlock-admin staff-reset-totp <user>` per account, § 3) |
-| `AIRLOCK_UPLOAD_KEY` | yearly, on suspicion | Wait until no upload is in progress (`Uploads` queue empty, nothing staged); every provider user re-enrols TOTP (*Reset password and code*, § 15) |
+| `AIRLOCK_UPLOAD_KEY` | yearly, on suspicion | Wait until no upload is in progress (`Uploads` queue empty, nothing staged); every provider user re-enrols TOTP (*Reset password and code*, § 15); requesters' authenticator apps stop working (they sign in with the SMS code and set the app up again) |
 | `AIRLOCK_DOCUMENT_*` | yearly | Wait until the verifier queue is empty (§ 12): pending documents cannot be opened with the new key |
 | `AIRLOCK_EID_KEY` | any time | Sign-ins being matched at that moment fail; the person signs in again (§ 16) |
 | ROeID client secret | per provider policy | Update `AIRLOCK_EID_CLIENT_SECRET`, restart the public site |

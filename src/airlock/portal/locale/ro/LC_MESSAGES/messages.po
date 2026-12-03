@@ -3149,3 +3149,57 @@ msgstr "Cheia este deja înregistrată."
 
 msgid "webauthn.not_found"
 msgstr "Cheie inexistentă."
+
+msgid "passkey.title"
+msgstr "Cheie de acces"
+
+msgid "passkey.lede"
+msgstr "Confirmați cu cheia de acces salvată pe telefon, calculator sau cheia de securitate."
+
+msgid "passkey.submit"
+msgstr "Folosește cheia de acces"
+
+msgid "factor.other"
+msgstr "Nu aveți acces la ea?"
+
+msgid "factor.sms_instead"
+msgstr "Trimiteți-mi un cod prin SMS"
+
+msgid "security.title"
+msgstr "Securitatea autentificării"
+
+msgid "security.lede"
+msgstr "În locul codului prin SMS puteți folosi o cheie de acces sau o aplicație de autentificare. Sunt mai sigure și funcționează și fără semnal."
+
+msgid "security.link_hint"
+msgstr "Chei de acces, aplicație de autentificare"
+
+msgid "security.passkeys"
+msgstr "Chei de acces"
+
+msgid "security.passkeys_lede"
+msgstr "Telefonul sau calculatorul vă confirmă cu amprenta, fața sau codul de deblocare. Cheia nu poate fi folosită pe un site fals."
+
+msgid "security.passkey_placeholder"
+msgstr "Telefonul meu"
+
+msgid "security.passkey_add"
+msgstr "Adaugă o cheie de acces"
+
+msgid "security.app"
+msgstr "Aplicație de autentificare"
+
+msgid "security.app_lede"
+msgstr "O aplicație precum Google Authenticator sau Microsoft Authenticator generează un cod nou la fiecare 30 de secunde."
+
+msgid "security.app_start"
+msgstr "Configurează aplicația"
+
+msgid "security.app_on"
+msgstr "Aplicația este configurată și vă este cerută la autentificare."
+
+msgid "security.app_remove"
+msgstr "Dezactivează aplicația"
+
+msgid "security.sms_always"
+msgstr "Codul prin SMS rămâne mereu disponibil ca alternativă."

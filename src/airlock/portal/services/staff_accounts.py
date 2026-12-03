@@ -131,7 +131,7 @@ def provisioning_uri(secret: str, staff: Staff, issuer: str) -> str:
 def totp_step(code: str, secret: str) -> int | None:
     """Time step the code belongs to (±1 step of clock drift), or None."""
     code = code.strip().replace(" ", "")
-    if len(code) != 6 or not code.isdigit():
+    if len(code) != 6 or not (code.isascii() and code.isdigit()):
         return None
     totp = pyotp.TOTP(secret, interval=TOTP_INTERVAL)
     now = int(utcnow().timestamp())

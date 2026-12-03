@@ -32,6 +32,7 @@ from airlock.portal.web import (
     bridgeapi,
     design,
     eid_public,
+    factors_public,
     health,
     provider_public,
     public,
@@ -92,6 +93,7 @@ def create_app(
             app.include_router(public.router)
             app.include_router(provider_public.router)
             app.include_router(eid_public.router)
+            app.include_router(factors_public.router)
             app.state.oidc = oidc.Client(settings, httpx.Client())
             app.include_router(requests_public.router)
             app.include_router(remote_public.router)
