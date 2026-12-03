@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('remote.access.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('remote.access.title') }}</h1>
+        <p class="lede">{{ _('remote.access.lede') }}</p>
+        {% if sent %}<div class="confirm" role="status">{{ _('remote.access.sent') }}</div>{% endif %}
+    </header>
+
+    {% if submissions %}
+    <section class="section" aria-labelledby="h-mine">
+        <h2 class="eyebrow" id="h-mine"><span class="mono">··</span><span>{{ _('remote.access.mine') }}</span></h2>
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('remote.access.patient') }}</th><th>{{ _('remote.access.sent_at') }}</th><th>{{ _('staff.ticket.state') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for s in submissions %}
+                <tr>
+                    <td>{{ s.patient_name }} <span class="sub">{{ _('relation.' ~ s.relation) }}</span></td>
+                    <td class="when">{{ s.submitted_at|local }}</td>
+                    <td><span class="status status--{{ {'approved': 'ok', 'pending': 'wait'}.get(s.status, 'bad') }}">{{ _('submission_status.' ~ s.status) }}</span>{% if s.decision_note %}<span class="sub">{{ s.decision_note }}</span>{% endif %}</td>
+                    <td>{% if s.status == 'pending' %}
+                        <form method="post" action="{{ path('access_withdraw', submission_id=s.id) }}"><input type="hidden" name="csrf" value="{{ who.csrf }}"><button class="btn btn--quiet small" type="submit">{{ _('remote.access.withdraw') }}</button></form>
+                    {% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+    {% endif %}
+
+    <form class="form-narrow" method="post" action="{{ path('access_submit') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ who.csrf }}">
+        {% include 'partials/error.html' %}
+        <h2 class="eyebrow"><span class="mono">01</span><span>{{ _('remote.access.who') }}</span></h2>
+        <div class="field">
+            <label for="rel">{{ _('remote.access.relation') }}</label>
+            <select class="select" id="rel" name="relation">
+                {% for r in relations %}<option value="{{ r }}"{% if r == form.relation %} selected{% endif %}>{{ _('relation.' ~ r) }}</option>{% endfor %}
+            </select>
+            <span class="hint">{{ _('remote.access.relation_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="pk">{{ _('remote.access.patient_key') }}</label>
+            <input class="input mono" id="pk" name="patient_key" maxlength="64" required value="{{ form.patient_key }}">
+            <span class="hint">{{ _('remote.access.patient_key_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="pn">{{ _('remote.access.patient_name') }}</label>
+            <input class="input" id="pn" name="patient_name" maxlength="200" required value="{{ form.patient_name }}">
+        </div>
+        <div class="field">
+            <label for="bd">{{ _('remote.access.birth_date') }}</label>
+            <input class="input mono" id="bd" name="birth_date" type="date" required value="{{ form.birth_date }}">
+        </div>
+        <div class="field">
+            <label for="dr">{{ _('staff.ticket.decision_ref') }}</label>
+            <input class="input" id="dr" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}">
+            <span class="hint">{{ _('staff.ticket.decision_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="du">{{ _('staff.ticket.valid_until') }}</label>
+            <input class="input mono" id="du" name="decision_until" type="date">
+        </div>
+
+        <h2 class="eyebrow"><span class="mono">02</span><span>{{ _('remote.access.documents') }}</span></h2>
+        <div class="field">
+            <label for="idc">{{ _('remote.doc.id_card') }}</label>
+            <input class="input" id="idc" name="id_card" type="file" accept="image/jpeg,image/png,application/pdf" required>
+        </div>
+        <div class="field">
+            <label for="prf">{{ _('remote.doc.proof') }}</label>
+            <input class="input" id="prf" name="proof" type="file" accept="image/jpeg,image/png,application/pdf" multiple>
+            <span class="hint">{{ _('remote.doc.proof_hint') }} {{ _('remote.file_hint', mb=max_mb) }}</span>
+        </div>
+        <div class="field">
+            <label for="nt">{{ _('remote.access.note') }}</label>
+            <textarea class="input" id="nt" name="note" maxlength="2000" rows="3"></textarea>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('remote.send') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('remote.privacy') }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.verify.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_verify') }}">{{ _('staff.verify.title') }}</a></nav>
+        <h1>{{ _('submission_kind.' ~ sub.kind) }} · {{ sub.sender_name }}</h1>
+        {% include 'staff/_error.html' %}
+        <dl class="sheet">
+            <dt>{{ _('staff.ticket.state') }}</dt><dd>{{ _('submission_status.' ~ sub.status) }}</dd>
+            <dt>{{ _('remote.access.sent_at') }}</dt><dd>{{ sub.submitted_at|local }}</dd>
+            {% if account %}
+            <dt>{{ _('staff.verify.account') }}</dt><dd>{{ account.display_name }} · <span class="mono">{{ account_phone or '—' }}</span> · {{ _('staff.accounts.created') }} {{ account.created_at|local }}</dd>
+            {% else %}
+            <dt>{{ _('staff.verify.account') }}</dt><dd><span class="status status--bad">{{ _('staff.verify.no_account') }}</span></dd>
+            {% endif %}
+            {% if is_access %}
+            <dt>{{ _('remote.access.relation') }}</dt><dd>{{ _('relation.' ~ sub.relation) }}</dd>
+            <dt>{{ _('staff.verify.claimed') }}</dt><dd>{{ sub.patient_name }} · <span class="mono">{{ sub.patient_birth_date.isoformat() }}</span> · <span class="mono">{{ sub.patient_key }}</span></dd>
+            {% if sub.decision_ref %}<dt>{{ _('staff.ticket.decision_ref') }}</dt><dd>{{ sub.decision_ref }}{% if sub.decision_until %} → {{ sub.decision_until.isoformat() }}{% endif %}</dd>{% endif %}
+            <dt>{{ _('staff.verify.hospital') }}</dt><dd>
+                {% if patient %}<strong>{{ patient.display_name }}</strong> · <span class="mono">{{ patient.birth_date.isoformat() }}</span>
+                    {% if patient.birth_date != sub.patient_birth_date %}<span class="status status--bad">{{ _('remote.birth_date_mismatch') }}</span>{% endif %}
+                {% else %}<span class="status status--wait">{{ _('staff.verify.not_loaded') }}</span>
+                    {% if sub.status == 'pending' %}<form method="post" action="{{ path('staff_verify_fetch', submission_id=sub.id) }}" class="inline"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.lookup.fetch') }}</button></form>{% endif %}
+                {% endif %}</dd>
+            {% else %}
+            <dt>{{ _('remote.recovery.old_phone') }}</dt><dd class="mono">{{ old_phone }}</dd>
+            <dt>{{ _('staff.recovery.phone') }}</dt><dd class="mono">{{ new_phone }}</dd>
+            {% endif %}
+            {% if sub.note %}<dt>{{ _('remote.access.note') }}</dt><dd>{{ sub.note }}</dd>{% endif %}
+            {% if sub.decision_note %}<dt>{{ _('staff.verify.reason') }}</dt><dd>{{ sub.decision_note }}</dd>{% endif %}
+        </dl>
+    </header>
+
+    {% if sub.documents %}
+    <section class="section" aria-labelledby="h-docs">
+        <h2 class="eyebrow" id="h-docs"><span class="mono">01</span><span>{{ _('remote.access.documents') }}</span></h2>
+        <ul class="index">
+        {% for d in sub.documents %}
+            <li><a href="{{ path('staff_verify_document', submission_id=sub.id, document_id=d.id) }}" target="_blank" rel="noopener"><span class="index__title">{{ _('remote.doc.' ~ d.kind) }}</span><span class="index__desc">{{ d.content_type }} · {{ (d.size / 1024)|round|int }} KB</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+        {% endfor %}
+        </ul>
+        <p class="small muted">{{ _('staff.verify.docs_note') }}</p>
+    </section>
+    {% elif sub.documents_deleted_at %}
+        <p class="muted">{{ _('staff.verify.deleted') }} {{ sub.documents_deleted_at|local }}</p>
+    {% endif %}
+
+    {% if sub.status == 'pending' %}
+    <section class="section" aria-labelledby="h-dec">
+        <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
+        <ul class="checklist small">
+            {% for k in (['check_photo', 'check_name', 'check_relation', 'check_birth'] if is_access else ['check_photo', 'check_name']) %}<li>{{ _('staff.verify.' ~ k) }}</li>{% endfor %}
+        </ul>
+        <form method="post" action="{{ path('staff_verify_approve', submission_id=sub.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <button class="btn" type="submit">{{ _('staff.verify.approve.' ~ sub.kind) }}</button>
+        </form>
+        <form class="form-narrow" method="post" action="{{ path('staff_verify_reject', submission_id=sub.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <div class="field">
+                <label for="rr">{{ _('staff.verify.reason') }}</label>
+                <textarea class="input" id="rr" name="reason" maxlength="2000" rows="2" required minlength="5"></textarea>
+                <span class="hint">{{ _('staff.verify.reason_hint') }}</span>
+            </div>
+            <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

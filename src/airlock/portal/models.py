@@ -349,6 +349,77 @@ class AccountRecovery(Base):
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
+# -- remote identity documents (SPEC § 4.1, method R) ------------------------------------
+
+
+class SubmissionKind(StrEnum):
+    ACCESS = "access"  # full access for a patient
+    RECOVERY = "recovery"  # lost phone: a new phone for the account
+
+
+class SubmissionStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+class IdentitySubmission(Base):
+    """Documents sent from home and checked by a ``verifier``. The documents themselves are
+    deleted as soon as the decision is taken; this record and the audit entries stay."""
+
+    __tablename__ = "identity_submission"
+
+    id: Mapped[uuid.UUID] = _id()
+    kind: Mapped[str] = mapped_column(String(16))
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
+    status: Mapped[str] = mapped_column(String(16), default=SubmissionStatus.PENDING, index=True)
+    # access: the patient as the sender names them; matched by the verifier
+    relation: Mapped[str | None] = mapped_column(String(16))
+    patient_key: Mapped[str | None] = mapped_column(String(64))
+    patient_name: Mapped[str | None] = mapped_column(String(200))
+    patient_birth_date: Mapped[date | None] = mapped_column(Date)
+    decision_ref: Mapped[str | None] = mapped_column(String(200))
+    decision_until: Mapped[date | None] = mapped_column(Date)
+    # recovery: the sender's name, the account's old phone and the new phone (SMS-checked)
+    sender_name: Mapped[str] = mapped_column(String(200))
+    old_phone: Mapped[str | None] = mapped_column(String(16))
+    new_phone: Mapped[str | None] = mapped_column(String(16))
+    note: Mapped[str | None] = mapped_column(Text)
+    locale: Mapped[str] = mapped_column(String(2), default="ro")
+    submitted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    patient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patient.id"))
+    grant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("access_grant.id"))
+    documents_deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    documents: Mapped[list[IdentityDocument]] = relationship(
+        cascade="all, delete-orphan", lazy="select", order_by="IdentityDocument.created_at"
+    )
+
+
+DOCUMENT_BYTES = LargeBinary().with_variant(mysql.MEDIUMBLOB(), "mysql", "mariadb")
+
+
+class IdentityDocument(Base):
+    """One uploaded file, sealed to the verifiers' key (crypto.seal_document)."""
+
+    __tablename__ = "identity_document"
+
+    id: Mapped[uuid.UUID] = _id()
+    submission_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("identity_submission.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(24))  # id_card | birth_certificate | decision | other
+    content_type: Mapped[str] = mapped_column(String(32))
+    size: Mapped[int] = mapped_column(Integer)
+    # Deferred: the public process may not read it back (column grants, accounts.sql).
+    sealed: Mapped[bytes] = mapped_column(DOCUMENT_BYTES, deferred=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class OtpChallenge(Base):
     """A one-time SMS code (ticket redemption or login). Only its hash is stored."""
 
@@ -611,6 +682,7 @@ class WebSession(Base):
     # proof-of-work counter (each challenge is valid once).
     pending_ticket_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pending_recovery_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    pending_phone: Mapped[str | None] = mapped_column(String(16))  # confirmed by SMS, not yet used
     otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pow_seq: Mapped[int] = mapped_column(Integer, default=0)
 

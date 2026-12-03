@@ -53,13 +53,14 @@ def issue(
     id_last4: str,
     staff_id: uuid.UUID,
     ip: str | None,
+    basis: Basis = Basis.DESK,
 ) -> tuple[AccountRecovery, str]:
     """A recovery code for ``requester``, after the desk checked the holder's ID. Earlier
     unused codes for the account are revoked. Returns the clear code (printed once)."""
     last4 = id_last4.strip().upper()
     if not requester.active or requester.closed_at is not None:
         raise RuleViolation("recovery.account_closed")
-    if id_document not in ID_DOCUMENTS or not _LAST4.fullmatch(last4):
+    if basis is Basis.DESK and (id_document not in ID_DOCUMENTS or not _LAST4.fullmatch(last4)):
         raise RuleViolation("ticket.bad_document")
     other = db.scalar(select(Requester.id).where(Requester.phone_e164 == phone, Requester.id != requester.id))
     if other is not None:
@@ -81,10 +82,10 @@ def issue(
     rec = AccountRecovery(
         code_hash=digest,
         requester_id=requester.id,
-        basis=Basis.DESK,
+        basis=basis,
         phone_e164=phone,
-        id_document=id_document,
-        id_last4=last4,
+        id_document=id_document or None,
+        id_last4=last4 or None,
         created_by=staff_id,
         created_at=now,
         expires_at=now + VALID,
@@ -103,7 +104,8 @@ def issue(
         ip=ip,
         details={
             "recovery": str(rec.id),
-            "document": f"{id_document}:{last4}",
+            "basis": basis,
+            "document": f"{id_document}:{last4}" if id_document else None,
             "phone": mask_phone(phone),
             "phone_changed": phone != requester.phone_e164,
         },

@@ -242,3 +242,27 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   requested or downloaded the data: other accounts by short name, hospital
   staff without names (SPEC § 6).
 
+## 12. Identity documents sent from home (method R)
+
+- **Keys.** `airlock-admin generate-document-keys` prints a pair. The public
+  key goes to `portal-public.env` (`AIRLOCK_DOCUMENT_PUBLIC_KEY`), the private
+  key to `portal-staff.env` only (`AIRLOCK_DOCUMENT_PRIVATE_KEY`); keep an
+  offline copy with the other keys. Losing the private key makes pending
+  documents unreadable: reject them and ask for a new submission. Without
+  the public key the site refuses submissions ("go to the desk").
+- **Database rights.** The public account may insert documents and read
+  their metadata, never the sealed content (column grants).
+- **Verifier queue** (`verifier` role, "Document checks"): oldest first,
+  target `AIRLOCK_REMOTE_REVIEW_DAYS` (5). For each: open every document (new
+  tab, audited; do not save or print), compare the ID with the account name,
+  the certificate or decision with the patient, and the patient's name and
+  date of birth with the hospital record (load the patient if missing);
+  check restrictions. Approve, or reject with a reason the sender will read.
+  The decision deletes the documents; database backups keep them, sealed,
+  until the backup expires.
+- **Lost phone.** The same queue shows "Lost phone" requests with the old and
+  new numbers. Approval sends a recovery code by SMS to the new number,
+  which the sender confirmed before sending.
+- **Limits.** 4 files of 10 MB (JPEG, PNG, PDF, checked by content); nginx
+  accepts 48 MB on `/access` and `/recover/documents` only.
+

@@ -5,6 +5,7 @@
     <header class="pagehead">
         <h1>{{ _('visits.title') }}</h1>
         <p class="lede">{{ _('visits.lede') }}</p>
+        <p class="small"><a href="{{ path('access_new') }}">{{ _('visits.full_access') }}</a></p>
     </header>
     {% if account.email and not account.email_verified_at %}
         <p class="notice notice--signal">{{ _('visits.email_pending') }}</p>

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from airlock.config import portal_settings
 from airlock.portal import audit
-from airlock.portal.crypto import generate_data_key
+from airlock.portal.crypto import generate_data_key, generate_document_keypair
 from airlock.portal.models import Role, Staff
 from airlock.portal.services import staff_accounts
 from airlock.portal.services.errors import RuleViolation
@@ -230,12 +230,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_parser("generate-data-key", help="print a new AIRLOCK_DATA_KEY").set_defaults(func=None)
     sub.add_parser("generate-ticket-key", help="print a new AIRLOCK_TICKET_KEY").set_defaults(func=None)
+    sub.add_parser(
+        "generate-document-keys", help="print a new identity-document key pair (method R)"
+    ).set_defaults(func=None, key="document")
     return parser
 
 
 def main(argv: Sequence[str] | None = None, *, database_url: str | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.func is None:  # key generation: no database
+        if getattr(args, "key", None) == "document":
+            private, public = generate_document_keypair()
+            print(f"AIRLOCK_DOCUMENT_PRIVATE_KEY={private}  # staff vhost only")
+            print(f"AIRLOCK_DOCUMENT_PUBLIC_KEY={public}  # public vhost")
+            return 0
         print(generate_data_key())  # 32 random bytes, base64: same format for both keys
         return 0
     url = database_url or portal_settings().database_url.get_secret_value()

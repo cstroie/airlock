@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('remote.recovery.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs" aria-label="{{ _('a11y.steps') }}"><span class="mono">3 / 3</span> · {{ _('remote.step') }}</nav>
+        <h1>{{ _('remote.recovery.title') }}</h1>
+        <p class="lede">{{ _('remote.recovery.lede') }} <span class="mono">{{ phone }}</span>.</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('recover_documents_post') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="name">{{ _('remote.recovery.name') }}</label>
+            <input class="input" id="name" name="name" autocomplete="name" maxlength="200" required value="{{ form.name }}">
+        </div>
+        <div class="field">
+            <label for="old">{{ _('remote.recovery.old_phone') }}</label>
+            <input class="input mono" id="old" name="old_phone" type="tel" maxlength="32" required value="{{ form.old_phone }}">
+        </div>
+        <div class="field">
+            <label for="doc">{{ _('remote.doc.id_card') }}</label>
+            <input class="input" id="doc" name="document" type="file" accept="image/jpeg,image/png,application/pdf" required>
+            <span class="hint">{{ _('remote.file_hint', mb=max_mb) }}</span>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('remote.send') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('remote.privacy') }}</p>
+</div>
+{% endblock %}

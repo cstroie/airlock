@@ -136,3 +136,11 @@ GRANT SELECT, UPDATE ON airlock.preview                   TO 'airlock-admin'@'lo
 GRANT SELECT, INSERT, UPDATE ON airlock.account_recovery TO 'airlock-staff'@'localhost';
 GRANT SELECT, UPDATE ON airlock.account_recovery         TO 'airlock-public'@'localhost';
 GRANT UPDATE ON airlock.access_grant                     TO 'airlock-public'@'localhost';
+
+-- M5b: identity documents sent from home (method R). Public writes sealed documents it
+-- cannot read; staff (verifier) reads, decides and deletes them.
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.identity_submission TO 'airlock-public'@'localhost';
+GRANT INSERT, DELETE ON airlock.identity_document                   TO 'airlock-public'@'localhost';
+GRANT SELECT (id, submission_id, kind, content_type, size, created_at) ON airlock.identity_document TO 'airlock-public'@'localhost';
+GRANT SELECT, UPDATE ON airlock.identity_submission                 TO 'airlock-staff'@'localhost';
+GRANT SELECT, DELETE ON airlock.identity_document                   TO 'airlock-staff'@'localhost';

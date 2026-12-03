@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('register.title.' ~ goal) }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs" aria-label="{{ _('a11y.steps') }}"><span class="mono">1 / 3</span> · {{ _('register.step') }}</nav>
+        <h1>{{ _('register.title.' ~ goal) }}</h1>
+        <p class="lede">{{ _('register.lede.' ~ goal) }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('register_post') }}"{% if pow %} data-pow="{{ pow }}"{% endif %}>
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="goal" value="{{ goal }}">
+        <input type="hidden" name="pow" value="{{ pow }}">
+        <input type="hidden" name="pow_nonce" value="">
+        <div class="visually-hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="phone">{{ _('register.phone.' ~ goal) }}</label>
+            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}">
+            <span class="hint">{{ _('register.phone_hint') }}</span>
+        </div>
+        <p class="small faint" data-pow-status hidden>{{ _('ticket.checking') }}</p>
+        <button class="btn btn--wide" type="submit">{{ _('register.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('register.notice.' ~ goal) }}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/pow.js') }}" defer></script>{% endblock %}

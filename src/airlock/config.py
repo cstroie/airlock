@@ -58,6 +58,12 @@ class PortalSettings(BaseSettings):
     # Tickets (SPEC § 4.1). 32 random bytes, base64: keys the hash of ticket codes and the
     # proof-of-work challenges. Staff (issue) and public (redeem) processes.
     ticket_key: SecretStr = SecretStr("")
+    # Remote identity documents (method R): the public vhost seals with the public key;
+    # only the staff vhost holds the private key (airlock-admin generate-document-keys).
+    document_public_key: str = ""
+    document_private_key: SecretStr = SecretStr("")
+    document_max_bytes: int = 10 * 1024 * 1024
+    remote_review_days: int = 5  # target for the verifier queue
     ticket_valid_days: int = 30
     # SECURITY § 3.3: leading zero bits of the public proof-of-work; 0 disables it.
     pow_bits: int = 16

@@ -26,10 +26,12 @@ from airlock.portal.web import (
     design,
     health,
     public,
+    remote_public,
     requests_public,
     staff,
     staff_identity,
     staff_release,
+    staff_verify,
 )
 from airlock.shared.db import make_engine, make_sessionmaker
 
@@ -65,6 +67,7 @@ def create_app(
                 raise RuntimeError("public site needs AIRLOCK_TICKET_KEY")
             app.include_router(public.router)
             app.include_router(requests_public.router)
+            app.include_router(remote_public.router)
             if settings.env in (Env.DEV, Env.TEST):
                 app.include_router(design.router)
         case Vhost.STAFF:
@@ -82,6 +85,7 @@ def create_app(
             app.include_router(staff.router)
             app.include_router(staff_release.router)
             app.include_router(staff_identity.router)
+            app.include_router(staff_verify.router)
         case Vhost.BRIDGEAPI:
             if not settings.bridge_hmac_keys:
                 raise RuntimeError("bridge API needs AIRLOCK_BRIDGE_HMAC_KEYS")

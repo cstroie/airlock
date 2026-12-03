@@ -99,12 +99,14 @@ class Sessions:
         ip: str | None,
         pending_ticket_id: uuid.UUID | None = None,
         pending_recovery_id: uuid.UUID | None = None,
+        pending_phone: str | None = None,
     ) -> tuple[WebSession, str]:
         if old is not None:
             db.delete(old)
         ws, token = self.start(db, subject_id=subject_id, auth_level=auth_level, ip=ip)
         ws.pending_ticket_id = pending_ticket_id
         ws.pending_recovery_id = pending_recovery_id
+        ws.pending_phone = pending_phone
         return ws, token
 
     def end(self, db: Session, ws: WebSession | None) -> None:

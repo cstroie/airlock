@@ -1770,3 +1770,285 @@ msgstr "Gyám vagy intézmény esetén."
 
 msgid "staff.ticket.valid_until"
 msgstr "A határozat érvényes eddig"
+
+msgid "login.register"
+msgstr "Nincs jegye? Új fiók iratokkal"
+
+msgid "login.lost_phone"
+msgstr "Elvesztette a telefonját?"
+
+msgid "visits.full_access"
+msgstr "Teljes hozzáférés kérése iratok küldésével"
+
+msgid "register.step"
+msgstr "Telefon"
+
+msgid "register.title.account"
+msgstr "Új fiók jegy nélkül"
+
+msgid "register.title.recovery"
+msgstr "Elveszett telefon"
+
+msgid "register.lede.account"
+msgstr "Hozzon létre fiókot a mobilszámával, majd küldje el az iratokat. A hozzáférés a kórházi ellenőrzés után kezdődik."
+
+msgid "register.lede.recovery"
+msgstr "Erősítse meg az új mobilszámát, majd küldje el a személyi igazolványát. Ellenőrzés után SMS-ben kap helyreállító kódot."
+
+msgid "register.phone.account"
+msgstr "Mobilszám"
+
+msgid "register.phone.recovery"
+msgstr "Új mobilszám"
+
+msgid "register.phone_hint"
+msgstr "Romániai szám; SMS-kódot kap."
+
+msgid "register.submit"
+msgstr "Kód küldése"
+
+msgid "register.notice.account"
+msgstr "A legegyszerűbb: a pultnál kapott jegy a vizsgálatkor."
+
+msgid "register.notice.recovery"
+msgstr "Egyszerűbb: a pultnál, személyivel azonnal kap helyreállító kódot."
+
+msgid "register.account_lede"
+msgstr "Megerősített telefon:"
+
+msgid "register.name_hint"
+msgstr "A személyi igazolvány szerint."
+
+msgid "register.taken"
+msgstr "Ehhez a számhoz már van fiók. Lépjen be; ha elfelejtette a jelszót, kérjen helyreállító kódot a pultnál."
+
+msgid "remote.step"
+msgstr "Iratok"
+
+msgid "remote.send"
+msgstr "Iratok küldése"
+
+msgid "remote.file_hint"
+msgstr "JPEG, PNG vagy PDF, legfeljebb %(mb)s MB fájlonként."
+
+msgid "remote.privacy"
+msgstr "Az iratokat küldéskor titkosítjuk, csak a kórház ellenőrei nyithatják meg. A döntés után azonnal töröljük őket."
+
+msgid "remote.doc.id_card"
+msgstr "Személyi igazolvány (előlap)"
+
+msgid "remote.doc.birth_certificate"
+msgstr "Születési anyakönyvi kivonat"
+
+msgid "remote.doc.decision"
+msgstr "Gyámsági vagy elhelyezési határozat"
+
+msgid "remote.doc.other"
+msgstr "Egyéb irat"
+
+msgid "remote.doc.proof"
+msgstr "A kapcsolat igazolása"
+
+msgid "remote.doc.proof_hint"
+msgstr "A gyermek születési anyakönyvi kivonata vagy a határozat (minden oldal)."
+
+msgid "remote.access.title"
+msgstr "Teljes hozzáférés iratokkal"
+
+msgid "remote.access.lede"
+msgstr "Egy beteg összes vizsgálatához, nem csak egy vizithez. A kórház ellenőre összeveti az iratokat a kórházi adatokkal."
+
+msgid "remote.access.sent"
+msgstr "Az iratokat elküldtük. SMS-ben értesítjük az ellenőrzésről."
+
+msgid "remote.access.mine"
+msgstr "Elküldött kérések"
+
+msgid "remote.access.patient"
+msgstr "Beteg"
+
+msgid "remote.access.sent_at"
+msgstr "Elküldve"
+
+msgid "remote.access.withdraw"
+msgstr "Visszavonás"
+
+msgid "remote.access.who"
+msgstr "A beteg"
+
+msgid "remote.access.relation"
+msgstr "Ön"
+
+msgid "remote.access.relation_hint"
+msgstr "Kiskorú betegek otthonról nem kérhetnek saját hozzáférést; 16 évesen a pultnál."
+
+msgid "remote.access.patient_key"
+msgstr "Kórházi betegszám"
+
+msgid "remote.access.patient_key_hint"
+msgstr "A beutalón, a leleten vagy a jegyen található."
+
+msgid "remote.access.patient_name"
+msgstr "A beteg neve"
+
+msgid "remote.access.birth_date"
+msgstr "A beteg születési dátuma"
+
+msgid "remote.access.documents"
+msgstr "Iratok"
+
+msgid "remote.access.note"
+msgstr "Üzenet az ellenőrnek (nem kötelező)"
+
+msgid "remote.recovery.title"
+msgstr "Helyreállítás személyivel"
+
+msgid "remote.recovery.lede"
+msgstr "A fiók átkerül a megerősített számra:"
+
+msgid "remote.recovery.name"
+msgstr "A fiók tulajdonosának neve"
+
+msgid "remote.recovery.old_phone"
+msgstr "Régi szám (a fiókhoz)"
+
+msgid "remote.recovery_sent.title"
+msgstr "A kérést elküldtük"
+
+msgid "remote.recovery_sent.text"
+msgstr "Ha az iratok egy fiókhoz illenek, SMS-ben helyreállító kódot kap az új számra."
+
+msgid "remote.already_pending"
+msgstr "Már van ellenőrzés alatt álló kérése ehhez a beteghez."
+
+msgid "remote.bad_file"
+msgstr "A fájl nem JPEG, PNG vagy PDF."
+
+msgid "remote.bad_patient_key"
+msgstr "A betegszám formátuma érvénytelen."
+
+msgid "remote.birth_date_mismatch"
+msgstr "A születési dátum nem egyezik a kórházi adatokkal."
+
+msgid "remote.documents_required"
+msgstr "Hiányzó iratok: személyi igazolvány és gyermek esetén a kapcsolat igazolása."
+
+msgid "remote.file_too_large"
+msgstr "A fájl túl nagy."
+
+msgid "remote.too_many_files"
+msgstr "Túl sok fájl (legfeljebb 4)."
+
+msgid "remote.no_account"
+msgstr "Nincs aktív fiók a régi számmal."
+
+msgid "remote.not_pending"
+msgstr "A kérésről már döntöttek."
+
+msgid "remote.patient_required"
+msgstr "Adja meg a beteg számát és nevét."
+
+msgid "remote.patient_unknown"
+msgstr "A beteg még nincs betöltve a kórházi rendszerekből."
+
+msgid "remote.reason_required"
+msgstr "Írja be az indokot (legalább 5 karakter); a küldő látja."
+
+msgid "remote.unavailable"
+msgstr "Az iratküldés most nem elérhető. Forduljon a pulthoz."
+
+msgid "submission_kind.access"
+msgstr "Teljes hozzáférés"
+
+msgid "submission_kind.recovery"
+msgstr "Elveszett telefon"
+
+msgid "submission_status.pending"
+msgstr "Ellenőrzés alatt"
+
+msgid "submission_status.approved"
+msgstr "Jóváhagyva"
+
+msgid "submission_status.rejected"
+msgstr "Elutasítva"
+
+msgid "submission_status.withdrawn"
+msgstr "Visszavonva"
+
+msgid "history.action.remote.approve"
+msgstr "Hozzáférés iratok alapján jóváhagyva"
+
+msgid "staff.verify.title"
+msgstr "Iratellenőrzés"
+
+msgid "staff.home.verify_desc"
+msgstr "Otthonról küldött iratok: teljes hozzáférés, elveszett telefon"
+
+msgid "staff.verify.lede"
+msgstr "Érkezési sorrendben. Cél: döntés %(days)s napon belül."
+
+msgid "staff.verify.kind"
+msgstr "Típus"
+
+msgid "staff.verify.sender"
+msgstr "Küldő"
+
+msgid "staff.verify.waiting"
+msgstr "Nap"
+
+msgid "staff.verify.none"
+msgstr "Nincs várakozó kérés."
+
+msgid "staff.verify.account"
+msgstr "Fiók"
+
+msgid "staff.verify.no_account"
+msgstr "Nincs aktív fiók a régi számmal"
+
+msgid "staff.verify.claimed"
+msgstr "A megadott beteg"
+
+msgid "staff.verify.hospital"
+msgstr "A kórházi nyilvántartásban"
+
+msgid "staff.verify.not_loaded"
+msgstr "Nincs betöltve"
+
+msgid "staff.verify.docs_note"
+msgstr "Új lapon nyílnak meg; minden megnyitás naplózva. Ne mentse és ne nyomtassa ki."
+
+msgid "staff.verify.deleted"
+msgstr "Iratok törölve:"
+
+msgid "staff.verify.reason"
+msgstr "Az elutasítás oka"
+
+msgid "staff.verify.reason_hint"
+msgstr "A küldő látja: írja meg, mi hiányzik vagy mi nem egyezik."
+
+msgid "staff.verify.check_photo"
+msgstr "Az igazolvány érvényes, olvasható, nem tűnik módosítottnak."
+
+msgid "staff.verify.check_name"
+msgstr "Az igazolványon szereplő név egyezik a fiókkal."
+
+msgid "staff.verify.check_relation"
+msgstr "Az anyakönyvi kivonat vagy határozat összeköti a jogosultat a beteggel."
+
+msgid "staff.verify.check_birth"
+msgstr "A beteg neve és születési dátuma egyezik a kórházi nyilvántartással; nincs korlátozás."
+
+msgid "staff.verify.approve.access"
+msgstr "Teljes hozzáférés jóváhagyása"
+
+msgid "staff.verify.approve.recovery"
+msgstr "Jóváhagyás és helyreállító kód küldése"
+
+msgid "notify.sms.remote_approved.body"
+msgstr "Airlock: az iratokat ellenoriztuk, a hozzaferes aktiv. Belepes: %(site)s"
+
+msgid "notify.sms.remote_rejected.body"
+msgstr "Airlock: az iratos kerest nem hagytak jova. Indok: %(site)s vagy a pultnal."
+
+msgid "notify.sms.recovery_code.body"
+msgstr "Airlock: a helyreallito kod %(code)s. Adja meg itt: %(site)s, 48 oraig ervenyes."

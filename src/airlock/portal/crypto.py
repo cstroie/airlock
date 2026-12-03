@@ -84,3 +84,60 @@ class SecretBox:
 
 def generate_data_key() -> str:
     return base64.b64encode(os.urandom(32)).decode()
+
+
+# -- identity documents (SPEC § 4.1, method R) ------------------------------------------------------
+# The public process seals with the public key only; it cannot read a document back. The
+# staff process holds the private key (verifier view). Format: version, ephemeral X25519
+# public key, nonce, AES-256-GCM(document) with the purpose bound as associated data.
+
+_SEAL_V1 = b"\x01"
+
+
+def _seal_key(shared: bytes, eph_pub: bytes, recipient_pub: bytes) -> bytes:
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+    return HKDF(
+        algorithm=hashes.SHA256(), length=32, salt=None, info=b"airlock-doc" + eph_pub + recipient_pub
+    ).derive(shared)
+
+
+def _raw(key: object) -> bytes:
+    from cryptography.hazmat.primitives import serialization
+
+    return key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)  # type: ignore[attr-defined,no-any-return]
+
+
+def seal_document(public_key_b64: str, data: bytes, purpose: str) -> bytes:
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+
+    recipient = X25519PublicKey.from_public_bytes(base64.b64decode(public_key_b64, validate=True))
+    eph = X25519PrivateKey.generate()
+    eph_pub, recipient_pub = _raw(eph.public_key()), _raw(recipient)
+    key = _seal_key(eph.exchange(recipient), eph_pub, recipient_pub)
+    nonce = os.urandom(12)
+    return _SEAL_V1 + eph_pub + nonce + AESGCM(key).encrypt(nonce, data, purpose.encode())
+
+
+def open_document(private_key_b64: str, sealed: bytes, purpose: str) -> bytes:
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+
+    if sealed[:1] != _SEAL_V1 or len(sealed) < 1 + 32 + 12 + 16:
+        raise ValueError("not a sealed document")
+    own = X25519PrivateKey.from_private_bytes(base64.b64decode(private_key_b64, validate=True))
+    eph_pub, nonce, body = sealed[1:33], sealed[33:45], sealed[45:]
+    key = _seal_key(own.exchange(X25519PublicKey.from_public_bytes(eph_pub)), eph_pub, _raw(own.public_key()))
+    return AESGCM(key).decrypt(nonce, body, purpose.encode())
+
+
+def generate_document_keypair() -> tuple[str, str]:
+    """(private, public), base64. The private key goes to the staff process only."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+
+    key = X25519PrivateKey.generate()
+    private = key.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    return base64.b64encode(private).decode(), base64.b64encode(_raw(key.public_key())).decode()

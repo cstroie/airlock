@@ -1,0 +1,27 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.verify.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.verify.title') }}</nav>
+        <h1>{{ _('staff.verify.title') }}</h1>
+        <p class="lede">{{ _('staff.verify.lede', days=target_days) }}</p>
+    </header>
+    {% if rows %}
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('staff.verify.kind') }}</th><th>{{ _('staff.verify.sender') }}</th><th>{{ _('remote.access.patient') }}</th><th>{{ _('remote.access.sent_at') }}</th><th>{{ _('staff.verify.waiting') }}</th></tr></thead>
+        <tbody>
+        {% for s, days in rows %}
+            <tr>
+                <td><a href="{{ path('staff_verify_one', submission_id=s.id) }}">{{ _('submission_kind.' ~ s.kind) }}</a></td>
+                <td>{{ s.sender_name }}</td>
+                <td>{% if s.patient_name %}{{ s.patient_name }} <span class="sub mono">{{ s.patient_key }}</span>{% else %}—{% endif %}</td>
+                <td class="when">{{ s.submitted_at|local }}</td>
+                <td class="num">{% if days > target_days %}<span class="status status--bad">{{ days }}</span>{% else %}{{ days }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ _('staff.verify.none') }}</p>{% endif %}
+</div>
+{% endblock %}

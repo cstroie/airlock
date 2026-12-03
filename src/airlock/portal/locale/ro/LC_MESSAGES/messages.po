@@ -1769,3 +1769,285 @@ msgstr "Pentru tutore sau instituție."
 
 msgid "staff.ticket.valid_until"
 msgstr "Hotărârea este valabilă până la"
+
+msgid "login.register"
+msgstr "Nu aveți tichet? Cont nou cu acte"
+
+msgid "login.lost_phone"
+msgstr "Ați pierdut telefonul?"
+
+msgid "visits.full_access"
+msgstr "Cereți acces complet trimițând actele"
+
+msgid "register.step"
+msgstr "Telefon"
+
+msgid "register.title.account"
+msgstr "Cont nou fără tichet"
+
+msgid "register.title.recovery"
+msgstr "Telefon pierdut"
+
+msgid "register.lede.account"
+msgstr "Creați un cont cu numărul dumneavoastră de mobil, apoi trimiteți actele. Accesul începe după verificarea lor de către spital."
+
+msgid "register.lede.recovery"
+msgstr "Confirmați numărul nou de mobil, apoi trimiteți actul de identitate. După verificare primiți prin SMS un cod de recuperare."
+
+msgid "register.phone.account"
+msgstr "Număr de mobil"
+
+msgid "register.phone.recovery"
+msgstr "Numărul nou de mobil"
+
+msgid "register.phone_hint"
+msgstr "Număr românesc; primiți un cod prin SMS."
+
+msgid "register.submit"
+msgstr "Trimite codul"
+
+msgid "register.notice.account"
+msgstr "Cel mai simplu: tichetul primit la ghișeu, la programare."
+
+msgid "register.notice.recovery"
+msgstr "Mai simplu: la ghișeu, cu actul de identitate, primiți imediat un cod de recuperare."
+
+msgid "register.account_lede"
+msgstr "Telefon confirmat:"
+
+msgid "register.name_hint"
+msgstr "Ca în actul de identitate."
+
+msgid "register.taken"
+msgstr "Acest număr are deja un cont. Intrați în cont; dacă ați uitat parola, cereți un cod de recuperare la ghișeu."
+
+msgid "remote.step"
+msgstr "Acte"
+
+msgid "remote.send"
+msgstr "Trimite actele"
+
+msgid "remote.file_hint"
+msgstr "JPEG, PNG sau PDF, cel mult %(mb)s MB fiecare."
+
+msgid "remote.privacy"
+msgstr "Actele sunt criptate la trimitere și pot fi deschise doar de verificatorii spitalului. Se șterg imediat după decizie."
+
+msgid "remote.doc.id_card"
+msgstr "Actul de identitate (față)"
+
+msgid "remote.doc.birth_certificate"
+msgstr "Certificat de naștere"
+
+msgid "remote.doc.decision"
+msgstr "Hotărâre de tutelă sau plasament"
+
+msgid "remote.doc.other"
+msgstr "Alt document"
+
+msgid "remote.doc.proof"
+msgstr "Dovada relației"
+
+msgid "remote.doc.proof_hint"
+msgstr "Certificatul de naștere al copilului sau hotărârea (toate paginile)."
+
+msgid "remote.access.title"
+msgstr "Acces complet cu acte"
+
+msgid "remote.access.lede"
+msgstr "Pentru toate investigațiile unui pacient, nu doar pentru o vizită. Un verificator al spitalului compară actele cu datele spitalului."
+
+msgid "remote.access.sent"
+msgstr "Actele au fost trimise. Vă anunțăm prin SMS când sunt verificate."
+
+msgid "remote.access.mine"
+msgstr "Cereri trimise"
+
+msgid "remote.access.patient"
+msgstr "Pacient"
+
+msgid "remote.access.sent_at"
+msgstr "Trimisă"
+
+msgid "remote.access.withdraw"
+msgstr "Retrage"
+
+msgid "remote.access.who"
+msgstr "Pacientul"
+
+msgid "remote.access.relation"
+msgstr "Sunteți"
+
+msgid "remote.access.relation_hint"
+msgstr "Pacienții minori nu pot cere acces propriu de acasă; se prezintă la ghișeu de la 16 ani."
+
+msgid "remote.access.patient_key"
+msgstr "Numărul de pacient al spitalului"
+
+msgid "remote.access.patient_key_hint"
+msgstr "Tipărit pe biletul de trimitere, pe rezultat sau pe tichet."
+
+msgid "remote.access.patient_name"
+msgstr "Numele pacientului"
+
+msgid "remote.access.birth_date"
+msgstr "Data nașterii pacientului"
+
+msgid "remote.access.documents"
+msgstr "Acte"
+
+msgid "remote.access.note"
+msgstr "Mesaj pentru verificator (opțional)"
+
+msgid "remote.recovery.title"
+msgstr "Recuperare cu actul de identitate"
+
+msgid "remote.recovery.lede"
+msgstr "Contul va fi mutat pe numărul confirmat"
+
+msgid "remote.recovery.name"
+msgstr "Numele titularului contului"
+
+msgid "remote.recovery.old_phone"
+msgstr "Numărul vechi (al contului)"
+
+msgid "remote.recovery_sent.title"
+msgstr "Cererea a fost trimisă"
+
+msgid "remote.recovery_sent.text"
+msgstr "Dacă actele corespund unui cont, primiți prin SMS un cod de recuperare pe numărul nou."
+
+msgid "remote.already_pending"
+msgstr "Aveți deja o cerere în verificare pentru acest pacient."
+
+msgid "remote.bad_file"
+msgstr "Fișierul nu este JPEG, PNG sau PDF."
+
+msgid "remote.bad_patient_key"
+msgstr "Numărul de pacient nu are un format valid."
+
+msgid "remote.birth_date_mismatch"
+msgstr "Data nașterii nu corespunde cu datele spitalului."
+
+msgid "remote.documents_required"
+msgstr "Lipsesc acte: actul de identitate și, pentru un copil, dovada relației."
+
+msgid "remote.file_too_large"
+msgstr "Fișierul este prea mare."
+
+msgid "remote.too_many_files"
+msgstr "Prea multe fișiere (cel mult 4)."
+
+msgid "remote.no_account"
+msgstr "Nu există un cont activ cu numărul vechi."
+
+msgid "remote.not_pending"
+msgstr "Cererea a fost deja decisă."
+
+msgid "remote.patient_required"
+msgstr "Completați numărul și numele pacientului."
+
+msgid "remote.patient_unknown"
+msgstr "Pacientul nu este încă încărcat din sistemele spitalului."
+
+msgid "remote.reason_required"
+msgstr "Scrieți motivul (cel puțin 5 caractere); îl vede solicitantul."
+
+msgid "remote.unavailable"
+msgstr "Trimiterea actelor nu este disponibilă acum. Mergeți la ghișeu."
+
+msgid "submission_kind.access"
+msgstr "Acces complet"
+
+msgid "submission_kind.recovery"
+msgstr "Telefon pierdut"
+
+msgid "submission_status.pending"
+msgstr "În verificare"
+
+msgid "submission_status.approved"
+msgstr "Aprobată"
+
+msgid "submission_status.rejected"
+msgstr "Respinsă"
+
+msgid "submission_status.withdrawn"
+msgstr "Retrasă"
+
+msgid "history.action.remote.approve"
+msgstr "Acces aprobat pe baza actelor"
+
+msgid "staff.verify.title"
+msgstr "Verificare acte"
+
+msgid "staff.home.verify_desc"
+msgstr "Acte trimise de acasă: acces complet, telefon pierdut"
+
+msgid "staff.verify.lede"
+msgstr "În ordinea sosirii. Țintă: decizie în %(days)s zile."
+
+msgid "staff.verify.kind"
+msgstr "Tip"
+
+msgid "staff.verify.sender"
+msgstr "Trimis de"
+
+msgid "staff.verify.waiting"
+msgstr "Zile"
+
+msgid "staff.verify.none"
+msgstr "Nicio cerere în așteptare."
+
+msgid "staff.verify.account"
+msgstr "Cont"
+
+msgid "staff.verify.no_account"
+msgstr "Niciun cont activ cu numărul vechi"
+
+msgid "staff.verify.claimed"
+msgstr "Pacientul declarat"
+
+msgid "staff.verify.hospital"
+msgstr "În evidența spitalului"
+
+msgid "staff.verify.not_loaded"
+msgstr "Neîncărcat"
+
+msgid "staff.verify.docs_note"
+msgstr "Se deschid într-o filă nouă; fiecare deschidere este înregistrată. Nu le salvați și nu le tipăriți."
+
+msgid "staff.verify.deleted"
+msgstr "Actele au fost șterse la"
+
+msgid "staff.verify.reason"
+msgstr "Motivul respingerii"
+
+msgid "staff.verify.reason_hint"
+msgstr "Îl vede solicitantul: spuneți ce lipsește sau ce nu corespunde."
+
+msgid "staff.verify.check_photo"
+msgstr "Actul de identitate este valabil, lizibil și nu pare modificat."
+
+msgid "staff.verify.check_name"
+msgstr "Numele din act corespunde contului."
+
+msgid "staff.verify.check_relation"
+msgstr "Certificatul sau hotărârea leagă titularul de pacient."
+
+msgid "staff.verify.check_birth"
+msgstr "Numele și data nașterii pacientului corespund evidenței spitalului; nu există restricții."
+
+msgid "staff.verify.approve.access"
+msgstr "Aprobă accesul complet"
+
+msgid "staff.verify.approve.recovery"
+msgstr "Aprobă și trimite codul de recuperare"
+
+msgid "notify.sms.remote_approved.body"
+msgstr "Airlock: actele au fost verificate, accesul este activ. Intrati pe %(site)s"
+
+msgid "notify.sms.remote_rejected.body"
+msgstr "Airlock: cererea cu acte nu a fost aprobata. Motivul pe %(site)s sau la ghiseu."
+
+msgid "notify.sms.recovery_code.body"
+msgstr "Airlock: codul de recuperare este %(code)s. Introduceti-l pe %(site)s, valabil 48 de ore."

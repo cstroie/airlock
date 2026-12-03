@@ -165,6 +165,7 @@ HISTORY_ACTIONS = (
     "grant.revoke",
     "request.create",
     "request.desk_create",
+    "remote.approve",
     "request.approve",
     "request.reject",
     "request.ready",
