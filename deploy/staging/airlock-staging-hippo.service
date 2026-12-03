@@ -1,0 +1,23 @@
+# STAGING ONLY (docs/STAGING.md): HippoBridge stand-in (FHIR, synthetic patients) on the bridge host's loopback,
+# until the hospital's test systems are reachable. Never install on production hosts.
+[Unit]
+Description=Airlock staging: HippoBridge stand-in (FHIR, synthetic patients)
+Before=airlock-bridge.service
+
+[Service]
+Type=exec
+DynamicUser=yes
+EnvironmentFile=-/etc/airlock/staging.env
+ExecStart=/opt/airlock/venv/bin/python -m airlock.staging hippo --host 127.0.0.1 --port 8090
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

@@ -53,6 +53,8 @@ echo "public: /login renders (templates, catalogs and static files are in the wh
 portal/bin/airlock-admin preflight --role staff | tee preflight.txt || true
 grep -q "OK   database at revision" preflight.txt
 portal/bin/airlock-admin audit-verify
+portal/bin/python -m airlock.staging roster --count 2 >roster.csv  # staging aids, no DICOM needed
+[ "$(wc -l <roster.csv)" -gt 2 ]
 
 # Bridge host: bridge extra.
 "$python" -m venv bridge

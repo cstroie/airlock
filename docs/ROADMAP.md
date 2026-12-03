@@ -51,8 +51,8 @@ Track O (hospital, starts now, parallel)
 - [x] Local development setup (README); MariaDB in CI
 - [ ] Debian 13 VM matching production
 - [x] ruff, mypy (strict), pytest, pip-audit in CI
-- [ ] **Synthetic data**: public DICOM sample studies re-identified to fake patients; fake HippoBridge patients, parents, reports
-- [ ] Fake HippoBridge (FHIR) for tests
+- [x] **Synthetic data**: public DICOM sample studies re-identified to fake patients; fake HippoBridge patients, parents, reports (M10, `airlock.staging`)
+- [x] Fake HippoBridge (FHIR) for tests (`tests/bridge/fake_hippo.py`), and a runnable one for staging (M10)
 - [ ] Staging host plan (HARDWARE § 4)
 
 Exit: a fresh clone runs tests and both roles against a local database with synthetic data.
@@ -181,7 +181,8 @@ exercise the portal there with synthetic data, then repeat the waiting acceptanc
   directory, clamd, notification backends, schema revision (INSTALL § 2.8)
 - [x] CI release build: wheel, hashed requirements per role, checksums; installed-wheel smoke test
   (`build-release.sh`, `smoke-release.sh`). Found: the bridge extra lacked SQLAlchemy
-- Synthetic data on staging: seed command; fake HippoBridge and fake PACS runnable as services
+- [x] Synthetic data on staging: `python -m airlock.staging roster|hippo|pacs`, staging-only units
+  (docs/STAGING.md). Found: the bridge followed FHIR `next` links to any host, with its token
 - Load-test script for staging
 
 Exit: a clean Debian 13 host installed from INSTALL.md passes preflight and the acceptance

@@ -99,8 +99,14 @@ class HippoClient:
                 if res.get("resourceType") == resource:
                     yield res
             url = next(
-                (link["url"] for link in bundle.get("link", []) if link.get("relation") == "next"), None
+                (str(link["url"]) for link in bundle.get("link", []) if link.get("relation") == "next"), None
             )
+            if url is not None and "://" in url:
+                # an absolute link must stay on the gateway: the token goes with every request
+                if not url.startswith(str(self.http.base_url)):
+                    raise HippoError(f"HippoBridge {resource}: next link leaves the gateway")
+            elif url is not None and url.startswith("/"):
+                raise HippoError(f"HippoBridge {resource}: next link outside the base path")
             query = None  # the next link carries its own query
         raise HippoError(f"HippoBridge {resource}: more than {MAX_PAGES} pages")
 

@@ -1,0 +1,24 @@
+# STAGING ONLY (docs/STAGING.md): PACS stand-in (DICOM, synthetic studies) on the bridge host's loopback,
+# until the hospital's test systems are reachable. Never install on production hosts.
+[Unit]
+Description=Airlock staging: PACS stand-in (DICOM, synthetic studies)
+Before=airlock-bridge.service
+
+[Service]
+Type=exec
+DynamicUser=yes
+StateDirectory=airlock-staging/pacs
+EnvironmentFile=-/etc/airlock/staging.env
+ExecStart=/opt/airlock/venv/bin/python -m airlock.staging pacs --host 127.0.0.1 --port 11112 --store-dir /var/lib/airlock-staging/pacs
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
