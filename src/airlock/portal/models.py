@@ -25,6 +25,7 @@ from sqlalchemy import (
     Text,
     Uuid,
 )
+from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from airlock.shared.db import Base, UTCDateTime, utcnow
@@ -40,6 +41,10 @@ def _id() -> Mapped[uuid.UUID]:
 
 
 # -- staff -----------------------------------------------------------------------------
+
+
+# Small encrypted values: VARBINARY on MariaDB (LargeBinary(n) would become TINYBLOB), BLOB elsewhere.
+SECRET_BYTES = LargeBinary().with_variant(mysql.VARBINARY(255), "mysql", "mariadb")
 
 
 class Role(StrEnum):
@@ -63,7 +68,7 @@ class Staff(Base):
     display_name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
-    totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary(255))
+    totp_secret_enc: Mapped[bytes | None] = mapped_column(SECRET_BYTES)  # nonce + AES-GCM(secret)
     totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # replay protection
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

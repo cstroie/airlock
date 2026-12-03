@@ -11,6 +11,7 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import mysql
 
 import airlock.shared.db
 
@@ -121,7 +122,11 @@ def upgrade() -> None:
         sa.Column("display_name", sa.String(length=120), nullable=False),
         sa.Column("password_hash", sa.String(length=255), nullable=False),
         sa.Column("must_change_password", sa.Boolean(), nullable=False),
-        sa.Column("totp_secret_enc", sa.LargeBinary(length=255), nullable=True),
+        sa.Column(
+            "totp_secret_enc",
+            sa.LargeBinary().with_variant(mysql.VARBINARY(length=255), "mysql", "mariadb"),
+            nullable=True,
+        ),
         sa.Column("totp_last_step", sa.BigInteger(), nullable=True),
         sa.Column("active", sa.Boolean(), nullable=False),
         sa.Column("created_at", airlock.shared.db.UTCDateTime(), nullable=False),
@@ -300,46 +305,25 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_table("grant_accession")
-    with op.batch_alter_table("study_hold", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_study_hold_study_id"))
 
     op.drop_table("study_hold")
-    with op.batch_alter_table("release_exception", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_release_exception_study_id"))
 
     op.drop_table("release_exception")
-    with op.batch_alter_table("access_grant", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_access_grant_requester_id"))
-        batch_op.drop_index(batch_op.f("ix_access_grant_patient_id"))
 
     op.drop_table("access_grant")
-    with op.batch_alter_table("study", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_study_patient_id"))
-        batch_op.drop_index(batch_op.f("ix_study_accession"))
 
     op.drop_table("study")
     op.drop_table("staff_role")
-    with op.batch_alter_table("restriction", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_restriction_requester_id"))
-        batch_op.drop_index(batch_op.f("ix_restriction_patient_id"))
 
     op.drop_table("restriction")
-    with op.batch_alter_table("web_session", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_web_session_subject_id"))
-        batch_op.drop_index(batch_op.f("ix_web_session_expires_at"))
 
     op.drop_table("web_session")
     op.drop_table("staff")
     op.drop_table("requester")
     op.drop_table("rate_counter")
     op.drop_table("patient")
-    with op.batch_alter_table("job", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_job_status_run_after"))
 
     op.drop_table("job")
-    with op.batch_alter_table("audit_log", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_audit_log_ts"))
-        batch_op.drop_index(batch_op.f("ix_audit_log_subject_type_subject_id"))
 
     op.drop_table("audit_log")
     op.drop_table("audit_head")

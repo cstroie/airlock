@@ -20,6 +20,8 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from airlock.shared.db import Base, UTCDateTime, utcnow
 from airlock.shared.ids import uuid7
 
+CANDIDATES = 20  # rows considered per claim
+
 
 class JobStatus(StrEnum):
     QUEUED = "queued"
@@ -67,14 +69,24 @@ def claim(
         and_(Job.status == JobStatus.QUEUED, Job.run_after <= now),
         and_(Job.status == JobStatus.RUNNING, Job.lease_until < now),  # abandoned
     )
-    stmt = (
-        select(Job)
-        .where(Job.type.in_(types), runnable)
-        .order_by(Job.run_after)
-        .limit(1)
-        .with_for_update(skip_locked=True)
+    # Two steps. InnoDB locks every row it reads before a filesort, so
+    # "ORDER BY run_after LIMIT 1 FOR UPDATE SKIP LOCKED" would lock all runnable rows and
+    # leave nothing for a concurrent claimer. First read the oldest candidates without
+    # locks; then lock one of them by primary key, re-checking that it is still runnable.
+    candidates = list(
+        session.scalars(
+            select(Job.id).where(Job.type.in_(types), runnable).order_by(Job.run_after).limit(CANDIDATES)
+        )
     )
-    job = session.scalars(stmt).first()
+    if not candidates:
+        return None
+    job = None
+    for job_id in candidates:  # oldest first; each lookup locks at most one row
+        job = session.scalars(
+            select(Job).where(Job.id == job_id, runnable).with_for_update(skip_locked=True)
+        ).first()
+        if job is not None:
+            break
     if job is None:
         return None
     if job.attempts >= job.max_attempts:
