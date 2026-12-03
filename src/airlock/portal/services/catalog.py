@@ -148,16 +148,20 @@ def _fetch_reports(db: Session, uids: list[str]) -> None:
     from airlock.shared.bridge_protocol import JobType
 
     stmt = (
-        select(Study.study_uid)
+        select(Study.study_uid, Study.accession, Patient.hospital_key)
+        .join(Patient, Patient.id == Study.patient_id)
         .outerjoin(ReportFile, ReportFile.study_id == Study.id)
         .where(
             Study.study_uid.in_(uids),
+            Study.accession.is_not(None),
             ReportFile.id.is_(None),
             Study.report_source.is_distinct_from("orthopedic"),
         )
     )
-    for uid in db.scalars(stmt):
-        enqueue_once(db, JobType.REPORT_FETCH, {"study_uid": uid})
+    for uid, accession, key in db.execute(stmt):
+        enqueue_once(
+            db, JobType.REPORT_FETCH, {"study_uid": uid, "accession": accession, "hospital_key": key}
+        )
 
 
 def withdraw(

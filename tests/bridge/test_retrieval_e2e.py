@@ -1,0 +1,234 @@
+"""M4 end to end: a released study goes from the PACS through the real bridge worker to
+a preview and an IHE PDI pack on the portal, with the radiology report from HippoBridge."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import zipfile
+from collections.abc import Iterator
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+from pydicom import dcmread
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from airlock.bridge.worker import Worker
+from airlock.config import PortalSettings
+from airlock.portal import files
+from airlock.portal.crypto import hash_password
+from airlock.portal.models import (
+    AccessGrant,
+    Basis,
+    GrantScope,
+    Pack,
+    Patient,
+    Preview,
+    Relation,
+    ReportFile,
+    Requester,
+    RequestStatus,
+    RetrievalRequest,
+    Study,
+)
+from airlock.portal.services import retrieval
+from airlock.shared import jobs
+from airlock.shared.db import utcnow
+from airlock.shared.jobs import Job, JobStatus
+from tests.bridge.fake_hippo import FakeHippo
+from tests.bridge.fake_pacs import PATIENT_ID, STUDY_UID, FakePacs
+from tests.bridge.test_sync_e2e import Clock, pacs, world  # noqa: F401  (fixtures)
+
+PDF = b"%PDF-1.7\n% radiology report\n%%EOF\n"
+
+
+@pytest.fixture
+def settings(settings: PortalSettings, tmp_path: Path) -> PortalSettings:
+    return settings.model_copy(update={"files_dir": tmp_path / "files", "accel_redirect": False})
+
+
+def _drain(worker: Worker) -> None:
+    for _ in range(20):
+        if not worker.run_once():
+            return
+    raise AssertionError("queue did not drain")
+
+
+@pytest.fixture
+def released(
+    world: tuple[Worker, FakeHippo, Clock],  # noqa: F811
+    db_factory: sessionmaker[Session],
+) -> Iterator[tuple[Worker, Requester]]:
+    """The fake patient synced and complete, with a final report PDF, and a parent account."""
+    catalog_worker, hippo, clock = world
+    worker = Worker(catalog_worker.ctx, heartbeat_seconds=0.05)  # every handler
+    final = next(r for r in hippo.reports if r["status"] == "final")
+    final["presentedForm"] = [{"contentType": "application/pdf", "data": base64.b64encode(PDF).decode()}]
+    with db_factory.begin() as db:
+        jobs.enqueue(db, "catalog.refresh", {"hospital_key": PATIENT_ID})
+    _drain(worker)
+    clock.now += timedelta(minutes=31)
+    with db_factory.begin() as db:
+        jobs.enqueue(db, "catalog.reconcile", {"hospital_key": PATIENT_ID})
+    _drain(worker)  # also runs report.fetch, queued when the study turned final
+    with db_factory.begin() as db:
+        patient = db.scalars(select(Patient)).one()
+        r = Requester(
+            display_name="Andreea Marinescu",
+            phone_e164="+40722124107",
+            phone_verified_at=utcnow(),
+            password_hash=hash_password("a long enough parent passphrase"),
+            locale="ro",
+            active=True,
+        )
+        db.add(r)
+        db.flush()
+        db.add(
+            AccessGrant(
+                requester_id=r.id,
+                patient_id=patient.id,
+                relation=Relation.PARENT,
+                basis=Basis.DESK,
+                scope=GrantScope.WINDOW,
+            )
+        )
+        db.flush()
+        db.expunge(r)
+    yield worker, r
+
+
+def _create(
+    factory: sessionmaker[Session], settings: PortalSettings, requester: Requester, **options: object
+) -> RetrievalRequest:
+    with factory.begin() as db:
+        study = db.scalars(select(Study).where(Study.study_uid == STUDY_UID)).one()
+        assert study.complete and study.report_status == "final"
+        req = retrieval.create_online(
+            db,
+            requester=requester,
+            patient_id=study.patient_id,
+            study_ids=[study.id],
+            wants_preview=bool(options.get("preview", True)),
+            wants_pack=bool(options.get("pack", True)),
+            variant=str(options.get("variant", "original")),
+            with_viewer=False,
+            settings=settings,
+            ip=None,
+        ).request
+        if options.get("iso"):
+            req.wants_iso = True
+            for job in db.scalars(select(Job).where(Job.type == "pack.build")):
+                job.payload = job.payload | {"iso": True}
+        db.flush()
+        db.expunge(req)
+        return req
+
+
+def test_report_preview_and_pack_end_to_end(
+    released: tuple[Worker, Requester], db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    worker, requester = released
+    with db_factory() as db:
+        report = db.scalars(select(ReportFile)).one()
+        assert report.source == "radiology" and report.sha256 == hashlib.sha256(PDF).hexdigest()
+
+    req = _create(db_factory, settings, requester)
+    _drain(worker)
+    with db_factory() as db:
+        done = db.get(RetrievalRequest, req.id)
+        assert done is not None and done.status == RequestStatus.READY, done.last_error if done else None
+        preview = db.scalars(select(Preview)).one()
+        pack = db.scalars(select(Pack)).one()
+        assert [s["frames"] for s in preview.series] == [1, 1]  # the CT and the MR sample
+        assert all(s["label"] for s in preview.series)
+        assert db.scalars(select(Job).where(Job.status != JobStatus.DONE)).all() == []
+
+    frame = files.path(settings, "previews", preview.id.hex, "1", "1.webp").read_bytes()
+    assert frame[:4] == b"RIFF" and frame[8:12] == b"WEBP"
+
+    data = files.path(settings, "packs", req.id.hex, pack.file_name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == pack.sha256
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = set(z.namelist())
+        assert {"DICOMDIR", "README.html", "MANIFEST.txt", "REPORTS/R0000001.PDF"} <= names
+        assert z.read("REPORTS/R0000001.PDF") == PDF
+        dicom = [n for n in names if n.split("/")[0] not in ("REPORTS",) and "." not in n and n != "DICOMDIR"]
+        assert len(dicom) == 2 and all(len(part) <= 8 for n in dicom for part in n.split("/"))
+        manifest = z.read("MANIFEST.txt").decode()
+        for n in [*dicom, "DICOMDIR", "REPORTS/R0000001.PDF", "README.html"]:
+            assert f"{hashlib.sha256(z.read(n)).hexdigest()}  {n}" in manifest
+        readme = z.read("README.html").decode()
+        assert "Investigații imagistice" in readme and "Imaging studies" in readme and req.number in readme
+        ds = dcmread(io.BytesIO(z.read(dicom[0])))
+        assert ds.StudyInstanceUID == STUDY_UID and not ds.file_meta.TransferSyntaxUID.is_compressed
+        assert dcmread(io.BytesIO(z.read("DICOMDIR"))).DirectoryRecordSequence
+    assert not list(worker.ctx.settings.work_dir.glob("*"))  # work directories cleaned up
+
+
+def test_jpeg2000_pack_with_iso_for_the_desk(
+    released: tuple[Worker, Requester], db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    import pycdlib
+
+    worker, requester = released
+    req = _create(db_factory, settings, requester, preview=False, variant="j2k", iso=True)
+    _drain(worker)
+    with db_factory() as db:
+        assert db.get(RetrievalRequest, req.id).status == RequestStatus.READY  # type: ignore[union-attr]
+        packs = {p.kind: p for p in db.scalars(select(Pack))}
+    assert set(packs) == {"zip", "iso"}
+    with zipfile.ZipFile(files.path(settings, "packs", req.id.hex, packs["zip"].file_name)) as z:
+        dicom = [n for n in z.namelist() if "." not in n and n != "DICOMDIR"]
+        syntaxes = {str(dcmread(io.BytesIO(z.read(n))).file_meta.TransferSyntaxUID) for n in dicom}
+    assert syntaxes == {"1.2.840.10008.1.2.4.90"}  # JPEG 2000 lossless only, never lossy
+
+    iso = pycdlib.PyCdlib()
+    iso.open(str(files.path(settings, "packs", req.id.hex, packs["iso"].file_name)))
+    try:
+        top = {c.file_identifier().decode() for c in iso.list_children(iso_path="/")}
+        assert "DICOMDIR.;1" in top and "README.HTML;1" in top and "REPORTS" in top
+        out = io.BytesIO()
+        iso.get_file_from_iso_fp(out, joliet_path="/REPORTS/R0000001.PDF")
+        assert out.getvalue() == PDF
+    finally:
+        iso.close()
+
+
+def test_foreign_instance_fails_the_build_and_nothing_is_uploaded(
+    released: tuple[Worker, Requester],
+    pacs: FakePacs,  # noqa: F811
+    db_factory: sessionmaker[Session],
+    settings: PortalSettings,
+) -> None:
+    worker, requester = released
+    pacs.rogue = True
+    req = _create(db_factory, settings, requester, preview=False)
+    worker.run_once()
+    with db_factory() as db:
+        job = db.scalars(select(Job).where(Job.type == "pack.build")).one()
+        assert job.status == JobStatus.QUEUED and "incomplete" in (job.last_error or "")  # retried later
+        assert db.scalars(select(Pack)).all() == []
+        assert db.get(RetrievalRequest, req.id).status == RequestStatus.APPROVED  # type: ignore[union-attr]
+
+
+def test_report_without_pdf_is_retried(
+    world: tuple[Worker, FakeHippo, Clock],  # noqa: F811
+    db_factory: sessionmaker[Session],
+) -> None:
+    worker = Worker(world[0].ctx, heartbeat_seconds=0.05)
+    with db_factory.begin() as db:
+        patient = Patient(hospital_key=PATIENT_ID, display_name="X", birth_date=date(2016, 4, 11))
+        db.add(patient)
+        jobs.enqueue(
+            db,
+            "report.fetch",
+            {"study_uid": STUDY_UID, "accession": "A26-118734", "hospital_key": PATIENT_ID},
+        )
+    worker.run_once()
+    with db_factory() as db:
+        job = db.scalars(select(Job)).one()
+        assert job.status == JobStatus.QUEUED and "no PDF" in (job.last_error or "")
+        assert db.scalars(select(ReportFile)).all() == []

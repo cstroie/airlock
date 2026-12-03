@@ -604,6 +604,7 @@ def test_orthopedic_report_releases_the_study_and_survives_sync(
             studies=[
                 CatalogStudy(
                     study_uid=s.study_uid,
+                    accession=s.accession,
                     study_date=s.study_date,
                     modality=s.modality,
                     complete=True,

@@ -27,7 +27,7 @@ from airlock.bridge.dicom.pacs import PacsClient
 from airlock.bridge.handlers.context import BridgeContext
 from airlock.bridge.hippo import HippoClient
 from airlock.bridge.state import BridgeState
-from airlock.bridge.worker import Worker
+from airlock.bridge.worker import HANDLERS, Worker
 from airlock.config import BridgeSettings, Vhost
 from airlock.portal import audit
 from airlock.portal.models import Patient, Study
@@ -87,6 +87,7 @@ def world(
         hmac_key_id=BRIDGE_KEY_ID,
         hmac_key=SecretStr(base64.b64encode(BRIDGE_KEY).decode()),
         metrics_textfile=tmp_path / "airlock.prom",
+        work_dir=tmp_path / "work",
         pacs=pacs_settings,
         hippo=hippo.settings(),
     )
@@ -105,7 +106,8 @@ def world(
         state=BridgeState.open(tmp_path / "state.sqlite"),
         clock=clock,
     )
-    yield Worker(ctx, heartbeat_seconds=0.05), hippo, clock
+    catalog_only = {t: h for t, h in HANDLERS.items() if t.value.startswith("catalog.")}
+    yield Worker(ctx, catalog_only, heartbeat_seconds=0.05), hippo, clock
 
 
 def _enqueue(factory: sessionmaker[Session], type_: str, key: str = PATIENT_ID) -> object:

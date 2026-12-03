@@ -170,6 +170,8 @@ class BridgeSettings(BaseSettings):
     metrics_textfile: Path | None = None
     # SPEC § 5.4: complete when the RIS says so and no new instances for this long.
     completeness_quiet_minutes: int = 30
+    # Portable viewer copied into packs on request (SPEC § 7.1); offered separately as well.
+    viewer_dir: Path | None = None
     require_ris_completed: bool = True
     pacs: PacsSettings = Field(default_factory=PacsSettings)
     hippo: HippoSettings = Field(default_factory=lambda: HippoSettings())

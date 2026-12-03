@@ -6,9 +6,11 @@ The bridge only ever opens connections outward to the portal; the portal never c
 from __future__ import annotations
 
 import base64
+import hashlib
 import ssl
 import uuid
 from collections.abc import Generator, Sequence
+from pathlib import Path
 from typing import Any, TypeVar
 
 import httpx
@@ -81,6 +83,9 @@ def http_client(settings: BridgeSettings) -> httpx.Client:
         headers={"user-agent": "airlock-bridge"},
         follow_redirects=False,
     )
+
+
+PACK_CHUNK = 8 << 20  # below the portal's 16 MiB per request
 
 
 class BridgeApi:
@@ -156,3 +161,59 @@ class BridgeApi:
         if r.status_code != 200:
             raise BridgeApiError(r.status_code, "/bridge/metrics")
         return r.text
+
+    # -- deliveries (SPEC § 7) ------------------------------------------------------------------
+
+    def report(self, study_uid: str) -> bytes | None:
+        r = self.http.get(f"/bridge/reports/{study_uid}")
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/reports")
+        return r.content
+
+    def put_report(self, study_uid: str, pdf: bytes) -> None:
+        r = self.http.put(
+            f"/bridge/reports/{study_uid}", content=pdf, headers={"content-type": "application/pdf"}
+        )
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/reports")
+
+    def put_preview(self, request_id: str, study_uid: str, archive: bytes) -> None:
+        r = self.http.put(
+            f"/bridge/previews/{request_id}/{study_uid}",
+            content=archive,
+            headers={"content-type": "application/zip"},
+        )
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/previews")
+
+    def put_pack(self, request_id: str, kind: str, file: Path, *, chunk: int = PACK_CHUNK) -> None:
+        """Upload in chunks; on 409 the portal says where to resume (one retry per chunk)."""
+        size = file.stat().st_size
+        digest = hashlib.sha256()
+        with file.open("rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                digest.update(block)
+        path = f"/bridge/packs/{request_id}/{kind}?sha256={digest.hexdigest()}"
+        offset = 0
+        resumed = False
+        with file.open("rb") as f:
+            while offset < size:
+                f.seek(offset)
+                body = f.read(chunk)
+                end = offset + len(body) - 1
+                r = self.http.put(
+                    path,
+                    content=body,
+                    headers={
+                        "content-range": f"bytes {offset}-{end}/{size}",
+                        "content-type": "application/octet-stream",
+                    },
+                )
+                if r.status_code == 409 and not resumed and "offset" in r.json():
+                    offset, resumed = int(r.json()["offset"]), True
+                    continue
+                if r.status_code != 200:
+                    raise BridgeApiError(r.status_code, "/bridge/packs")
+                offset, resumed = end + 1, False

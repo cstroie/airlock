@@ -7,6 +7,7 @@ identifier systems are configuration and anything unexpected fails loudly.
 
 from __future__ import annotations
 
+import base64
 import ssl
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -134,6 +135,30 @@ class HippoClient:
             if rank[status] > rank[out.get(accession, "none")]:
                 out[accession] = status
         return out
+
+    def report_pdf(self, patient: PatientInfo, accession: str) -> bytes | None:
+        """The final report's PDF (``presentedForm``, inline base64 or a relative URL)."""
+        for res in self._search("DiagnosticReport", {"subject": f"Patient/{patient.fhir_id}"}):
+            if self._identifier(res, self.s.accession_identifier_system) != accession:
+                continue
+            if REPORT_STATUS.get(str(res.get("status"))) != "final":
+                continue
+            for form in res.get("presentedForm", []):
+                if form.get("contentType") != "application/pdf":
+                    continue
+                if form.get("data"):
+                    data = base64.b64decode(str(form["data"]), validate=True)
+                elif form.get("url") and not str(form["url"]).startswith(("http:", "https:", "//")):
+                    r = self.http.get(str(form["url"]))  # same gateway only
+                    if r.status_code != 200:
+                        raise HippoError(f"HippoBridge report content: HTTP {r.status_code}")
+                    data = r.content
+                else:
+                    continue
+                if not data.startswith(b"%PDF-"):
+                    raise HippoError("HippoBridge report content is not a PDF")
+                return data
+        return None
 
     def orders_completed(self, patient: PatientInfo) -> set[str]:
         """Accessions whose RIS order is completed (SPEC § 5.4)."""

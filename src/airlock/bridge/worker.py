@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from airlock.bridge.api import BridgeApi, BridgeApiError
-from airlock.bridge.handlers import catalog
+from airlock.bridge.handlers import catalog, retrieval
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.shared.bridge_protocol import JobOut, JobType
 
@@ -27,6 +27,9 @@ Handler = Callable[[BridgeContext, dict[str, Any]], dict[str, Any]]
 HANDLERS: Mapping[JobType, Handler] = {
     JobType.CATALOG_REFRESH: catalog.refresh,
     JobType.CATALOG_RECONCILE: catalog.refresh,
+    JobType.REPORT_FETCH: retrieval.report_fetch,
+    JobType.PREVIEW_RENDER: retrieval.preview_render,
+    JobType.PACK_BUILD: retrieval.pack_build,
 }
 
 

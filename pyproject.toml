@@ -37,6 +37,7 @@ bridge = [
     "pylibjpeg>=2.0",
     "pylibjpeg-openjpeg>=2.4",
     "pylibjpeg-libjpeg>=2.3",
+    "pycdlib>=1.14",
 ]
 
 [dependency-groups]
