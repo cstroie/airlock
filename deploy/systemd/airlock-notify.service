@@ -1,0 +1,38 @@
+# Notification sender (portal host): delivers the outbox (SMS codes, email links).
+# Own Unix user and MariaDB account (SELECT, UPDATE on notification only); it alone
+# holds the SMS gateway and SMTP credentials. Outbound HTTPS/SMTP to the gateways only.
+[Unit]
+Description=Airlock notification sender
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=airlock-notify
+Group=airlock-notify
+EnvironmentFile=/etc/airlock/notify.env
+ExecStart=/opt/airlock/venv/bin/python -m airlock.portal.notify
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

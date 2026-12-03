@@ -555,3 +555,420 @@ msgstr "Frissítve"
 
 msgid "staff.patient.refresh"
 msgstr "Frissítés a kórházi rendszerekből"
+
+msgid "a11y.steps"
+msgstr "Lépések"
+
+msgid "nav.visits"
+msgstr "Vizsgálataim"
+
+msgid "message.home"
+msgstr "Vissza a kezdőlapra"
+
+msgid "language.ro"
+msgstr "Román"
+
+msgid "language.en"
+msgstr "Angol"
+
+msgid "language.hu"
+msgstr "Magyar"
+
+msgid "ticket.checking"
+msgstr "A böngésző ellenőrzése… (néhány másodperc)"
+
+msgid "ticket.check_failed"
+msgstr "Az automatikus ellenőrzés nem sikerült. Töltse újra az oldalt, és próbálja újra."
+
+msgid "ticket.too_many"
+msgstr "Túl sok próbálkozás. Próbálja újra egy óra múlva, vagy forduljon a pulthoz."
+
+msgid "ticket.invalid"
+msgstr "A kód nem érvényes. Ellenőrizze a jegyen; ha lejárt vagy már felhasználták, kérjen újat a pultnál."
+
+msgid "ticket.locked.title"
+msgstr "A jegy zárolva"
+
+msgid "ticket.locked.text"
+msgstr "Túl sok hibás SMS-kódot adtak meg. Biztonsági okból a jegy már nem használható; a pultnál újat kaphat."
+
+msgid "ticket.refused.title"
+msgstr "A hozzáférés nem adható meg"
+
+msgid "ticket.bad_desk"
+msgstr "Ismeretlen pult."
+
+msgid "ticket.bad_document"
+msgstr "Az okmány típusa vagy utolsó 4 karaktere érvénytelen."
+
+msgid "ticket.bad_phone"
+msgstr "A telefonszám nem elfogadott mobilszám (Románia: 07…)."
+
+msgid "ticket.bad_relation"
+msgstr "Ez a kapcsolat jegyhez nem érvényes."
+
+msgid "ticket.checks_required"
+msgstr "Kiadás előtt jelölje be az összes ellenőrzést."
+
+msgid "ticket.no_studies"
+msgstr "Válasszon legalább egy vizsgálatot."
+
+msgid "ticket.unknown_study"
+msgstr "Egy kiválasztott vizsgálat már nem érhető el. Töltse újra az oldalt."
+
+msgid "ticket.not_redeemable"
+msgstr "A jegy már nem érvényes."
+
+msgid "ticket.phone_mismatch"
+msgstr "A fiók telefonszáma eltér a pultnál megerősítettől."
+
+msgid "ticket.receiver_required"
+msgstr "Adja meg a jegyet átvevő személy nevét."
+
+msgid "sms.step"
+msgstr "Telefon megerősítése"
+
+msgid "sms.title"
+msgstr "SMS-ben kódot küldtünk."
+
+msgid "sms.lede"
+msgstr "A kódot a pultnál megerősített számra küldtük, amelynek vége"
+
+msgid "sms.lede_login"
+msgstr "A kódot a fiókja telefonszámára küldtük, amelynek vége"
+
+msgid "sms.studies"
+msgstr "Vizsgálatok"
+
+msgid "sms.valid_until"
+msgstr "A jegy érvényes"
+
+msgid "sms.code_title"
+msgstr "Az SMS-ben kapott kód"
+
+msgid "sms.code_hint"
+msgstr "6 számjegy, 10 percig érvényes."
+
+msgid "sms.code_label"
+msgstr "Kód"
+
+msgid "sms.confirm"
+msgstr "Megerősítés"
+
+msgid "sms.not_arrived"
+msgstr "Nem érkezett meg?"
+
+msgid "sms.resend"
+msgstr "Újraküldés"
+
+msgid "sms.wait"
+msgstr "%(s)s mp múlva lehetséges"
+
+msgid "sms.wrong_number"
+msgstr "Hibás vagy megváltozott szám? A telefonszám csak a pultnál, személyi igazolvánnyal javítható, így senki sem irányíthatja át a gyermek vizsgálataihoz való hozzáférést."
+
+msgid "sms.invalid"
+msgstr "A kód hibás vagy lejárt."
+
+msgid "sms.too_many"
+msgstr "Túl sok SMS-t kért. Várjon néhány percet."
+
+msgid "sms.unavailable"
+msgstr "Az SMS-küldés átmenetileg nem elérhető. Próbálja később, vagy forduljon a pulthoz."
+
+msgid "account.step"
+msgstr "Fiók"
+
+msgid "account.title"
+msgstr "Fiók létrehozása"
+
+msgid "account.lede"
+msgstr "A fiókkal később is visszatérhet a vizsgálatokhoz. Telefonszámmal, jelszóval és SMS-kóddal jelentkezik be."
+
+msgid "account.existing.title"
+msgstr "Már van fiókja"
+
+msgid "account.existing.lede"
+msgstr "Adja meg a számhoz tartozó fiók jelszavát, amelynek vége"
+
+msgid "account.existing.submit"
+msgstr "Vizit hozzáadása a fiókhoz"
+
+msgid "account.name"
+msgstr "Teljes név"
+
+msgid "account.email"
+msgstr "E-mail (nem kötelező)"
+
+msgid "account.email_hint"
+msgstr "Megerősítő linket kap. Meg nem erősített címre nem küldünk üzenetet."
+
+msgid "account.password"
+msgstr "Jelszó"
+
+msgid "account.password_hint"
+msgstr "Legalább 12 karakter. Egy könnyen megjegyezhető mondat megfelel."
+
+msgid "account.confirm"
+msgstr "Jelszó ismét"
+
+msgid "account.submit"
+msgstr "Fiók létrehozása"
+
+msgid "account.phone_note"
+msgstr "A fiók telefonszáma a pultnál megerősített szám, és csak ott módosítható."
+
+msgid "account.name_required"
+msgstr "Adja meg a nevét."
+
+msgid "account.bad_email"
+msgstr "Az e-mail-cím nem tűnik érvényesnek."
+
+msgid "account.phone_taken"
+msgstr "Ezzel a telefonszámmal már van fiók. Jelentkezzen be."
+
+msgid "login.title"
+msgstr "Bejelentkezés"
+
+msgid "login.lede"
+msgstr "Telefonszámmal és jelszóval, majd SMS-kóddal."
+
+msgid "login.phone"
+msgstr "Mobiltelefon"
+
+msgid "login.password"
+msgstr "Jelszó"
+
+msgid "login.submit"
+msgstr "Tovább"
+
+msgid "login.no_account"
+msgstr "Nincs fiókja? Fiók a kórházi pultnál kapott jeggyel hozható létre."
+
+msgid "login.invalid"
+msgstr "A telefonszám vagy a jelszó hibás."
+
+msgid "login.locked"
+msgstr "Túl sok próbálkozás. Próbálja újra később."
+
+msgid "email.verified.title"
+msgstr "E-mail-cím megerősítve"
+
+msgid "email.verified.text"
+msgstr "Csak a kéréseivel kapcsolatban írunk, orvosi adatok nélkül."
+
+msgid "email.invalid.title"
+msgstr "Érvénytelen vagy lejárt link"
+
+msgid "email.invalid.text"
+msgstr "A megerősítő link már nem érvényes."
+
+msgid "visits.title"
+msgstr "Vizsgálatok"
+
+msgid "visits.lede"
+msgstr "Azok a vizsgálatok, amelyekhez a pultnál kapott jegyek alapján hozzáfér."
+
+msgid "visits.email_pending"
+msgstr "Erősítse meg e-mail-címét a kapott üzenetből."
+
+msgid "visits.date"
+msgstr "Dátum"
+
+msgid "visits.study"
+msgstr "Vizsgálat"
+
+msgid "visits.state"
+msgstr "Állapot"
+
+msgid "visits.no_studies"
+msgstr "Jelenleg nincs elérhető vizsgálat."
+
+msgid "visits.none"
+msgstr "A fióknak még nincs hozzáférése vizsgálathoz."
+
+msgid "visits.next"
+msgstr "A képek előnézete és letöltése itt lesz elérhető, amint a lelet elkészül."
+
+msgid "visits.reason.ok"
+msgstr "Elérhető"
+
+msgid "visits.reason.released_without_report"
+msgstr "Lelet előtt elérhető"
+
+msgid "visits.reason.report_pending"
+msgstr "A lelet készül"
+
+msgid "visits.reason.incomplete"
+msgstr "A vizsgálat folyamatban"
+
+msgid "visits.reason.outside_window"
+msgstr "Archívum — kérésre"
+
+msgid "ticket_status.issued"
+msgstr "Kiadva"
+
+msgid "ticket_status.redeemed"
+msgstr "Felhasználva"
+
+msgid "ticket_status.locked"
+msgstr "Zárolva"
+
+msgid "ticket_status.revoked"
+msgstr "Visszavonva"
+
+msgid "desk.radiology"
+msgstr "Radiológia"
+
+msgid "desk.orthopedics"
+msgstr "Ortopédia"
+
+msgid "id_document.id_card"
+msgstr "Személyi igazolvány"
+
+msgid "id_document.passport"
+msgstr "Útlevél"
+
+msgid "id_document.residence"
+msgstr "Tartózkodási engedély"
+
+msgid "grant.restricted"
+msgstr "Erre a személyre és betegre korlátozás van érvényben."
+
+msgid "grant.too_young_for_own_access"
+msgstr "A beteg 16 év alatti: a hozzáférés a szülőket vagy a gyámot illeti."
+
+msgid "grant.minor_needs_desk_or_eid"
+msgstr "A 16–17 éves betegek saját hozzáférést csak a pultnál, saját igazolvánnyal kapnak."
+
+msgid "grant.patient_adult"
+msgstr "A beteg nagykorú: a hozzáférés a beteget illeti."
+
+msgid "grant.eid_is_own_access_only"
+msgstr "Az eID-bejelentkezés csak a saját vizsgálatokhoz ad hozzáférést."
+
+msgid "grant.unknown_relation"
+msgstr "Ismeretlen kapcsolat."
+
+msgid "staff.ticket.heading"
+msgstr "Jegyek"
+
+msgid "staff.ticket.new"
+msgstr "Új jegy"
+
+msgid "staff.ticket.new_title"
+msgstr "Jegy egy vizithez"
+
+msgid "staff.ticket.none"
+msgstr "Nincs kiadott jegy."
+
+msgid "staff.ticket.receiver"
+msgstr "Átvevő"
+
+msgid "staff.ticket.studies"
+msgstr "Vizsgálatok"
+
+msgid "staff.ticket.issued"
+msgstr "Kiadva"
+
+msgid "staff.ticket.state"
+msgstr "Állapot"
+
+msgid "staff.ticket.revoke"
+msgstr "Visszavonás"
+
+msgid "staff.ticket.visit"
+msgstr "Vizit"
+
+msgid "staff.ticket.patient"
+msgstr "Beteg"
+
+msgid "staff.ticket.no_studies"
+msgstr "A betegnek nincs hozzáférési számmal rendelkező vizsgálata. Frissítsen a kórházi rendszerekből."
+
+msgid "staff.ticket.restricted"
+msgstr "Korlátozás nyilvántartva."
+
+msgid "staff.ticket.restricted_hint"
+msgstr "Ennek a személynek ne adjon ki jegyet."
+
+msgid "staff.ticket.who"
+msgstr "Ki kapja a jegyet"
+
+msgid "staff.ticket.relation"
+msgstr "Kapcsolat"
+
+msgid "staff.ticket.document"
+msgstr "Személyazonosító okmány"
+
+msgid "staff.ticket.last4"
+msgstr "Az okmányszám utolsó 4 karaktere"
+
+msgid "staff.ticket.last4_hint"
+msgstr "Az okmányt nem szkenneljük, másolatot nem őrzünk."
+
+msgid "staff.ticket.phone"
+msgstr "Mobiltelefon az SMS-hez"
+
+msgid "staff.ticket.phone_hint"
+msgstr "Szóban erősítse meg a személlyel. Az SMS-kódok csak erre a számra mennek."
+
+msgid "staff.ticket.language"
+msgstr "A jegy és az SMS nyelve"
+
+msgid "staff.ticket.desk"
+msgstr "Pult"
+
+msgid "staff.ticket.format"
+msgstr "Papír"
+
+msgid "staff.ticket.checks"
+msgstr "Ellenőrzések"
+
+msgid "staff.ticket.check_id"
+msgstr "Ellenőriztem a személy igazolványát."
+
+msgid "staff.ticket.check_relation"
+msgstr "Ellenőriztem a kapcsolatot (születési anyakönyvi kivonat, határozat vagy betegadatlap)."
+
+msgid "staff.ticket.check_restriction"
+msgstr "A személy nem a korlátozott személy."
+
+msgid "staff.ticket.check_phone"
+msgstr "A telefonszámot egyeztettem a személlyel."
+
+msgid "staff.ticket.issue"
+msgstr "Kiadás és nyomtatás"
+
+msgid "staff.ticket.print_title"
+msgstr "Jegy kiadva"
+
+msgid "staff.ticket.print_lede"
+msgstr "A kód csak most látható. Nyomtassa ki és adja át a jegyet; máshová ne írja fel."
+
+msgid "staff.ticket.print"
+msgstr "Nyomtatás"
+
+msgid "staff.ticket.done"
+msgstr "Kész"
+
+msgid "print.for"
+msgstr "Kód a következő vizsgálataihoz:"
+
+msgid "print.qr"
+msgstr "QR-kód a webhely címével"
+
+msgid "print.how"
+msgstr "Látogasson el a %(site)s oldalra, vagy olvassa be a QR-kódot. SMS-t kap a pultnál megerősített számra. Érvényes: %(until)s."
+
+msgid "print.keep"
+msgstr "Tartsa meg a jegyet magának. A kórház munkatársai soha nem kérik el a kódot."
+
+msgid "notify.sms.code.body"
+msgstr "Airlock: a kod %(code)s. %(minutes)s percig ervenyes. Senkinek ne adja meg."
+
+msgid "notify.email.verify.subject"
+msgstr "E-mail-cím megerősítése — Airlock"
+
+msgid "notify.email.verify.body"
+msgstr "Jó napot!\n\nErősítse meg Airlock-fiókja e-mail-címét a link megnyitásával:\n%(site)s%(path)s\n\nA link 2 napig érvényes. Ha nem hozott létre fiókot, hagyja figyelmen kívül ezt az üzenetet.\n\nA kórház soha nem kéri e-mailben a jelszavát vagy a kódjait."

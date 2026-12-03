@@ -554,3 +554,420 @@ msgstr "Actualizat"
 
 msgid "staff.patient.refresh"
 msgstr "Reîmprospătează din sistemele spitalului"
+
+msgid "a11y.steps"
+msgstr "Pași"
+
+msgid "nav.visits"
+msgstr "Investigațiile mele"
+
+msgid "message.home"
+msgstr "Înapoi la prima pagină"
+
+msgid "language.ro"
+msgstr "Română"
+
+msgid "language.en"
+msgstr "Engleză"
+
+msgid "language.hu"
+msgstr "Maghiară"
+
+msgid "ticket.checking"
+msgstr "Se verifică browserul… (câteva secunde)"
+
+msgid "ticket.check_failed"
+msgstr "Verificarea automată nu a reușit. Reîncărcați pagina și încercați din nou."
+
+msgid "ticket.too_many"
+msgstr "Prea multe încercări. Încercați din nou peste o oră sau adresați-vă ghișeului."
+
+msgid "ticket.invalid"
+msgstr "Codul nu este valabil. Verificați-l pe tichet; dacă a expirat sau a fost folosit, cereți unul nou la ghișeu."
+
+msgid "ticket.locked.title"
+msgstr "Tichet blocat"
+
+msgid "ticket.locked.text"
+msgstr "Au fost introduse prea multe coduri SMS greșite. Pentru siguranță, tichetul nu mai poate fi folosit; ghișeul vă poate emite unul nou."
+
+msgid "ticket.refused.title"
+msgstr "Accesul nu poate fi acordat"
+
+msgid "ticket.bad_desk"
+msgstr "Ghișeu necunoscut."
+
+msgid "ticket.bad_document"
+msgstr "Tipul actului sau ultimele 4 caractere nu sunt valide."
+
+msgid "ticket.bad_phone"
+msgstr "Numărul de telefon nu este un număr de mobil acceptat (România: 07…)."
+
+msgid "ticket.bad_relation"
+msgstr "Calitatea persoanei nu este validă pentru un tichet."
+
+msgid "ticket.checks_required"
+msgstr "Bifați toate verificările înainte de emitere."
+
+msgid "ticket.no_studies"
+msgstr "Alegeți cel puțin o investigație."
+
+msgid "ticket.unknown_study"
+msgstr "O investigație aleasă nu mai este disponibilă. Reîncărcați pagina."
+
+msgid "ticket.not_redeemable"
+msgstr "Tichetul nu mai este valabil."
+
+msgid "ticket.phone_mismatch"
+msgstr "Telefonul contului diferă de cel confirmat la ghișeu."
+
+msgid "ticket.receiver_required"
+msgstr "Completați numele persoanei care primește tichetul."
+
+msgid "sms.step"
+msgstr "Confirmarea telefonului"
+
+msgid "sms.title"
+msgstr "Am trimis un cod prin SMS."
+
+msgid "sms.lede"
+msgstr "Codul a plecat spre numărul confirmat la ghișeu, care se termină în"
+
+msgid "sms.lede_login"
+msgstr "Codul a plecat spre numărul contului, care se termină în"
+
+msgid "sms.studies"
+msgstr "Investigații"
+
+msgid "sms.valid_until"
+msgstr "Tichet valabil până la"
+
+msgid "sms.code_title"
+msgstr "Codul din SMS"
+
+msgid "sms.code_hint"
+msgstr "6 cifre, valabil 10 minute."
+
+msgid "sms.code_label"
+msgstr "Cod"
+
+msgid "sms.confirm"
+msgstr "Confirmă"
+
+msgid "sms.not_arrived"
+msgstr "Nu a sosit?"
+
+msgid "sms.resend"
+msgstr "Retrimite"
+
+msgid "sms.wait"
+msgstr "posibil peste %(s)s s"
+
+msgid "sms.wrong_number"
+msgstr "Numărul greșit sau schimbat? Telefonul se poate corecta doar la ghișeu, cu actul de identitate — așa nimeni nu poate redirecționa accesul la investigațiile copilului."
+
+msgid "sms.invalid"
+msgstr "Codul nu este corect sau a expirat."
+
+msgid "sms.too_many"
+msgstr "Prea multe SMS-uri cerute. Așteptați câteva minute."
+
+msgid "sms.unavailable"
+msgstr "Trimiterea SMS-urilor este temporar indisponibilă. Încercați mai târziu sau adresați-vă ghișeului."
+
+msgid "account.step"
+msgstr "Contul"
+
+msgid "account.title"
+msgstr "Creați contul"
+
+msgid "account.lede"
+msgstr "Contul vă permite să reveniți la investigații. Vă veți autentifica cu telefonul, parola și un cod prin SMS."
+
+msgid "account.existing.title"
+msgstr "Aveți deja un cont"
+
+msgid "account.existing.lede"
+msgstr "Introduceți parola contului legat de numărul"
+
+msgid "account.existing.submit"
+msgstr "Adaugă vizita în cont"
+
+msgid "account.name"
+msgstr "Nume și prenume"
+
+msgid "account.email"
+msgstr "E-mail (opțional)"
+
+msgid "account.email_hint"
+msgstr "Primiți un link de confirmare. Nu trimitem mesaje la adrese neconfirmate."
+
+msgid "account.password"
+msgstr "Parolă"
+
+msgid "account.password_hint"
+msgstr "Cel puțin 12 caractere. O frază ușor de reținut e potrivită."
+
+msgid "account.confirm"
+msgstr "Repetați parola"
+
+msgid "account.submit"
+msgstr "Creează contul"
+
+msgid "account.phone_note"
+msgstr "Telefonul contului este cel confirmat la ghișeu și se poate schimba doar la ghișeu."
+
+msgid "account.name_required"
+msgstr "Completați numele."
+
+msgid "account.bad_email"
+msgstr "Adresa de e-mail nu pare validă."
+
+msgid "account.phone_taken"
+msgstr "Există deja un cont cu acest telefon. Autentificați-vă."
+
+msgid "login.title"
+msgstr "Autentificare"
+
+msgid "login.lede"
+msgstr "Cu telefonul și parola contului; apoi un cod prin SMS."
+
+msgid "login.phone"
+msgstr "Telefon mobil"
+
+msgid "login.password"
+msgstr "Parolă"
+
+msgid "login.submit"
+msgstr "Continuă"
+
+msgid "login.no_account"
+msgstr "Nu aveți cont? Contul se creează cu tichetul primit la ghișeul spitalului."
+
+msgid "login.invalid"
+msgstr "Telefonul sau parola nu sunt corecte."
+
+msgid "login.locked"
+msgstr "Prea multe încercări. Încercați din nou mai târziu."
+
+msgid "email.verified.title"
+msgstr "Adresa de e-mail a fost confirmată"
+
+msgid "email.verified.text"
+msgstr "Vă vom scrie doar despre cererile dumneavoastră, fără date medicale în mesaj."
+
+msgid "email.invalid.title"
+msgstr "Link nevalid sau expirat"
+
+msgid "email.invalid.text"
+msgstr "Linkul de confirmare nu mai este valabil."
+
+msgid "visits.title"
+msgstr "Investigațiile"
+
+msgid "visits.lede"
+msgstr "Investigațiile la care aveți acces, după tichetele primite la ghișeu."
+
+msgid "visits.email_pending"
+msgstr "Confirmați adresa de e-mail din mesajul primit."
+
+msgid "visits.date"
+msgstr "Data"
+
+msgid "visits.study"
+msgstr "Investigația"
+
+msgid "visits.state"
+msgstr "Stare"
+
+msgid "visits.no_studies"
+msgstr "Nicio investigație disponibilă momentan."
+
+msgid "visits.none"
+msgstr "Contul nu are încă acces la nicio investigație."
+
+msgid "visits.next"
+msgstr "Previzualizarea și descărcarea imaginilor vor fi disponibile aici imediat ce raportul este gata."
+
+msgid "visits.reason.ok"
+msgstr "Disponibilă"
+
+msgid "visits.reason.released_without_report"
+msgstr "Disponibilă înaintea raportului"
+
+msgid "visits.reason.report_pending"
+msgstr "Raport în lucru"
+
+msgid "visits.reason.incomplete"
+msgstr "Investigație în curs"
+
+msgid "visits.reason.outside_window"
+msgstr "Arhivă — la cerere"
+
+msgid "ticket_status.issued"
+msgstr "Emis"
+
+msgid "ticket_status.redeemed"
+msgstr "Folosit"
+
+msgid "ticket_status.locked"
+msgstr "Blocat"
+
+msgid "ticket_status.revoked"
+msgstr "Anulat"
+
+msgid "desk.radiology"
+msgstr "Radiologie"
+
+msgid "desk.orthopedics"
+msgstr "Ortopedie"
+
+msgid "id_document.id_card"
+msgstr "Carte de identitate"
+
+msgid "id_document.passport"
+msgstr "Pașaport"
+
+msgid "id_document.residence"
+msgstr "Permis de ședere"
+
+msgid "grant.restricted"
+msgstr "Există o restricție pentru această persoană și acest pacient."
+
+msgid "grant.too_young_for_own_access"
+msgstr "Pacientul are sub 16 ani: accesul se acordă părinților sau tutorelui."
+
+msgid "grant.minor_needs_desk_or_eid"
+msgstr "Pacienții de 16–17 ani primesc acces propriu doar la ghișeu, cu actul lor de identitate."
+
+msgid "grant.patient_adult"
+msgstr "Pacientul este major: accesul se acordă pacientului."
+
+msgid "grant.eid_is_own_access_only"
+msgstr "Autentificarea eID dă acces doar la propriile investigații."
+
+msgid "grant.unknown_relation"
+msgstr "Calitate necunoscută."
+
+msgid "staff.ticket.heading"
+msgstr "Tichete"
+
+msgid "staff.ticket.new"
+msgstr "Tichet nou"
+
+msgid "staff.ticket.new_title"
+msgstr "Tichet pentru o vizită"
+
+msgid "staff.ticket.none"
+msgstr "Niciun tichet emis."
+
+msgid "staff.ticket.receiver"
+msgstr "Cine primește tichetul"
+
+msgid "staff.ticket.studies"
+msgstr "Investigații"
+
+msgid "staff.ticket.issued"
+msgstr "Emis"
+
+msgid "staff.ticket.state"
+msgstr "Stare"
+
+msgid "staff.ticket.revoke"
+msgstr "Anulează"
+
+msgid "staff.ticket.visit"
+msgstr "Vizita"
+
+msgid "staff.ticket.patient"
+msgstr "Pacient"
+
+msgid "staff.ticket.no_studies"
+msgstr "Pacientul nu are investigații cu număr de acces. Reîmprospătați din sistemele spitalului."
+
+msgid "staff.ticket.restricted"
+msgstr "Restricție înregistrată."
+
+msgid "staff.ticket.restricted_hint"
+msgstr "Nu emiteți tichet acestei persoane."
+
+msgid "staff.ticket.who"
+msgstr "Cine primește tichetul"
+
+msgid "staff.ticket.relation"
+msgstr "Calitatea"
+
+msgid "staff.ticket.document"
+msgstr "Act de identitate"
+
+msgid "staff.ticket.last4"
+msgstr "Ultimele 4 caractere ale numărului actului"
+
+msgid "staff.ticket.last4_hint"
+msgstr "Nu se scanează și nu se păstrează copia actului."
+
+msgid "staff.ticket.phone"
+msgstr "Telefon mobil pentru SMS"
+
+msgid "staff.ticket.phone_hint"
+msgstr "Confirmați-l verbal cu persoana. Codurile SMS merg doar la acest număr."
+
+msgid "staff.ticket.language"
+msgstr "Limba tichetului și a SMS-ului"
+
+msgid "staff.ticket.desk"
+msgstr "Ghișeu"
+
+msgid "staff.ticket.format"
+msgstr "Hârtie"
+
+msgid "staff.ticket.checks"
+msgstr "Verificări"
+
+msgid "staff.ticket.check_id"
+msgstr "Am verificat actul de identitate al persoanei."
+
+msgid "staff.ticket.check_relation"
+msgstr "Am verificat calitatea (certificat de naștere, hotărâre sau fișa pacientului)."
+
+msgid "staff.ticket.check_restriction"
+msgstr "Persoana nu este cea cu restricție."
+
+msgid "staff.ticket.check_phone"
+msgstr "Am confirmat numărul de telefon cu persoana."
+
+msgid "staff.ticket.issue"
+msgstr "Emite și tipărește"
+
+msgid "staff.ticket.print_title"
+msgstr "Tichet emis"
+
+msgid "staff.ticket.print_lede"
+msgstr "Codul apare doar acum. Tipăriți tichetul și înmânați-l persoanei; nu îl notați în altă parte."
+
+msgid "staff.ticket.print"
+msgstr "Tipărește"
+
+msgid "staff.ticket.done"
+msgstr "Gata"
+
+msgid "print.for"
+msgstr "Codul pentru investigațiile lui"
+
+msgid "print.qr"
+msgstr "Cod QR cu adresa site-ului"
+
+msgid "print.how"
+msgstr "Intrați pe %(site)s sau scanați codul QR. Veți primi un SMS la numărul confirmat la ghișeu. Valabil până la %(until)s."
+
+msgid "print.keep"
+msgstr "Păstrați tichetul pentru dumneavoastră. Personalul spitalului nu vă va cere niciodată codul."
+
+msgid "notify.sms.code.body"
+msgstr "Airlock: codul este %(code)s. Valabil %(minutes)s minute. Nu il comunicati nimanui."
+
+msgid "notify.email.verify.subject"
+msgstr "Confirmați adresa de e-mail — Airlock"
+
+msgid "notify.email.verify.body"
+msgstr "Bună ziua,\n\nConfirmați adresa de e-mail pentru contul Airlock deschizând linkul:\n%(site)s%(path)s\n\nLinkul este valabil 2 zile. Dacă nu ați creat un cont, ignorați acest mesaj.\n\nSpitalul nu vă va cere niciodată parola sau codurile prin e-mail."

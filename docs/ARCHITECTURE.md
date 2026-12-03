@@ -40,7 +40,8 @@ stubs for patients with active grants, packs not yet expired, staged uploads),
 but gives **no path** to PACS, the HIS or the hospital network.
 
 Each virtual host has its **own uvicorn process, system user and MariaDB
-account** (`airlock-public`, `airlock-staff`, `airlock-bridgeapi`). Secrets are
+account** (`airlock-public`, `airlock-staff`, `airlock-bridgeapi`; plus
+`airlock-notify` for the notification sender). Secrets are
 readable only by the process that needs them (e.g. the document-decryption key
 only by the staff process). Database rights follow the same split (ADR 0017).
 
@@ -133,22 +134,33 @@ queued ──claim──▶ running ──complete──▶ done
 | `pack.build` | approved request | C-GET from PACS (instances of other studies refused) → optional JPEG 2000 lossless → DICOMDIR file set (pydicom `FileSet`) → reports, README, manifest → upload; job directory deleted |
 | `report.fetch` | report status became final | FHIR DiagnosticReport → PDF → upload |
 | `upload.import` | upload scanned, or desk CD ingest | download → validate → convert → match → (automatic only for provider channels) → reconcile → provenance mark → C-STORE → verify |
-| `ticket.resolve` | ticket issued at a desk | Resolve the accession(s) to the patient and studies (PACS C-FIND + HippoBridge) |
+| `ticket.resolve` | — (not needed since M3) | The desk loads the patient with `catalog.refresh` before issuing, so tickets name studies already in the catalogue |
 
 The queue is the `job` table in MariaDB; claims use `SELECT … FOR UPDATE SKIP
-LOCKED` (`airlock.shared.jobs`). Portal-side work (notifications, expiry and
-cleanup, ClamAV scans) runs in a portal worker process from the same table.
+LOCKED` (`airlock.shared.jobs`). Portal-side work (expiry and cleanup, ClamAV
+scans) runs in a portal worker process from the same table. Notifications
+have their own outbox table (`notification`), delivered by the
+`airlock-notify` process, which alone holds the SMS gateway and SMTP
+credentials; web processes only insert rows. Codes and links in a message
+are wiped once it is sent or abandoned.
 
 ## 5. Data model (portal, abridged)
 
 ```
-requester(id, email, phone_e164, password_hash, locale, mfa_*, assurance_max, status, created_at, last_login_at)
+requester(id, display_name, email, phone_e164 unique, password_hash, locale, active, phone_verified_at,
+          email_verified_at, email_verify_hash, email_verify_expires, created_at, closed_at, last_login_at)
 patient(id, hospital_key, display_name, birth_date, sex, contact_phones[], updated_at)   -- stub from the bridge
 access_grant(id, requester_id, patient_id, relation, basis, scope, valid_from, valid_until, status, suspended_by, revoked_at, revoke_reason)
 grant_accession(grant_id, accession)                        -- the visit scope; join table, no arrays in MariaDB
 restriction(id, patient_id, requester_id?, person_name, person_relation, reason, document_ref, created_by, created_at,
             lift_requested_by, lift_requested_at, lift_reason, lifted_by, lifted_at)
-ticket(id, code_hash, patient_id, accessions[], phone_e164, receiver_name, receiver_relation, receiver_doc_type, receiver_doc_last4, issued_by, issued_at, expires_at, redeemed_at)
+ticket(id, code_hash = HMAC(ticket key, code), patient_id, desk, receiver_name, relation, id_document, id_last4,
+       phone_e164, locale, issued_by, issued_at, expires_at, status, failed_codes, redeemed_at, requester_id, grant_id,
+       revoked_by, revoked_at)
+ticket_accession(ticket_id, accession)
+otp_challenge(id, purpose, phone_e164, code_hash, attempts, created_at, expires_at, consumed_at)
+notification(id, channel, recipient, template, locale, params, status, attempts, created_at, send_after, expires_at,
+             sent_at, last_error)                          -- outbox; params wiped after delivery
 study_hold(id, study_id, reason, placed_by, placed_at, lifted_by, lifted_at)
 release_exception(id, study_id, reason_category, motivation, document_ref, decided_by, decided_at)
 ortho_report(id, study_id, file_ref, attached_by, attached_at)
@@ -163,7 +175,8 @@ upload_link(id, token_hash, patient_id, created_by, expires_at, quota_bytes, pin
 provider(id, name, registration_no, status) ; provider_user(id, provider_id, email, …)
 staff(id, username, display_name, password_hash, must_change_password, totp_secret_enc, totp_last_step, active, roles_reviewed_at)
 staff_role(staff_id, role, granted_by, granted_at)
-web_session(id = sha256(token), kind, subject_id, auth_level, csrf_token, created_at, last_seen_at, expires_at, reauth_at)
+web_session(id = sha256(token), kind, subject_id, auth_level, csrf_token, created_at, last_seen_at, expires_at, reauth_at,
+            ip, pending_ticket_id, otp_challenge_id, pow_seq)
 rate_counter(key, window_start, count, strikes, locked_until)
 identity_check(id, requester_id, patient_id, method, decision, doc_type, doc_last4, decided_by, decided_at)
 job(id, type, payload, status, attempts, lease_until, last_error, created_at)

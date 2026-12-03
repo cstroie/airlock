@@ -9,18 +9,24 @@
             <p class="lede">{{ _('home.lede') }}</p>
         </div>
 
-        <form class="ticket" method="post" action="#" aria-labelledby="h-ticket">
+        <form class="ticket" method="post" action="{{ path('ticket_start') }}" aria-labelledby="h-ticket"{% if pow %} data-pow="{{ pow }}"{% endif %}>
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="pow" value="{{ pow }}">
+            <input type="hidden" name="pow_nonce" value="">
+            <div class="visually-hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
             <span class="ticket__notch ticket__notch--top" aria-hidden="true"></span>
             <span class="ticket__notch ticket__notch--bottom" aria-hidden="true"></span>
             <div class="ticket__stub" aria-hidden="true"><span>{{ _('ticket.stub') }}</span></div>
             <div class="ticket__body">
                 <h2 class="ticket__title" id="h-ticket">{{ _('ticket.title') }}</h2>
                 <p class="muted small">{{ _('ticket.where') }}</p>
+                {% include 'partials/error.html' %}
                 <p class="label" id="lbl-code">{{ _('ticket.code_label') }}</p>
                 {% with name='code', label_id='lbl-code' %}{% include 'partials/code_input.html' %}{% endwith %}
                 <p class="small faint">{{ _('ticket.code_hint') }}</p>
                 <button class="btn btn--wide" type="submit">{{ _('ticket.continue') }} <span class="arrow" aria-hidden="true">→</span></button>
-                <p class="small muted">{{ _('ticket.have_account') }} <a href="#">{{ _('nav.login') }}</a></p>
+                <p class="small faint" data-pow-status hidden>{{ _('ticket.checking') }}</p>
+                <p class="small muted">{{ _('ticket.have_account') }} <a href="{{ path('login') if request.app.state.vhost == 'public' else '#' }}">{{ _('nav.login') }}</a></p>
             </div>
         </form>
     </section>
@@ -46,4 +52,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script src="{{ asset('js/code-input.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/code-input.js') }}" defer></script><script src="{{ asset('js/pow.js') }}" defer></script>{% endblock %}

@@ -125,11 +125,25 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
 
     from sqlalchemy import delete
 
-    from airlock.portal.models import BridgeNonce
+    from airlock.portal.models import BridgeNonce, Notification, NotificationStatus
+    from airlock.portal.services import otp
     from airlock.shared.db import utcnow
 
-    nonces = db.execute(delete(BridgeNonce).where(BridgeNonce.seen_at < utcnow() - timedelta(minutes=10)))
-    print(f"purged {purge_expired(db)} expired sessions, {int(nonces.rowcount)} bridge nonces")  # type: ignore[attr-defined]
+    now = utcnow()
+    nonces = db.execute(delete(BridgeNonce).where(BridgeNonce.seen_at < now - timedelta(minutes=10)))
+    codes = otp.purge(db, now - timedelta(days=1))
+    # Delivered or abandoned messages: kept 30 days for support questions, then removed.
+    # Their parameters (codes, links) were already wiped at delivery.
+    old = db.execute(
+        delete(Notification).where(
+            Notification.status != NotificationStatus.QUEUED,
+            Notification.created_at < now - timedelta(days=30),
+        )
+    )
+    print(
+        f"purged {purge_expired(db)} expired sessions, {int(nonces.rowcount)} bridge nonces, "  # type: ignore[attr-defined]
+        f"{codes} SMS codes, {int(old.rowcount)} old notifications"  # type: ignore[attr-defined]
+    )
     return 0
 
 
@@ -186,6 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
         func=None, key="bridge"
     )
     sub.add_parser("generate-data-key", help="print a new AIRLOCK_DATA_KEY").set_defaults(func=None)
+    sub.add_parser("generate-ticket-key", help="print a new AIRLOCK_TICKET_KEY").set_defaults(func=None)
     return parser
 
 

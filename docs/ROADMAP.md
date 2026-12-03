@@ -86,12 +86,15 @@ Status: met against the fake PACS and fake HippoBridge (tests/bridge/test_sync_e
 
 ## M3 — Tickets and requester accounts (M)
 
-- Desk ticket issue: ID and relationship check form, restriction warning, receiver record, phone confirmation, print (A5 or 80 mm)
-- Redemption + SMS code; account creation; 2FA; no open registration
-- Notifications (email, SMS) in RO/EN/HU
-- Abuse protection: rate limits, SMS budgets, proof-of-work (SECURITY § 3)
+- [x] Desk ticket issue: ID and relationship check form, restriction warning, receiver record, phone confirmation, print (A5 or 80 mm)
+- [x] Redemption + SMS code; account creation; 2FA (SMS code; requester TOTP/WebAuthn in M9, SPEC D49); no open registration
+- [x] Notifications (email, SMS) in RO/EN/HU: outbox and sender process; email confirmed by link
+- [x] Abuse protection: rate limits, SMS budgets, proof-of-work, honeypot (SECURITY § 3)
+- [ ] SMS gateway adapter for the contracted provider — waits on O5; SPF/DKIM/DMARC — O9
 
 Exit: at the radiology desk, a verified parent receives a ticket and sees that visit on the portal.
+Status: met in tests (`tests/portal/test_tickets.py`) and in a browser run against a local
+build; on staging once the SMS gateway (O5) is contracted.
 
 ## M4 — Release and retrieval (L)
 
@@ -150,7 +153,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 ## M9 — Hardening and go-live (M)
 
 - External penetration test and fixes; fuzzing of upload handling
-- WebAuthn for staff (and as an option for requesters), SPEC D47
+- WebAuthn for staff (SPEC D47); TOTP and WebAuthn as options for requesters (SPEC D49)
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
 - `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU

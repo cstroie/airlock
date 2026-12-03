@@ -47,7 +47,7 @@ def test_query_language_is_remembered(client: TestClient) -> None:
 def test_invalid_query_language_ignored(client: TestClient) -> None:
     response = client.get("/?lang=xx", headers={"Accept-Language": "en"})
     assert html_lang(response.text) == "en"
-    assert "set-cookie" not in response.headers
+    assert "lang=" not in response.headers.get("set-cookie", "")  # only the session cookie
 
 
 def test_unknown_path_is_terse_404(client: TestClient) -> None:

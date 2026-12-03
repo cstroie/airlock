@@ -159,3 +159,30 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
 - First alerts: `airlock_job_queue_oldest_seconds` > 900,
   `airlock_jobs_lease_expired` > 0 for 15 min, failed jobs rising, textfile
   older than 10 min (bridge down), housekeeping or reconcile unit failed.
+
+## 10. Tickets, SMS and email
+
+- **Keys.** `AIRLOCK_TICKET_KEY` (`airlock-admin generate-ticket-key`) goes to
+  the public and staff processes. Replacing it invalidates every ticket not
+  yet redeemed (the desk re-issues); do it on suspicion only.
+- **Sender.** `airlock-notify.service` delivers the outbox
+  (`deploy/env/notify.env.sample`). It runs as `airlock-notify` with its own
+  database account and is the only process with the SMS gateway token and
+  the SMTP password. Without it, codes are queued but never sent: monitor
+  `airlock_notifications{status="queued"}`.
+- **SMS gateway (ROADMAP O5).** The `http` backend posts
+  `{"to", "text", "sender"}` with a bearer token. Adapt
+  `HttpSmsBackend` once the contract fixes the API; enable the provider's
+  fraud protection and a spending cap of its own.
+- **Budget.** `AIRLOCK_SMS_DAILY_BUDGET` (default 500) caps SMS per local day;
+  beyond it, ticket redemption and login answer "SMS temporarily
+  unavailable" and the desk remains the fallback. Alert at 80 %
+  (`airlock_sms_today / airlock_sms_budget`).
+- **Email.** Sent only to addresses confirmed by link. SPF, DKIM and DMARC
+  for the sending domain (ROADMAP O9).
+- **Housekeeping.** `purge-sessions` (hourly) also removes SMS codes a day
+  after expiry and delivered or failed messages after 30 days.
+- **Desk procedure.** Load the patient (lookup → load from the hospital
+  systems) before issuing; check ID and relationship; read any restriction
+  shown; confirm the phone aloud; print (80 mm or A5). The code is shown
+  once; a lost or locked ticket is revoked and re-issued.

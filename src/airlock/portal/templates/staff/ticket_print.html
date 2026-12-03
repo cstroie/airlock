@@ -1,0 +1,25 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.ticket.print_title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead noprint">
+        <nav class="crumbs"><a href="{{ path('staff_patient', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
+        <h1>{{ _('staff.ticket.print_title') }}</h1>
+        <p class="lede">{{ _('staff.ticket.print_lede') }}</p>
+        <p><button class="btn" type="button" data-print>{{ _('staff.ticket.print') }}</button>
+           <a class="btn btn--quiet" href="{{ path('staff_patient', patient_id=patient.id) }}">{{ _('staff.ticket.done') }}</a></p>
+    </header>
+
+    <div class="printticket printticket--{{ paper }}" lang="{{ ticket.locale }}">
+        <div class="pt-head"><strong>airlock</strong><span>{{ t('desk.' ~ ticket.desk) }} · {{ ticket.issued_at|local }}</span></div>
+        <div class="pt-small">{{ t('print.for') }}<br><strong>{{ short_name }}</strong> — {{ visit_date }}</div>
+        <div class="pt-row">
+            <div><div class="pt-code">{% for g in code_groups %}{{ g }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div></div>
+            <img class="pt-qr" src="{{ qr }}" alt="{{ t('print.qr') }}">
+        </div>
+        <div class="pt-small">{{ t('print.how', site=site, until=until) }}</div>
+        <div class="pt-cut">{{ t('print.keep') }}</div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/print.js') }}" defer></script>{% endblock %}

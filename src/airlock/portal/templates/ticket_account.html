@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('account.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs" aria-label="{{ _('a11y.steps') }}"><span class="mono">3 / 3</span> · {{ _('account.step') }}</nav>
+        {% if existing %}
+            <h1>{{ _('account.existing.title') }}</h1>
+            <p class="lede">{{ _('account.existing.lede') }} <span class="mono">{{ phone }}</span>.</p>
+        {% else %}
+            <h1>{{ _('account.title') }}</h1>
+            <p class="lede">{{ _('account.lede') }}</p>
+        {% endif %}
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('ticket_account_post') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'partials/error.html' %}
+        {% if existing %}
+            <div class="field">
+                <label for="password">{{ _('login.password') }}</label>
+                <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+            </div>
+            <button class="btn btn--wide" type="submit">{{ _('account.existing.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+        {% else %}
+            <div class="field">
+                <label for="name">{{ _('account.name') }}</label>
+                <input class="input" id="name" name="name" autocomplete="name" maxlength="200" required value="{{ form.name }}">
+            </div>
+            <div class="field">
+                <label for="email">{{ _('account.email') }}</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" value="{{ form.email }}">
+                <span class="hint">{{ _('account.email_hint') }}</span>
+            </div>
+            <div class="field">
+                <label for="password">{{ _('account.password') }}</label>
+                <input class="input" id="password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+                <span class="hint">{{ _('account.password_hint') }}</span>
+            </div>
+            <div class="field">
+                <label for="confirm">{{ _('account.confirm') }}</label>
+                <input class="input" id="confirm" type="password" name="confirm" autocomplete="new-password" maxlength="256" required>
+            </div>
+            <button class="btn btn--wide" type="submit">{{ _('account.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+        {% endif %}
+    </form>
+    <p class="notice">{{ _('account.phone_note') }}</p>
+</div>
+{% endblock %}

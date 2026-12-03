@@ -63,6 +63,13 @@ mkdir -p var && uv run alembic upgrade head
 uv run airlock-admin staff-create ana --name "Ana Pop" --role front_desk --role head
 uv run uvicorn --factory airlock.portal.app:staff_app --port 8001 --reload
 
+# Public site on http://127.0.0.1:8000 against the same database (tickets, accounts)
+export AIRLOCK_PUBLIC_ORIGIN=http://127.0.0.1:8000
+export AIRLOCK_TICKET_KEY=$(uv run airlock-admin generate-ticket-key)  # staff and public share it
+uv run uvicorn --factory airlock.portal.app:public_app --port 8000 --reload
+AIRLOCK_NOTIFY_ENV=dev AIRLOCK_NOTIFY_DATABASE_URL=sqlite:///./var/portal.sqlite \
+  uv run python -m airlock.portal.notify   # dev: SMS codes and emails go to the log
+
 # Bridge diagnostics against a PACS (test patients only)
 AIRLOCK_PACS_HOST=10.0.0.5 AIRLOCK_PACS_PORT=104 AIRLOCK_PACS_CALLED_AET=PACS \
 AIRLOCK_PACS_CALLING_AET=AIRLOCK uv run python -m airlock.bridge echo

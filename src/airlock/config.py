@@ -55,6 +55,17 @@ class PortalSettings(BaseSettings):
     session_absolute_hours: int = 8
     totp_issuer: str = "Airlock"
 
+    # Tickets (SPEC § 4.1). 32 random bytes, base64: keys the hash of ticket codes and the
+    # proof-of-work challenges. Staff (issue) and public (redeem) processes.
+    ticket_key: SecretStr = SecretStr("")
+    ticket_valid_days: int = 30
+    # SECURITY § 3.3: leading zero bits of the public proof-of-work; 0 disables it.
+    pow_bits: int = 16
+    otp_minutes: int = 10
+    # SMS only to these prefixes (Romanian mobile numbers by default) and within a daily budget.
+    sms_allowed_prefixes: list[str] = ["+407"]
+    sms_daily_budget: int = 500
+
     # Bridge channel (ARCHITECTURE § 3, SECURITY § 7). JSON object {key id: base64 key};
     # two entries during a rotation. Bridge API process only.
     bridge_hmac_keys: dict[str, SecretStr] = {}
@@ -65,6 +76,31 @@ class PortalSettings(BaseSettings):
     @property
     def debug(self) -> bool:
         return self.env is Env.DEV
+
+
+class NotifySettings(BaseSettings):
+    """Notification sender (portal host, own process and database account)."""
+
+    model_config = SettingsConfigDict(env_prefix="AIRLOCK_NOTIFY_", extra="ignore")
+
+    env: Env = Env.PROD
+    database_url: SecretStr = SecretStr("sqlite:///./var/portal.sqlite")
+    poll_interval: float = 2.0
+    max_attempts: int = 5
+    # SMS gateway (ROADMAP O5): "console" logs (dev and test only); "http" posts JSON
+    # {"to", "text", "sender"} with a bearer token, adapted once the contract is known.
+    sms_backend: str = "console"
+    sms_url: str = ""
+    sms_token: SecretStr = SecretStr("")
+    sms_sender: str = "Airlock"
+    # Email: "console" or "smtp" (STARTTLS required).
+    email_backend: str = "console"
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    email_from: str = "Airlock <no-reply@imagistica.example.ro>"
+    public_origin: str = "https://imagistica.example.ro"
 
 
 class PacsSettings(BaseSettings):

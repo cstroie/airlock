@@ -1,0 +1,89 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.ticket.new') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
+        <h1>{{ _('staff.ticket.new_title') }}</h1>
+    </header>
+
+    <form method="post" action="{{ path('staff_ticket_issue', patient_id=patient.id) }}" class="form-wide">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        {% include 'staff/_error.html' %}
+
+        <h2 class="eyebrow"><span class="mono">01</span><span>{{ _('staff.ticket.visit') }}</span></h2>
+        <dl class="sheet">
+            <dt>{{ _('staff.ticket.patient') }}</dt><dd><strong>{{ patient.display_name }}</strong> · <span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }} · <span class="mono">{{ patient.hospital_key }}</span></dd>
+        </dl>
+        {% if studies %}
+        <ul class="checklist">
+            {% for s in studies %}
+            <li><label class="check"><input type="checkbox" name="accession" value="{{ s.accession }}"{% if s.accession in form.accessions %} checked{% endif %}> <span><span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }} <span class="mono faint">{{ s.accession }}</span></span></label></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            <p class="alert">{{ _('staff.ticket.no_studies') }}</p>
+        {% endif %}
+
+        {% for r in restrictions if r.active %}
+            <div class="alert" role="alert"><strong>{{ _('staff.ticket.restricted') }}</strong> {{ r.person_name }} ({{ r.person_relation }}) — {{ r.document_ref }}. {{ _('staff.ticket.restricted_hint') }}</div>
+        {% endfor %}
+
+        <h2 class="eyebrow"><span class="mono">02</span><span>{{ _('staff.ticket.who') }}</span></h2>
+        <div class="field">
+            <label for="rcv">{{ _('staff.ticket.receiver') }}</label>
+            <input class="input" id="rcv" name="receiver_name" maxlength="200" required value="{{ form.receiver_name }}">
+        </div>
+        <div class="field">
+            <label for="rel">{{ _('staff.ticket.relation') }}</label>
+            <select class="select" id="rel" name="relation">
+                {% for r in relations %}<option value="{{ r }}"{% if r == form.relation %} selected{% endif %}>{{ _('relation.' ~ r) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="doc">{{ _('staff.ticket.document') }}</label>
+            <select class="select" id="doc" name="id_document">
+                {% for d in documents %}<option value="{{ d }}"{% if d == form.id_document %} selected{% endif %}>{{ _('id_document.' ~ d) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="last4">{{ _('staff.ticket.last4') }}</label>
+            <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}">
+            <span class="hint">{{ _('staff.ticket.last4_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="tel">{{ _('staff.ticket.phone') }}</label>
+            <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}">
+            <span class="hint">{{ _('staff.ticket.phone_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="loc">{{ _('staff.ticket.language') }}</label>
+            <select class="select" id="loc" name="locale">
+                {% for l in locales %}<option value="{{ l }}"{% if l == form.locale %} selected{% endif %}>{{ _('language.' ~ l) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="desk">{{ _('staff.ticket.desk') }}</label>
+            <select class="select" id="desk" name="desk">
+                {% for d in desks %}<option value="{{ d }}"{% if d == form.desk %} selected{% endif %}>{{ _('desk.' ~ d) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="fmt">{{ _('staff.ticket.format') }}</label>
+            <select class="select" id="fmt" name="paper">
+                <option value="80mm"{% if form.paper == '80mm' %} selected{% endif %}>80 mm</option>
+                <option value="a5"{% if form.paper == 'a5' %} selected{% endif %}>A5</option>
+            </select>
+        </div>
+
+        <h2 class="eyebrow"><span class="mono">03</span><span>{{ _('staff.ticket.checks') }}</span></h2>
+        <ul class="checklist">
+            <li><label class="check"><input type="checkbox" name="check_id" value="1" required> <span>{{ _('staff.ticket.check_id') }}</span></label></li>
+            <li><label class="check"><input type="checkbox" name="check_relation" value="1" required> <span>{{ _('staff.ticket.check_relation') }}</span></label></li>
+            <li><label class="check"><input type="checkbox" name="check_restriction" value="1" required> <span>{{ _('staff.ticket.check_restriction') }}</span></label></li>
+            <li><label class="check"><input type="checkbox" name="check_phone" value="1" required> <span>{{ _('staff.ticket.check_phone') }}</span></label></li>
+        </ul>
+        <button class="btn" type="submit">{{ _('staff.ticket.issue') }}</button>
+    </form>
+</div>
+{% endblock %}

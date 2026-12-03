@@ -48,6 +48,9 @@ def settings() -> PortalSettings:
         cookie_secure=False,
         data_key=SecretStr(TEST_KEY),
         staff_origin="http://testserver",
+        public_origin="http://testserver",
+        ticket_key=SecretStr(base64.b64encode(bytes(range(200, 232))).decode()),
+        pow_bits=0,
         bridge_hmac_keys={BRIDGE_KEY_ID: SecretStr(base64.b64encode(BRIDGE_KEY).decode())},
     )
 

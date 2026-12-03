@@ -106,12 +106,19 @@ class Requester(Base):
     id: Mapped[uuid.UUID] = _id()
     display_name: Mapped[str] = mapped_column(String(200))
     email: Mapped[str | None] = mapped_column(String(254))
-    phone_e164: Mapped[str | None] = mapped_column(String(16))
+    # Login name and SMS second factor. Unique: one phone, one account (SPEC § 4.2).
+    phone_e164: Mapped[str | None] = mapped_column(String(16), unique=True)
     password_hash: Mapped[str | None] = mapped_column(String(255))
     locale: Mapped[str] = mapped_column(String(2), default="ro")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Notifications go only to verified addresses (SECURITY § 3.3).
+    email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    email_verify_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    email_verify_expires: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class Patient(Base):
@@ -255,6 +262,102 @@ class Restriction(Base):
         return self.lifted_at is None
 
 
+# -- tickets (SPEC § 4.1, method T) -------------------------------------------------------
+
+
+class TicketStatus(StrEnum):
+    ISSUED = "issued"
+    REDEEMED = "redeemed"
+    LOCKED = "locked"  # too many wrong SMS codes: the desk re-issues
+    REVOKED = "revoked"
+
+
+class Ticket(Base):
+    """Printed at the desk for one visit. Only a keyed hash of the code is stored."""
+
+    __tablename__ = "ticket"
+
+    id: Mapped[uuid.UUID] = _id()
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    desk: Mapped[str] = mapped_column(String(16))  # radiology | orthopedics
+    receiver_name: Mapped[str] = mapped_column(String(200))
+    relation: Mapped[str] = mapped_column(String(16))
+    id_document: Mapped[str] = mapped_column(String(16))  # id_card | passport | residence
+    id_last4: Mapped[str] = mapped_column(String(4))
+    phone_e164: Mapped[str] = mapped_column(String(16), index=True)
+    locale: Mapped[str] = mapped_column(String(2), default="ro")
+    issued_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    issued_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    status: Mapped[str] = mapped_column(String(16), default=TicketStatus.ISSUED)
+    failed_codes: Mapped[int] = mapped_column(Integer, default=0)
+    redeemed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
+    grant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("access_grant.id"))
+    revoked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    accessions: Mapped[list[TicketAccession]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+
+    @property
+    def accession_list(self) -> list[str]:
+        return sorted(a.accession for a in self.accessions)
+
+
+class TicketAccession(Base):
+    __tablename__ = "ticket_accession"
+
+    ticket_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ticket.id", ondelete="CASCADE"), primary_key=True
+    )
+    accession: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+class OtpChallenge(Base):
+    """A one-time SMS code (ticket redemption or login). Only its hash is stored."""
+
+    __tablename__ = "otp_challenge"
+
+    id: Mapped[uuid.UUID] = _id()
+    purpose: Mapped[str] = mapped_column(String(16))  # ticket | login
+    phone_e164: Mapped[str | None] = mapped_column(String(16))  # None: decoy for unknown accounts
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    consumed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# -- notifications (SPEC § 12) ----------------------------------------------------------
+
+
+class NotificationStatus(StrEnum):
+    QUEUED = "queued"
+    SENT = "sent"
+    FAILED = "failed"
+
+
+class Notification(Base):
+    """Outbox. A separate sender process delivers; parameters are wiped once sent."""
+
+    __tablename__ = "notification"
+
+    id: Mapped[uuid.UUID] = _id()
+    channel: Mapped[str] = mapped_column(String(8))  # sms | email
+    recipient: Mapped[str] = mapped_column(String(254))
+    template: Mapped[str] = mapped_column(String(40))
+    locale: Mapped[str] = mapped_column(String(2))
+    params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(8), default=NotificationStatus.QUEUED, index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    send_after: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # an OTP is useless later
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_error: Mapped[str | None] = mapped_column(String(200))
+
+
 # -- release rules (SPEC § 5) -----------------------------------------------------------
 
 
@@ -335,6 +438,11 @@ class WebSession(Base):
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
     reauth_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     ip: Mapped[str | None] = mapped_column(String(45))
+    # Requester flows in progress: the ticket being redeemed, the SMS code sent, and the
+    # proof-of-work counter (each challenge is valid once).
+    pending_ticket_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    pow_seq: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class RateCounter(Base):

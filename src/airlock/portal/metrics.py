@@ -9,7 +9,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from airlock.portal.models import AuditHead, Patient, RateCounter, Study, WebSession
+from airlock.portal.models import AuditHead, Notification, Patient, RateCounter, Study, Ticket, WebSession
 from airlock.shared.db import utcnow
 from airlock.shared.jobs import Job, JobStatus
 
@@ -21,7 +21,7 @@ def _line(name: str, value: float, labels: dict[str, str] | None = None) -> str:
     return f"{name} {value:g}"
 
 
-def render(db: Session) -> str:
+def render(db: Session, *, sms_budget: int | None = None, sms_today: int | None = None) -> str:
     now = utcnow()
     out = [
         "# HELP airlock_jobs Jobs by type and status.",
@@ -93,6 +93,29 @@ def render(db: Session) -> str:
             or 0,
         ),
     ]
+
+    out += ["# HELP airlock_tickets Tickets by status.", "# TYPE airlock_tickets gauge"]
+    for status, n in db.execute(select(Ticket.status, func.count()).group_by(Ticket.status)):
+        out.append(_line("airlock_tickets", n, {"status": status}))
+    out += [
+        "# HELP airlock_notifications Notifications by channel and status.",
+        "# TYPE airlock_notifications gauge",
+    ]
+    for channel, status, n in db.execute(
+        select(Notification.channel, Notification.status, func.count()).group_by(
+            Notification.channel, Notification.status
+        )
+    ):
+        out.append(_line("airlock_notifications", n, {"channel": channel, "status": status}))
+    if sms_budget is not None and sms_today is not None:
+        out += [
+            "# HELP airlock_sms_today SMS queued since local midnight (alert at 80 % of the budget).",
+            "# TYPE airlock_sms_today gauge",
+            _line("airlock_sms_today", sms_today),
+            "# HELP airlock_sms_budget Daily SMS budget.",
+            "# TYPE airlock_sms_budget gauge",
+            _line("airlock_sms_budget", sms_budget),
+        ]
 
     head = db.get(AuditHead, 1)
     out += [

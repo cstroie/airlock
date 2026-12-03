@@ -26,6 +26,7 @@ TOUCH_EVERY = timedelta(seconds=60)
 class AuthLevel:
     NONE = "none"
     PASSWORD = "password"  # noqa: S105  first factor done, second pending
+    PHONE = "phone"  # requester redeeming a ticket: SMS code confirmed, no account yet
     MFA = "mfa"
 
 
@@ -83,16 +84,26 @@ class Sessions:
             expires_at=now + self.policy.absolute,
             reauth_at=now if auth_level == AuthLevel.MFA else None,
             ip=ip,
+            pow_seq=0,
         )
         db.add(ws)
         return ws, token
 
     def elevate(
-        self, db: Session, old: WebSession | None, *, subject_id: uuid.UUID, auth_level: str, ip: str | None
+        self,
+        db: Session,
+        old: WebSession | None,
+        *,
+        subject_id: uuid.UUID | None,
+        auth_level: str,
+        ip: str | None,
+        pending_ticket_id: uuid.UUID | None = None,
     ) -> tuple[WebSession, str]:
         if old is not None:
             db.delete(old)
-        return self.start(db, subject_id=subject_id, auth_level=auth_level, ip=ip)
+        ws, token = self.start(db, subject_id=subject_id, auth_level=auth_level, ip=ip)
+        ws.pending_ticket_id = pending_ticket_id
+        return ws, token
 
     def end(self, db: Session, ws: WebSession | None) -> None:
         if ws is not None:

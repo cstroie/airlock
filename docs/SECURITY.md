@@ -78,10 +78,22 @@ Defence in layers, outermost first.
   eID, the front desk, or a remote document submission.
 - Remote document submission and public forms are protected by a
   **self-hosted proof-of-work challenge** (no third-party CAPTCHA, no
-  tracking) and a honeypot field.
+  tracking) and a honeypot field. Implemented on ticket entry (M3): the
+  browser finds a nonce so that SHA-256 of the challenge and nonce starts
+  with `AIRLOCK_POW_BITS` zero bits (16 by default, about a second); the
+  challenge is HMAC-signed, bound to the session and its counter, valid
+  15 minutes and accepted once, solved or not.
+- **Ticket codes**: 12 characters from 32 symbols (60 bits), only an HMAC
+  of the code stored (`AIRLOCK_TICKET_KEY`); nginx 1 r/s burst 5 on
+  `/ticket` and `/login`, then 10 code attempts per hour per IP; 5 wrong SMS
+  codes lock the ticket (desk re-issues); tickets expire after 30 days and
+  are single use. The code never appears in a URL the server sees: the QR
+  carries it in the fragment (`/#CODE`).
 - **SMS pumping**: SMS are sent only to numbers confirmed at the desk or
   verified in the account; Romanian numbers only by default; per-number and
-  global daily SMS budgets with an alert at 80 %; provider-side fraud
+  global daily SMS budgets with an alert at 80 % (`airlock_sms_today` against
+  `airlock_sms_budget`); 3 codes per ticket or account per 10 minutes, one
+  resend per minute; provider-side fraud
   protection enabled **[hospital: SMS contract]**.
 - **Email bombing**: per-address limits; notifications are never sent to
   unverified addresses.
@@ -106,7 +118,11 @@ Defence in layers, outermost first.
   list (no external call).
 - Mandatory 2FA; WebAuthn preferred, TOTP, SMS as last resort. Staff: TOTP
   from M1 (secret AES-GCM-encrypted at rest with `AIRLOCK_DATA_KEY`, each code
-  usable once, ±30 s drift); WebAuthn in M9 (SPEC D47).
+  usable once, ±30 s drift); WebAuthn in M9 (SPEC D47). Requesters (M3):
+  phone number + password, then a 6-digit SMS code to the phone confirmed at
+  the desk (hashed, 10 minutes, 5 attempts, single use); TOTP and WebAuthn
+  for requesters in M9 (SPEC D49). The phone of an account changes only at
+  the desk.
 - Re-authentication before download, account changes, and staff approvals.
 - Sessions: `Secure`, `HttpOnly`, `SameSite=Strict`; 15 min idle, 8 h
   absolute; rotation on login and privilege change; staff sessions 30 min
@@ -161,6 +177,8 @@ Defence in layers, outermost first.
 | Application secret key, DB passwords | systemd credentials / environment files per process | On staff change |
 | TLS certificates (public) | Portal | Automatic (ACME) or yearly |
 | TOTP secrets | Database, encrypted with a key in the vault | — |
+| Ticket key (`AIRLOCK_TICKET_KEY`) | Public and staff processes | On suspicion; invalidates unredeemed tickets |
+| SMS gateway token, SMTP password | Notification sender only (`airlock-notify`) | Per contract / on suspicion |
 
 Generation, storage, backup and rotation: OPERATIONS § 8 and
 `deploy/scripts/bridge-pki.sh`. Vault decryption keys are backed up offline

@@ -18,25 +18,32 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from airlock.config import LOCALES
 from airlock.portal import audit, ratelimit
 from airlock.portal.access.deps import StaffContext, client_ip, public, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.access.policy import age_on, local_date
 from airlock.portal.crypto import SecretBox, verify_password
 from airlock.portal.database import DB
+from airlock.portal.i18n import current_locale, gettext
 from airlock.portal.models import (
     AccessGrant,
     AuditLog,
     Patient,
+    Relation,
     Requester,
     Restriction,
     Role,
     Staff,
+    Ticket,
     WebSession,
 )
 from airlock.portal.services import restrictions, staff_accounts
+from airlock.portal.services import tickets as ticket_service
+from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
+from airlock.portal.services.requesters import short_name
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.portal.templating import render
 from airlock.shared.bridge_protocol import JobType
@@ -423,7 +430,9 @@ def _patient_page(
 ) -> HTMLResponse:
     grants = list(db.scalars(select(AccessGrant).where(AccessGrant.patient_id == patient.id)))
     found = restrictions.for_patient(db, patient.id)
+    issued = ticket_service.for_patient(db, patient.id)
     ids = {i for r in found for i in (r.created_by, r.lift_requested_by, r.lifted_by) if i is not None}
+    ids |= {t.issued_by for t in issued}
     names = {s.id: s.display_name for s in db.scalars(select(Staff).where(Staff.id.in_(ids)))} if ids else {}
     requesters = _requesters(db, patient.id)
     today = local_date(utcnow(), request.app.state.settings.timezone)
@@ -434,6 +443,7 @@ def _patient_page(
         status_code=status_code,
         patient=patient,
         restrictions=found,
+        tickets=issued,
         grants=grants,
         staff_names=names,
         requesters=requesters,
@@ -509,6 +519,177 @@ def restriction_place(
             staff_id=ctx.staff.id,
             ip=client_ip(request),
         )
+    except RuleViolation as exc:
+        return _patient_page(request, db, ctx, patient, error=exc.code, status_code=400)
+    return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
+
+
+# -- tickets (SPEC § 4.1, method T) ------------------------------------------------------------
+
+
+def _ticket_form_page(
+    request: Request,
+    db: Session,
+    ctx: StaffContext,
+    patient: Patient,
+    form: dict[str, object],
+    error: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    today = local_date(utcnow(), request.app.state.settings.timezone)
+    return _page(
+        request,
+        "staff/ticket_new.html",
+        ctx,
+        status_code=status_code,
+        patient=patient,
+        age=age_on(patient.birth_date, today),
+        studies=ticket_service.ticketable_studies(db, patient.id),
+        restrictions=restrictions.for_patient(db, patient.id),
+        relations=[str(r) for r in ticket_service.TICKET_RELATIONS],
+        documents=ticket_service.ID_DOCUMENTS,
+        desks=ticket_service.DESKS,
+        locales=LOCALES,
+        form=form,
+        error=error,
+    )
+
+
+@router.get("/patients/{patient_id}/tickets/new", name="staff_ticket_new", response_class=HTMLResponse)
+def ticket_new(
+    request: Request,
+    db: DB,
+    patient_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.TICKET_ISSUE))],
+) -> HTMLResponse:
+    patient = _patient_or_404(db, patient_id)
+    studies = ticket_service.ticketable_studies(db, patient.id)
+    latest = studies[0].study_date if studies else None
+    today = local_date(utcnow(), request.app.state.settings.timezone)
+    form: dict[str, object] = {
+        "accessions": {s.accession for s in studies if s.study_date == latest},
+        "receiver_name": "",
+        "relation": Relation.SELF if age_on(patient.birth_date, today) >= 18 else Relation.PARENT,
+        "id_document": "id_card",
+        "id_last4": "",
+        "phone": "",
+        "locale": "ro",
+        "desk": "radiology",
+        "paper": "80mm",
+    }
+    return _ticket_form_page(request, db, ctx, patient, form)
+
+
+@router.post("/patients/{patient_id}/tickets", name="staff_ticket_issue")
+def ticket_issue(
+    request: Request,
+    db: DB,
+    patient_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.TICKET_ISSUE))],
+    receiver_name: Annotated[str, Form(max_length=200)],
+    relation: Annotated[str, Form(max_length=16)],
+    id_document: Annotated[str, Form(max_length=16)],
+    id_last4: Annotated[str, Form(max_length=4)],
+    phone: Annotated[str, Form(max_length=32)],
+    locale: Annotated[str, Form(max_length=2)] = "ro",
+    desk: Annotated[str, Form(max_length=16)] = "radiology",
+    paper: Annotated[str, Form(max_length=8)] = "80mm",
+    accession: Annotated[list[str], Form()] = [],  # noqa: B006  (FastAPI form default)
+    check_id: Annotated[str, Form(max_length=1)] = "",
+    check_relation: Annotated[str, Form(max_length=1)] = "",
+    check_restriction: Annotated[str, Form(max_length=1)] = "",
+    check_phone: Annotated[str, Form(max_length=1)] = "",
+) -> HTMLResponse:
+    patient = _patient_or_404(db, patient_id)
+    settings = request.app.state.settings
+    form: dict[str, object] = {
+        "accessions": set(accession[:50]),
+        "receiver_name": receiver_name,
+        "relation": relation,
+        "id_document": id_document,
+        "id_last4": id_last4,
+        "phone": phone,
+        "locale": locale if locale in LOCALES else "ro",
+        "desk": desk,
+        "paper": paper if paper in ("80mm", "a5") else "80mm",
+    }
+
+    def again(code: str) -> HTMLResponse:
+        return _ticket_form_page(request, db, ctx, patient, form, error=code, status_code=400)
+
+    if not (check_id and check_relation and check_restriction and check_phone):
+        return again("ticket.checks_required")
+    number = normalise_phone(phone, settings.sms_allowed_prefixes)
+    if number is None:
+        return again("ticket.bad_phone")
+    try:
+        ticket, code = ticket_service.issue(
+            db,
+            key=ticket_key(settings.ticket_key.get_secret_value()),
+            patient=patient,
+            accessions=accession[:50],
+            desk=desk,
+            receiver_name=receiver_name,
+            relation=relation,
+            id_document=id_document,
+            id_last4=id_last4,
+            phone=number,
+            locale=str(form["locale"]),
+            staff_id=ctx.staff.id,
+            valid_days=settings.ticket_valid_days,
+            tz=settings.timezone,
+        )
+    except RuleViolation as exc:
+        return again(exc.code)
+    return _ticket_print(request, ctx, patient, ticket, code, str(form["paper"]))
+
+
+def _ticket_print(
+    request: Request, ctx: StaffContext, patient: Patient, ticket: Ticket, code: str, paper: str
+) -> HTMLResponse:
+    """The only time the code is shown. The QR opens the site with the code in the fragment."""
+    settings = request.app.state.settings
+    tz = settings.timezone
+
+    def t(key: str, **params: object) -> str:
+        token = current_locale.set(ticket.locale)
+        try:
+            return gettext(key, **params)
+        finally:
+            current_locale.reset(token)
+
+    visit = ticket_service.visit_date(ticket)
+    origin = settings.public_origin.rstrip("/")
+    return _page(
+        request,
+        "staff/ticket_print.html",
+        ctx,
+        patient=patient,
+        ticket=ticket,
+        code_groups=format_code(code).split("-"),
+        qr=_qr_data_uri(f"{origin}/#{code}"),
+        site=origin.split("://", 1)[-1],
+        until=local_date(ticket.expires_at, tz).strftime("%d.%m.%Y"),
+        visit_date=visit.strftime("%d.%m.%Y") if visit else "",
+        short_name=short_name(patient.display_name),
+        paper=paper,
+        t=t,
+    )
+
+
+@router.post("/tickets/{ticket_id}/revoke", name="staff_ticket_revoke")
+def ticket_revoke(
+    request: Request,
+    db: DB,
+    ticket_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.TICKET_ISSUE))],
+) -> Response:
+    ticket = db.get(Ticket, ticket_id, with_for_update=True)
+    if ticket is None:
+        raise HTTPException(status_code=404)
+    patient = _patient_or_404(db, ticket.patient_id)
+    try:
+        ticket_service.revoke(db, ticket, staff_id=ctx.staff.id, ip=client_ip(request))
     except RuleViolation as exc:
         return _patient_page(request, db, ctx, patient, error=exc.code, status_code=400)
     return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))

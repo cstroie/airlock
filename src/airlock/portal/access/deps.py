@@ -21,7 +21,7 @@ from starlette.routing import BaseRoute, Mount, Route
 from airlock.portal.access.permissions import Perm, permissions
 from airlock.portal.crypto import same
 from airlock.portal.database import get_db
-from airlock.portal.models import Role, Staff, WebSession
+from airlock.portal.models import Requester, Role, Staff, WebSession
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.shared.bridge_protocol import SignatureError, verify
 
@@ -76,6 +76,13 @@ def check_csrf(request: Request, ws: WebSession | None, submitted: str, allowed_
         or not _origin_ok(request, allowed_origin)
     ):
         raise HTTPException(status_code=403)
+
+
+def own_origin(request: Request) -> str:
+    """The origin a form on this vhost must come from."""
+    settings = request.app.state.settings
+    origin: str = settings.staff_origin if request.app.state.vhost == "staff" else settings.public_origin
+    return origin
 
 
 def staff_sessions(request: Request) -> Sessions:
@@ -143,12 +150,58 @@ def public(*, session_csrf: bool = False) -> Callable[..., Coroutine[Any, Any, W
         def check() -> WebSession | None:
             sessions: Sessions = request.app.state.sessions
             ws = sessions.load(db, request)
-            check_csrf(request, ws, submitted, request.app.state.settings.staff_origin)
+            check_csrf(request, ws, submitted, own_origin(request))
             return ws
 
         return await run_in_threadpool(check)
 
     setattr(dependency, POLICY_MARK, "public+csrf")
+    return dependency
+
+
+@dataclass(frozen=True, slots=True)
+class RequesterContext:
+    session: WebSession
+    requester: Requester
+
+
+def load_requester(request: Request, db: Session) -> RequesterContext | None:
+    ws = staff_sessions(request).load(db, request)
+    if ws is None or ws.kind != "requester" or ws.auth_level != AuthLevel.MFA or ws.subject_id is None:
+        return None
+    requester = db.get(Requester, ws.subject_id)
+    if requester is None or not requester.active:
+        return None
+    return RequesterContext(ws, requester)
+
+
+class RequesterLoginRequired(Exception):
+    """Turned into a redirect to the requester login page."""
+
+
+def requester() -> Callable[..., Coroutine[Any, Any, RequesterContext]]:
+    """Authenticated requester (password + second factor); CSRF on unsafe methods.
+
+    What the requester may see is decided per patient and study by ``access.policy``.
+    """
+
+    async def dependency(
+        request: Request, db: Annotated[Session, Depends(get_db, scope="function")]
+    ) -> RequesterContext:
+        submitted = await _form_csrf(request)
+
+        def check() -> RequesterContext:
+            ctx = load_requester(request, db)
+            if ctx is None:
+                if request.method in SAFE_METHODS:
+                    raise RequesterLoginRequired
+                raise HTTPException(status_code=403)
+            check_csrf(request, ctx.session, submitted, own_origin(request))
+            return ctx
+
+        return await run_in_threadpool(check)
+
+    setattr(dependency, POLICY_MARK, "requester")
     return dependency
 
 

@@ -80,3 +80,24 @@ GRANT SELECT ON airlock.rate_counter TO 'airlock-bridgeapi'@'localhost';
 GRANT SELECT ON airlock.patient       TO 'airlock-admin'@'localhost';
 GRANT SELECT ON airlock.access_grant  TO 'airlock-admin'@'localhost';
 GRANT SELECT, INSERT ON airlock.job   TO 'airlock-admin'@'localhost';
+
+-- M3: tickets, SMS codes, notifications.
+CREATE USER IF NOT EXISTS 'airlock-notify'@'localhost' IDENTIFIED VIA unix_socket;
+-- Staff issues and revokes tickets; reads requesters to check restrictions by phone.
+GRANT SELECT, INSERT, UPDATE ON airlock.ticket   TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT ON airlock.ticket_accession TO 'airlock-staff'@'localhost';
+-- Public redeems tickets: visit grants, SMS codes, queued messages (no gateway credentials).
+GRANT SELECT, UPDATE ON airlock.ticket            TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.ticket_accession          TO 'airlock-public'@'localhost';
+GRANT INSERT ON airlock.access_grant              TO 'airlock-public'@'localhost';
+GRANT INSERT ON airlock.grant_accession           TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.otp_challenge TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT ON airlock.notification      TO 'airlock-public'@'localhost';
+-- Sender process: reads due messages, marks them sent and wipes their parameters.
+GRANT SELECT, UPDATE ON airlock.notification TO 'airlock-notify'@'localhost';
+-- Housekeeping: expired SMS codes and old delivered messages.
+GRANT SELECT, DELETE ON airlock.otp_challenge TO 'airlock-admin'@'localhost';
+GRANT SELECT, DELETE ON airlock.notification  TO 'airlock-admin'@'localhost';
+-- Metrics (counts only).
+GRANT SELECT ON airlock.ticket       TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT ON airlock.notification TO 'airlock-bridgeapi'@'localhost';

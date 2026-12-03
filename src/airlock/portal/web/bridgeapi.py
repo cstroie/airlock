@@ -7,13 +7,13 @@ import uuid
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
-from airlock.portal import metrics
+from airlock.portal import metrics, notify
 from airlock.portal.access.deps import bridge
 from airlock.portal.database import DB
-from airlock.portal.services import catalog
+from airlock.portal.services import catalog, otp
 from airlock.shared import jobs
 from airlock.shared.bridge_protocol import (
     Ack,
@@ -29,6 +29,7 @@ from airlock.shared.bridge_protocol import (
     WithdrawalResult,
     Withdrawals,
 )
+from airlock.shared.db import utcnow
 
 router = APIRouter(prefix="/bridge")
 Bridge = Annotated[str, Depends(bridge())]
@@ -93,5 +94,8 @@ def withdrawals(body: Withdrawals, db: DB, key: Bridge) -> WithdrawalResult:
 
 
 @router.get("/metrics", name="bridge_metrics", response_class=PlainTextResponse)
-def metrics_text(db: DB, key: Bridge) -> PlainTextResponse:
-    return PlainTextResponse(metrics.render(db), media_type="text/plain; version=0.0.4")
+def metrics_text(request: Request, db: DB, key: Bridge) -> PlainTextResponse:
+    settings = request.app.state.settings
+    today = notify.sms_sent_since(db, otp.local_midnight(utcnow(), settings.timezone))
+    body = metrics.render(db, sms_budget=settings.sms_daily_budget, sms_today=today)
+    return PlainTextResponse(body, media_type="text/plain; version=0.0.4")

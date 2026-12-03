@@ -4,7 +4,7 @@
     'use strict';
     const ALLOWED = /[A-Za-z0-9]/;
 
-    document.querySelectorAll('[data-code-input]').forEach((box) => {
+    document.querySelectorAll('[data-code-input]').forEach((box, boxIndex) => {
         const cells = Array.from(box.querySelectorAll('.code__cell'));
         const numeric = cells[0] && cells[0].inputMode === 'numeric';
         const ok = (ch) => (numeric ? /[0-9]/.test(ch) : ALLOWED.test(ch));
@@ -39,5 +39,13 @@
             });
             cell.addEventListener('focus', () => cell.select());
         });
+
+        // The QR on a printed ticket opens "/#CODE": the fragment never reaches the server
+        // or its logs. Fill the first code field from it, then drop it from the address bar.
+        const m = /^#([A-Za-z0-9]{12})$/.exec(window.location.hash);
+        if (boxIndex === 0 && m && cells.length === 12) {
+            fill(0, m[1]);
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
     });
 })();

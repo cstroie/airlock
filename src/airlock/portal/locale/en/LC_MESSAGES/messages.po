@@ -555,3 +555,420 @@ msgstr "Updated"
 
 msgid "staff.patient.refresh"
 msgstr "Refresh from the hospital systems"
+
+msgid "a11y.steps"
+msgstr "Steps"
+
+msgid "nav.visits"
+msgstr "My studies"
+
+msgid "message.home"
+msgstr "Back to the start page"
+
+msgid "language.ro"
+msgstr "Romanian"
+
+msgid "language.en"
+msgstr "English"
+
+msgid "language.hu"
+msgstr "Hungarian"
+
+msgid "ticket.checking"
+msgstr "Checking your browser… (a few seconds)"
+
+msgid "ticket.check_failed"
+msgstr "The automatic check failed. Reload the page and try again."
+
+msgid "ticket.too_many"
+msgstr "Too many attempts. Try again in an hour or ask at the desk."
+
+msgid "ticket.invalid"
+msgstr "This code is not valid. Check it against the ticket; if it has expired or was used, ask the desk for a new one."
+
+msgid "ticket.locked.title"
+msgstr "Ticket locked"
+
+msgid "ticket.locked.text"
+msgstr "Too many wrong SMS codes were entered. For safety the ticket can no longer be used; the desk can issue a new one."
+
+msgid "ticket.refused.title"
+msgstr "Access cannot be granted"
+
+msgid "ticket.bad_desk"
+msgstr "Unknown desk."
+
+msgid "ticket.bad_document"
+msgstr "Document type or last 4 characters are not valid."
+
+msgid "ticket.bad_phone"
+msgstr "The phone number is not an accepted mobile number (Romania: 07…)."
+
+msgid "ticket.bad_relation"
+msgstr "This relationship is not valid for a ticket."
+
+msgid "ticket.checks_required"
+msgstr "Tick every check before issuing."
+
+msgid "ticket.no_studies"
+msgstr "Choose at least one study."
+
+msgid "ticket.unknown_study"
+msgstr "A chosen study is no longer available. Reload the page."
+
+msgid "ticket.not_redeemable"
+msgstr "The ticket is no longer valid."
+
+msgid "ticket.phone_mismatch"
+msgstr "The account's phone differs from the one confirmed at the desk."
+
+msgid "ticket.receiver_required"
+msgstr "Enter the name of the person receiving the ticket."
+
+msgid "sms.step"
+msgstr "Phone confirmation"
+
+msgid "sms.title"
+msgstr "We sent you a code by SMS."
+
+msgid "sms.lede"
+msgstr "The code went to the number confirmed at the desk, ending in"
+
+msgid "sms.lede_login"
+msgstr "The code went to your account's number, ending in"
+
+msgid "sms.studies"
+msgstr "Studies"
+
+msgid "sms.valid_until"
+msgstr "Ticket valid until"
+
+msgid "sms.code_title"
+msgstr "Code from the SMS"
+
+msgid "sms.code_hint"
+msgstr "6 digits, valid for 10 minutes."
+
+msgid "sms.code_label"
+msgstr "Code"
+
+msgid "sms.confirm"
+msgstr "Confirm"
+
+msgid "sms.not_arrived"
+msgstr "Not arrived?"
+
+msgid "sms.resend"
+msgstr "Send again"
+
+msgid "sms.wait"
+msgstr "possible in %(s)s s"
+
+msgid "sms.wrong_number"
+msgstr "Wrong or changed number? The phone can only be corrected at the desk, with an ID document, so nobody can redirect access to a child's studies."
+
+msgid "sms.invalid"
+msgstr "The code is wrong or has expired."
+
+msgid "sms.too_many"
+msgstr "Too many SMS requested. Wait a few minutes."
+
+msgid "sms.unavailable"
+msgstr "Sending SMS is temporarily unavailable. Try later or ask at the desk."
+
+msgid "account.step"
+msgstr "Account"
+
+msgid "account.title"
+msgstr "Create your account"
+
+msgid "account.lede"
+msgstr "The account lets you come back to the studies. You sign in with your phone, password and an SMS code."
+
+msgid "account.existing.title"
+msgstr "You already have an account"
+
+msgid "account.existing.lede"
+msgstr "Enter the password of the account linked to the number ending in"
+
+msgid "account.existing.submit"
+msgstr "Add the visit to my account"
+
+msgid "account.name"
+msgstr "Full name"
+
+msgid "account.email"
+msgstr "Email (optional)"
+
+msgid "account.email_hint"
+msgstr "You will receive a confirmation link. We never write to unconfirmed addresses."
+
+msgid "account.password"
+msgstr "Password"
+
+msgid "account.password_hint"
+msgstr "At least 12 characters. An easy-to-remember phrase works well."
+
+msgid "account.confirm"
+msgstr "Repeat the password"
+
+msgid "account.submit"
+msgstr "Create account"
+
+msgid "account.phone_note"
+msgstr "The account's phone is the one confirmed at the desk and can only be changed there."
+
+msgid "account.name_required"
+msgstr "Enter your name."
+
+msgid "account.bad_email"
+msgstr "This email address does not look valid."
+
+msgid "account.phone_taken"
+msgstr "An account with this phone already exists. Please sign in."
+
+msgid "login.title"
+msgstr "Sign in"
+
+msgid "login.lede"
+msgstr "With your phone and password, then an SMS code."
+
+msgid "login.phone"
+msgstr "Mobile phone"
+
+msgid "login.password"
+msgstr "Password"
+
+msgid "login.submit"
+msgstr "Continue"
+
+msgid "login.no_account"
+msgstr "No account? Accounts are created with the ticket from the hospital desk."
+
+msgid "login.invalid"
+msgstr "Phone or password is not correct."
+
+msgid "login.locked"
+msgstr "Too many attempts. Try again later."
+
+msgid "email.verified.title"
+msgstr "Email address confirmed"
+
+msgid "email.verified.text"
+msgstr "We will only write about your requests, with no medical details in the message."
+
+msgid "email.invalid.title"
+msgstr "Invalid or expired link"
+
+msgid "email.invalid.text"
+msgstr "The confirmation link is no longer valid."
+
+msgid "visits.title"
+msgstr "Studies"
+
+msgid "visits.lede"
+msgstr "The studies you have access to, from the tickets you received at the desk."
+
+msgid "visits.email_pending"
+msgstr "Please confirm your email address from the message we sent."
+
+msgid "visits.date"
+msgstr "Date"
+
+msgid "visits.study"
+msgstr "Study"
+
+msgid "visits.state"
+msgstr "Status"
+
+msgid "visits.no_studies"
+msgstr "No studies available at the moment."
+
+msgid "visits.none"
+msgstr "The account has no access to any study yet."
+
+msgid "visits.next"
+msgstr "Preview and download of the images will be available here as soon as the report is ready."
+
+msgid "visits.reason.ok"
+msgstr "Available"
+
+msgid "visits.reason.released_without_report"
+msgstr "Available before the report"
+
+msgid "visits.reason.report_pending"
+msgstr "Report in progress"
+
+msgid "visits.reason.incomplete"
+msgstr "Study in progress"
+
+msgid "visits.reason.outside_window"
+msgstr "Archive — on request"
+
+msgid "ticket_status.issued"
+msgstr "Issued"
+
+msgid "ticket_status.redeemed"
+msgstr "Redeemed"
+
+msgid "ticket_status.locked"
+msgstr "Locked"
+
+msgid "ticket_status.revoked"
+msgstr "Revoked"
+
+msgid "desk.radiology"
+msgstr "Radiology"
+
+msgid "desk.orthopedics"
+msgstr "Orthopedics"
+
+msgid "id_document.id_card"
+msgstr "Identity card"
+
+msgid "id_document.passport"
+msgstr "Passport"
+
+msgid "id_document.residence"
+msgstr "Residence permit"
+
+msgid "grant.restricted"
+msgstr "A restriction exists for this person and patient."
+
+msgid "grant.too_young_for_own_access"
+msgstr "The patient is under 16: access goes to the parents or guardian."
+
+msgid "grant.minor_needs_desk_or_eid"
+msgstr "Patients aged 16–17 get their own access only at the desk, with their own ID."
+
+msgid "grant.patient_adult"
+msgstr "The patient is an adult: access goes to the patient."
+
+msgid "grant.eid_is_own_access_only"
+msgstr "eID sign-in gives access to one's own studies only."
+
+msgid "grant.unknown_relation"
+msgstr "Unknown relationship."
+
+msgid "staff.ticket.heading"
+msgstr "Tickets"
+
+msgid "staff.ticket.new"
+msgstr "New ticket"
+
+msgid "staff.ticket.new_title"
+msgstr "Ticket for a visit"
+
+msgid "staff.ticket.none"
+msgstr "No tickets issued."
+
+msgid "staff.ticket.receiver"
+msgstr "Receiver"
+
+msgid "staff.ticket.studies"
+msgstr "Studies"
+
+msgid "staff.ticket.issued"
+msgstr "Issued"
+
+msgid "staff.ticket.state"
+msgstr "Status"
+
+msgid "staff.ticket.revoke"
+msgstr "Revoke"
+
+msgid "staff.ticket.visit"
+msgstr "Visit"
+
+msgid "staff.ticket.patient"
+msgstr "Patient"
+
+msgid "staff.ticket.no_studies"
+msgstr "The patient has no studies with an accession number. Refresh from the hospital systems."
+
+msgid "staff.ticket.restricted"
+msgstr "Restriction registered."
+
+msgid "staff.ticket.restricted_hint"
+msgstr "Do not issue a ticket to this person."
+
+msgid "staff.ticket.who"
+msgstr "Who receives the ticket"
+
+msgid "staff.ticket.relation"
+msgstr "Relationship"
+
+msgid "staff.ticket.document"
+msgstr "Identity document"
+
+msgid "staff.ticket.last4"
+msgstr "Last 4 characters of the document number"
+
+msgid "staff.ticket.last4_hint"
+msgstr "The document is not scanned and no copy is kept."
+
+msgid "staff.ticket.phone"
+msgstr "Mobile phone for SMS"
+
+msgid "staff.ticket.phone_hint"
+msgstr "Confirm it verbally with the person. SMS codes go only to this number."
+
+msgid "staff.ticket.language"
+msgstr "Language of the ticket and SMS"
+
+msgid "staff.ticket.desk"
+msgstr "Desk"
+
+msgid "staff.ticket.format"
+msgstr "Paper"
+
+msgid "staff.ticket.checks"
+msgstr "Checks"
+
+msgid "staff.ticket.check_id"
+msgstr "I checked the person's identity document."
+
+msgid "staff.ticket.check_relation"
+msgstr "I checked the relationship (birth certificate, decision or patient record)."
+
+msgid "staff.ticket.check_restriction"
+msgstr "The person is not the restricted person."
+
+msgid "staff.ticket.check_phone"
+msgstr "I confirmed the phone number with the person."
+
+msgid "staff.ticket.issue"
+msgstr "Issue and print"
+
+msgid "staff.ticket.print_title"
+msgstr "Ticket issued"
+
+msgid "staff.ticket.print_lede"
+msgstr "The code is shown only now. Print the ticket and hand it over; do not write it down elsewhere."
+
+msgid "staff.ticket.print"
+msgstr "Print"
+
+msgid "staff.ticket.done"
+msgstr "Done"
+
+msgid "print.for"
+msgstr "Code for the studies of"
+
+msgid "print.qr"
+msgstr "QR code with the site address"
+
+msgid "print.how"
+msgstr "Go to %(site)s or scan the QR code. You will get an SMS on the number confirmed at the desk. Valid until %(until)s."
+
+msgid "print.keep"
+msgstr "Keep this ticket to yourself. Hospital staff will never ask you for the code."
+
+msgid "notify.sms.code.body"
+msgstr "Airlock: your code is %(code)s. Valid for %(minutes)s minutes. Do not share it."
+
+msgid "notify.email.verify.subject"
+msgstr "Confirm your email address — Airlock"
+
+msgid "notify.email.verify.body"
+msgstr "Hello,\n\nConfirm the email address for your Airlock account by opening this link:\n%(site)s%(path)s\n\nThe link is valid for 2 days. If you did not create an account, ignore this message.\n\nThe hospital will never ask for your password or codes by email."

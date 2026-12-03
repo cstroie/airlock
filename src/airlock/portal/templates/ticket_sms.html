@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('sms.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <div class="pagehead split">
+        <div>
+            <nav class="crumbs" aria-label="{{ _('a11y.steps') }}"><span class="mono">2 / 3</span> · {{ _('sms.step') }}</nav>
+            <h1>{{ _('sms.title') }}</h1>
+            <p class="lede">{{ _('sms.lede') }} <span class="mono">{{ phone }}</span>.</p>
+            <dl class="sheet">
+                <dt>{{ _('sms.studies') }}</dt><dd>{{ ticket.accessions|length }}</dd>
+                <dt>{{ _('sms.valid_until') }}</dt><dd>{{ ticket.expires_at|local }}</dd>
+            </dl>
+        </div>
+
+        <form class="ticket" method="post" action="{{ path('ticket_sms_post') }}" aria-labelledby="h-sms">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <span class="ticket__notch ticket__notch--top" aria-hidden="true"></span>
+            <span class="ticket__notch ticket__notch--bottom" aria-hidden="true"></span>
+            <div class="ticket__stub" aria-hidden="true"><span>SMS</span></div>
+            <div class="ticket__body">
+                <h2 class="ticket__title" id="h-sms">{{ _('sms.code_title') }}</h2>
+                <p class="muted small">{{ _('sms.code_hint') }}</p>
+                {% include 'partials/error.html' %}
+                <p class="label" id="lbl-sms">{{ _('sms.code_label') }}</p>
+                {% with name='code', label_id='lbl-sms', groups=2, size=3, inputmode='numeric', autocomplete='one-time-code' %}{% include 'partials/code_input.html' %}{% endwith %}
+                <p></p>
+                <button class="btn btn--wide" type="submit">{{ _('sms.confirm') }} <span class="arrow" aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </div>
+    <form method="post" action="{{ path('ticket_sms_resend') }}" class="small muted">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {{ _('sms.not_arrived') }} <button class="btn btn--quiet small" type="submit">{{ _('sms.resend') }}</button>
+        {% if wait %}<span class="faint">({{ _('sms.wait', s=wait) }})</span>{% endif %}
+    </form>
+    <p class="notice">{{ _('sms.wrong_number') }}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/code-input.js') }}" defer></script>{% endblock %}

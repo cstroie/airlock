@@ -15,7 +15,7 @@ from starlette.responses import PlainTextResponse, RedirectResponse, Response
 
 from airlock import __version__
 from airlock.config import Env, PortalSettings, Vhost, portal_settings
-from airlock.portal.access.deps import LoginRequired, assert_every_route_has_policy
+from airlock.portal.access.deps import LoginRequired, RequesterLoginRequired, assert_every_route_has_policy
 from airlock.portal.crypto import SecretBox
 from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
@@ -52,6 +52,8 @@ def create_app(
                     settings.cookie_secure,
                 )
             )
+            if not settings.ticket_key.get_secret_value():
+                raise RuntimeError("public site needs AIRLOCK_TICKET_KEY")
             app.include_router(public.router)
             if settings.env in (Env.DEV, Env.TEST):
                 app.include_router(design.router)
@@ -65,6 +67,8 @@ def create_app(
                 )
             )
             app.state.box = SecretBox(settings.data_key.get_secret_value())  # fails fast without a key
+            if not settings.ticket_key.get_secret_value():
+                raise RuntimeError("staff site needs AIRLOCK_TICKET_KEY")
             app.include_router(staff.router)
         case Vhost.BRIDGEAPI:
             if not settings.bridge_hmac_keys:
@@ -78,6 +82,10 @@ def create_app(
     async def http_error(_request: Request, exc: StarletteHTTPException) -> Response:
         # Same terse body for every error: nothing about routes, roles or internals.
         return PlainTextResponse(f"{exc.status_code}", status_code=exc.status_code, headers=exc.headers)
+
+    @app.exception_handler(RequesterLoginRequired)
+    async def requester_login_required(request: Request, _exc: RequesterLoginRequired) -> Response:
+        return RedirectResponse(str(request.url_for("login")), status_code=303)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, _exc: LoginRequired) -> Response:

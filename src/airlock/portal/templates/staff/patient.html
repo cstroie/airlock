@@ -92,8 +92,45 @@
         {% endif %}
     </section>
 
+    <section class="section" aria-labelledby="h-tickets">
+        <h2 class="eyebrow" id="h-tickets"><span class="mono">02</span><span>{{ _('staff.ticket.heading') }}</span></h2>
+        {% if ctx.can(Perm.TICKET_ISSUE) %}
+            <p><a class="btn" href="{{ path('staff_ticket_new', patient_id=patient.id) }}">{{ _('staff.ticket.new') }}</a></p>
+        {% endif %}
+        {% if tickets %}
+        <div class="register-wrap">
+            <table class="register">
+                <thead><tr>
+                    <th>{{ _('staff.ticket.receiver') }}</th><th>{{ _('staff.ticket.studies') }}</th>
+                    <th>{{ _('staff.ticket.issued') }}</th><th>{{ _('staff.ticket.state') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for t in tickets %}
+                    <tr>
+                        <td>{{ t.receiver_name }}<span class="sub">{{ _('relation.' ~ t.relation) }} · {{ _('desk.' ~ t.desk) }}</span></td>
+                        <td class="mono">{{ t.accession_list|join(', ') }}</td>
+                        <td class="when">{{ t.issued_at|local }}<span class="sub">{{ staff_names.get(t.issued_by, '—') }}</span></td>
+                        <td>
+                            <span class="status status--{{ {'issued': 'wait', 'redeemed': 'ok'}.get(t.status, 'bad') }}">{{ _('ticket_status.' ~ t.status) }}</span>
+                            {% if t.status == 'issued' and ctx.can(Perm.TICKET_ISSUE) %}
+                            <form method="post" action="{{ path('staff_ticket_revoke', ticket_id=t.id) }}">
+                                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                <button class="btn btn--quiet small" type="submit">{{ _('staff.ticket.revoke') }}</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="muted">{{ _('staff.ticket.none') }}</p>
+        {% endif %}
+    </section>
+
     <section class="section" aria-labelledby="h-grants">
-        <h2 class="eyebrow" id="h-grants"><span class="mono">02</span><span>{{ _('staff.grant.heading') }}</span></h2>
+        <h2 class="eyebrow" id="h-grants"><span class="mono">03</span><span>{{ _('staff.grant.heading') }}</span></h2>
         {% if grants %}
         <div class="register-wrap">
             <table class="register">

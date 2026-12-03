@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('login.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('login.title') }}</h1>
+        <p class="lede">{{ _('login.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('login_post') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="phone">{{ _('login.phone') }}</label>
+            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}">
+        </div>
+        <div class="field">
+            <label for="password">{{ _('login.password') }}</label>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('login.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('login.no_account') }}</p>
+</div>
+{% endblock %}

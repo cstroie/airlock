@@ -450,3 +450,6 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D46 | Restriction lift: requester ≠ approver ≠ creator; approval needs a fresh TOTP code; restores only the grants it suspended | 2026-12-03 |
 | D47 | Staff second factor in M1 is TOTP; WebAuthn added in M9 (hardening) | 2026-12-03 |
 | D48 | Portal metrics leave the DMZ through the bridge (pulled, written as a node_exporter textfile); catalogue withdrawals are never reversed automatically | 2026-12-03 |
+| D49 | Requester second factor in M3 is an SMS code to the phone confirmed at the desk; requester TOTP and WebAuthn in M9 | 2026-12-03 |
+| D50 | Tickets: 60-bit code, keyed hash only, 30 days, single use; 5 wrong SMS codes lock it; the QR carries the code in the URL fragment | 2026-12-03 |
+| D51 | One account per phone number; a second ticket for the same phone joins that account after its password | 2026-12-03 |
