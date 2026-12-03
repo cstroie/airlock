@@ -47,6 +47,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "httpx2>=2.17.0",
+    "playwright==1.63.0",
 ]
 
 [project.scripts]

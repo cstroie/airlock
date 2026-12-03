@@ -189,6 +189,20 @@ exercise the portal there with synthetic data, then repeat the waiting acceptanc
 Exit: a clean Debian 13 host installed from INSTALL.md passes preflight and the acceptance
 checks with synthetic data.
 
+## M11 — Accessibility and pilot polish (S)
+
+- [x] Automated WCAG 2.1 A/AA checks: axe-core on every page a crawler reaches as anonymous,
+  requester, staff and provider, light and dark, RO/EN/HU (`tests/a11y`, CI job
+  `accessibility`). Found and fixed: contrast of faint text, the signal colour and the
+  waiting status on light paper; the staff masthead subtitle in both schemes
+- Keyboard and focus: skip link, focus order, error summary linked to fields, no traps
+  (upload, WebAuthn, TOTP)
+- Staging SMS outbox: messages to the synthetic `+40 700 000` range shown on a staging-only
+  staff page instead of the journal
+- Go-live checklist (`docs/GO-LIVE.md`) from the M1–M10 exit criteria
+
+Exit: no automated WCAG violations; the manual review (M9) starts from a clean baseline.
+
 ## Phase 2 (after go-live)
 
 - Communication: posters, leaflets, hospital web page, desk scripts

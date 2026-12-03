@@ -19,7 +19,7 @@ prepared and checked, the outer gate open when it is ready.
 
 | Area | Rule |
 |---|---|
-| Colour | Paper `#f4f1ea`, ink `#1c2330`. One signal colour, sodium amber `#b4561a`, only for focus, the current state, and section numbers. Status colours are muted (green, ochre, slate, brick). No gradients, no shadows. |
+| Colour | Paper `#f4f1ea`, ink `#1c2330`. One signal colour, sodium amber `#a24d17`, only for focus, the current state, and section numbers. Status colours are muted (green, ochre, slate, brick). No gradients, no shadows. |
 | Type | Source Serif 4 for headings and lede; IBM Plex Sans for text and UI; IBM Plex Mono for codes, dates, identifiers, counts. Self-hosted (OFL). All three cover Romanian (ș ț) and Hungarian (ő ű). |
 | Structure | Sections are numbered (`01`, `02` …) with an uppercase label and a hairline — like sections of a clinical form. Lists are ruled ledgers, not cards. |
 | Shape | Corners 2 px. Lines 1 px; a 1 px ink rule closes the header and opens the footer. |

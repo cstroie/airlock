@@ -100,6 +100,22 @@ jobs:
           grep -q "audit chain intact: 2 entries" restore.txt
           grep -q "restore: OK" restore.txt
 
+  accessibility:
+    # WCAG 2.1 A/AA with axe-core on every page the crawler reaches, as anonymous, requester,
+    # staff and provider, light and dark, RO/EN/HU (tests/a11y, ROADMAP M11).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --all-extras --locked
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest tests/a11y -rs
+        env:
+          AIRLOCK_A11Y_LOCALES: ro,en,hu
+          AIRLOCK_A11Y_REQUIRED: '1'
+
   release:
     # The release as INSTALL.md installs it: wheel, hashed requirements per role, checksums;
     # installed in clean virtual environments and started (deploy/scripts/smoke-release.sh).

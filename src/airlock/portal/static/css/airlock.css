@@ -33,14 +33,14 @@
     --paper-raised: #fbfaf6;
     --ink:          #1c2330;
     --ink-soft:     #4a5262;
-    --ink-faint:    #767c88;
+    --ink-faint:    #61666f;
     --rule:         #d6cfc2;
     --rule-soft:    #e3ddd2;
-    --signal:       #b4561a;   /* sodium amber: focus, current state, the gate */
+    --signal:       #a24d17;   /* sodium amber: focus, current state, the gate */
     --signal-wash:  #f3e3d4;
 
     --ok:      #2d6a4d;
-    --wait:    #8f6a0c;
+    --wait:    #81600b;
     --held:    #5d6472;
     --bad:     #983a2f;
 
@@ -461,7 +461,7 @@ small, .small { font-size: 0.875rem; }
 .desk .masthead .brand__mark .gate { fill: var(--paper); }
 .desk .masthead__strip { border-bottom-color: color-mix(in srgb, var(--paper) 18%, transparent); color: color-mix(in srgb, var(--paper) 70%, transparent); }
 .desk .masthead .langs [aria-current] { background: var(--paper); color: var(--ink); }
-.desk .masthead .who { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.desk .masthead .who, .desk .masthead .brand__sub { color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .desk-badge { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid currentColor; padding: 0.25rem 0.4rem; border-radius: var(--radius); }
 
 .checklist { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--ink); }
