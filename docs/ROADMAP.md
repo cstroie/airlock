@@ -170,7 +170,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU
 - [x] Management dashboard and monthly KPI report (staff *Indicators*, CSV, `airlock-admin indicators`)
 
-Exit: go-live approved by management, IT security and the DPO.
+Exit: go-live approved by management, IT security and the DPO (docs/GO-LIVE.md § 7).
 
 ## M10 — Staging readiness (S)
 
@@ -205,7 +205,9 @@ checks with synthetic data.
   synthetic `+40 700 000` range for 24 hours and refuses every other number;
   `AIRLOCK_STAGING=true` shows them on the staff site (`/staging/outbox`); preflight flags
   both (STAGING § 3)
-- Go-live checklist (`docs/GO-LIVE.md`) from the M1–M10 exit criteria
+- [x] Go-live checklist (`docs/GO-LIVE.md`): hospital prerequisites, CI evidence, staging
+  acceptance per milestone (M1–M10 exit criteria), security, accessibility and languages,
+  production host, sign-off
 
 Exit: no automated WCAG violations; the manual review (M9) starts from a clean baseline.
 

@@ -190,4 +190,4 @@ portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
 | Audit | `airlock-admin audit-verify` | chain intact |
 | Upload scan | upload the EICAR test file on staging | rejected, AV hit audited |
 
-Record the results in the go-live checklist (ROADMAP M9).
+Record the results in the go-live checklist (docs/GO-LIVE.md § 6).
