@@ -1,0 +1,116 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ patient.display_name }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient_lookup') }}">{{ _('staff.lookup.title') }}</a></nav>
+        <h1>{{ patient.display_name }}</h1>
+        <dl class="sheet">
+            <dt>{{ _('staff.patient.key') }}</dt><dd class="mono">{{ patient.hospital_key }}</dd>
+            <dt>{{ _('staff.patient.born') }}</dt><dd><span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }}</dd>
+        </dl>
+    </header>
+
+    {% include 'staff/_error.html' %}
+
+    <section class="section" aria-labelledby="h-restr">
+        <h2 class="eyebrow" id="h-restr"><span class="mono">01</span><span>{{ _('staff.restriction.heading') }}</span></h2>
+        {% if restrictions %}
+        <div class="register-wrap">
+            <table class="register">
+                <thead><tr>
+                    <th>{{ _('staff.restriction.person') }}</th>
+                    <th>{{ _('staff.restriction.document') }}</th>
+                    <th>{{ _('staff.restriction.placed') }}</th>
+                    <th>{{ _('staff.restriction.state') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for r in restrictions %}
+                    <tr>
+                        <td>{{ r.person_name }}<span class="sub">{{ r.person_relation }}{% if r.requester_id %} · {{ _('staff.restriction.account_linked') }}{% endif %}</span></td>
+                        <td>{{ r.document_ref }}<span class="sub">{{ r.reason }}</span></td>
+                        <td class="when">{{ r.created_at|local }}<span class="sub">{{ staff_names.get(r.created_by, '—') }}</span></td>
+                        <td>
+                            {% if not r.active %}
+                                <span class="status status--wait">{{ _('staff.restriction.lifted') }}</span>
+                                <span class="sub">{{ r.lifted_at|local }} · {{ staff_names.get(r.lifted_by, '—') }}</span>
+                            {% elif r.lift_requested_at %}
+                                <span class="status status--held">{{ _('staff.restriction.lift_pending') }}</span>
+                                <span class="sub">{{ staff_names.get(r.lift_requested_by, '—') }}: {{ r.lift_reason }}</span>
+                            {% else %}
+                                <span class="status status--bad">{{ _('staff.restriction.active') }}</span>
+                                {% if ctx.can(Perm.RESTRICTION_LIFT_REQUEST) %}
+                                <details class="disclose">
+                                    <summary>{{ _('staff.restriction.request_lift') }}</summary>
+                                    <form method="post" action="{{ path('staff_restriction_lift_request', restriction_id=r.id) }}">
+                                        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                        <label class="label" for="lr-{{ r.id }}">{{ _('staff.restriction.lift_reason') }}</label>
+                                        <textarea class="textarea" id="lr-{{ r.id }}" name="reason" maxlength="2000" required></textarea>
+                                        <button class="btn btn--ghost" type="submit">{{ _('staff.restriction.request_lift') }}</button>
+                                    </form>
+                                </details>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="muted">{{ _('staff.restriction.none') }}</p>
+        {% endif %}
+
+        {% if ctx.can(Perm.RESTRICTION_PLACE) %}
+        <details class="disclose">
+            <summary>{{ _('staff.restriction.place') }}</summary>
+            <form class="form-narrow" method="post" action="{{ path('staff_restriction_place', patient_id=patient.id) }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                {% if requesters %}
+                <div class="field">
+                    <label for="rq">{{ _('staff.restriction.account') }}</label>
+                    <select class="select" id="rq" name="requester_id">
+                        <option value="">{{ _('staff.restriction.account_none') }}</option>
+                        {% for rid, rname in requesters|dictsort(by='value') %}<option value="{{ rid }}">{{ rname }}</option>{% endfor %}
+                    </select>
+                    <span class="hint">{{ _('staff.restriction.account_hint') }}</span>
+                </div>
+                {% endif %}
+                <div class="field"><label for="pn">{{ _('staff.restriction.person') }}</label><input class="input" id="pn" name="person_name" maxlength="200" required></div>
+                <div class="field"><label for="pr">{{ _('staff.restriction.relation') }}</label><input class="input" id="pr" name="person_relation" maxlength="40" required></div>
+                <div class="field"><label for="dr">{{ _('staff.restriction.document') }}</label><input class="input" id="dr" name="document_ref" maxlength="200" required><span class="hint">{{ _('staff.restriction.document_hint') }}</span></div>
+                <div class="field"><label for="rs">{{ _('staff.restriction.reason') }}</label><textarea class="textarea" id="rs" name="reason" maxlength="2000" required></textarea></div>
+                <button class="btn" type="submit">{{ _('staff.restriction.place_submit') }}</button>
+            </form>
+        </details>
+        {% endif %}
+    </section>
+
+    <section class="section" aria-labelledby="h-grants">
+        <h2 class="eyebrow" id="h-grants"><span class="mono">02</span><span>{{ _('staff.grant.heading') }}</span></h2>
+        {% if grants %}
+        <div class="register-wrap">
+            <table class="register">
+                <thead><tr>
+                    <th>{{ _('staff.grant.relation') }}</th><th>{{ _('staff.grant.basis') }}</th>
+                    <th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th><th>{{ _('staff.grant.since') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for g in grants %}
+                    <tr>
+                        <td>{{ _('relation.' ~ g.relation) }}</td>
+                        <td class="num">{{ g.basis }}</td>
+                        <td>{{ _('scope.' ~ g.scope) }}{% if g.accessions %}<span class="sub mono">{{ g.accession_set|sort|join(', ') }}</span>{% endif %}</td>
+                        <td>{{ _('grant_status.' ~ g.status) }}</td>
+                        <td class="when">{{ g.valid_from|local }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="muted">{{ _('staff.grant.none') }}</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

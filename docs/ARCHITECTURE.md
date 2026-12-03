@@ -130,8 +130,10 @@ cleanup, ClamAV scans) runs in a portal worker process from the same table.
 ```
 requester(id, email, phone_e164, password_hash, locale, mfa_*, assurance_max, status, created_at, last_login_at)
 patient(id, hospital_key, display_name, birth_date, sex, contact_phones[], updated_at)   -- stub from the bridge
-grant(id, requester_id, patient_id, relation, basis, scope, accessions[], valid_from, valid_until, status)
-restriction(id, patient_id, person_ref, reason, document_ref, created_by, created_at, lifted_at)
+access_grant(id, requester_id, patient_id, relation, basis, scope, valid_from, valid_until, status, suspended_by, revoked_at, revoke_reason)
+grant_accession(grant_id, accession)                        -- the visit scope; join table, no arrays in MariaDB
+restriction(id, patient_id, requester_id?, person_name, person_relation, reason, document_ref, created_by, created_at,
+            lift_requested_by, lift_requested_at, lift_reason, lifted_by, lifted_at)
 ticket(id, code_hash, patient_id, accessions[], phone_e164, receiver_name, receiver_relation, receiver_doc_type, receiver_doc_last4, issued_by, issued_at, expires_at, redeemed_at)
 study_hold(id, study_id, reason, placed_by, placed_at, lifted_by, lifted_at)
 release_exception(id, study_id, reason_category, motivation, document_ref, decided_by, decided_at)
@@ -145,10 +147,14 @@ pack(id, request_id, path, size, sha256, ready_at, expires_at, downloads)
 upload(id, channel = patient | link | provider | desk, uploader_ref, patient_id, status, staging_path, size, scan_result, match_result, provenance, reviewed_by, created_at)
 upload_link(id, token_hash, patient_id, created_by, expires_at, quota_bytes, pin_hash)
 provider(id, name, registration_no, status) ; provider_user(id, provider_id, email, …)
-staff(id, username, password_hash, roles[], mfa_*)
+staff(id, username, display_name, password_hash, must_change_password, totp_secret_enc, totp_last_step, active, roles_reviewed_at)
+staff_role(staff_id, role, granted_by, granted_at)
+web_session(id = sha256(token), kind, subject_id, auth_level, csrf_token, created_at, last_seen_at, expires_at, reauth_at)
+rate_counter(key, window_start, count, strikes, locked_until)
 identity_check(id, requester_id, patient_id, method, decision, doc_type, doc_last4, decided_by, decided_at)
 job(id, type, payload, status, attempts, lease_until, last_error, created_at)
-audit(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_hash, details, prev_hash, hash)
+audit_log(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_hash, details, prev_hash, hash)
+audit_head(id = 1, last_id, last_hash)                      -- chain tip, row-locked while appending
 ```
 
 - Codes, tokens and PINs are stored as hashes (Argon2id for low-entropy
@@ -156,6 +162,9 @@ audit(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_has
 - **The CNP is not stored on the portal.** For ROeID login, the bridge
   matches the CNP and returns only the hospital patient key.
 - Every identifier in URLs is a random UUIDv7 or a 128-bit token.
+- `grant` is a reserved word in MariaDB, hence `access_grant`. Schema changes go
+  through Alembic (`src/airlock/portal/migrations`); a test checks that the
+  migrated schema equals the models.
 
 ## 6. Security controls
 
@@ -250,6 +259,8 @@ Controls:
 | Packs, previews, staging | **Not backed up** (transient, reproducible) | — | — |
 
 Restore test every quarter; RPO 24 h (≤ 15 min with binlog shipping), RTO 1 working day.
+Procedures and scripts: docs/OPERATIONS.md, `deploy/scripts/`. CI runs the
+backup → restore → audit-verify cycle on every push.
 
 ## 11. Metrics and monitoring (from M2)
 

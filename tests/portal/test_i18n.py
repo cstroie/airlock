@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -19,8 +20,30 @@ def test_every_template_key_is_translated() -> None:
     for template in TEMPLATE_DIR.rglob("*.html"):
         used |= set(re.findall(r"_\('([\w.]+)'", template.read_text(encoding="utf-8")))
     assert used
+    # A key ending in "." is a prefix completed from an enum: checked below.
+    used = {k for k in used if not k.endswith(".")}
     for locale in LOCALES:
         assert not used - set(catalog(locale)), locale
+
+
+def test_enum_labels_are_translated() -> None:
+    from airlock.portal.models import GrantScope, GrantStatus, Relation, Role
+
+    keys = {f"role.{r}" for r in Role} | {f"relation.{r}" for r in Relation}
+    keys |= {f"scope.{s}" for s in GrantScope} | {f"grant_status.{s}" for s in GrantStatus}
+    for locale in LOCALES:
+        assert not keys - set(catalog(locale)), locale
+
+
+def test_rule_violation_codes_shown_to_staff_are_translated() -> None:
+    src = Path(__file__).resolve().parents[2] / "src" / "airlock" / "portal"
+    codes: set[str] = set()
+    for file in (src / "services").glob("*.py"):
+        codes |= set(re.findall(r'RuleViolation\("([\w.]+)"\)', file.read_text(encoding="utf-8")))
+    codes |= set(re.findall(r'"(password\.\w+)"', (src / "crypto.py").read_text(encoding="utf-8")))
+    assert codes
+    for locale in LOCALES:
+        assert not codes - set(catalog(locale)), locale
 
 
 def test_placeholders_match_across_locales() -> None:

@@ -5,20 +5,29 @@ uvicorn --factory airlock.portal.app:public_app --uds /run/airlock/public.sock
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.responses import PlainTextResponse, Response
+from starlette.responses import PlainTextResponse, RedirectResponse, Response
 
 from airlock import __version__
 from airlock.config import Env, PortalSettings, Vhost, portal_settings
+from airlock.portal.access.deps import LoginRequired, assert_every_route_has_policy
+from airlock.portal.crypto import SecretBox
 from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
+from airlock.portal.sessions import SessionPolicy, Sessions
 from airlock.portal.templating import STATIC_DIR
-from airlock.portal.web import design, health, public
+from airlock.portal.web import design, health, public, staff
+from airlock.shared.db import make_engine, make_sessionmaker
 
 
-def create_app(vhost: Vhost, settings: PortalSettings | None = None) -> FastAPI:
+def create_app(
+    vhost: Vhost, settings: PortalSettings | None = None, db: sessionmaker[Session] | None = None
+) -> FastAPI:
     settings = settings or portal_settings()
     app = FastAPI(
         title=f"airlock-{vhost}",
@@ -30,15 +39,33 @@ def create_app(vhost: Vhost, settings: PortalSettings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.vhost = vhost
+    app.state.db = db or make_sessionmaker(make_engine(settings.database_url.get_secret_value()))
 
     app.include_router(health.router)
     match vhost:
         case Vhost.PUBLIC:
+            app.state.sessions = Sessions(
+                SessionPolicy(
+                    "requester",
+                    timedelta(minutes=settings.public_session_idle_minutes),
+                    timedelta(hours=settings.session_absolute_hours),
+                    settings.cookie_secure,
+                )
+            )
             app.include_router(public.router)
             if settings.env in (Env.DEV, Env.TEST):
                 app.include_router(design.router)
         case Vhost.STAFF:
-            pass  # M1: staff login, desk, queues
+            app.state.sessions = Sessions(
+                SessionPolicy(
+                    "staff",
+                    timedelta(minutes=settings.staff_session_idle_minutes),
+                    timedelta(hours=settings.session_absolute_hours),
+                    settings.cookie_secure,
+                )
+            )
+            app.state.box = SecretBox(settings.data_key.get_secret_value())  # fails fast without a key
+            app.include_router(staff.router)
         case Vhost.BRIDGEAPI:
             pass  # M2: /bridge/jobs/claim … (mTLS terminated by nginx, HMAC checked here)
 
@@ -49,6 +76,13 @@ def create_app(vhost: Vhost, settings: PortalSettings | None = None) -> FastAPI:
     async def http_error(_request: Request, exc: StarletteHTTPException) -> Response:
         # Same terse body for every error: nothing about routes, roles or internals.
         return PlainTextResponse(f"{exc.status_code}", status_code=exc.status_code, headers=exc.headers)
+
+    @app.exception_handler(LoginRequired)
+    async def login_required(request: Request, _exc: LoginRequired) -> Response:
+        return RedirectResponse(str(request.url_for("staff_login")), status_code=303)
+
+    # Deny by default: refuse to start if any route lacks exactly one access policy.
+    assert_every_route_has_policy(app)
 
     # Order: the last added runs first. Security headers wrap everything, errors included.
     app.add_middleware(LocaleMiddleware, secure_cookie=settings.cookie_secure)

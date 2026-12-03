@@ -1,0 +1,71 @@
+-- Airlock portal: one MariaDB account per process (ADR 0017, SECURITY § 5).
+--
+-- Authentication is unix_socket: the database account has the same name as the Unix user
+-- the process runs as, so no database password exists anywhere on disk. Connect with
+--   mariadb+pymysql://airlock-public@localhost/airlock?unix_socket=/run/mysqld/mysqld.sock
+--
+-- Run as the MariaDB root user AFTER `alembic upgrade head` (table-level grants need the
+-- tables), and again after any migration that adds a table. Idempotent.
+--
+-- The rule that matters most: no web account may UPDATE or DELETE audit_log. The chain
+-- (portal/audit.py) detects tampering; these grants prevent it from the web tier.
+
+CREATE DATABASE IF NOT EXISTS airlock CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
+
+CREATE USER IF NOT EXISTS 'airlock-migrate'@'localhost'   IDENTIFIED VIA unix_socket;
+CREATE USER IF NOT EXISTS 'airlock-admin'@'localhost'     IDENTIFIED VIA unix_socket;
+CREATE USER IF NOT EXISTS 'airlock-public'@'localhost'    IDENTIFIED VIA unix_socket;
+CREATE USER IF NOT EXISTS 'airlock-staff'@'localhost'     IDENTIFIED VIA unix_socket;
+CREATE USER IF NOT EXISTS 'airlock-bridgeapi'@'localhost' IDENTIFIED VIA unix_socket;
+CREATE USER IF NOT EXISTS 'airlock-backup'@'localhost'    IDENTIFIED VIA unix_socket;
+
+-- Schema owner: used only by `alembic upgrade` during a deployment.
+GRANT ALL PRIVILEGES ON airlock.* TO 'airlock-migrate'@'localhost';
+
+-- Backups: consistent dump with --single-transaction; reads everything, writes nothing.
+GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT ON airlock.* TO 'airlock-backup'@'localhost';
+GRANT BINLOG MONITOR, RELOAD ON *.* TO 'airlock-backup'@'localhost';
+
+-- Audit log, all writers: append and read only. audit_head is the locked chain tip.
+GRANT SELECT, INSERT ON airlock.audit_log  TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost',
+                                              'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost';
+GRANT SELECT, UPDATE ON airlock.audit_head TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost',
+                                              'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost';
+
+-- Sessions and rate counters: owned by the web processes.
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.web_session  TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.rate_counter TO 'airlock-public'@'localhost', 'airlock-staff'@'localhost';
+
+-- Public vhost: requesters manage their own account; everything clinical is read-only.
+GRANT SELECT, INSERT, UPDATE ON airlock.requester TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.patient           TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.study             TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.access_grant      TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.grant_accession   TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.restriction       TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.study_hold        TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.release_exception TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT ON airlock.job       TO 'airlock-public'@'localhost';
+
+-- Staff vhost: decisions about access. Roles are not editable from the web (airlock-admin only).
+GRANT SELECT, UPDATE ON airlock.staff     TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.staff_role        TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.requester         TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.patient                           TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.study                             TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.access_grant      TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT ON airlock.grant_accession           TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.restriction       TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.study_hold        TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.release_exception TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT ON airlock.job                       TO 'airlock-staff'@'localhost';
+
+-- Bridge API vhost: catalogue sync from the internal bridge and the job queue.
+GRANT SELECT, INSERT, UPDATE ON airlock.patient TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.study   TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON airlock.job     TO 'airlock-bridgeapi'@'localhost';
+
+-- airlock-admin CLI (console on the portal host): staff accounts and housekeeping.
+GRANT SELECT, INSERT, UPDATE ON airlock.staff        TO 'airlock-admin'@'localhost';
+GRANT SELECT, INSERT, DELETE ON airlock.staff_role   TO 'airlock-admin'@'localhost';
+GRANT SELECT, DELETE ON airlock.web_session          TO 'airlock-admin'@'localhost';

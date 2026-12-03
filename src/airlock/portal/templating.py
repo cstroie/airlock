@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, pass_context, select_autoescape
+from jinja2.runtime import Context
 from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
@@ -30,6 +33,21 @@ def asset(path: str) -> str:
     return f"{STATIC_PREFIX}{path}?v={digest}"
 
 
+@lru_cache(maxsize=8)
+def _zone(name: str) -> ZoneInfo:
+    return ZoneInfo(name)
+
+
+@pass_context
+def local_time(context: Context, value: datetime | date | None) -> str:
+    """UTC timestamp → hospital-local ``YYYY-MM-DD HH:MM``; dates unchanged."""
+    if value is None:
+        return "—"
+    if isinstance(value, datetime):
+        return value.astimezone(_zone(context.get("tz", "Europe/Bucharest"))).strftime("%Y-%m-%d %H:%M")
+    return value.isoformat()
+
+
 def _environment() -> Environment:
     env = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
@@ -39,6 +57,7 @@ def _environment() -> Environment:
         auto_reload=False,
     )
     env.globals.update(_=gettext, asset=asset, locales=LOCALES)
+    env.filters["local"] = local_time
     return env
 
 
@@ -52,6 +71,7 @@ def render(request: Request, template: str, status_code: int = 200, **context: A
         html = ENV.get_template(template).render(
             request=request,
             locale=locale,
+            tz=getattr(getattr(request.app.state, "settings", None), "timezone", "Europe/Bucharest"),
             path=lambda name, **params: str(request.app.url_path_for(name, **params)),
             **context,
         )

@@ -132,7 +132,13 @@ Grant(requester, patient, scope = visit:{accessions} | window,
 - Either parent may obtain a grant, **unless a restriction** is registered for
   that person and patient. Restrictions are entered by `front_desk` with the
   document reference, suspend grants immediately, and are lifted only with
-  dual control (`front_desk` + `head`).
+  dual control (`front_desk` + `head`). A restriction names the person and,
+  when the person has a portal account, links that account; only a linked
+  restriction suspends existing grants, so the desk links whenever it can.
+  Lifting: `front_desk` requests with a reason; a **different** person with
+  `head` approves with a fresh second-factor code. Approval reactivates only
+  the grants that this restriction suspended; grants revoked meanwhile stay
+  revoked (D46).
 - At 18 the patient's own access continues; studies from childhood pass to
   the patient.
 - All checks go through one access policy service, deny by default.
@@ -441,3 +447,5 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D43 | No Orthanc: pynetdicom/pydicom on the bridge; retrieval by C-GET (ADR 0016) | 2026-12-03 |
 | D44 | MariaDB for the portal; SQLite for bridge-local state (ADR 0017) | 2026-12-03 |
 | D45 | Hosting options A/B/C prepared for the hospital's choice (HARDWARE § 2) | 2026-12-03 |
+| D46 | Restriction lift: requester ≠ approver ≠ creator; approval needs a fresh TOTP code; restores only the grants it suspended | 2026-12-03 |
+| D47 | Staff second factor in M1 is TOTP; WebAuthn added in M9 (hardening) | 2026-12-03 |

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block body_class %}desk{% endblock %}
+{% block masthead %}{% with sub='brand.desk' %}{% include 'partials/masthead.html' %}{% endwith %}{% endblock %}
+{% block colophon %}<footer class="colophon colophon--desk"><div class="wrap"><p class="small">{{ _('staff.footer') }}</p></div></footer>{% endblock %}

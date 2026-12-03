@@ -21,9 +21,18 @@
             {% include 'partials/brand.html' %}
             <nav class="nav" aria-label="{{ _('a11y.main_nav') }}">
                 {% if desk %}
-                    <span class="desk-badge">{{ desk.badge }}</span>
-                    <span class="who">{{ desk.staff }}</span>
-                    <a href="#">{{ _('nav.logout') }}</a>
+                    {% if desk.badge %}
+                        <span class="desk-badge">{% if desk.badge is string %}{{ desk.badge }}{% else %}{% for r in desk.badge %}{{ _('role.' ~ r) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</span>
+                    {% endif %}
+                    {% if desk.staff %}<span class="who">{{ desk.staff }}</span>{% endif %}
+                    {% if desk.csrf %}
+                        <form class="nav__form" method="post" action="/logout">
+                            <input type="hidden" name="csrf" value="{{ desk.csrf }}">
+                            <button class="nav__button" type="submit">{{ _('nav.logout') }}</button>
+                        </form>
+                    {% elif desk.staff %}
+                        <a href="#">{{ _('nav.logout') }}</a>
+                    {% endif %}
                 {% elif who %}
                     <span class="who">{{ who }}</span>
                     <a href="#">{{ _('nav.account') }}</a>

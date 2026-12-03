@@ -151,3 +151,392 @@ msgstr "Kaptam egy jegyet"
 msgid "ticket.where"
 msgstr "A jegyet a vizsgálat után a radiológiai vagy az ortopédiai pultnál kapja meg."
 
+msgid "role.front_desk"
+msgstr "Ügyfélszolgálat"
+
+msgid "role.verifier"
+msgstr "Személyazonosság-ellenőr"
+
+msgid "role.radiology"
+msgstr "Radiológia"
+
+msgid "role.release_officer"
+msgstr "Kiadási felelős"
+
+msgid "role.head"
+msgstr "Osztályvezető"
+
+msgid "role.provider_admin"
+msgstr "Szolgáltatói adminisztrátor"
+
+msgid "role.auditor"
+msgstr "Auditor"
+
+msgid "role.admin"
+msgstr "Adminisztrátor"
+
+msgid "relation.self"
+msgstr "Beteg"
+
+msgid "relation.parent"
+msgstr "Szülő"
+
+msgid "relation.guardian"
+msgstr "Gyám"
+
+msgid "relation.institution"
+msgstr "Intézmény"
+
+msgid "scope.visit"
+msgstr "Egy vizit"
+
+msgid "scope.window"
+msgstr "Utolsó 5 év"
+
+msgid "grant_status.active"
+msgstr "Aktív"
+
+msgid "grant_status.suspended"
+msgstr "Felfüggesztve"
+
+msgid "grant_status.revoked"
+msgstr "Visszavonva"
+
+msgid "password.too_short"
+msgstr "A jelszónak legalább 12 karakterből kell állnia."
+
+msgid "password.contains_name"
+msgstr "A jelszó nem tartalmazhatja a felhasználónevet vagy a nevét."
+
+msgid "password.too_simple"
+msgstr "A jelszó túl egyszerű."
+
+msgid "password.mismatch"
+msgstr "A két jelszó nem egyezik."
+
+msgid "restriction.fields_required"
+msgstr "Töltse ki a korlátozás minden mezőjét."
+
+msgid "restriction.already_lifted"
+msgstr "A korlátozást már feloldották."
+
+msgid "restriction.lift_already_requested"
+msgstr "A feloldást már kérték."
+
+msgid "restriction.no_lift_request"
+msgstr "Nincs feloldási kérés."
+
+msgid "restriction.same_person"
+msgstr "A feloldást más személynek kell jóváhagynia, mint aki kérte vagy elrendelte a korlátozást."
+
+msgid "staff.footer"
+msgstr "Belső használatra. Minden művelet bekerül az auditnaplóba."
+
+msgid "staff.login.eyebrow"
+msgstr "Munkatársak"
+
+msgid "staff.login.title"
+msgstr "Bejelentkezés"
+
+msgid "staff.login.username"
+msgstr "Felhasználónév"
+
+msgid "staff.login.password"
+msgstr "Jelszó"
+
+msgid "staff.login.submit"
+msgstr "Tovább"
+
+msgid "staff.login.notice"
+msgstr "A fiókot és a szerepköröket az adminisztrátor adja. Ne ossza meg a fiókját a kollégákkal."
+
+msgid "staff.login.invalid"
+msgstr "Hibás felhasználónév vagy jelszó."
+
+msgid "staff.login.locked"
+msgstr "Túl sok próbálkozás. Próbálja később."
+
+msgid "staff.password.title"
+msgstr "Új jelszó"
+
+msgid "staff.password.lede"
+msgstr "Az adminisztrátortól kapott jelszó egyszer használatos. Válasszon újat."
+
+msgid "staff.password.new"
+msgstr "Új jelszó"
+
+msgid "staff.password.hint"
+msgstr "Legalább 12 karakter. Néhány szóból álló mondatot könnyebb megjegyezni."
+
+msgid "staff.password.confirm"
+msgstr "Jelszó ismét"
+
+msgid "staff.password.submit"
+msgstr "Jelszó mentése"
+
+msgid "staff.enrol.title"
+msgstr "Második tényező"
+
+msgid "staff.enrol.lede"
+msgstr "Olvassa be a kódot egy hitelesítő alkalmazással (pl. FreeOTP, Aegis, Google Authenticator), és írja be a megjelenő kódot."
+
+msgid "staff.enrol.qr_alt"
+msgstr "QR-kód a hitelesítő alkalmazáshoz"
+
+msgid "staff.enrol.manual"
+msgstr "Ha nem tudja beolvasni, írja be kézzel a kulcsot:"
+
+msgid "staff.enrol.submit"
+msgstr "Aktiválás"
+
+msgid "staff.totp.title"
+msgstr "Ellenőrző kód"
+
+msgid "staff.totp.lede"
+msgstr "Írja be a hitelesítő alkalmazás 6 jegyű kódját."
+
+msgid "staff.totp.code"
+msgstr "Kód"
+
+msgid "staff.totp.submit"
+msgstr "Ellenőrzés"
+
+msgid "staff.totp.lost"
+msgstr "Elvesztette a telefonját? Az adminisztrátor személyazonosság-ellenőrzés után visszaállíthatja a második tényezőt."
+
+msgid "staff.totp.invalid"
+msgstr "Hibás vagy lejárt kód."
+
+msgid "staff.home.eyebrow"
+msgstr "Pult"
+
+msgid "staff.home.title"
+msgstr "Munkaterület"
+
+msgid "staff.home.patients"
+msgstr "Betegek"
+
+msgid "staff.home.patients_desc"
+msgstr "Keresés kórházi azonosító szerint; korlátozások és hozzáférés."
+
+msgid "staff.home.restrictions"
+msgstr "Korlátozások"
+
+msgid "staff.home.restrictions_desc"
+msgstr "Jóváhagyásra váró feloldási kérések."
+
+msgid "staff.home.staff"
+msgstr "Munkatársak"
+
+msgid "staff.home.staff_desc"
+msgstr "Fiókok, szerepkörök, második tényező."
+
+msgid "staff.home.audit"
+msgstr "Auditnapló"
+
+msgid "staff.home.audit_desc"
+msgstr "Legutóbbi bejegyzések és a lánc ellenőrzése."
+
+msgid "staff.home.more"
+msgstr "A kérések, jegyek és feltöltések a későbbi szakaszokban jelennek meg itt."
+
+msgid "staff.lookup.title"
+msgstr "Beteg keresése"
+
+msgid "staff.lookup.key"
+msgstr "Betegazonosító (kórházi)"
+
+msgid "staff.lookup.hint"
+msgstr "A kórházi rendszer azonosítója, nem a személyi szám."
+
+msgid "staff.lookup.submit"
+msgstr "Keresés"
+
+msgid "staff.lookup.not_found"
+msgstr "Nincs beteg ezzel az azonosítóval."
+
+msgid "staff.patient.key"
+msgstr "Azonosító"
+
+msgid "staff.patient.born"
+msgstr "Született"
+
+msgid "staff.patient.age"
+msgstr "%(n)s év"
+
+msgid "staff.restriction.heading"
+msgstr "Hozzáférési korlátozások"
+
+msgid "staff.restriction.person"
+msgstr "Személy"
+
+msgid "staff.restriction.relation"
+msgstr "Kapcsolat a beteggel"
+
+msgid "staff.restriction.document"
+msgstr "Dokumentum"
+
+msgid "staff.restriction.document_hint"
+msgstr "Bírósági határozat, távoltartási végzés vagy iktatószám."
+
+msgid "staff.restriction.reason"
+msgstr "Indok"
+
+msgid "staff.restriction.placed"
+msgstr "Elrendelve"
+
+msgid "staff.restriction.state"
+msgstr "Állapot"
+
+msgid "staff.restriction.active"
+msgstr "Aktív"
+
+msgid "staff.restriction.lifted"
+msgstr "Feloldva"
+
+msgid "staff.restriction.lift_pending"
+msgstr "Feloldás kérve"
+
+msgid "staff.restriction.request_lift"
+msgstr "Feloldás kérése"
+
+msgid "staff.restriction.lift_reason"
+msgstr "A feloldás indoka"
+
+msgid "staff.restriction.none"
+msgstr "Nincs korlátozás."
+
+msgid "staff.restriction.place"
+msgstr "Korlátozás elrendelése"
+
+msgid "staff.restriction.place_submit"
+msgstr "Korlátozás elrendelése"
+
+msgid "staff.grant.heading"
+msgstr "Hozzáférési jogok"
+
+msgid "staff.grant.relation"
+msgstr "Kapcsolat"
+
+msgid "staff.grant.basis"
+msgstr "Alap"
+
+msgid "staff.grant.scope"
+msgstr "Terjedelem"
+
+msgid "staff.grant.status"
+msgstr "Állapot"
+
+msgid "staff.grant.since"
+msgstr "Ettől"
+
+msgid "staff.grant.none"
+msgstr "Nincs hozzáférési jog."
+
+msgid "staff.queue.title"
+msgstr "Korlátozások feloldása"
+
+msgid "staff.queue.lede"
+msgstr "A feloldáshoz egy második személy jóváhagyása és a hitelesítő alkalmazás kódja szükséges."
+
+msgid "staff.queue.patient"
+msgstr "Beteg"
+
+msgid "staff.queue.request"
+msgstr "Kérés"
+
+msgid "staff.queue.code"
+msgstr "Az Ön kódja"
+
+msgid "staff.queue.approve"
+msgstr "Feloldás jóváhagyása"
+
+msgid "staff.queue.empty"
+msgstr "Nincs függő kérés."
+
+msgid "staff.admin.lede"
+msgstr "A fiókok parancssorból hozhatók létre és módosíthatók; itt megtekinthetők."
+
+msgid "staff.admin.user"
+msgstr "Felhasználó"
+
+msgid "staff.admin.roles"
+msgstr "Szerepkörök"
+
+msgid "staff.admin.second_factor"
+msgstr "Második tényező"
+
+msgid "staff.admin.last_login"
+msgstr "Utolsó bejelentkezés"
+
+msgid "staff.admin.reviewed"
+msgstr "Szerepkörök felülvizsgálva"
+
+msgid "staff.admin.disabled"
+msgstr "letiltva"
+
+msgid "staff.admin.yes"
+msgstr "igen"
+
+msgid "staff.admin.no"
+msgstr "nem"
+
+msgid "staff.admin.cli"
+msgstr "Parancsok: airlock-admin staff-create, staff-roles, staff-reset-totp, staff-disable."
+
+msgid "staff.audit.ok"
+msgstr "A lánc ép: %(n)s bejegyzés ellenőrizve."
+
+msgid "staff.audit.broken"
+msgstr "A lánc megszakadt a(z) %(id)s. bejegyzésnél (%(problem)s). Értesítse a biztonsági felelőst."
+
+msgid "staff.audit.when"
+msgstr "Mikor"
+
+msgid "staff.audit.actor"
+msgstr "Ki"
+
+msgid "staff.audit.action"
+msgstr "Művelet"
+
+msgid "staff.audit.subject"
+msgstr "Tárgy"
+
+msgid "staff.error.forbidden"
+msgstr "Nincs hozzáférése ehhez az oldalhoz."
+
+msgid "exception.bad_category"
+msgstr "Ismeretlen kivétel-kategória."
+
+msgid "exception.motivation_required"
+msgstr "A kivételt indokolni kell."
+
+msgid "grant.visit_without_studies"
+msgstr "Egy vizitre szóló jognak legalább egy vizsgálatot meg kell neveznie."
+
+msgid "hold.already_held"
+msgstr "A vizsgálat már vissza van tartva."
+
+msgid "hold.not_held"
+msgstr "A vizsgálat nincs visszatartva."
+
+msgid "hold.reason_required"
+msgstr "Adja meg a visszatartás okát."
+
+msgid "staff.username_taken"
+msgstr "A felhasználónév már foglalt."
+
+msgid "restriction.unknown_requester"
+msgstr "A kiválasztott fióknak nincs hozzáférése ehhez a beteghez."
+
+msgid "staff.restriction.account"
+msgstr "Portálfiók"
+
+msgid "staff.restriction.account_none"
+msgstr "— fiók nélkül (csak név alapján) —"
+
+msgid "staff.restriction.account_hint"
+msgstr "Válassza ki a személy fiókját, ha van: a hozzáférése azonnal felfüggesztésre kerül."
+
+msgid "staff.restriction.account_linked"
+msgstr "fiók felfüggesztve"

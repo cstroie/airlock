@@ -104,11 +104,19 @@ Defence in layers, outermost first.
 
 - Argon2id; minimum 12 characters; check against a local breached-password
   list (no external call).
-- Mandatory 2FA; WebAuthn preferred, TOTP, SMS as last resort.
+- Mandatory 2FA; WebAuthn preferred, TOTP, SMS as last resort. Staff: TOTP
+  from M1 (secret AES-GCM-encrypted at rest with `AIRLOCK_DATA_KEY`, each code
+  usable once, ±30 s drift); WebAuthn in M9 (SPEC D47).
 - Re-authentication before download, account changes, and staff approvals.
 - Sessions: `Secure`, `HttpOnly`, `SameSite=Strict`; 15 min idle, 8 h
   absolute; rotation on login and privilege change; staff sessions 30 min
-  idle.
+  idle. Server-side sessions (`web_session`; the cookie holds a random
+  token, the database its SHA-256). Cookies `__Host-airlock` (public) and
+  `__Host-airlock-staff` (staff). Login is a state machine
+  none → password → mfa; the token is replaced at each step.
+- Lockout: 5 failures per 15 min per account and IP lock for 15 min,
+  doubling to 24 h; 20 attempts per 15 min per account across IPs; same for
+  TOTP codes. Unknown and known user names get the same answer.
 - Recovery only through D, R or E (SPEC § 4.2).
 - Staff: local accounts, 2FA mandatory, internal network only, role review
   every 6 months.
@@ -117,7 +125,18 @@ Defence in layers, outermost first.
 
 - One access policy service, applied as a FastAPI dependency on every route;
   deny by default; no query returns patient data without a policy decision.
-- Route × role matrix tests in CI; a new route without tests fails CI.
+  Every route declares exactly one policy (`require(permission)` or
+  `public()`); the app refuses to start otherwise, also for routes of included
+  routers, router-level dependencies and plain Starlette routes. CSRF is
+  checked in the same dependency, so no state-changing route can omit it.
+- Route × role matrix test in CI: derived from the declared policies and the
+  role table, run against the real app for every role and anonymous; a new
+  route is covered automatically.
+- Roles are changed only by `airlock-admin` on the portal console, never from
+  the web; `admin` holds no patient-data permission.
+- Database: one MariaDB account per process with unix_socket authentication
+  (no database passwords on disk); table-level grants; no web account may
+  UPDATE or DELETE `audit_log` (deploy/mariadb/accounts.sql).
 - Opaque random identifiers; no StudyInstanceUID, accession, CNP or name in
   URLs.
 - Holds, restrictions and the report gate are evaluated in the same service.
@@ -125,7 +144,7 @@ Defence in layers, outermost first.
 ## 6. Data protection in code
 
 - Jinja2 auto-escaping; strict CSP (`script-src 'self'`, no inline script or style, tested);
-  `frame-ancestors 'none'`; HSTS; `nosniff`; `Referrer-Policy: no-referrer`;
+  `frame-ancestors 'none'`; HSTS; `nosniff`; `Referrer-Policy: same-origin` (never sent to other sites; `no-referrer` would make browsers send `Origin: null` and break the Origin check on our own forms);
   `Permissions-Policy` minimal.
 - CSRF tokens on every state-changing request.
 - Logs and metrics: a logging filter strips known sensitive fields;

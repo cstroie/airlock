@@ -1,0 +1,21 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.totp.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><span class="mono">2 / 2</span></nav>
+        <h1>{{ _('staff.totp.title') }}</h1>
+        <p class="lede">{{ _('staff.totp.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('staff_totp_post') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'staff/_error.html' %}
+        <div class="field">
+            <label for="code">{{ _('staff.totp.code') }}</label>
+            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('staff.totp.submit') }}</button>
+    </form>
+    <p class="notice">{{ _('staff.totp.lost') }}</p>
+</div>
+{% endblock %}

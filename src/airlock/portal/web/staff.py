@@ -1,0 +1,565 @@
+"""Staff back-office (internal network only): login with second factor, restrictions, admin.
+
+Login is a short state machine on the server-side session:
+``none`` → password ok → ``password`` → (change password) → (enrol TOTP) → TOTP ok → ``mfa``.
+The session token is replaced at each step.
+"""
+
+from __future__ import annotations
+
+import base64
+import uuid
+from typing import Annotated
+
+import segno
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from airlock.portal import audit, ratelimit
+from airlock.portal.access.deps import StaffContext, client_ip, public, require
+from airlock.portal.access.permissions import Perm
+from airlock.portal.access.policy import age_on, local_date
+from airlock.portal.crypto import SecretBox, verify_password
+from airlock.portal.database import DB
+from airlock.portal.models import (
+    AccessGrant,
+    AuditLog,
+    Patient,
+    Requester,
+    Restriction,
+    Role,
+    Staff,
+    WebSession,
+)
+from airlock.portal.services import restrictions, staff_accounts
+from airlock.portal.services.errors import RuleViolation
+from airlock.portal.sessions import AuthLevel, Sessions
+from airlock.portal.templating import render
+from airlock.shared.db import utcnow
+
+router = APIRouter()
+
+PreLogin = Annotated[WebSession | None, Depends(public(session_csrf=True))]
+
+
+def _sessions(request: Request) -> Sessions:
+    sessions: Sessions = request.app.state.sessions
+    return sessions
+
+
+def _box(request: Request) -> SecretBox:
+    box: SecretBox = request.app.state.box
+    return box
+
+
+def _see_other(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=303)
+
+
+def _desk(ctx: StaffContext | None, ws: WebSession | None = None) -> dict[str, object]:
+    if ctx is None:
+        return {"badge": None, "staff": None, "csrf": None}
+    roles = sorted(ctx.roles)
+    return {"badge": roles, "staff": ctx.staff.display_name, "csrf": ctx.session.csrf_token}
+
+
+def _page(
+    request: Request, template: str, ctx: StaffContext | None, status_code: int = 200, **context: object
+) -> HTMLResponse:
+    return render(request, template, status_code=status_code, desk=_desk(ctx), ctx=ctx, **context)
+
+
+# -- login ------------------------------------------------------------------------------
+
+
+def _ensure_prelogin(request: Request, db: Session, ws: WebSession | None) -> tuple[WebSession, str | None]:
+    """A pre-login session carries the CSRF token of the login form."""
+    if ws is not None:
+        return ws, None
+    return _sessions(request).start(db, ip=client_ip(request))
+
+
+@router.get("/login", name="staff_login", response_class=HTMLResponse)
+def login_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    if ws is not None and ws.auth_level == AuthLevel.MFA:
+        return _see_other(str(request.url_for("staff_home")))
+    ws, token = _ensure_prelogin(request, db, ws)
+    response = render(request, "staff/login.html", desk=_desk(None), csrf=ws.csrf_token, error=None)
+    if token:
+        _sessions(request).set_cookie(response, token)
+    return response
+
+
+@router.post("/login", name="staff_login_post")
+def login(
+    request: Request,
+    db: DB,
+    ws: PreLogin,
+    username: Annotated[str, Form(max_length=64)],
+    password: Annotated[str, Form(max_length=256)],
+) -> Response:
+    ip = client_ip(request) or "-"
+    name = username.strip().lower()
+    key = f"login:{name}:{ip}"
+
+    def fail(error: str) -> HTMLResponse:
+        assert ws is not None
+        return render(
+            request,
+            "staff/login.html",
+            status_code=401,
+            desk=_desk(None),
+            csrf=ws.csrf_token,
+            error=error,
+            username=name,
+        )
+
+    if ratelimit.locked_until(db, key) or not ratelimit.hit(
+        db, f"login-acct:{name}", ratelimit.LOGIN_ACCOUNT
+    ):
+        audit.record(
+            db,
+            actor_type="anonymous",
+            actor_id=None,
+            action="staff.login_locked",
+            ip=ip,
+            user_agent=request.headers.get("user-agent"),
+            details={"username": name},
+        )
+        return fail("staff.login.locked")
+    staff = staff_accounts.by_username(db, name)
+    ok = verify_password(staff.password_hash if staff else None, password)
+    if not ok or staff is None or not staff.active:
+        ratelimit.failure(db, key, ratelimit.LOGIN)
+        audit.record(
+            db,
+            actor_type="anonymous",
+            actor_id=None,
+            action="staff.login_failed",
+            ip=ip,
+            user_agent=request.headers.get("user-agent"),
+            details={"username": name},
+        )
+        return fail("staff.login.invalid")
+
+    ratelimit.success(db, key)
+    _ws, token = _sessions(request).elevate(db, ws, subject_id=staff.id, auth_level=AuthLevel.PASSWORD, ip=ip)
+    if staff.must_change_password:
+        target = "staff_password"
+    elif staff.totp_secret_enc is None:
+        target = "staff_enrol"
+    else:
+        target = "staff_totp"
+    response = _see_other(str(request.url_for(target)))
+    _sessions(request).set_cookie(response, token)
+    return response
+
+
+def _pending(request: Request, db: Session, ws: WebSession | None) -> Staff:
+    """Staff member half-way through login (password checked, second factor pending)."""
+    if ws is None or ws.auth_level != AuthLevel.PASSWORD or ws.subject_id is None:
+        raise HTTPException(status_code=303, headers={"Location": str(request.url_for("staff_login"))})
+    staff = db.get(Staff, ws.subject_id)
+    if staff is None or not staff.active:
+        raise HTTPException(status_code=303, headers={"Location": str(request.url_for("staff_login"))})
+    return staff
+
+
+@router.get("/login/password", name="staff_password", response_class=HTMLResponse)
+def password_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    return render(
+        request,
+        "staff/password.html",
+        desk=_desk(None),
+        csrf=ws.csrf_token,
+        error=None,
+        name=staff.display_name,
+    )
+
+
+@router.post("/login/password", name="staff_password_post")
+def password_change(
+    request: Request,
+    db: DB,
+    ws: PreLogin,
+    password: Annotated[str, Form(max_length=256)],
+    confirm: Annotated[str, Form(max_length=256)],
+) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    error = "password.mismatch" if password != confirm else None
+    if error is None:
+        try:
+            staff_accounts.change_password(db, staff, password)
+        except RuleViolation as exc:
+            error = exc.code
+    if error:
+        return render(
+            request,
+            "staff/password.html",
+            status_code=400,
+            desk=_desk(None),
+            csrf=ws.csrf_token,
+            error=error,
+            name=staff.display_name,
+        )
+    target = "staff_enrol" if staff.totp_secret_enc is None else "staff_totp"
+    return _see_other(str(request.url_for(target)))
+
+
+def _qr_data_uri(uri: str) -> str:
+    # Standalone SVG (with xmlns) as a data URI: allowed by the CSP (img-src data:), no file written.
+    qr: str = segno.make(uri, error="m").svg_data_uri(scale=5, dark="#1c2330", light="#ffffff")
+    return qr
+
+
+@router.get("/login/totp/enrol", name="staff_enrol", response_class=HTMLResponse)
+def enrol_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    if staff.must_change_password:
+        return _see_other(str(request.url_for("staff_password")))
+    if staff.totp_secret_enc is not None:
+        return _see_other(str(request.url_for("staff_totp")))
+    secret = staff_accounts.new_totp_secret()
+    return _enrol_page(request, ws, staff, secret, None, 200)
+
+
+def _enrol_page(
+    request: Request, ws: WebSession, staff: Staff, secret: str, error: str | None, status: int
+) -> HTMLResponse:
+    # The secret travels in the form sealed to this session: confidential and tamper-proof.
+    sealed = base64.urlsafe_b64encode(_box(request).seal(secret.encode(), "enrol" + ws.id)).decode()
+    uri = staff_accounts.provisioning_uri(secret, staff, request.app.state.settings.totp_issuer)
+    grouped = " ".join(secret[i : i + 4] for i in range(0, len(secret), 4))
+    return render(
+        request,
+        "staff/enrol.html",
+        status_code=status,
+        desk=_desk(None),
+        csrf=ws.csrf_token,
+        error=error,
+        qr=_qr_data_uri(uri),
+        secret=grouped,
+        sealed=sealed,
+    )
+
+
+@router.post("/login/totp/enrol", name="staff_enrol_post")
+def enrol(
+    request: Request,
+    db: DB,
+    ws: PreLogin,
+    sealed: Annotated[str, Form(max_length=512)],
+    code: Annotated[str, Form(max_length=12)],
+) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    if staff.must_change_password or staff.totp_secret_enc is not None:
+        raise HTTPException(status_code=403)
+    try:
+        secret = _box(request).open(base64.urlsafe_b64decode(sealed.encode()), "enrol" + ws.id).decode()
+    except Exception as exc:
+        raise HTTPException(status_code=403) from exc
+    if not staff_accounts.enrol_totp(db, staff, secret, code, _box(request)):
+        return _enrol_page(request, ws, staff, secret, "staff.totp.invalid", 400)
+    return _complete_login(request, db, ws, staff)
+
+
+@router.get("/login/totp", name="staff_totp", response_class=HTMLResponse)
+def totp_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    if staff.totp_secret_enc is None:
+        return _see_other(str(request.url_for("staff_enrol")))
+    return render(request, "staff/totp.html", desk=_desk(None), csrf=ws.csrf_token, error=None)
+
+
+@router.post("/login/totp", name="staff_totp_post")
+def totp(request: Request, db: DB, ws: PreLogin, code: Annotated[str, Form(max_length=12)]) -> Response:
+    staff = _pending(request, db, ws)
+    assert ws is not None
+    key = f"totp:{staff.id}"
+    if ratelimit.locked_until(db, key):
+        _sessions(request).end(db, ws)
+        response = _see_other(str(request.url_for("staff_login")))
+        _sessions(request).clear_cookie(response)
+        return response
+    if not staff_accounts.check_totp(staff, code, _box(request)):
+        ratelimit.failure(db, key, ratelimit.TOTP)
+        audit.record(
+            db,
+            actor_type="staff",
+            actor_id=staff.id,
+            action="staff.totp_failed",
+            ip=client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+        )
+        return render(
+            request,
+            "staff/totp.html",
+            status_code=401,
+            desk=_desk(None),
+            csrf=ws.csrf_token,
+            error="staff.totp.invalid",
+        )
+    ratelimit.success(db, key)
+    return _complete_login(request, db, ws, staff)
+
+
+def _complete_login(request: Request, db: Session, ws: WebSession, staff: Staff) -> Response:
+    _ws, token = _sessions(request).elevate(
+        db, ws, subject_id=staff.id, auth_level=AuthLevel.MFA, ip=client_ip(request)
+    )
+    staff.last_login_at = utcnow()
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=staff.id,
+        action="staff.login",
+        ip=client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+    )
+    response = _see_other(str(request.url_for("staff_home")))
+    _sessions(request).set_cookie(response, token)
+    return response
+
+
+@router.post("/logout", name="staff_logout")
+def logout(
+    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.STAFF_HOME))]
+) -> Response:
+    _sessions(request).end(db, ctx.session)
+    audit.record(db, actor_type="staff", actor_id=ctx.staff.id, action="staff.logout", ip=client_ip(request))
+    response = _see_other(str(request.url_for("staff_login")))
+    _sessions(request).clear_cookie(response)
+    return response
+
+
+# -- home ------------------------------------------------------------------------------
+
+
+@router.get("/", name="staff_home", response_class=HTMLResponse)
+def home(request: Request, ctx: Annotated[StaffContext, Depends(require(Perm.STAFF_HOME))]) -> HTMLResponse:
+    return _page(request, "staff/home.html", ctx, Perm=Perm)
+
+
+# -- patients and restrictions -------------------------------------------------------------
+
+
+@router.get("/patients/lookup", name="staff_patient_lookup", response_class=HTMLResponse)
+def patient_lookup(
+    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))], key: str = ""
+) -> Response:
+    key = key.strip()[:64]
+    patient = db.scalar(select(Patient).where(Patient.hospital_key == key)) if key else None
+    if patient is not None:
+        return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
+    return _page(request, "staff/lookup.html", ctx, status_code=404 if key else 200, key=key)
+
+
+def _patient_or_404(db: Session, patient_id: uuid.UUID) -> Patient:
+    patient = db.get(Patient, patient_id)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    return patient
+
+
+def _patient_page(
+    request: Request,
+    db: Session,
+    ctx: StaffContext,
+    patient: Patient,
+    error: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    grants = list(db.scalars(select(AccessGrant).where(AccessGrant.patient_id == patient.id)))
+    found = restrictions.for_patient(db, patient.id)
+    ids = {i for r in found for i in (r.created_by, r.lift_requested_by, r.lifted_by) if i is not None}
+    names = {s.id: s.display_name for s in db.scalars(select(Staff).where(Staff.id.in_(ids)))} if ids else {}
+    requesters = _requesters(db, patient.id)
+    today = local_date(utcnow(), request.app.state.settings.timezone)
+    return _page(
+        request,
+        "staff/patient.html",
+        ctx,
+        status_code=status_code,
+        patient=patient,
+        restrictions=found,
+        grants=grants,
+        staff_names=names,
+        requesters=requesters,
+        age=age_on(patient.birth_date, today),
+        error=error,
+        Perm=Perm,
+    )
+
+
+def _requesters(db: Session, patient_id: uuid.UUID) -> dict[uuid.UUID, str]:
+    """Accounts holding (or having held) a grant for this patient: the ones a restriction can name."""
+    stmt = (
+        select(Requester.id, Requester.display_name)
+        .join(AccessGrant, AccessGrant.requester_id == Requester.id)
+        .where(AccessGrant.patient_id == patient_id)
+        .distinct()
+    )
+    return {rid: name for rid, name in db.execute(stmt)}
+
+
+@router.get("/patients/{patient_id}", name="staff_patient", response_class=HTMLResponse)
+def patient_view(
+    request: Request,
+    db: DB,
+    patient_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+) -> HTMLResponse:
+    patient = _patient_or_404(db, patient_id)
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=ctx.staff.id,
+        action="patient.view",
+        subject_type="patient",
+        subject_id=patient.id,
+        ip=client_ip(request),
+    )
+    return _patient_page(request, db, ctx, patient)
+
+
+@router.post("/patients/{patient_id}/restrictions", name="staff_restriction_place")
+def restriction_place(
+    request: Request,
+    db: DB,
+    patient_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.RESTRICTION_PLACE))],
+    person_name: Annotated[str, Form(max_length=200)],
+    person_relation: Annotated[str, Form(max_length=40)],
+    reason: Annotated[str, Form(max_length=2000)],
+    document_ref: Annotated[str, Form(max_length=200)],
+    requester_id: Annotated[str, Form(max_length=40)] = "",
+) -> Response:
+    patient = _patient_or_404(db, patient_id)
+    linked: uuid.UUID | None = None
+    if requester_id:
+        try:
+            linked = uuid.UUID(requester_id)
+        except ValueError:
+            linked = None
+        if linked not in _requesters(db, patient.id):
+            return _patient_page(
+                request, db, ctx, patient, error="restriction.unknown_requester", status_code=400
+            )
+    try:
+        restrictions.place(
+            db,
+            patient=patient,
+            person_name=person_name,
+            person_relation=person_relation,
+            requester_id=linked,
+            reason=reason,
+            document_ref=document_ref,
+            staff_id=ctx.staff.id,
+            ip=client_ip(request),
+        )
+    except RuleViolation as exc:
+        return _patient_page(request, db, ctx, patient, error=exc.code, status_code=400)
+    return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
+
+
+def _restriction_or_404(db: Session, restriction_id: uuid.UUID) -> Restriction:
+    r = db.get(Restriction, restriction_id, with_for_update=True)
+    if r is None:
+        raise HTTPException(status_code=404)
+    return r
+
+
+@router.get("/restrictions", name="staff_restrictions", response_class=HTMLResponse)
+def restriction_queue(
+    request: Request,
+    db: DB,
+    ctx: Annotated[StaffContext, Depends(require(Perm.RESTRICTION_VIEW))],
+    error: str | None = None,
+) -> HTMLResponse:
+    pending = restrictions.pending_lifts(db)
+    patients = {
+        p.id: p for p in db.scalars(select(Patient).where(Patient.id.in_({r.patient_id for r in pending})))
+    }
+    return _page(
+        request,
+        "staff/restrictions.html",
+        ctx,
+        pending=pending,
+        patients=patients,
+        error=error if error in _QUEUE_ERRORS else None,
+        Perm=Perm,
+    )
+
+
+_QUEUE_ERRORS = {
+    "restriction.same_person",
+    "restriction.already_lifted",
+    "restriction.no_lift_request",
+    "staff.totp.invalid",
+}
+
+
+@router.post("/restrictions/{restriction_id}/lift-request", name="staff_restriction_lift_request")
+def restriction_lift_request(
+    request: Request,
+    db: DB,
+    restriction_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.RESTRICTION_LIFT_REQUEST))],
+    reason: Annotated[str, Form(max_length=2000)],
+) -> Response:
+    r = _restriction_or_404(db, restriction_id)
+    patient = _patient_or_404(db, r.patient_id)
+    try:
+        restrictions.request_lift(db, r, reason=reason, staff_id=ctx.staff.id, ip=client_ip(request))
+    except RuleViolation as exc:
+        return _patient_page(request, db, ctx, patient, error=exc.code, status_code=400)
+    return _see_other(str(request.url_for("staff_patient", patient_id=r.patient_id)))
+
+
+@router.post("/restrictions/{restriction_id}/lift-approve", name="staff_restriction_lift_approve")
+def restriction_lift_approve(
+    request: Request,
+    db: DB,
+    restriction_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.RESTRICTION_LIFT_APPROVE))],
+    code: Annotated[str, Form(max_length=12)],
+) -> Response:
+    r = _restriction_or_404(db, restriction_id)
+    queue = str(request.url_for("staff_restrictions"))
+    # Approvals need a fresh second factor (SECURITY § 4: re-authentication before approvals).
+    if not staff_accounts.check_totp(ctx.staff, code, _box(request)):
+        ratelimit.failure(db, f"totp:{ctx.staff.id}", ratelimit.TOTP)
+        return _see_other(queue + "?error=staff.totp.invalid")
+    try:
+        restrictions.approve_lift(db, r, staff_id=ctx.staff.id, ip=client_ip(request))
+    except RuleViolation as exc:
+        return _see_other(queue + f"?error={exc.code}")
+    return _see_other(queue)
+
+
+# -- administration and audit -------------------------------------------------------------
+
+
+@router.get("/admin/staff", name="staff_admin", response_class=HTMLResponse)
+def staff_list(
+    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.STAFF_ADMIN))]
+) -> HTMLResponse:
+    members = list(db.scalars(select(Staff).order_by(Staff.username)))
+    return _page(request, "staff/admin_staff.html", ctx, members=members, all_roles=list(Role))
+
+
+@router.get("/audit", name="staff_audit", response_class=HTMLResponse)
+def audit_view(
+    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.AUDIT_READ))]
+) -> HTMLResponse:
+    result = audit.verify(db)
+    recent = list(db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(50)))
+    return _page(request, "staff/audit.html", ctx, result=result, recent=recent)

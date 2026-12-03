@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 
+from airlock.portal.access.deps import public
 from airlock.portal.templating import render
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(public())])
 
 
 @router.get("/", name="home", response_class=HTMLResponse)

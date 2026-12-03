@@ -1,6 +1,6 @@
 # Airlock Imaging Exchange — Roadmap
 
-Status: draft v0.3, 2026-12-03 (Python stack, ADR 0015–0017). Each milestone ends
+Status: draft v0.4, 2026-12-03 (Python stack, ADR 0015–0017). Each milestone ends
 with a demonstrable result. Size is relative effort (S < M < L), not a date.
 
 **Team:** the radiologist leading the project (product owner, development)
@@ -59,16 +59,18 @@ Exit: a fresh clone runs tests and both roles against a local database with synt
 
 ## M1 — Core domain, access, audit, staff, backups (M)
 
-- Entities and Alembic migrations (ARCHITECTURE § 5); `Access` policy service, deny by default
-- Sessions, CSRF, rate limiter (own modules, ADR 0015); MariaDB accounts per process
-- Age and representation rules (parent, guardian, institution; 16 and 18)
-- Restrictions with dual-control lifting
-- Hash-chained audit log + verification command
-- Staff accounts, roles, TOTP/WebAuthn; staff vhost; separate processes and users
-- Database backups and a restore test (ARCHITECTURE § 10)
-- Route × role test matrix
+- [x] Entities and Alembic migrations (ARCHITECTURE § 5); access policy service, deny by default
+- [x] Sessions, CSRF, rate limiter (own modules, ADR 0015); MariaDB accounts per process (unix_socket)
+- [x] Age and representation rules (parent, guardian, institution; 16 and 18)
+- [x] Restrictions with dual-control lifting (SPEC D46)
+- [x] Hash-chained audit log + verification command (`airlock-admin audit-verify`, hourly timer)
+- [x] Staff accounts, roles, TOTP; staff vhost; separate processes and users. WebAuthn moved to M9 (D47)
+- [x] Database backups and a restore test (docs/OPERATIONS.md; CI runs backup → restore → verify)
+- [x] Route × role test matrix
+- [ ] Restore on the hospital staging host (needs O4)
 
 Exit: staff log in with 2FA; every route tested for allowed and denied roles; backup restored on staging.
+Status: met in CI on MariaDB 11.8; the staging restore waits for the host (O4).
 
 ## M2 — Bridge channel, keys, metrics, reconciliation (M)
 
@@ -146,6 +148,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 ## M9 — Hardening and go-live (M)
 
 - External penetration test and fixes; fuzzing of upload handling
+- WebAuthn for staff (and as an option for requesters), SPEC D47
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
 - `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU

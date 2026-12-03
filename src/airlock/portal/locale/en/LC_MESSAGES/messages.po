@@ -151,3 +151,392 @@ msgstr "I have a ticket"
 msgid "ticket.where"
 msgstr "You receive the ticket at the radiology or orthopaedics desk after the examination."
 
+msgid "role.front_desk"
+msgstr "Front desk"
+
+msgid "role.verifier"
+msgstr "Identity verifier"
+
+msgid "role.radiology"
+msgstr "Radiology"
+
+msgid "role.release_officer"
+msgstr "Release officer"
+
+msgid "role.head"
+msgstr "Head of department"
+
+msgid "role.provider_admin"
+msgstr "Provider administrator"
+
+msgid "role.auditor"
+msgstr "Auditor"
+
+msgid "role.admin"
+msgstr "Administrator"
+
+msgid "relation.self"
+msgstr "Patient"
+
+msgid "relation.parent"
+msgstr "Parent"
+
+msgid "relation.guardian"
+msgstr "Guardian"
+
+msgid "relation.institution"
+msgstr "Institution"
+
+msgid "scope.visit"
+msgstr "One visit"
+
+msgid "scope.window"
+msgstr "Last 5 years"
+
+msgid "grant_status.active"
+msgstr "Active"
+
+msgid "grant_status.suspended"
+msgstr "Suspended"
+
+msgid "grant_status.revoked"
+msgstr "Revoked"
+
+msgid "password.too_short"
+msgstr "The password must have at least 12 characters."
+
+msgid "password.contains_name"
+msgstr "The password must not contain your user name or your name."
+
+msgid "password.too_simple"
+msgstr "The password is too simple."
+
+msgid "password.mismatch"
+msgstr "The two passwords do not match."
+
+msgid "restriction.fields_required"
+msgstr "Fill in every field of the restriction."
+
+msgid "restriction.already_lifted"
+msgstr "The restriction has already been lifted."
+
+msgid "restriction.lift_already_requested"
+msgstr "Lifting has already been requested."
+
+msgid "restriction.no_lift_request"
+msgstr "There is no request to lift."
+
+msgid "restriction.same_person"
+msgstr "Lifting must be approved by someone other than the person who requested it or placed the restriction."
+
+msgid "staff.footer"
+msgstr "Internal use. Every action is recorded in the audit log."
+
+msgid "staff.login.eyebrow"
+msgstr "Staff"
+
+msgid "staff.login.title"
+msgstr "Sign in"
+
+msgid "staff.login.username"
+msgstr "User name"
+
+msgid "staff.login.password"
+msgstr "Password"
+
+msgid "staff.login.submit"
+msgstr "Continue"
+
+msgid "staff.login.notice"
+msgstr "Accounts and roles are granted by the administrator. Do not share your account with colleagues."
+
+msgid "staff.login.invalid"
+msgstr "Wrong user name or password."
+
+msgid "staff.login.locked"
+msgstr "Too many attempts. Try again later."
+
+msgid "staff.password.title"
+msgstr "New password"
+
+msgid "staff.password.lede"
+msgstr "The password from the administrator is for one use only. Choose a new one."
+
+msgid "staff.password.new"
+msgstr "New password"
+
+msgid "staff.password.hint"
+msgstr "At least 12 characters. A phrase of a few words is easier to remember."
+
+msgid "staff.password.confirm"
+msgstr "Repeat the password"
+
+msgid "staff.password.submit"
+msgstr "Save password"
+
+msgid "staff.enrol.title"
+msgstr "Second factor"
+
+msgid "staff.enrol.lede"
+msgstr "Scan the code with an authenticator app (e.g. FreeOTP, Aegis, Google Authenticator) and enter the code it shows."
+
+msgid "staff.enrol.qr_alt"
+msgstr "QR code for the authenticator app"
+
+msgid "staff.enrol.manual"
+msgstr "If you cannot scan, enter the key by hand:"
+
+msgid "staff.enrol.submit"
+msgstr "Activate"
+
+msgid "staff.totp.title"
+msgstr "Verification code"
+
+msgid "staff.totp.lede"
+msgstr "Enter the 6-digit code from your authenticator app."
+
+msgid "staff.totp.code"
+msgstr "Code"
+
+msgid "staff.totp.submit"
+msgstr "Verify"
+
+msgid "staff.totp.lost"
+msgstr "Lost your phone? The administrator can reset the second factor after checking your identity."
+
+msgid "staff.totp.invalid"
+msgstr "Wrong or expired code."
+
+msgid "staff.home.eyebrow"
+msgstr "Desk"
+
+msgid "staff.home.title"
+msgstr "Workspace"
+
+msgid "staff.home.patients"
+msgstr "Patients"
+
+msgid "staff.home.patients_desc"
+msgstr "Look up by hospital number; restrictions and access."
+
+msgid "staff.home.restrictions"
+msgstr "Restrictions"
+
+msgid "staff.home.restrictions_desc"
+msgstr "Requests to lift awaiting approval."
+
+msgid "staff.home.staff"
+msgstr "Staff"
+
+msgid "staff.home.staff_desc"
+msgstr "Accounts, roles, second factor."
+
+msgid "staff.home.audit"
+msgstr "Audit log"
+
+msgid "staff.home.audit_desc"
+msgstr "Latest entries and chain verification."
+
+msgid "staff.home.more"
+msgstr "Requests, tickets and uploads appear here in later milestones."
+
+msgid "staff.lookup.title"
+msgstr "Find patient"
+
+msgid "staff.lookup.key"
+msgstr "Patient number (hospital)"
+
+msgid "staff.lookup.hint"
+msgstr "The number from the hospital system, not the national ID."
+
+msgid "staff.lookup.submit"
+msgstr "Search"
+
+msgid "staff.lookup.not_found"
+msgstr "No patient with this number."
+
+msgid "staff.patient.key"
+msgstr "Number"
+
+msgid "staff.patient.born"
+msgstr "Born"
+
+msgid "staff.patient.age"
+msgstr "%(n)s years"
+
+msgid "staff.restriction.heading"
+msgstr "Access restrictions"
+
+msgid "staff.restriction.person"
+msgstr "Person"
+
+msgid "staff.restriction.relation"
+msgstr "Relation to the patient"
+
+msgid "staff.restriction.document"
+msgstr "Document"
+
+msgid "staff.restriction.document_hint"
+msgstr "Court decision, protection order or registration number."
+
+msgid "staff.restriction.reason"
+msgstr "Reason"
+
+msgid "staff.restriction.placed"
+msgstr "Placed"
+
+msgid "staff.restriction.state"
+msgstr "State"
+
+msgid "staff.restriction.active"
+msgstr "Active"
+
+msgid "staff.restriction.lifted"
+msgstr "Lifted"
+
+msgid "staff.restriction.lift_pending"
+msgstr "Lift requested"
+
+msgid "staff.restriction.request_lift"
+msgstr "Request lifting"
+
+msgid "staff.restriction.lift_reason"
+msgstr "Reason for lifting"
+
+msgid "staff.restriction.none"
+msgstr "No restrictions."
+
+msgid "staff.restriction.place"
+msgstr "Place a restriction"
+
+msgid "staff.restriction.place_submit"
+msgstr "Place restriction"
+
+msgid "staff.grant.heading"
+msgstr "Access grants"
+
+msgid "staff.grant.relation"
+msgstr "Relation"
+
+msgid "staff.grant.basis"
+msgstr "Basis"
+
+msgid "staff.grant.scope"
+msgstr "Scope"
+
+msgid "staff.grant.status"
+msgstr "Status"
+
+msgid "staff.grant.since"
+msgstr "Since"
+
+msgid "staff.grant.none"
+msgstr "No access grants."
+
+msgid "staff.queue.title"
+msgstr "Restriction lifts"
+
+msgid "staff.queue.lede"
+msgstr "Lifting needs approval by a second person and a code from the authenticator app."
+
+msgid "staff.queue.patient"
+msgstr "Patient"
+
+msgid "staff.queue.request"
+msgstr "Request"
+
+msgid "staff.queue.code"
+msgstr "Your code"
+
+msgid "staff.queue.approve"
+msgstr "Approve lifting"
+
+msgid "staff.queue.empty"
+msgstr "No pending requests."
+
+msgid "staff.admin.lede"
+msgstr "Accounts are created and changed from the command line; they are shown here."
+
+msgid "staff.admin.user"
+msgstr "User"
+
+msgid "staff.admin.roles"
+msgstr "Roles"
+
+msgid "staff.admin.second_factor"
+msgstr "Second factor"
+
+msgid "staff.admin.last_login"
+msgstr "Last sign-in"
+
+msgid "staff.admin.reviewed"
+msgstr "Roles reviewed"
+
+msgid "staff.admin.disabled"
+msgstr "disabled"
+
+msgid "staff.admin.yes"
+msgstr "yes"
+
+msgid "staff.admin.no"
+msgstr "no"
+
+msgid "staff.admin.cli"
+msgstr "Commands: airlock-admin staff-create, staff-roles, staff-reset-totp, staff-disable."
+
+msgid "staff.audit.ok"
+msgstr "The chain is intact: %(n)s entries checked."
+
+msgid "staff.audit.broken"
+msgstr "The chain is broken at entry %(id)s (%(problem)s). Inform the security officer."
+
+msgid "staff.audit.when"
+msgstr "When"
+
+msgid "staff.audit.actor"
+msgstr "Who"
+
+msgid "staff.audit.action"
+msgstr "Action"
+
+msgid "staff.audit.subject"
+msgstr "Subject"
+
+msgid "staff.error.forbidden"
+msgstr "You do not have access to this page."
+
+msgid "exception.bad_category"
+msgstr "Unknown exception category."
+
+msgid "exception.motivation_required"
+msgstr "The exception needs a justification."
+
+msgid "grant.visit_without_studies"
+msgstr "A grant for one visit must name at least one study."
+
+msgid "hold.already_held"
+msgstr "The study is already on hold."
+
+msgid "hold.not_held"
+msgstr "The study is not on hold."
+
+msgid "hold.reason_required"
+msgstr "Give the reason for the hold."
+
+msgid "staff.username_taken"
+msgstr "The user name is already taken."
+
+msgid "restriction.unknown_requester"
+msgstr "The chosen account has no access to this patient."
+
+msgid "staff.restriction.account"
+msgstr "Portal account"
+
+msgid "staff.restriction.account_none"
+msgstr "— no account (by name only) —"
+
+msgid "staff.restriction.account_hint"
+msgstr "Choose the person's account if they have one: its access is suspended at once."
+
+msgid "staff.restriction.account_linked"
+msgstr "account suspended"

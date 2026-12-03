@@ -1,0 +1,182 @@
+"""Administration commands for the portal host (``airlock-admin``).
+
+Run as the ``airlock-admin`` Unix user with the migration database account: staff
+accounts are managed here, not through the web (SECURITY § 4: no self-service admin).
+Every change is written to the audit log with the operating-system user as actor.
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import sys
+from collections.abc import Sequence
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from airlock.config import portal_settings
+from airlock.portal import audit
+from airlock.portal.crypto import generate_data_key
+from airlock.portal.models import Role, Staff
+from airlock.portal.services import staff_accounts
+from airlock.portal.services.errors import RuleViolation
+from airlock.portal.sessions import purge_expired
+from airlock.shared.db import make_engine, make_sessionmaker
+
+
+def _actor() -> str:
+    return "cli:" + getpass.getuser()
+
+
+def _roles(values: Sequence[str]) -> list[Role]:
+    try:
+        return [Role(v) for v in values]
+    except ValueError as exc:
+        raise SystemExit(f"unknown role; choose from: {', '.join(r.value for r in Role)}") from exc
+
+
+def _staff(db: Session, username: str) -> Staff:
+    staff = staff_accounts.by_username(db, username)
+    if staff is None:
+        raise SystemExit(f"no staff account {username!r}")
+    return staff
+
+
+def _end_sessions(db: Session, staff: Staff) -> None:
+    from airlock.portal.models import WebSession
+
+    for ws in db.scalars(
+        select(WebSession).where(WebSession.kind == "staff", WebSession.subject_id == staff.id)
+    ):
+        db.delete(ws)
+
+
+def cmd_staff_create(db: Session, args: argparse.Namespace) -> int:
+    try:
+        staff, temporary = staff_accounts.create(
+            db, username=args.username, display_name=args.name, roles=_roles(args.role), actor=_actor()
+        )
+    except RuleViolation as exc:
+        print(exc.code, file=sys.stderr)
+        return 1
+    print(f"created {staff.username}; one-time password (hand over in person): {temporary}")
+    return 0
+
+
+def cmd_staff_roles(db: Session, args: argparse.Namespace) -> int:
+    staff = _staff(db, args.username)
+    staff_accounts.set_roles(db, staff, _roles(args.role), actor=_actor())
+    _end_sessions(db, staff)  # new permissions apply from the next login
+    print(f"{staff.username}: {', '.join(sorted(staff.role_set)) or '(none)'}")
+    return 0
+
+
+def cmd_staff_reset_totp(db: Session, args: argparse.Namespace) -> int:
+    staff = _staff(db, args.username)
+    staff_accounts.reset_totp(db, staff, actor=_actor())
+    _end_sessions(db, staff)
+    print(f"{staff.username}: second factor cleared; enrolment at next login")
+    return 0
+
+
+def cmd_staff_reset_password(db: Session, args: argparse.Namespace) -> int:
+    staff = _staff(db, args.username)
+    temporary = staff_accounts.reset_password(db, staff, actor=_actor())
+    _end_sessions(db, staff)
+    print(f"{staff.username}: one-time password (hand over in person): {temporary}")
+    return 0
+
+
+def cmd_staff_disable(db: Session, args: argparse.Namespace) -> int:
+    staff = _staff(db, args.username)
+    staff_accounts.set_active(db, staff, False, actor=_actor())
+    _end_sessions(db, staff)
+    print(f"{staff.username}: disabled")
+    return 0
+
+
+def cmd_staff_enable(db: Session, args: argparse.Namespace) -> int:
+    staff = _staff(db, args.username)
+    staff_accounts.set_active(db, staff, True, actor=_actor())
+    print(f"{staff.username}: enabled")
+    return 0
+
+
+def cmd_staff_list(db: Session, _args: argparse.Namespace) -> int:
+    for s in db.scalars(select(Staff).order_by(Staff.username)):
+        state = "active" if s.active else "disabled"
+        factor = "totp" if s.totp_secret_enc else "no-2fa"
+        print(f"{s.username:<24} {state:<9} {factor:<7} {','.join(sorted(s.role_set))}")
+    return 0
+
+
+def cmd_audit_verify(db: Session, _args: argparse.Namespace) -> int:
+    result = audit.verify(db)
+    if result.ok:
+        print(f"audit chain intact: {result.checked} entries")
+        return 0
+    print(f"audit chain BROKEN at id {result.bad_id}: {result.problem}", file=sys.stderr)
+    return 2
+
+
+def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
+    print(f"purged {purge_expired(db)} expired sessions")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="airlock-admin", description=__doc__.split("\n", 1)[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("staff-create", help="new staff account with a one-time password")
+    p.add_argument("username")
+    p.add_argument("--name", required=True, help="display name")
+    p.add_argument("--role", action="append", required=True, help="repeat for several roles")
+    p.set_defaults(func=cmd_staff_create)
+
+    p = sub.add_parser("staff-roles", help="replace the roles of an account")
+    p.add_argument("username")
+    p.add_argument("--role", action="append", default=[])
+    p.set_defaults(func=cmd_staff_roles)
+
+    for name, func, text in (
+        ("staff-reset-totp", cmd_staff_reset_totp, "clear the second factor (after an identity check)"),
+        ("staff-reset-password", cmd_staff_reset_password, "issue a new one-time password"),
+        ("staff-disable", cmd_staff_disable, "disable an account and end its sessions"),
+        ("staff-enable", cmd_staff_enable, "re-enable an account"),
+    ):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("username")
+        p.set_defaults(func=func)
+
+    sub.add_parser("staff-list", help="list accounts").set_defaults(func=cmd_staff_list)
+    sub.add_parser("audit-verify", help="verify the audit hash chain; exit 2 if broken").set_defaults(
+        func=cmd_audit_verify
+    )
+    sub.add_parser("purge-sessions", help="delete expired sessions (timer)").set_defaults(
+        func=cmd_purge_sessions
+    )
+    sub.add_parser("generate-data-key", help="print a new AIRLOCK_DATA_KEY").set_defaults(func=None)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None, *, database_url: str | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.func is None:  # generate-data-key: no database
+        print(generate_data_key())
+        return 0
+    url = database_url or portal_settings().database_url.get_secret_value()
+    engine = make_engine(url)
+    try:
+        with make_sessionmaker(engine).begin() as db:
+            code: int = args.func(db, args)
+            if code != 0:
+                db.rollback()
+            return code
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

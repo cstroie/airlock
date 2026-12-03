@@ -171,6 +171,10 @@ small, .small { font-size: 0.875rem; }
 .nav a { text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 .nav .who { display: none; color: var(--ink-soft); }
+.nav__form { display: inline; margin: 0; }
+.nav__button { white-space: nowrap;  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.nav__button:hover { text-decoration: underline; }
+.nav__button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 @media (min-width: 720px) { .nav .who { display: inline; } }
 
 /* ---------- footer ---------- */
@@ -551,3 +555,23 @@ body.lightbox { background: var(--lb-bg); color: var(--lb-text); }
     .actionbar .choice { grid-area: choice; gap: 0.35rem 1rem; font-size: 0.8125rem; }
     .actionbar .btn { min-height: 2.6rem; padding: 0 1rem; }
 }
+
+/* ---------- back-office: registers, narrow forms, enrolment ---------- */
+
+.register-wrap { overflow-x: auto; margin: 0 0 1.5rem; }
+.register { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.register th { font: 500 0.75rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: 0.75rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+.register td { padding: 0.8rem 0.75rem 0.8rem 0; border-bottom: var(--hair); vertical-align: top; }
+.register .when, .register .num { font-family: var(--mono); font-size: 0.8125rem; white-space: nowrap; }
+.register .sub { display: block; color: var(--ink-soft); font-size: 0.8125rem; margin-top: 0.15rem; }
+.register form { display: grid; gap: 0.5rem; min-width: 14rem; }
+.form-narrow { max-width: 28rem; }
+.textarea { min-height: 6rem; resize: vertical; }
+.confirm { border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--paper)); padding: 0.9rem 1rem; margin: 0 0 1.5rem; }
+.enrol { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 720px) { .enrol { grid-template-columns: auto 1fr; } }
+.enrol__qr { width: 220px; height: 220px; background: #fff; padding: 10px; border: var(--hair); display: block; }
+.secret { font: 500 1.05rem/1.5 var(--mono); letter-spacing: 0.06em; word-break: break-all; }
+details.disclose { margin: 0 0 1.5rem; }
+details.disclose > summary { cursor: pointer; font-weight: 500; padding: 0.5rem 0; }
+.colophon--desk { padding: 1.5rem 0; }

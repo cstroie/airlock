@@ -1,0 +1,31 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.home.audit') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.home.audit') }}</nav>
+        <h1>{{ _('staff.home.audit') }}</h1>
+    </header>
+    {% if result.ok %}
+        <div class="confirm" role="status">{{ _('staff.audit.ok', n=result.checked) }}</div>
+    {% else %}
+        <div class="alert" role="alert">{{ _('staff.audit.broken', id=result.bad_id, problem=result.problem) }}</div>
+    {% endif %}
+    <div class="register-wrap">
+        <table class="register">
+            <thead><tr><th>#</th><th>{{ _('staff.audit.when') }}</th><th>{{ _('staff.audit.actor') }}</th><th>{{ _('staff.audit.action') }}</th><th>{{ _('staff.audit.subject') }}</th></tr></thead>
+            <tbody>
+            {% for e in recent %}
+                <tr>
+                    <td class="num">{{ e.id }}</td>
+                    <td class="when">{{ e.ts|local }}</td>
+                    <td>{{ e.actor_type }}<span class="sub mono">{{ e.actor_id or '' }}</span></td>
+                    <td class="mono">{{ e.action }}</td>
+                    <td>{{ e.subject_type or '' }}<span class="sub mono">{{ e.subject_id or '' }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
+from airlock.portal.access.deps import public
 from airlock.portal.templating import render
 
-router = APIRouter(prefix="/_design")
+router = APIRouter(prefix="/_design", dependencies=[Depends(public())])
 
 PAGES = {
     "ticket": "Ticket redemption — SMS step",

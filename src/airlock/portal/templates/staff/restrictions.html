@@ -1,0 +1,45 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.home.restrictions') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.home.restrictions') }}</nav>
+        <h1>{{ _('staff.queue.title') }}</h1>
+        <p class="lede">{{ _('staff.queue.lede') }}</p>
+    </header>
+    {% include 'staff/_error.html' %}
+    {% if pending %}
+    <div class="register-wrap">
+        <table class="register">
+            <thead><tr>
+                <th>{{ _('staff.queue.patient') }}</th><th>{{ _('staff.restriction.person') }}</th>
+                <th>{{ _('staff.restriction.document') }}</th><th>{{ _('staff.queue.request') }}</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for r in pending %}
+                {% set p = patients.get(r.patient_id) %}
+                <tr>
+                    <td>{% if p %}<a href="{{ path('staff_patient', patient_id=p.id) }}">{{ p.display_name }}</a><span class="sub mono">{{ p.hospital_key }}</span>{% endif %}</td>
+                    <td>{{ r.person_name }}<span class="sub">{{ r.person_relation }}</span></td>
+                    <td>{{ r.document_ref }}</td>
+                    <td class="when">{{ r.lift_requested_at|local }}<span class="sub">{{ r.lift_reason }}</span></td>
+                    <td>
+                        {% if ctx.can(Perm.RESTRICTION_LIFT_APPROVE) %}
+                        <form method="post" action="{{ path('staff_restriction_lift_approve', restriction_id=r.id) }}">
+                            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                            <label class="label" for="c-{{ r.id }}">{{ _('staff.queue.code') }}</label>
+                            <input class="input mono" id="c-{{ r.id }}" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+                            <button class="btn" type="submit">{{ _('staff.queue.approve') }}</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">{{ _('staff.queue.empty') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

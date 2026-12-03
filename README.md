@@ -15,6 +15,7 @@ preview rendering, DICOMDIR packs. No user-facing features yet.
 | [docs/SPEC.md](docs/SPEC.md) | Specification: actors, identity and grants, flows, retention, decision log, open questions |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, pilots, hospital prerequisites |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threats, abuse and flood protection, authentication, keys, incident response |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Database accounts, staff administration, backups, restore test, recovery |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Hosting options (two VMs / one server), server and front-desk hardware |
 | [docs/KPI.md](docs/KPI.md) | Indicators for management |
 | [docs/DESIGN.md](docs/DESIGN.md) | Visual design system and page prototypes (`/_design` in dev) |
@@ -54,6 +55,14 @@ uv run ruff check src tests && uv run mypy
 AIRLOCK_ENV=dev AIRLOCK_SERVE_STATIC=true AIRLOCK_COOKIE_SECURE=false \
   uv run uvicorn --factory airlock.portal.app:public_app --reload
 
+# Staff back-office on http://127.0.0.1:8001 (local SQLite)
+export AIRLOCK_ENV=dev AIRLOCK_SERVE_STATIC=true AIRLOCK_COOKIE_SECURE=false \
+       AIRLOCK_STAFF_ORIGIN=http://127.0.0.1:8001 AIRLOCK_DATABASE_URL=sqlite:///./var/portal.sqlite
+export AIRLOCK_DATA_KEY=$(uv run airlock-admin generate-data-key)   # keep it for the next run
+mkdir -p var && uv run alembic upgrade head
+uv run airlock-admin staff-create ana --name "Ana Pop" --role front_desk --role head
+uv run uvicorn --factory airlock.portal.app:staff_app --port 8001 --reload
+
 # Bridge diagnostics against a PACS (test patients only)
 AIRLOCK_PACS_HOST=10.0.0.5 AIRLOCK_PACS_PORT=104 AIRLOCK_PACS_CALLED_AET=PACS \
 AIRLOCK_PACS_CALLING_AET=AIRLOCK uv run python -m airlock.bridge echo
@@ -75,7 +84,9 @@ Database tests use SQLite unless `AIRLOCK_TEST_DATABASE_URL` points to MariaDB
 | `src/airlock/shared/` | Database layer, job queue, identifiers |
 | `src/airlock/config.py` | Settings for both roles |
 | `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS |
-| `deploy/` | Sample nginx and systemd units |
+| `src/airlock/portal/access/` | Permissions per role, policy rules (ages, grants, release), route guards |
+| `src/airlock/portal/migrations/` | Alembic schema migrations |
+| `deploy/` | nginx, systemd units and timers, MariaDB accounts, backup and restore scripts |
 | `docs/` | Specification, architecture, ADRs, compliance drafts |
 
 ## License

@@ -1,0 +1,31 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.home.staff') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.home.staff') }}</nav>
+        <h1>{{ _('staff.home.staff') }}</h1>
+        <p class="lede">{{ _('staff.admin.lede') }}</p>
+    </header>
+    <div class="register-wrap">
+        <table class="register">
+            <thead><tr>
+                <th>{{ _('staff.admin.user') }}</th><th>{{ _('staff.admin.roles') }}</th>
+                <th>{{ _('staff.admin.second_factor') }}</th><th>{{ _('staff.admin.last_login') }}</th><th>{{ _('staff.admin.reviewed') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for m in members %}
+                <tr>
+                    <td><span class="mono">{{ m.username }}</span><span class="sub">{{ m.display_name }}{% if not m.active %} · {{ _('staff.admin.disabled') }}{% endif %}</span></td>
+                    <td>{% for r in m.role_set|sort %}{{ _('role.' ~ r) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                    <td>{{ _('staff.admin.yes') if m.totp_secret_enc else _('staff.admin.no') }}</td>
+                    <td class="when">{{ m.last_login_at|local if m.last_login_at else '—' }}</td>
+                    <td class="when">{{ m.roles_reviewed_at|local if m.roles_reviewed_at else '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="notice">{{ _('staff.admin.cli') }}</p>
+</div>
+{% endblock %}

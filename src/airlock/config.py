@@ -38,11 +38,22 @@ class PortalSettings(BaseSettings):
     env: Env = Env.PROD
     # MariaDB in production (ADR 0017); each vhost has its own database account.
     database_url: SecretStr = SecretStr("sqlite:///./var/portal.sqlite")
-    secret_key: SecretStr = SecretStr("")
+    # 32 random bytes, base64. Encrypts secrets at rest (TOTP seeds). Staff process only.
+    data_key: SecretStr = SecretStr("")
     public_origin: str = "https://imagistica.example.ro"
+    staff_origin: str = "https://airlock-staff.internal"
     # Static files are served by nginx in production; the app serves them only in dev/test.
     serve_static: bool = False
     cookie_secure: bool = True
+
+    timezone: str = "Europe/Bucharest"  # ages, birthdays and deadlines are local dates
+    window_years: int = 5  # SPEC § 5.5
+
+    # SECURITY § 4
+    public_session_idle_minutes: int = 15
+    staff_session_idle_minutes: int = 30
+    session_absolute_hours: int = 8
+    totp_issuer: str = "Airlock"
 
     @property
     def debug(self) -> bool:

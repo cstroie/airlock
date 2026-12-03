@@ -1,0 +1,25 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.home.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <p class="eyebrow"><span>{{ _('staff.home.eyebrow') }}</span></p>
+        <h1>{{ _('staff.home.title') }}</h1>
+    </header>
+    <ul class="index">
+        {% if ctx.can(Perm.PATIENT_VIEW) %}
+            <li><a href="{{ path('staff_patient_lookup') }}"><span class="index__title">{{ _('staff.home.patients') }}</span><span class="index__desc">{{ _('staff.home.patients_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
+        {% if ctx.can(Perm.RESTRICTION_VIEW) %}
+            <li><a href="{{ path('staff_restrictions') }}"><span class="index__title">{{ _('staff.home.restrictions') }}</span><span class="index__desc">{{ _('staff.home.restrictions_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
+        {% if ctx.can(Perm.STAFF_ADMIN) %}
+            <li><a href="{{ path('staff_admin') }}"><span class="index__title">{{ _('staff.home.staff') }}</span><span class="index__desc">{{ _('staff.home.staff_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
+        {% if ctx.can(Perm.AUDIT_READ) %}
+            <li><a href="{{ path('staff_audit') }}"><span class="index__title">{{ _('staff.home.audit') }}</span><span class="index__desc">{{ _('staff.home.audit_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
+    </ul>
+    <p class="notice">{{ _('staff.home.more') }}</p>
+</div>
+{% endblock %}

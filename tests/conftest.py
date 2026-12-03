@@ -1,19 +1,58 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+import base64
+import os
+from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy.orm import Session, sessionmaker
 
 from airlock.config import Env, PortalSettings, Vhost
+from airlock.portal import models  # noqa: F401  (registers tables)
 from airlock.portal.app import create_app
+from airlock.shared.db import Base, make_engine, make_sessionmaker
+
+TEST_KEY = base64.b64encode(bytes(range(32))).decode()
 
 
 @pytest.fixture
-def make_client() -> Callable[..., TestClient]:
+def db_factory(tmp_path: Path) -> Iterator[sessionmaker[Session]]:
+    """A fresh database per test: SQLite in a temp dir, or MariaDB when configured (CI)."""
+    url = os.environ.get("AIRLOCK_TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'portal.sqlite'}"
+    engine = make_engine(url)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    try:
+        yield make_sessionmaker(engine)
+    finally:
+        Base.metadata.drop_all(engine)
+        engine.dispose()
+
+
+@pytest.fixture
+def db(db_factory: sessionmaker[Session]) -> Iterator[Session]:
+    with db_factory() as session:
+        yield session
+
+
+@pytest.fixture
+def settings() -> PortalSettings:
+    return PortalSettings(
+        env=Env.TEST,
+        serve_static=True,
+        cookie_secure=False,
+        data_key=SecretStr(TEST_KEY),
+        staff_origin="http://testserver",
+    )
+
+
+@pytest.fixture
+def make_client(settings: PortalSettings, db_factory: sessionmaker[Session]) -> Callable[..., TestClient]:
     def make(vhost: Vhost = Vhost.PUBLIC, env: Env = Env.TEST) -> TestClient:
-        settings = PortalSettings(env=env, serve_static=True, cookie_secure=False)
-        return TestClient(create_app(vhost, settings))
+        return TestClient(create_app(vhost, settings.model_copy(update={"env": env}), db=db_factory))
 
     return make
 

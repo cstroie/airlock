@@ -67,7 +67,7 @@ def test_security_headers(client: TestClient) -> None:
         csp = headers["content-security-policy"]
         assert "script-src 'self'" in csp and "unsafe-inline" not in csp
         assert headers["x-content-type-options"] == "nosniff"
-        assert headers["referrer-policy"] == "no-referrer"
+        assert headers["referrer-policy"] == "same-origin"
     assert client.get("/").headers["cache-control"] == "no-store"
 
 
@@ -98,6 +98,9 @@ def test_design_pages_absent_in_production(make_client: Callable[..., TestClient
 def test_staff_and_bridge_vhosts_do_not_serve_public_pages(make_client: Callable[..., TestClient]) -> None:
     for vhost in (Vhost.STAFF, Vhost.BRIDGEAPI):
         c = make_client(vhost=vhost)
-        assert c.get("/").status_code == 404
         assert c.get("/_design").status_code == 404
+        assert c.get("/request").status_code == 404
         assert c.get("/healthz").status_code == 200
+    assert make_client(vhost=Vhost.BRIDGEAPI).get("/").status_code == 404
+    home = make_client(vhost=Vhost.STAFF).get("/", follow_redirects=False)
+    assert home.status_code == 303 and home.headers["location"].endswith("/login")

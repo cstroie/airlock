@@ -1,0 +1,19 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.lookup.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.lookup.title') }}</nav>
+        <h1>{{ _('staff.lookup.title') }}</h1>
+    </header>
+    <form class="form-narrow" method="get" action="{{ path('staff_patient_lookup') }}">
+        {% if key %}<div class="alert" role="alert">{{ _('staff.lookup.not_found') }}</div>{% endif %}
+        <div class="field">
+            <label for="key">{{ _('staff.lookup.key') }}</label>
+            <input class="input mono" id="key" name="key" value="{{ key }}" maxlength="64" autocomplete="off" spellcheck="false" required>
+            <span class="hint">{{ _('staff.lookup.hint') }}</span>
+        </div>
+        <button class="btn" type="submit">{{ _('staff.lookup.submit') }}</button>
+    </form>
+</div>
+{% endblock %}

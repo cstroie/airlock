@@ -24,8 +24,10 @@ portal = [
     "pymysql>=1.1",  # MariaDB driver, pure Python (ADR 0017)
     "argon2-cffi>=23.1",
     "pyotp>=2.9",
-    "webauthn>=2.2",
     "babel>=2.16",
+    "cryptography>=44",  # AES-GCM for secrets at rest (TOTP seeds, documents)
+    "segno>=1.6",  # QR codes for TOTP enrolment, rendered server-side as SVG
+    "tzdata>=2025.1",  # ages and deadlines in Europe/Bucharest on any host
 ]
 bridge = [
     "pydicom>=3.0",
@@ -47,6 +49,7 @@ dev = [
 
 [project.scripts]
 airlock-bridge = "airlock.bridge.__main__:main"
+airlock-admin = "airlock.portal.cli:main"
 
 [build-system]
 requires = ["hatchling>=1.25"]
@@ -77,5 +80,5 @@ python_version = "3.13"
 strict = true
 files = ["src"]
 [[tool.mypy.overrides]]
-module = ["pynetdicom.*", "pydicom.*"]
+module = ["pynetdicom.*", "pydicom.*", "segno.*", "pyotp.*"]
 ignore_missing_imports = true

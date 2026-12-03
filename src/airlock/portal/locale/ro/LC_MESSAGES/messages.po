@@ -150,3 +150,392 @@ msgstr "Am primit un tichet"
 msgid "ticket.where"
 msgstr "Tichetul se primește la ghișeul radiologiei sau al ortopediei, după investigație."
 
+msgid "role.front_desk"
+msgstr "Ghișeu"
+
+msgid "role.verifier"
+msgstr "Verificare identitate"
+
+msgid "role.radiology"
+msgstr "Radiologie"
+
+msgid "role.release_officer"
+msgstr "Responsabil eliberare"
+
+msgid "role.head"
+msgstr "Șef de secție"
+
+msgid "role.provider_admin"
+msgstr "Administrator furnizori"
+
+msgid "role.auditor"
+msgstr "Auditor"
+
+msgid "role.admin"
+msgstr "Administrator"
+
+msgid "relation.self"
+msgstr "Pacientul"
+
+msgid "relation.parent"
+msgstr "Părinte"
+
+msgid "relation.guardian"
+msgstr "Tutore"
+
+msgid "relation.institution"
+msgstr "Instituție"
+
+msgid "scope.visit"
+msgstr "O vizită"
+
+msgid "scope.window"
+msgstr "Ultimii 5 ani"
+
+msgid "grant_status.active"
+msgstr "Activ"
+
+msgid "grant_status.suspended"
+msgstr "Suspendat"
+
+msgid "grant_status.revoked"
+msgstr "Revocat"
+
+msgid "password.too_short"
+msgstr "Parola trebuie să aibă cel puțin 12 caractere."
+
+msgid "password.contains_name"
+msgstr "Parola nu poate conține numele de utilizator sau numele dumneavoastră."
+
+msgid "password.too_simple"
+msgstr "Parola este prea simplă."
+
+msgid "password.mismatch"
+msgstr "Cele două parole nu coincid."
+
+msgid "restriction.fields_required"
+msgstr "Completați toate câmpurile restricției."
+
+msgid "restriction.already_lifted"
+msgstr "Restricția a fost deja ridicată."
+
+msgid "restriction.lift_already_requested"
+msgstr "Ridicarea a fost deja cerută."
+
+msgid "restriction.no_lift_request"
+msgstr "Nu există o cerere de ridicare."
+
+msgid "restriction.same_person"
+msgstr "Ridicarea trebuie aprobată de altă persoană decât cea care a cerut-o sau a pus restricția."
+
+msgid "staff.footer"
+msgstr "Uz intern. Fiecare acțiune este înregistrată în jurnalul de audit."
+
+msgid "staff.login.eyebrow"
+msgstr "Personal"
+
+msgid "staff.login.title"
+msgstr "Autentificare"
+
+msgid "staff.login.username"
+msgstr "Utilizator"
+
+msgid "staff.login.password"
+msgstr "Parolă"
+
+msgid "staff.login.submit"
+msgstr "Continuă"
+
+msgid "staff.login.notice"
+msgstr "Contul și rolurile sunt acordate de administrator. Nu împărțiți contul cu colegii."
+
+msgid "staff.login.invalid"
+msgstr "Utilizator sau parolă greșită."
+
+msgid "staff.login.locked"
+msgstr "Prea multe încercări. Încercați mai târziu."
+
+msgid "staff.password.title"
+msgstr "Parolă nouă"
+
+msgid "staff.password.lede"
+msgstr "Parola primită de la administrator este de unică folosință. Alegeți una nouă."
+
+msgid "staff.password.new"
+msgstr "Parola nouă"
+
+msgid "staff.password.hint"
+msgstr "Cel puțin 12 caractere. O frază din câteva cuvinte este mai ușor de reținut."
+
+msgid "staff.password.confirm"
+msgstr "Repetați parola"
+
+msgid "staff.password.submit"
+msgstr "Salvează parola"
+
+msgid "staff.enrol.title"
+msgstr "Al doilea factor"
+
+msgid "staff.enrol.lede"
+msgstr "Scanați codul cu o aplicație de autentificare (de ex. FreeOTP, Aegis, Google Authenticator) și introduceți codul afișat."
+
+msgid "staff.enrol.qr_alt"
+msgstr "Cod QR pentru aplicația de autentificare"
+
+msgid "staff.enrol.manual"
+msgstr "Dacă nu puteți scana, introduceți cheia manual:"
+
+msgid "staff.enrol.submit"
+msgstr "Activează"
+
+msgid "staff.totp.title"
+msgstr "Cod de verificare"
+
+msgid "staff.totp.lede"
+msgstr "Introduceți codul de 6 cifre din aplicația de autentificare."
+
+msgid "staff.totp.code"
+msgstr "Cod"
+
+msgid "staff.totp.submit"
+msgstr "Verifică"
+
+msgid "staff.totp.lost"
+msgstr "Ați pierdut telefonul? Administratorul poate reseta al doilea factor după verificarea identității."
+
+msgid "staff.totp.invalid"
+msgstr "Cod greșit sau expirat."
+
+msgid "staff.home.eyebrow"
+msgstr "Ghișeu"
+
+msgid "staff.home.title"
+msgstr "Pagina de lucru"
+
+msgid "staff.home.patients"
+msgstr "Pacienți"
+
+msgid "staff.home.patients_desc"
+msgstr "Căutare după codul din spital; restricții și acces."
+
+msgid "staff.home.restrictions"
+msgstr "Restricții"
+
+msgid "staff.home.restrictions_desc"
+msgstr "Cereri de ridicare în așteptarea aprobării."
+
+msgid "staff.home.staff"
+msgstr "Personal"
+
+msgid "staff.home.staff_desc"
+msgstr "Conturi, roluri, al doilea factor."
+
+msgid "staff.home.audit"
+msgstr "Jurnal de audit"
+
+msgid "staff.home.audit_desc"
+msgstr "Ultimele înregistrări și verificarea lanțului."
+
+msgid "staff.home.more"
+msgstr "Cererile, tichetele și încărcările apar aici în etapele următoare."
+
+msgid "staff.lookup.title"
+msgstr "Caută pacient"
+
+msgid "staff.lookup.key"
+msgstr "Cod pacient (spital)"
+
+msgid "staff.lookup.hint"
+msgstr "Numărul din sistemul spitalului, nu CNP-ul."
+
+msgid "staff.lookup.submit"
+msgstr "Caută"
+
+msgid "staff.lookup.not_found"
+msgstr "Niciun pacient cu acest cod."
+
+msgid "staff.patient.key"
+msgstr "Cod"
+
+msgid "staff.patient.born"
+msgstr "Născut"
+
+msgid "staff.patient.age"
+msgstr "%(n)s ani"
+
+msgid "staff.restriction.heading"
+msgstr "Restricții de acces"
+
+msgid "staff.restriction.person"
+msgstr "Persoana"
+
+msgid "staff.restriction.relation"
+msgstr "Relația cu pacientul"
+
+msgid "staff.restriction.document"
+msgstr "Document"
+
+msgid "staff.restriction.document_hint"
+msgstr "Hotărâre, ordin de protecție sau număr de înregistrare."
+
+msgid "staff.restriction.reason"
+msgstr "Motiv"
+
+msgid "staff.restriction.placed"
+msgstr "Pusă"
+
+msgid "staff.restriction.state"
+msgstr "Stare"
+
+msgid "staff.restriction.active"
+msgstr "Activă"
+
+msgid "staff.restriction.lifted"
+msgstr "Ridicată"
+
+msgid "staff.restriction.lift_pending"
+msgstr "Ridicare cerută"
+
+msgid "staff.restriction.request_lift"
+msgstr "Cere ridicarea"
+
+msgid "staff.restriction.lift_reason"
+msgstr "Motivul ridicării"
+
+msgid "staff.restriction.none"
+msgstr "Nicio restricție."
+
+msgid "staff.restriction.place"
+msgstr "Pune o restricție"
+
+msgid "staff.restriction.place_submit"
+msgstr "Pune restricția"
+
+msgid "staff.grant.heading"
+msgstr "Drepturi de acces"
+
+msgid "staff.grant.relation"
+msgstr "Relație"
+
+msgid "staff.grant.basis"
+msgstr "Temei"
+
+msgid "staff.grant.scope"
+msgstr "Întindere"
+
+msgid "staff.grant.status"
+msgstr "Stare"
+
+msgid "staff.grant.since"
+msgstr "De la"
+
+msgid "staff.grant.none"
+msgstr "Niciun drept de acces."
+
+msgid "staff.queue.title"
+msgstr "Ridicări de restricții"
+
+msgid "staff.queue.lede"
+msgstr "Ridicarea are nevoie de aprobarea unei a doua persoane și de codul din aplicația de autentificare."
+
+msgid "staff.queue.patient"
+msgstr "Pacient"
+
+msgid "staff.queue.request"
+msgstr "Cerere"
+
+msgid "staff.queue.code"
+msgstr "Codul dumneavoastră"
+
+msgid "staff.queue.approve"
+msgstr "Aprobă ridicarea"
+
+msgid "staff.queue.empty"
+msgstr "Nicio cerere în așteptare."
+
+msgid "staff.admin.lede"
+msgstr "Conturile se creează și se modifică din linia de comandă; aici se văd."
+
+msgid "staff.admin.user"
+msgstr "Utilizator"
+
+msgid "staff.admin.roles"
+msgstr "Roluri"
+
+msgid "staff.admin.second_factor"
+msgstr "Al doilea factor"
+
+msgid "staff.admin.last_login"
+msgstr "Ultima autentificare"
+
+msgid "staff.admin.reviewed"
+msgstr "Roluri revizuite"
+
+msgid "staff.admin.disabled"
+msgstr "dezactivat"
+
+msgid "staff.admin.yes"
+msgstr "da"
+
+msgid "staff.admin.no"
+msgstr "nu"
+
+msgid "staff.admin.cli"
+msgstr "Comenzi: airlock-admin staff-create, staff-roles, staff-reset-totp, staff-disable."
+
+msgid "staff.audit.ok"
+msgstr "Lanțul este intact: %(n)s înregistrări verificate."
+
+msgid "staff.audit.broken"
+msgstr "Lanțul este rupt la înregistrarea %(id)s (%(problem)s). Anunțați responsabilul de securitate."
+
+msgid "staff.audit.when"
+msgstr "Când"
+
+msgid "staff.audit.actor"
+msgstr "Cine"
+
+msgid "staff.audit.action"
+msgstr "Acțiune"
+
+msgid "staff.audit.subject"
+msgstr "Obiect"
+
+msgid "staff.error.forbidden"
+msgstr "Nu aveți acces la această pagină."
+
+msgid "exception.bad_category"
+msgstr "Categorie de excepție necunoscută."
+
+msgid "exception.motivation_required"
+msgstr "Excepția trebuie motivată."
+
+msgid "grant.visit_without_studies"
+msgstr "Un drept pentru o vizită trebuie să indice cel puțin un examen."
+
+msgid "hold.already_held"
+msgstr "Examenul este deja reținut."
+
+msgid "hold.not_held"
+msgstr "Examenul nu este reținut."
+
+msgid "hold.reason_required"
+msgstr "Indicați motivul reținerii."
+
+msgid "staff.username_taken"
+msgstr "Numele de utilizator este deja folosit."
+
+msgid "restriction.unknown_requester"
+msgstr "Contul ales nu are acces la acest pacient."
+
+msgid "staff.restriction.account"
+msgstr "Cont în portal"
+
+msgid "staff.restriction.account_none"
+msgstr "— fără cont (doar după nume) —"
+
+msgid "staff.restriction.account_hint"
+msgstr "Alegeți contul persoanei, dacă are unul: accesul lui este suspendat imediat."
+
+msgid "staff.restriction.account_linked"
+msgstr "cont suspendat"

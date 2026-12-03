@@ -46,3 +46,56 @@ jobs:
           python-version: '3.13'
       - run: uv sync --extra portal --locked
       - run: uv run python -c "import airlock.portal.app, sys; assert not any(m.startswith(('pydicom', 'pynetdicom')) for m in sys.modules)"
+
+  backup-restore:
+    # M1 exit criterion: migrations, per-process grants, encrypted backup and a verified restore
+    # on a real MariaDB. The same scripts run on staging (docs/OPERATIONS.md § 3).
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      AIRLOCK_DB_ARGS: --host=127.0.0.1 --port=3306 --user=root --password=ci-root
+      AIRLOCK_DATABASE_URL: mariadb+pymysql://root:ci-root@127.0.0.1:3306/airlock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mariadb-client age zstd
+      - run: uv sync --extra portal --locked
+      - name: Create database and migrate
+        run: |
+          mariadb $AIRLOCK_DB_ARGS -e "CREATE DATABASE airlock CHARACTER SET utf8mb4"
+          uv run alembic upgrade head
+      - name: Per-process accounts and grants
+        run: |
+          mariadb $AIRLOCK_DB_ARGS < deploy/mariadb/accounts.sql
+          mariadb $AIRLOCK_DB_ARGS -e "SHOW GRANTS FOR 'airlock-public'@'localhost'" | tee grants.txt
+          ! grep -E "(UPDATE|DELETE|ALL).*audit_log" grants.txt
+      - name: Data to back up
+        run: |
+          uv run airlock-admin staff-create ana --name "Ana Test" --role front_desk --role head
+          uv run airlock-admin staff-roles ana --role head
+          uv run airlock-admin audit-verify
+      - name: Backup
+        run: |
+          age-keygen -o "$RUNNER_TEMP/backup-key.txt"
+          age-keygen -y "$RUNNER_TEMP/backup-key.txt" > "$RUNNER_TEMP/recipient.txt"
+          AIRLOCK_BACKUP_DIR="$RUNNER_TEMP/backups" AIRLOCK_BACKUP_RECIPIENT="$RUNNER_TEMP/recipient.txt" \
+            deploy/scripts/backup-db.sh
+          ! zstd -dc "$RUNNER_TEMP"/backups/*.age 2>/dev/null | grep -q "Ana Test"   # not readable without the key
+      - name: Restore and verify
+        run: |
+          AIRLOCK_ADMIN="uv run airlock-admin" AIRLOCK_ALEMBIC="uv run alembic" AIRLOCK_ALEMBIC_INI=alembic.ini \
+          AIRLOCK_RESTORE_URL=mariadb+pymysql://root:ci-root@127.0.0.1:3306/airlock_restore_test \
+            deploy/scripts/restore-test.sh "$(ls "$RUNNER_TEMP"/backups/*.age)" "$RUNNER_TEMP/backup-key.txt" \
+            | tee restore.txt
+          grep -q "audit chain intact: 2 entries" restore.txt
+          grep -q "restore: OK" restore.txt

@@ -1,0 +1,334 @@
+"""Portal data model, M1 part (ARCHITECTURE § 5). Later milestones add their tables.
+
+Conventions: UUIDv7 keys, UTC timestamps (:class:`UTCDateTime`), local calendar dates as
+``Date``; no vendor types; no arrays (join tables instead, ADR 0017). ``grant`` is a
+reserved word in MariaDB, hence ``access_grant``.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    Uuid,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from airlock.shared.db import Base, UTCDateTime, utcnow
+from airlock.shared.ids import uuid7
+from airlock.shared.jobs import Job  # noqa: F401  (same metadata, same migrations)
+
+# SQLite autoincrements only INTEGER PRIMARY KEY; MariaDB gets BIGINT.
+BigId = BigInteger().with_variant(Integer, "sqlite")
+
+
+def _id() -> Mapped[uuid.UUID]:
+    return mapped_column(Uuid, primary_key=True, default=uuid7)
+
+
+# -- staff -----------------------------------------------------------------------------
+
+
+class Role(StrEnum):
+    """Back-office roles (SPEC § 3.2)."""
+
+    FRONT_DESK = "front_desk"
+    VERIFIER = "verifier"
+    RADIOLOGY = "radiology"
+    RELEASE_OFFICER = "release_officer"
+    HEAD = "head"
+    PROVIDER_ADMIN = "provider_admin"
+    AUDITOR = "auditor"
+    ADMIN = "admin"
+
+
+class Staff(Base):
+    __tablename__ = "staff"
+
+    id: Mapped[uuid.UUID] = _id()
+    username: Mapped[str] = mapped_column(String(64), unique=True)
+    display_name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
+    totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary(255))
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # replay protection
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    roles_reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # every 6 months
+
+    roles: Mapped[list[StaffRole]] = relationship(
+        back_populates="staff", cascade="all, delete-orphan", lazy="selectin"
+    )
+
+    @property
+    def role_set(self) -> frozenset[Role]:
+        return frozenset(Role(r.role) for r in self.roles)
+
+
+class StaffRole(Base):
+    __tablename__ = "staff_role"
+
+    staff_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id", ondelete="CASCADE"), primary_key=True)
+    role: Mapped[str] = mapped_column(String(32), primary_key=True)
+    granted_by: Mapped[str] = mapped_column(String(64))
+    granted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    staff: Mapped[Staff] = relationship(back_populates="roles")
+
+
+# -- requesters, patients, studies -----------------------------------------------------
+
+
+class Requester(Base):
+    """Patient, parent, guardian or institutional representative with an account."""
+
+    __tablename__ = "requester"
+
+    id: Mapped[uuid.UUID] = _id()
+    display_name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str | None] = mapped_column(String(254))
+    phone_e164: Mapped[str | None] = mapped_column(String(16))
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    locale: Mapped[str] = mapped_column(String(2), default="ro")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Patient(Base):
+    """Stub published by the bridge. No CNP on the portal (ARCHITECTURE § 5)."""
+
+    __tablename__ = "patient"
+
+    id: Mapped[uuid.UUID] = _id()
+    hospital_key: Mapped[str] = mapped_column(String(64), unique=True)
+    display_name: Mapped[str] = mapped_column(String(200))
+    birth_date: Mapped[date] = mapped_column(Date)
+    sex: Mapped[str | None] = mapped_column(String(1))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class ReportStatus(StrEnum):
+    NONE = "none"
+    PRELIMINARY = "preliminary"
+    FINAL = "final"
+
+
+class Study(Base):
+    __tablename__ = "study"
+
+    id: Mapped[uuid.UUID] = _id()
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    study_uid: Mapped[str] = mapped_column(String(64), unique=True)
+    accession: Mapped[str | None] = mapped_column(String(64), index=True)
+    study_date: Mapped[date] = mapped_column(Date)
+    modality: Mapped[str] = mapped_column(String(32))
+    description: Mapped[str] = mapped_column(String(200), default="")
+    complete: Mapped[bool] = mapped_column(Boolean, default=False)
+    report_status: Mapped[str] = mapped_column(String(16), default=ReportStatus.NONE)
+    report_source: Mapped[str | None] = mapped_column(String(16))  # radiology | orthopedic
+    withdrawn_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+# -- grants and restrictions (SPEC § 4.3) -------------------------------------------------
+
+
+class Relation(StrEnum):
+    SELF = "self"
+    PARENT = "parent"
+    GUARDIAN = "guardian"
+    INSTITUTION = "institution"
+
+
+class Basis(StrEnum):
+    """Assurance method (SPEC § 4.1)."""
+
+    TICKET = "T"
+    EID = "E"
+    DESK = "D"
+    REMOTE = "R"
+
+
+class GrantScope(StrEnum):
+    VISIT = "visit"
+    WINDOW = "window"
+
+
+class GrantStatus(StrEnum):
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    REVOKED = "revoked"
+
+
+class AccessGrant(Base):
+    __tablename__ = "access_grant"
+
+    id: Mapped[uuid.UUID] = _id()
+    requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("requester.id"), index=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    relation: Mapped[str] = mapped_column(String(16))
+    basis: Mapped[str] = mapped_column(String(1))
+    scope: Mapped[str] = mapped_column(String(8))
+    valid_from: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    valid_until: Mapped[datetime | None] = mapped_column(UTCDateTime)  # decision end; age limits apply anyway
+    status: Mapped[str] = mapped_column(String(16), default=GrantStatus.ACTIVE)
+    suspended_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("restriction.id"))
+    created_by_staff: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    revoke_reason: Mapped[str | None] = mapped_column(String(200))
+
+    accessions: Mapped[list[GrantAccession]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+
+    @property
+    def accession_set(self) -> frozenset[str]:
+        return frozenset(a.accession for a in self.accessions)
+
+
+class GrantAccession(Base):
+    """Studies of a visit-scoped grant (ticket)."""
+
+    __tablename__ = "grant_accession"
+
+    grant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("access_grant.id", ondelete="CASCADE"), primary_key=True
+    )
+    accession: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+class Restriction(Base):
+    """A person barred from a patient's records (court order, protection order …).
+
+    Placed by ``front_desk``; lifted only with dual control: requested by ``front_desk``,
+    approved by a different ``head`` (SPEC § 4.3).
+    """
+
+    __tablename__ = "restriction"
+
+    id: Mapped[uuid.UUID] = _id()
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+    requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
+    person_name: Mapped[str] = mapped_column(String(200))
+    person_relation: Mapped[str] = mapped_column(String(40))
+    reason: Mapped[str] = mapped_column(Text)
+    document_ref: Mapped[str] = mapped_column(String(200))
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    lift_requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    lift_requested_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    lift_reason: Mapped[str | None] = mapped_column(Text)
+    lifted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    lifted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    @property
+    def active(self) -> bool:
+        return self.lifted_at is None
+
+
+# -- release rules (SPEC § 5) -----------------------------------------------------------
+
+
+class StudyHold(Base):
+    __tablename__ = "study_hold"
+
+    id: Mapped[uuid.UUID] = _id()
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"), index=True)
+    reason: Mapped[str] = mapped_column(Text)
+    placed_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    placed_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    lifted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff.id"))
+    lifted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class ReleaseException(Base):
+    """Release before the report (SPEC § 5.2): per study, categorised and motivated."""
+
+    __tablename__ = "release_exception"
+
+    id: Mapped[uuid.UUID] = _id()
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"), index=True)
+    reason_category: Mapped[str] = mapped_column(String(40))
+    motivation: Mapped[str] = mapped_column(Text)
+    document_ref: Mapped[str | None] = mapped_column(String(200))
+    decided_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    decided_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+# -- audit (append-only, hash-chained) ------------------------------------------------------
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(UTCDateTime)
+    actor_type: Mapped[str] = mapped_column(String(16))  # staff | requester | bridge | system | anonymous
+    actor_id: Mapped[str | None] = mapped_column(String(64))
+    action: Mapped[str] = mapped_column(String(64))
+    subject_type: Mapped[str | None] = mapped_column(String(32))
+    subject_id: Mapped[str | None] = mapped_column(String(64))
+    ip: Mapped[str | None] = mapped_column(String(45))
+    ua_hash: Mapped[str | None] = mapped_column(String(16))
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    prev_hash: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
+
+    __table_args__ = (Index(None, "subject_type", "subject_id"), Index(None, "ts"))
+
+
+class AuditHead(Base):
+    """Single row: the chain tip. Locked while appending, so entries form one chain."""
+
+    __tablename__ = "audit_head"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    last_id: Mapped[int] = mapped_column(BigInteger, default=0)
+    last_hash: Mapped[str] = mapped_column(String(64))
+
+
+# -- sessions and rate limiting ---------------------------------------------------------
+
+
+class WebSession(Base):
+    """Server-side session. The cookie holds a random token; the table only its SHA-256."""
+
+    __tablename__ = "web_session"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # sha256(token)
+    kind: Mapped[str] = mapped_column(String(16))  # staff | requester
+    subject_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    auth_level: Mapped[str] = mapped_column(String(16), default="none")  # none | password | mfa
+    csrf_token: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    reauth_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    ip: Mapped[str | None] = mapped_column(String(45))
+
+
+class RateCounter(Base):
+    """Fixed-window counters and escalating lockouts (SECURITY § 3.2)."""
+
+    __tablename__ = "rate_counter"
+
+    key: Mapped[str] = mapped_column(String(190), primary_key=True)  # utf8mb4 index limit
+    window_start: Mapped[datetime] = mapped_column(UTCDateTime)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    strikes: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
