@@ -140,6 +140,7 @@ def test_bridge_expand_refuses_bombs(tmp_path: Path) -> None:
         _expand(tmp_path / "b.zip", tmp_path / "x", None, [2, 10_000_000])  # type: ignore[arg-type]
 
 
+@pytest.mark.filterwarnings("ignore::UserWarning")
 def test_dicom_header_read(tmp_path: Path, dicom: bytes) -> None:
     rng = random.Random(SEED + 4)
     path = tmp_path / "im.dcm"
