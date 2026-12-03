@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly Airlock catalogue reconcile
+
+[Timer]
+OnCalendar=*-*-* 02:30
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

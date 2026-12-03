@@ -8,6 +8,7 @@ The session token is replaced at each step.
 from __future__ import annotations
 
 import base64
+import re
 import uuid
 from typing import Annotated
 
@@ -35,8 +36,10 @@ from airlock.portal.models import (
 )
 from airlock.portal.services import restrictions, staff_accounts
 from airlock.portal.services.errors import RuleViolation
+from airlock.portal.services.jobs_portal import enqueue_once
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.portal.templating import render
+from airlock.shared.bridge_protocol import JobType
 from airlock.shared.db import utcnow
 
 router = APIRouter()
@@ -353,13 +356,54 @@ def home(request: Request, ctx: Annotated[StaffContext, Depends(require(Perm.STA
 
 @router.get("/patients/lookup", name="staff_patient_lookup", response_class=HTMLResponse)
 def patient_lookup(
-    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))], key: str = ""
+    request: Request,
+    db: DB,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+    key: str = "",
+    queued: bool = False,
 ) -> Response:
     key = key.strip()[:64]
     patient = db.scalar(select(Patient).where(Patient.hospital_key == key)) if key else None
     if patient is not None:
         return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
-    return _page(request, "staff/lookup.html", ctx, status_code=404 if key else 200, key=key)
+    return _page(
+        request,
+        "staff/lookup.html",
+        ctx,
+        status_code=404 if key and not queued else 200,
+        key=key,
+        queued=queued,
+        fetchable=bool(HOSPITAL_KEY_RE.fullmatch(key)),
+    )
+
+
+HOSPITAL_KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
+
+
+@router.post("/patients/fetch", name="staff_patient_fetch")
+def patient_fetch(
+    request: Request,
+    db: DB,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+    key: Annotated[str, Form(max_length=64)],
+) -> Response:
+    """Ask the bridge to load (or refresh) a patient from PACS and HippoBridge."""
+    key = key.strip()
+    if not HOSPITAL_KEY_RE.fullmatch(key):
+        raise HTTPException(status_code=400)
+    job, created = enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": key})
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=ctx.staff.id,
+        action="catalog.refresh_request",
+        subject_type="hospital_key",
+        subject_id=key,
+        ip=client_ip(request),
+        details={"job": str(job.id), "created": created},
+    )
+    target = request.url_for("staff_patient_lookup").include_query_params(key=key, queued=1)
+    return _see_other(str(target))
 
 
 def _patient_or_404(db: Session, patient_id: uuid.UUID) -> Patient:

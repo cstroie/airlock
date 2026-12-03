@@ -68,6 +68,9 @@ AIRLOCK_PACS_HOST=10.0.0.5 AIRLOCK_PACS_PORT=104 AIRLOCK_PACS_CALLED_AET=PACS \
 AIRLOCK_PACS_CALLING_AET=AIRLOCK uv run python -m airlock.bridge echo
 uv run python -m airlock.bridge find --patient-id P0048213
 uv run python -m airlock.bridge get 1.2.840.… --dest /tmp/study
+
+# Bridge worker against a portal (bridge channel keys: docs/OPERATIONS.md § 8)
+uv run python -m airlock.bridge run --once
 ```
 
 Configuration comes from `AIRLOCK_*` environment variables (`src/airlock/config.py`);
@@ -80,13 +83,13 @@ Database tests use SQLite unless `AIRLOCK_TEST_DATABASE_URL` points to MariaDB
 | Path | What it is |
 |---|---|
 | `src/airlock/portal/` | FastAPI app factory (one app per vhost), templates, static files, `.po` catalogs |
-| `src/airlock/bridge/` | Bridge entry point; `dicom/`: PACS client, storage contexts, preview, media, matching, provenance |
-| `src/airlock/shared/` | Database layer, job queue, identifiers |
+| `src/airlock/bridge/` | Bridge entry point and worker; `api.py`: signed mTLS client; `hippo.py`: HippoBridge FHIR; `handlers/`: job handlers; `dicom/`: PACS client, storage contexts, preview, media, matching, provenance |
+| `src/airlock/shared/` | Database layer, job queue, identifiers, bridge protocol (schemas, signing) |
 | `src/airlock/config.py` | Settings for both roles |
-| `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS |
+| `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS, `fake_hippo.py` a fake HippoBridge |
 | `src/airlock/portal/access/` | Permissions per role, policy rules (ages, grants, release), route guards |
 | `src/airlock/portal/migrations/` | Alembic schema migrations |
-| `deploy/` | nginx, systemd units and timers, MariaDB accounts, backup and restore scripts |
+| `deploy/` | nginx, systemd units and timers, MariaDB accounts, environment samples, backup, restore and bridge PKI scripts |
 | `docs/` | Specification, architecture, ADRs, compliance drafts |
 
 ## License

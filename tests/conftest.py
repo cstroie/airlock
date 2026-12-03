@@ -16,6 +16,8 @@ from airlock.portal.app import create_app
 from airlock.shared.db import Base, make_engine, make_sessionmaker
 
 TEST_KEY = base64.b64encode(bytes(range(32))).decode()
+BRIDGE_KEY_ID = "k-test"
+BRIDGE_KEY = bytes(range(100, 132))
 
 
 @pytest.fixture
@@ -46,6 +48,7 @@ def settings() -> PortalSettings:
         cookie_secure=False,
         data_key=SecretStr(TEST_KEY),
         staff_origin="http://testserver",
+        bridge_hmac_keys={BRIDGE_KEY_ID: SecretStr(base64.b64encode(BRIDGE_KEY).decode())},
     )
 
 

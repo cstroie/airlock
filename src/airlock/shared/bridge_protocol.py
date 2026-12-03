@@ -1,0 +1,201 @@
+"""The bridge channel contract (ARCHITECTURE § 3): message schemas and request signing.
+
+Shared by both roles, pydantic only: the DMZ host imports it without DICOM libraries.
+
+Every request is signed with HMAC-SHA256 on top of mutual TLS, so a stolen client
+certificate alone is not enough. The signature covers method, path with query, a
+timestamp, a single-use nonce and the SHA-256 of the body:
+
+    X-Airlock-Key:        key id (two keys may be valid during rotation)
+    X-Airlock-Timestamp:  Unix seconds; accepted within ±MAX_SKEW
+    X-Airlock-Nonce:      32 hex chars; each nonce is accepted once
+    X-Airlock-Signature:  hex HMAC-SHA256(key, canonical request)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import secrets
+import time
+import uuid
+from collections.abc import Mapping
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+KEY_HEADER = "x-airlock-key"
+TS_HEADER = "x-airlock-timestamp"
+NONCE_HEADER = "x-airlock-nonce"
+SIG_HEADER = "x-airlock-signature"
+MAX_SKEW = 60  # seconds
+NONCE_RE = re.compile(r"[0-9a-f]{32}")
+KEY_ID_RE = re.compile(r"[A-Za-z0-9_.-]{1,32}")
+
+
+class SignatureError(Exception):
+    """Missing, stale or wrong signature. ``reason`` is for logs, never for the client."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+def canonical(method: str, path: str, timestamp: str, nonce: str, body: bytes) -> bytes:
+    return "\n".join(
+        ("airlock-bridge-v1", method.upper(), path, timestamp, nonce, hashlib.sha256(body).hexdigest())
+    ).encode()
+
+
+def sign(
+    key_id: str, key: bytes, method: str, path: str, body: bytes, *, now: float | None = None
+) -> dict[str, str]:
+    timestamp = str(int(now if now is not None else time.time()))
+    nonce = secrets.token_hex(16)
+    mac = hmac.new(key, canonical(method, path, timestamp, nonce, body), hashlib.sha256).hexdigest()
+    return {KEY_HEADER: key_id, TS_HEADER: timestamp, NONCE_HEADER: nonce, SIG_HEADER: mac}
+
+
+def verify(
+    headers: Mapping[str, str],
+    method: str,
+    path: str,
+    body: bytes,
+    keys: Mapping[str, bytes],
+    *,
+    now: float | None = None,
+) -> tuple[str, str]:
+    """Check the signature; returns (key id, nonce). The caller enforces nonce uniqueness."""
+    key_id = headers.get(KEY_HEADER, "")
+    timestamp = headers.get(TS_HEADER, "")
+    nonce = headers.get(NONCE_HEADER, "")
+    signature = headers.get(SIG_HEADER, "")
+    if not (KEY_ID_RE.fullmatch(key_id) and timestamp.isdigit() and NONCE_RE.fullmatch(nonce) and signature):
+        raise SignatureError("malformed headers")
+    key = keys.get(key_id)
+    if key is None:
+        raise SignatureError("unknown key id")
+    current = now if now is not None else time.time()
+    if abs(current - int(timestamp)) > MAX_SKEW:
+        raise SignatureError("timestamp outside the window")
+    expected = hmac.new(key, canonical(method, path, timestamp, nonce, body), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, signature):
+        raise SignatureError("bad signature")
+    return key_id, nonce
+
+
+# -- messages ---------------------------------------------------------------------------
+
+
+class JobType(StrEnum):
+    CATALOG_REFRESH = "catalog.refresh"
+    CATALOG_RECONCILE = "catalog.reconcile"
+    PREVIEW_RENDER = "preview.render"
+    PACK_BUILD = "pack.build"
+    REPORT_FETCH = "report.fetch"
+    UPLOAD_IMPORT = "upload.import"
+    TICKET_RESOLVE = "ticket.resolve"
+
+
+class _Msg(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+Worker = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.:-]{1,64}$")]
+HospitalKey = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._/-]{1,64}$")]
+Uid = Annotated[str, StringConstraints(pattern=r"^[0-9]+(\.[0-9]+)*$", max_length=64)]
+ShortText = Annotated[str, StringConstraints(max_length=200, strip_whitespace=True)]
+
+
+class ClaimRequest(_Msg):
+    worker: Worker
+    types: list[JobType] = Field(min_length=1)
+    max_jobs: int = Field(default=1, ge=1, le=10)
+    lease_seconds: int = Field(default=300, ge=30, le=3600)
+
+
+class JobOut(_Msg):
+    id: uuid.UUID
+    type: JobType
+    payload: dict[str, Any]
+    attempts: int
+    lease_until: datetime
+
+
+class ClaimResponse(_Msg):
+    jobs: list[JobOut]
+
+
+class Heartbeat(_Msg):
+    worker: Worker
+    lease_seconds: int = Field(default=300, ge=30, le=3600)
+
+
+class Complete(_Msg):
+    worker: Worker
+    result: dict[str, Any] = Field(default_factory=dict)
+
+
+class Fail(_Msg):
+    worker: Worker
+    error: str = Field(max_length=4000)
+    retryable: bool = True
+
+
+class Ack(_Msg):
+    ok: bool
+
+
+class CatalogPatient(_Msg):
+    hospital_key: HospitalKey
+    display_name: ShortText = Field(min_length=1)
+    birth_date: date
+    sex: Literal["M", "F"] | None = None
+
+
+class CatalogStudy(_Msg):
+    study_uid: Uid
+    accession: Annotated[str, StringConstraints(max_length=64)] | None = None
+    study_date: date
+    modality: Annotated[str, StringConstraints(max_length=32)]
+    description: ShortText = ""
+    complete: bool
+    report_status: Literal["none", "preliminary", "final"] = "none"
+    report_source: Literal["radiology", "orthopedic"] | None = None
+
+
+class CatalogUpdate(_Msg):
+    """One patient's catalogue. With ``snapshot``, the list is complete: any study the
+    portal holds for this patient and that is missing here is withdrawn (SPEC § 11)."""
+
+    patient: CatalogPatient
+    studies: list[CatalogStudy] = Field(max_length=2000)
+    snapshot: bool = True
+
+
+class CatalogResult(_Msg):
+    patient_id: uuid.UUID
+    added: int
+    updated: int
+    withdrawn: int
+    moved: int
+
+
+class WithdrawalReason(StrEnum):
+    MISSING = "missing"  # not in PACS any more (deleted or moved)
+    MOVED = "moved"  # now belongs to another patient
+    MERGED = "merged"  # patient merged or split
+    CORRECTED = "corrected"  # staff or RIS correction
+
+
+class Withdrawals(_Msg):
+    study_uids: list[Uid] = Field(min_length=1, max_length=500)
+    reason: WithdrawalReason
+
+
+class WithdrawalResult(_Msg):
+    withdrawn: int
+    unknown: int

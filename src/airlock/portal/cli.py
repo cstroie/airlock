@@ -121,7 +121,29 @@ def cmd_audit_verify(db: Session, _args: argparse.Namespace) -> int:
 
 
 def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
-    print(f"purged {purge_expired(db)} expired sessions")
+    from datetime import timedelta
+
+    from sqlalchemy import delete
+
+    from airlock.portal.models import BridgeNonce
+    from airlock.shared.db import utcnow
+
+    nonces = db.execute(delete(BridgeNonce).where(BridgeNonce.seen_at < utcnow() - timedelta(minutes=10)))
+    print(f"purged {purge_expired(db)} expired sessions, {int(nonces.rowcount)} bridge nonces")  # type: ignore[attr-defined]
+    return 0
+
+
+def cmd_schedule_reconcile(db: Session, _args: argparse.Namespace) -> int:
+    """Nightly: one catalog.reconcile job per patient with an active grant (SPEC § 11)."""
+    from airlock.portal.services.catalog import patient_keys_with_open_grants
+    from airlock.portal.services.jobs_portal import enqueue_once
+    from airlock.shared.bridge_protocol import JobType
+
+    created = 0
+    for key in patient_keys_with_open_grants(db):
+        _job, new = enqueue_once(db, JobType.CATALOG_RECONCILE, {"hospital_key": key})
+        created += new
+    print(f"scheduled {created} reconcile jobs")
     return 0
 
 
@@ -157,14 +179,20 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("purge-sessions", help="delete expired sessions (timer)").set_defaults(
         func=cmd_purge_sessions
     )
+    sub.add_parser("schedule-reconcile", help="queue the nightly catalogue reconcile (timer)").set_defaults(
+        func=cmd_schedule_reconcile
+    )
+    sub.add_parser("generate-bridge-key", help="print a new bridge HMAC key (base64)").set_defaults(
+        func=None, key="bridge"
+    )
     sub.add_parser("generate-data-key", help="print a new AIRLOCK_DATA_KEY").set_defaults(func=None)
     return parser
 
 
 def main(argv: Sequence[str] | None = None, *, database_url: str | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.func is None:  # generate-data-key: no database
-        print(generate_data_key())
+    if args.func is None:  # key generation: no database
+        print(generate_data_key())  # 32 random bytes, base64: same format for both keys
         return 0
     url = database_url or portal_settings().database_url.get_secret_value()
     engine = make_engine(url)

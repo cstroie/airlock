@@ -1,0 +1,267 @@
+"""M2 exit criteria end to end: the real portal bridge API (signed, behind a simulated
+nginx), the real bridge worker, a DICOM PACS (pynetdicom SCP) and a FHIR HippoBridge.
+
+- synthetic patients sync end to end;
+- a study moved in the PACS disappears from the portal within one cycle;
+- a killed bridge releases its jobs.
+"""
+
+from __future__ import annotations
+
+import base64
+import copy
+from collections.abc import Callable, Iterator
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from pydicom.uid import generate_uid
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session, sessionmaker
+
+from airlock.bridge.api import BridgeApi, HmacAuth
+from airlock.bridge.dicom.pacs import PacsClient
+from airlock.bridge.handlers.context import BridgeContext
+from airlock.bridge.hippo import HippoClient
+from airlock.bridge.state import BridgeState
+from airlock.bridge.worker import Worker
+from airlock.config import BridgeSettings, Vhost
+from airlock.portal import audit
+from airlock.portal.models import Patient, Study
+from airlock.shared import jobs
+from airlock.shared.db import utcnow
+from airlock.shared.jobs import Job, JobStatus
+from tests.bridge.fake_hippo import FakeHippo
+from tests.bridge.fake_pacs import PATIENT_ID, STUDY_UID, FakePacs
+from tests.conftest import BRIDGE_KEY, BRIDGE_KEY_ID
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = utcnow()
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+def nginx(portal: TestClient) -> httpx.MockTransport:
+    """Forward the bridge's (signed) request to the portal app as nginx would after mTLS."""
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        headers = dict(request.headers) | {"x-client-verify": "SUCCESS"}
+        r = portal.request(
+            request.method, request.url.raw_path.decode(), content=request.content, headers=headers
+        )
+        return httpx.Response(
+            r.status_code,
+            content=r.content,
+            headers={"content-type": r.headers.get("content-type", "application/json")},
+        )
+
+    return httpx.MockTransport(handle)
+
+
+@pytest.fixture
+def pacs() -> Iterator[FakePacs]:
+    fake = FakePacs()
+    yield fake
+    fake.stop()
+
+
+@pytest.fixture
+def world(
+    make_client: Callable[..., TestClient], db_factory: sessionmaker[Session], pacs: FakePacs, tmp_path: Path
+) -> Iterator[tuple[Worker, FakeHippo, Clock]]:
+    pacs_settings = pacs.start()
+    hippo = FakeHippo()
+    fhir_id = hippo.add_patient(PATIENT_ID, "Marinescu", "Matei", "2016-04-11")
+    hippo.add_report(fhir_id, "A26-118734", "preliminary")
+    hippo.add_report(fhir_id, "A26-118734", "final")
+    hippo.add_order(fhir_id, "A26-118734")
+
+    settings = BridgeSettings(
+        worker_name="bridge-test",
+        hmac_key_id=BRIDGE_KEY_ID,
+        hmac_key=SecretStr(base64.b64encode(BRIDGE_KEY).decode()),
+        metrics_textfile=tmp_path / "airlock.prom",
+        pacs=pacs_settings,
+        hippo=hippo.settings(),
+    )
+    portal = make_client(vhost=Vhost.BRIDGEAPI)
+    http = httpx.Client(
+        base_url="https://bridge.portal.test",
+        transport=nginx(portal),
+        auth=HmacAuth(BRIDGE_KEY_ID, BRIDGE_KEY),
+    )
+    clock = Clock()
+    ctx = BridgeContext(
+        settings=settings,
+        api=BridgeApi(http, "bridge-test"),
+        pacs=PacsClient(pacs_settings),
+        hippo=HippoClient(hippo.client(), hippo.settings()),
+        state=BridgeState.open(tmp_path / "state.sqlite"),
+        clock=clock,
+    )
+    yield Worker(ctx, heartbeat_seconds=0.05), hippo, clock
+
+
+def _enqueue(factory: sessionmaker[Session], type_: str, key: str = PATIENT_ID) -> object:
+    with factory.begin() as db:
+        return jobs.enqueue(db, type_, {"hospital_key": key}).id
+
+
+def _studies(factory: sessionmaker[Session]) -> dict[str, Study]:
+    with factory() as db:
+        return {s.study_uid: s for s in db.scalars(select(Study))}
+
+
+def test_patient_syncs_end_to_end(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session], tmp_path: Path
+) -> None:
+    worker, _hippo, clock = world
+    job_id = _enqueue(db_factory, "catalog.refresh")
+    assert worker.run_once() == 1
+    with db_factory() as db:
+        patient = db.scalars(select(Patient)).one()
+        assert (patient.hospital_key, patient.display_name, patient.sex) == (
+            PATIENT_ID,
+            "Matei Marinescu",
+            "M",
+        )
+        assert db.get(Job, job_id).status == JobStatus.DONE  # type: ignore[union-attr]
+    study = _studies(db_factory)[STUDY_UID]
+    assert study.report_status == "final" and study.modality in ("CT/MR", "MR/CT")
+    assert not study.complete  # SPEC § 5.4: new instances may still arrive
+
+    clock.now += timedelta(minutes=31)
+    _enqueue(db_factory, "catalog.reconcile")
+    assert worker.run_once() == 1
+    assert _studies(db_factory)[STUDY_UID].complete
+    assert worker.counts == {"done": 2, "failed": 0, "lost": 0}
+    with db_factory() as db:
+        assert audit.verify(db).ok
+    metrics = (tmp_path / "airlock.prom").read_text()
+    assert 'airlock_bridge_jobs_total{outcome="done"} 2' in metrics and "airlock_studies" in metrics
+    assert worker.run_once() == 0  # queue empty
+
+
+def test_ris_order_not_completed_keeps_study_incomplete(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, hippo, clock = world
+    hippo.orders.clear()
+    _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    clock.now += timedelta(hours=2)
+    _enqueue(db_factory, "catalog.reconcile")
+    worker.run_once()
+    assert not _studies(db_factory)[STUDY_UID].complete
+
+
+def test_study_moved_in_pacs_disappears_within_one_cycle(
+    world: tuple[Worker, FakeHippo, Clock], pacs: FakePacs, db_factory: sessionmaker[Session]
+) -> None:
+    worker, hippo, _clock = world
+    # A second study for the same patient.
+    second_uid = generate_uid()
+    extra = copy.deepcopy(pacs.instances[0])
+    extra.StudyInstanceUID, extra.AccessionNumber, extra.SOPInstanceUID = (
+        second_uid,
+        "A26-200001",
+        generate_uid(),
+    )
+    pacs.instances.append(extra)
+    _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    assert set(_studies(db_factory)) == {STUDY_UID, second_uid}
+
+    # Radiology moves the second study to another patient in the PACS.
+    extra.PatientID, extra.PatientName = "P0099999", "POPESCU^ANA"
+    _enqueue(db_factory, "catalog.reconcile")
+    worker.run_once()
+    after = _studies(db_factory)
+    assert after[second_uid].withdrawn_at is not None and after[second_uid].withdraw_reason == "missing"
+    assert after[STUDY_UID].withdrawn_at is None
+
+    # When the other patient is refreshed, the study is attached there but stays hidden.
+    hippo.add_patient("P0099999", "Popescu", "Ana", "2012-01-05", "female")
+    _enqueue(db_factory, "catalog.refresh", "P0099999")
+    worker.run_once()
+    with db_factory() as db:
+        moved = db.scalars(select(Study).where(Study.study_uid == second_uid)).one()
+        other = db.scalars(select(Patient).where(Patient.hospital_key == "P0099999")).one()
+        assert moved.patient_id == other.id and moved.withdrawn_at is not None
+
+
+def test_killed_bridge_releases_its_jobs(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, _hippo, _clock = world
+    job_id = _enqueue(db_factory, "catalog.refresh")
+    dead = BridgeApi(worker.api.http, "bridge-dead")
+    (claimed,) = dead.claim(list(worker.handlers), lease_seconds=30)
+    assert claimed.id == job_id
+    assert worker.run_once() == 0  # leased to the dead bridge
+    # The dead bridge never heartbeats; its lease runs out.
+    with db_factory.begin() as db:
+        db.execute(update(Job).where(Job.id == job_id).values(lease_until=utcnow() - timedelta(seconds=1)))
+    assert worker.run_once() == 1
+    assert not dead.complete(job_id)  # a late answer from the dead bridge is refused
+    with db_factory() as db:
+        job = db.get(Job, job_id)
+        assert job is not None and job.status == JobStatus.DONE and job.attempts == 2
+
+
+def test_hippobridge_outage_retries_and_sends_nothing(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, hippo, _clock = world
+    hippo.fail_with = 503
+    job_id = _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    with db_factory() as db:
+        job = db.get(Job, job_id)
+        assert job is not None and job.status == JobStatus.QUEUED and "HippoError" in (job.last_error or "")
+        assert db.scalars(select(Patient)).first() is None
+
+
+def test_invalid_payload_fails_permanently(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, _hippo, _clock = world
+    job_id = _enqueue(db_factory, "catalog.refresh", "bad key with spaces")
+    worker.run_once()
+    with db_factory() as db:
+        job = db.get(Job, job_id)
+        assert job is not None and job.status == JobStatus.FAILED and job.last_error.startswith("permanent")  # type: ignore[union-attr]
+
+
+def test_unknown_patient_is_not_created(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, _hippo, _clock = world
+    _enqueue(db_factory, "catalog.refresh", "P0000000")
+    worker.run_once()
+    with db_factory() as db:
+        assert db.scalars(select(Patient)).first() is None
+
+
+def test_lost_lease_discards_result(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, _hippo, _clock = world
+    job_id = _enqueue(db_factory, "catalog.refresh")
+    original = worker.handlers
+
+    def slow_handler(ctx: BridgeContext, payload: dict[str, object]) -> dict[str, object]:
+        # Meanwhile another bridge took the job over.
+        with db_factory.begin() as db:
+            db.execute(update(Job).where(Job.id == job_id).values(lease_owner="bridge-other"))
+        return {}
+
+    worker.handlers = {t: slow_handler for t in original}
+    worker.run_once()
+    assert worker.counts["lost"] == 1

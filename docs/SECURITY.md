@@ -155,15 +155,33 @@ Defence in layers, outermost first.
 
 | Secret | Where | Rotation |
 |---|---|---|
-| Bridge mTLS CA and client certificate | Bridge host, private CA kept offline | 1 year |
-| Bridge HMAC key | Both hosts, systemd credentials | 1 year / on suspicion |
+| Bridge mTLS CA and client certificate | Bridge host, private CA kept offline; fingerprint pinned on the portal | 1 year |
+| Bridge HMAC key | Both hosts, root-owned environment files (0640); two key ids during rotation | 1 year / on suspicion |
 | Document/staging master key | Portal, staff process only | 1 year (re-wrap file keys) |
 | Application secret key, DB passwords | systemd credentials / environment files per process | On staff change |
 | TLS certificates (public) | Portal | Automatic (ACME) or yearly |
 | TOTP secrets | Database, encrypted with a key in the vault | — |
 
-Generation, storage, backup and rotation procedures go into the operations
-runbook; vault decryption keys are backed up offline (two people).
+Generation, storage, backup and rotation: OPERATIONS § 8 and
+`deploy/scripts/bridge-pki.sh`. Vault decryption keys are backed up offline
+(two people).
+
+Bridge channel checks, in order (any failure is a bare 401 or a TLS error,
+never a reason):
+
+1. nginx: TLS 1.3 only, client certificate signed by the bridge CA
+   (`ssl_verify_client on`, depth 1). nginx overwrites `X-Client-Verify` and
+   `X-Client-Fingerprint`; a client cannot supply them.
+2. Portal: `X-Client-Verify: SUCCESS` and, if configured, the fingerprint is
+   in the pinned list.
+3. HMAC-SHA256 over method, path and query, timestamp (±60 s), nonce and the
+   body hash, with a key id from the configured set.
+4. The nonce is stored (single use) in its own transaction; a replay fails.
+5. Payloads are strict schemas (`extra="forbid"`, bounded sizes); the bridge
+   is trusted for content, never for authority (it cannot create grants).
+
+The bridge ignores proxy environment variables: a TLS-inspecting proxy
+would strip its client certificate.
 
 ## 8. Integrity of the clinical record
 

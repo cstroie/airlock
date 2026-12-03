@@ -74,13 +74,15 @@ Status: met in CI on MariaDB 11.8; the staging restore waits for the host (O4).
 
 ## M2 — Bridge channel, keys, metrics, reconciliation (M)
 
-- Bridge API: mTLS + HMAC; schemas; job claim / lease / retry
-- Key and certificate procedures (SECURITY § 7)
-- `catalog.refresh` (PACS C-FIND + HippoBridge), `catalog.reconcile`, withdrawals
-- PACS acceptance tests against the hospital test PACS; review the storage SOP class list (ADR 0016)
-- Metrics endpoint and first alerts (ARCHITECTURE § 11)
+- [x] Bridge API: mTLS + HMAC; schemas; job claim / lease / retry
+- [x] Key and certificate procedures (SECURITY § 7, OPERATIONS § 8, `bridge-pki.sh`)
+- [x] `catalog.refresh` (PACS C-FIND + HippoBridge), `catalog.reconcile`, withdrawals
+- [ ] PACS acceptance tests against the hospital test PACS; review the storage SOP class list (ADR 0016) — waits on O3
+- [x] Metrics endpoint and first alerts (ARCHITECTURE § 11, OPERATIONS § 9)
+- [ ] HippoBridge against the real test endpoint (identifier systems, paging) — waits on O2
 
 Exit: synthetic patients sync end to end; a study moved in the test PACS disappears from the portal within one cycle; a killed bridge releases its jobs.
+Status: met against the fake PACS and fake HippoBridge (tests/bridge/test_sync_e2e.py) and a live nginx mTLS check; repeat on staging once O2–O4 are in place.
 
 ## M3 — Tickets and requester accounts (M)
 

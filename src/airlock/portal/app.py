@@ -21,7 +21,7 @@ from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
 from airlock.portal.sessions import SessionPolicy, Sessions
 from airlock.portal.templating import STATIC_DIR
-from airlock.portal.web import design, health, public, staff
+from airlock.portal.web import bridgeapi, design, health, public, staff
 from airlock.shared.db import make_engine, make_sessionmaker
 
 
@@ -67,7 +67,9 @@ def create_app(
             app.state.box = SecretBox(settings.data_key.get_secret_value())  # fails fast without a key
             app.include_router(staff.router)
         case Vhost.BRIDGEAPI:
-            pass  # M2: /bridge/jobs/claim … (mTLS terminated by nginx, HMAC checked here)
+            if not settings.bridge_hmac_keys:
+                raise RuntimeError("bridge API needs AIRLOCK_BRIDGE_HMAC_KEYS")
+            app.include_router(bridgeapi.router)
 
     if settings.serve_static:
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

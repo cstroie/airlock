@@ -106,3 +106,56 @@ Target: one working day (ARCHITECTURE § 10).
 `airlock-housekeeping.timer` (hourly): purge expired sessions, verify the
 audit chain. A broken chain fails the unit → alert → treat as a security
 incident: preserve the database, do not "repair" rows.
+
+## 8. Bridge channel keys and certificates
+
+A private CA serves only the bridge channel (SECURITY § 7). Keep `ca.key`
+offline (encrypted USB, two copies, two custodians).
+
+```sh
+deploy/scripts/bridge-pki.sh ca     ./pki                        # once, 10 years
+deploy/scripts/bridge-pki.sh server ./pki bridge.airlock.dmz.example
+deploy/scripts/bridge-pki.sh client ./pki bridge-1               # prints the SHA-1 fingerprint
+deploy/scripts/bridge-pki.sh hmac                                # or: airlock-admin generate-bridge-key
+```
+
+| File | Goes to |
+|---|---|
+| `ca.crt`, `server.crt`, `server.key` | Portal host, nginx bridge vhost (`ssl_client_certificate` is `ca.crt`) |
+| `ca.crt`, `bridge-1.crt`, `bridge-1.key` | Bridge host, `/etc/airlock/bridge/`, mode 0640 root:airlock-bridge |
+| HMAC key | Both: `AIRLOCK_BRIDGE_HMAC_KEYS` (portal), `AIRLOCK_BRIDGE_HMAC_KEY` (bridge) |
+| Client fingerprint | Portal: `AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS` |
+
+Samples: `deploy/env/bridge.env.sample`, `deploy/env/bridgeapi.env.sample`.
+
+**Rotation (yearly, or at once on suspicion).**
+
+1. Issue the new client certificate and HMAC key with a new key id (`k2`).
+2. Portal: add the new fingerprint and `"k2"` beside the old ones; restart
+   `airlock-portal@bridgeapi`.
+3. Bridge: switch to the new certificate, key and `k2`; restart `airlock-bridge`.
+4. Check `airlock_jobs` and the bridge textfile metrics move; then remove the
+   old fingerprint and `k1` from the portal and restart it.
+
+On suspected compromise skip the overlap: remove the old key and fingerprint
+first, accept the outage, and record the incident (SECURITY § 12).
+
+**Certificate expiry.** `openssl x509 -enddate -noout -in …` for each file;
+monitoring alerts 30 days ahead (ARCHITECTURE § 11).
+
+## 9. Catalogue sync and metrics
+
+- `airlock-reconcile.timer` (nightly, 02:30): `airlock-admin schedule-reconcile`
+  queues one `catalog.reconcile` per patient with an open grant. The bridge
+  reports the full study list for each; studies missing from the PACS are
+  withdrawn (`missing`), studies found under another patient are re-pointed
+  and withdrawn (`moved`). Withdrawals are never reinstated automatically: a
+  study that comes back needs a staff decision.
+- Staff lookup of an unknown hospital key queues a `catalog.refresh`.
+- Metrics: the portal serves Prometheus text at `/bridge/metrics` (bridge
+  channel only). The bridge fetches it with its own counters and writes
+  `AIRLOCK_BRIDGE_METRICS_TEXTFILE` for node_exporter on the internal host.
+  Nothing scrapes the DMZ from inside.
+- First alerts: `airlock_job_queue_oldest_seconds` > 900,
+  `airlock_jobs_lease_expired` > 0 for 15 min, failed jobs rising, textfile
+  older than 10 min (bridge down), housekeeping or reconcile unit failed.

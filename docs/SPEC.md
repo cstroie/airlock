@@ -449,3 +449,4 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D45 | Hosting options A/B/C prepared for the hospital's choice (HARDWARE § 2) | 2026-12-03 |
 | D46 | Restriction lift: requester ≠ approver ≠ creator; approval needs a fresh TOTP code; restores only the grants it suspended | 2026-12-03 |
 | D47 | Staff second factor in M1 is TOTP; WebAuthn added in M9 (hardening) | 2026-12-03 |
+| D48 | Portal metrics leave the DMZ through the bridge (pulled, written as a node_exporter textfile); catalogue withdrawals are never reversed automatically | 2026-12-03 |

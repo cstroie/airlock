@@ -539,3 +539,18 @@ msgstr "Alegeți contul persoanei, dacă are unul: accesul lui este suspendat im
 
 msgid "staff.restriction.account_linked"
 msgstr "cont suspendat"
+
+msgid "staff.lookup.queued"
+msgstr "Cererea a fost trimisă către sistemele spitalului. Reveniți peste un minut."
+
+msgid "staff.lookup.fetch"
+msgstr "Încarcă din sistemele spitalului"
+
+msgid "staff.lookup.fetch_hint"
+msgstr "Pacientul apare aici după ce puntea internă îl citește din PACS și HippoBridge."
+
+msgid "staff.patient.updated"
+msgstr "Actualizat"
+
+msgid "staff.patient.refresh"
+msgstr "Reîmprospătează din sistemele spitalului"

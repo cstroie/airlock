@@ -1,0 +1,158 @@
+"""Client for the portal's bridge API (ARCHITECTURE § 3): mutual TLS plus HMAC signing.
+
+The bridge only ever opens connections outward to the portal; the portal never calls in.
+"""
+
+from __future__ import annotations
+
+import base64
+import ssl
+import uuid
+from collections.abc import Generator, Sequence
+from typing import Any, TypeVar
+
+import httpx
+from pydantic import BaseModel
+
+from airlock.config import BridgeSettings
+from airlock.shared.bridge_protocol import (
+    Ack,
+    CatalogResult,
+    CatalogUpdate,
+    ClaimRequest,
+    ClaimResponse,
+    Complete,
+    Fail,
+    Heartbeat,
+    JobOut,
+    JobType,
+    WithdrawalReason,
+    WithdrawalResult,
+    Withdrawals,
+    sign,
+)
+
+M = TypeVar("M", bound=BaseModel)
+
+
+class BridgeApiError(RuntimeError):
+    def __init__(self, status: int, path: str) -> None:
+        super().__init__(f"bridge API {path}: HTTP {status}")
+        self.status = status
+
+
+class HmacAuth(httpx.Auth):
+    requires_request_body = True
+
+    def __init__(self, key_id: str, key: bytes) -> None:
+        if len(key) < 32:
+            raise ValueError("bridge HMAC key must be at least 32 bytes")
+        self.key_id, self.key = key_id, key
+
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response]:
+        request.headers.update(
+            sign(self.key_id, self.key, request.method, request.url.raw_path.decode(), request.content)
+        )
+        yield request
+
+
+def tls_context(settings: BridgeSettings) -> ssl.SSLContext:
+    """Server verification against the portal CA, plus our client certificate.
+
+    An explicit SSLContext: recent httpx versions ignore the old ``cert=`` argument.
+    """
+    ctx = ssl.create_default_context(cafile=str(settings.portal_ca) if settings.portal_ca else None)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    if settings.client_cert and settings.client_key:
+        ctx.load_cert_chain(str(settings.client_cert), str(settings.client_key))
+    return ctx
+
+
+def http_client(settings: BridgeSettings) -> httpx.Client:
+    key = base64.b64decode(settings.hmac_key.get_secret_value())
+    # trust_env=False: never route through an environment proxy. A TLS-inspecting proxy
+    # would strip the client certificate, and the bridge must reach the portal directly.
+    return httpx.Client(
+        trust_env=False,
+        base_url=settings.portal_url,
+        verify=tls_context(settings),
+        auth=HmacAuth(settings.hmac_key_id, key),
+        timeout=httpx.Timeout(30, connect=10),
+        headers={"user-agent": "airlock-bridge"},
+        follow_redirects=False,
+    )
+
+
+class BridgeApi:
+    def __init__(self, client: httpx.Client, worker: str) -> None:
+        self.http, self.worker = client, worker
+
+    def _post(self, path: str, message: BaseModel, out: type[M], *, lost_ok: bool = False) -> M | None:
+        r = self.http.post(
+            path, content=message.model_dump_json().encode(), headers={"content-type": "application/json"}
+        )
+        if lost_ok and r.status_code == 409:
+            return None
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, path)
+        return out.model_validate_json(r.content)
+
+    def claim(self, types: Sequence[JobType], *, max_jobs: int = 1, lease_seconds: int = 300) -> list[JobOut]:
+        req = ClaimRequest(
+            worker=self.worker, types=list(types), max_jobs=max_jobs, lease_seconds=lease_seconds
+        )
+        res = self._post("/bridge/jobs/claim", req, ClaimResponse)
+        assert res is not None
+        return res.jobs
+
+    def heartbeat(self, job_id: uuid.UUID, *, lease_seconds: int = 300) -> bool:
+        """False: the job is no longer ours (lease lost); stop working on it."""
+        return (
+            self._post(
+                f"/bridge/jobs/{job_id}/heartbeat",
+                Heartbeat(worker=self.worker, lease_seconds=lease_seconds),
+                Ack,
+                lost_ok=True,
+            )
+            is not None
+        )
+
+    def complete(self, job_id: uuid.UUID, result: dict[str, Any] | None = None) -> bool:
+        return (
+            self._post(
+                f"/bridge/jobs/{job_id}/complete",
+                Complete(worker=self.worker, result=result or {}),
+                Ack,
+                lost_ok=True,
+            )
+            is not None
+        )
+
+    def fail(self, job_id: uuid.UUID, error: str, *, retryable: bool = True) -> bool:
+        return (
+            self._post(
+                f"/bridge/jobs/{job_id}/fail",
+                Fail(worker=self.worker, error=error[:4000], retryable=retryable),
+                Ack,
+                lost_ok=True,
+            )
+            is not None
+        )
+
+    def catalog(self, update: CatalogUpdate) -> CatalogResult:
+        res = self._post("/bridge/catalog", update, CatalogResult)
+        assert res is not None
+        return res
+
+    def withdraw(self, study_uids: Sequence[str], reason: WithdrawalReason) -> WithdrawalResult:
+        res = self._post(
+            "/bridge/withdrawals", Withdrawals(study_uids=list(study_uids), reason=reason), WithdrawalResult
+        )
+        assert res is not None
+        return res
+
+    def metrics(self) -> str:
+        r = self.http.get("/bridge/metrics")
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/metrics")
+        return r.text

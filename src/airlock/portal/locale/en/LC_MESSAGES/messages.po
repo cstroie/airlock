@@ -540,3 +540,18 @@ msgstr "Choose the person's account if they have one: its access is suspended at
 
 msgid "staff.restriction.account_linked"
 msgstr "account suspended"
+
+msgid "staff.lookup.queued"
+msgstr "The request was sent to the hospital systems. Check again in a minute."
+
+msgid "staff.lookup.fetch"
+msgstr "Load from the hospital systems"
+
+msgid "staff.lookup.fetch_hint"
+msgstr "The patient appears here once the internal bridge has read it from PACS and HippoBridge."
+
+msgid "staff.patient.updated"
+msgstr "Updated"
+
+msgid "staff.patient.refresh"
+msgstr "Refresh from the hospital systems"

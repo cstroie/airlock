@@ -540,3 +540,18 @@ msgstr "Válassza ki a személy fiókját, ha van: a hozzáférése azonnal felf
 
 msgid "staff.restriction.account_linked"
 msgstr "fiók felfüggesztve"
+
+msgid "staff.lookup.queued"
+msgstr "A kérés elküldve a kórházi rendszereknek. Nézzen vissza egy perc múlva."
+
+msgid "staff.lookup.fetch"
+msgstr "Betöltés a kórházi rendszerekből"
+
+msgid "staff.lookup.fetch_hint"
+msgstr "A beteg akkor jelenik meg, amikor a belső híd beolvasta a PACS-ból és a HippoBridge-ből."
+
+msgid "staff.patient.updated"
+msgstr "Frissítve"
+
+msgid "staff.patient.refresh"
+msgstr "Frissítés a kórházi rendszerekből"

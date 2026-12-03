@@ -7,7 +7,8 @@
         <h1>{{ _('staff.lookup.title') }}</h1>
     </header>
     <form class="form-narrow" method="get" action="{{ path('staff_patient_lookup') }}">
-        {% if key %}<div class="alert" role="alert">{{ _('staff.lookup.not_found') }}</div>{% endif %}
+        {% if queued %}<div class="confirm" role="status">{{ _('staff.lookup.queued') }}</div>
+        {% elif key %}<div class="alert" role="alert">{{ _('staff.lookup.not_found') }}</div>{% endif %}
         <div class="field">
             <label for="key">{{ _('staff.lookup.key') }}</label>
             <input class="input mono" id="key" name="key" value="{{ key }}" maxlength="64" autocomplete="off" spellcheck="false" required>
@@ -15,5 +16,13 @@
         </div>
         <button class="btn" type="submit">{{ _('staff.lookup.submit') }}</button>
     </form>
+    {% if key and fetchable %}
+    <form class="form-narrow" method="post" action="{{ path('staff_patient_fetch') }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        <input type="hidden" name="key" value="{{ key }}">
+        <p class="small muted">{{ _('staff.lookup.fetch_hint') }}</p>
+        <button class="btn btn--ghost" type="submit">{{ _('staff.lookup.fetch') }}</button>
+    </form>
+    {% endif %}
 </div>
 {% endblock %}

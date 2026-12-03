@@ -147,7 +147,17 @@ class Study(Base):
     report_status: Mapped[str] = mapped_column(String(16), default=ReportStatus.NONE)
     report_source: Mapped[str | None] = mapped_column(String(16))  # radiology | orthopedic
     withdrawn_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    withdraw_reason: Mapped[str | None] = mapped_column(String(16))  # missing | moved | merged | corrected
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class BridgeNonce(Base):
+    """Nonces of signed bridge requests, kept past the timestamp window (replay guard)."""
+
+    __tablename__ = "bridge_nonce"
+
+    nonce: Mapped[str] = mapped_column(String(32), primary_key=True)
+    seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
 
 
 # -- grants and restrictions (SPEC § 4.3) -------------------------------------------------

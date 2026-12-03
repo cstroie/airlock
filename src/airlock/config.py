@@ -55,6 +55,13 @@ class PortalSettings(BaseSettings):
     session_absolute_hours: int = 8
     totp_issuer: str = "Airlock"
 
+    # Bridge channel (ARCHITECTURE § 3, SECURITY § 7). JSON object {key id: base64 key};
+    # two entries during a rotation. Bridge API process only.
+    bridge_hmac_keys: dict[str, SecretStr] = {}
+    # SHA-1 fingerprints of accepted bridge client certificates, as nginx reports them
+    # ($ssl_client_fingerprint). Empty: any certificate signed by the bridge CA.
+    bridge_client_fingerprints: list[str] = []
+
     @property
     def debug(self) -> bool:
         return self.env is Env.DEV
@@ -76,6 +83,20 @@ class PacsSettings(BaseSettings):
     extra_sop_classes: list[str] = []
 
 
+class HippoSettings(BaseSettings):
+    """HippoBridge, the hospital's FHIR R4 gateway (SPEC D21). Identifier systems are
+    configuration because the gateway's profile is still open (SPEC Q2)."""
+
+    model_config = SettingsConfigDict(env_prefix="AIRLOCK_HIPPO_", extra="ignore")
+
+    base_url: str = "https://hippobridge.internal/fhir"
+    token: SecretStr = SecretStr("")
+    ca_file: Path | None = None
+    timeout: float = 20
+    patient_identifier_system: str = "urn:hospital:patient-id"
+    accession_identifier_system: str = "urn:hospital:accession"
+
+
 class BridgeSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AIRLOCK_BRIDGE_", extra="ignore")
 
@@ -85,7 +106,21 @@ class BridgeSettings(BaseSettings):
     # Local bookkeeping only (import journal, sync cursors). SQLite: one process, one user (ADR 0017).
     state_db: Path = Path("/var/lib/airlock-bridge/state.sqlite")
     poll_interval: float = 5.0
+    worker_name: str = "bridge-1"
+    # Bridge channel: mutual TLS (client certificate and the portal's CA) plus HMAC.
+    client_cert: Path | None = None
+    client_key: Path | None = None
+    portal_ca: Path | None = None
+    hmac_key_id: str = "k1"
+    hmac_key: SecretStr = SecretStr("")  # base64 of 32 bytes
+    # Prometheus textfile for node_exporter: metrics leave the bridge host by being
+    # scraped there; nothing on the DMZ is scraped from inside (ADR 0002).
+    metrics_textfile: Path | None = None
+    # SPEC § 5.4: complete when the RIS says so and no new instances for this long.
+    completeness_quiet_minutes: int = 30
+    require_ris_completed: bool = True
     pacs: PacsSettings = Field(default_factory=PacsSettings)
+    hippo: HippoSettings = Field(default_factory=lambda: HippoSettings())
 
 
 @lru_cache

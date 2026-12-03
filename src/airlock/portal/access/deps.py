@@ -6,6 +6,7 @@ so no state-changing route can forget it.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Coroutine, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Annotated, Any
@@ -22,6 +23,9 @@ from airlock.portal.crypto import same
 from airlock.portal.database import get_db
 from airlock.portal.models import Role, Staff, WebSession
 from airlock.portal.sessions import AuthLevel, Sessions
+from airlock.shared.bridge_protocol import SignatureError, verify
+
+log = logging.getLogger("airlock.portal.access")
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 POLICY_MARK = "__airlock_policy__"
@@ -146,6 +150,70 @@ def public(*, session_csrf: bool = False) -> Callable[..., Coroutine[Any, Any, W
 
     setattr(dependency, POLICY_MARK, "public+csrf")
     return dependency
+
+
+MTLS_VERIFY_HEADER = "x-client-verify"  # set by nginx from $ssl_client_verify, never by clients
+MTLS_FINGERPRINT_HEADER = "x-client-fingerprint"
+
+
+def _bridge_keys(request: Request) -> dict[str, bytes]:
+    keys: dict[str, bytes] | None = getattr(request.app.state, "bridge_keys", None)
+    if keys is None:
+        import base64
+
+        settings = request.app.state.settings
+        keys = {k: base64.b64decode(v.get_secret_value()) for k, v in settings.bridge_hmac_keys.items()}
+        request.app.state.bridge_keys = keys
+    return keys
+
+
+def bridge() -> Callable[..., Coroutine[Any, Any, str]]:
+    """The internal bridge (ARCHITECTURE § 3): mutual TLS verified by nginx, then an HMAC
+    signature over the request with a single-use nonce. Returns the key id used.
+
+    Every failure is the same bare 401; the reason goes to the log only.
+    """
+
+    async def dependency(request: Request) -> str:
+        body = await request.body()
+        path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+
+        def check() -> str:
+            settings = request.app.state.settings
+            try:
+                if request.headers.get(MTLS_VERIFY_HEADER) != "SUCCESS":
+                    raise SignatureError("no verified client certificate")
+                pins = {f.lower().replace(":", "") for f in settings.bridge_client_fingerprints}
+                presented = request.headers.get(MTLS_FINGERPRINT_HEADER, "").lower().replace(":", "")
+                if pins and presented not in pins:
+                    raise SignatureError("client certificate not pinned")
+                key_id, nonce = verify(request.headers, request.method, path, body, _bridge_keys(request))
+                _use_nonce(request, nonce)
+            except SignatureError as exc:
+                log.warning("bridge request refused: %s", exc.reason)
+                raise HTTPException(status_code=401) from exc
+            return key_id
+
+        return await run_in_threadpool(check)
+
+    setattr(dependency, POLICY_MARK, "bridge")
+    return dependency
+
+
+def _use_nonce(request: Request, nonce: str) -> None:
+    """Record the nonce in its own transaction, so a replay is refused even when the
+    original request failed and rolled back."""
+    from sqlalchemy.exc import IntegrityError
+
+    from airlock.portal.models import BridgeNonce
+
+    with request.app.state.db() as db:
+        try:
+            db.add(BridgeNonce(nonce=nonce))
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise SignatureError("nonce replayed") from exc
 
 
 def route_policy(route: APIRoute) -> list[str]:

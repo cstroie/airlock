@@ -69,3 +69,14 @@ GRANT SELECT, INSERT, UPDATE ON airlock.job     TO 'airlock-bridgeapi'@'localhos
 GRANT SELECT, INSERT, UPDATE ON airlock.staff        TO 'airlock-admin'@'localhost';
 GRANT SELECT, INSERT, DELETE ON airlock.staff_role   TO 'airlock-admin'@'localhost';
 GRANT SELECT, DELETE ON airlock.web_session          TO 'airlock-admin'@'localhost';
+
+-- M2: bridge channel. Nonces of signed requests (replay guard), purged by airlock-admin.
+GRANT SELECT, INSERT ON airlock.bridge_nonce TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT, DELETE ON airlock.bridge_nonce TO 'airlock-admin'@'localhost';
+-- Metrics (counts only) read by the bridge API process.
+GRANT SELECT ON airlock.web_session  TO 'airlock-bridgeapi'@'localhost';
+GRANT SELECT ON airlock.rate_counter TO 'airlock-bridgeapi'@'localhost';
+-- Nightly reconcile scheduling (airlock-admin schedule-reconcile).
+GRANT SELECT ON airlock.patient       TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.access_grant  TO 'airlock-admin'@'localhost';
+GRANT SELECT, INSERT ON airlock.job   TO 'airlock-admin'@'localhost';

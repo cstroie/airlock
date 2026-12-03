@@ -100,6 +100,20 @@ with a shared key), so that a stolen certificate alone is not enough.
 The portal validates every payload against a schema; the bridge is trusted
 for content, not for authority (it cannot create grants).
 
+Implemented in M2: jobs (claim, heartbeat, complete, fail), `catalog`,
+`withdrawals`, `GET /bridge/metrics`. A lost lease answers 409 and the bridge
+discards its result. Signature: HMAC-SHA256 over
+`airlock-bridge-v1\nMETHOD\npath?query\ntimestamp\nnonce\nsha256(body)` in
+the `x-airlock-key/-timestamp/-nonce/-signature` headers (SECURITY § 7).
+
+**Catalogue semantics.** A `catalog` call carries one patient and, by
+default, a snapshot of all their studies: studies absent from the snapshot
+are withdrawn (`withdraw_reason = missing`); a study that appears under
+another patient is moved there and withdrawn (`moved`) until staff review.
+Withdrawals are never reversed automatically. Completeness (SPEC § 5.4) is
+decided on the bridge: the RIS order is completed (FHIR ServiceRequest) and
+the instance count has not changed for 30 minutes (bridge-local SQLite).
+
 ## 4. Jobs
 
 Stored in the portal database; claimed with `SELECT … FOR UPDATE SKIP
@@ -268,7 +282,14 @@ backup → restore → audit-verify cycle on every push.
   time to ready, downloads, previews, exceptions, holds, withdrawals,
   uploads by channel and outcome, automatic-import share, review queue age,
   deadline status, job failures, rate-limit hits, SMS volume and cost.
-- Exposed on an internal-only endpoint (Prometheus text format) and
-  summarised in a back-office dashboard for managers (KPI.md).
+- Exposed as Prometheus text at `/bridge/metrics`, reachable only through
+  the bridge channel. The bridge pulls it and writes a node_exporter textfile
+  on the internal host together with its own counters, so monitoring stays
+  inside and never scrapes the DMZ (SPEC D48). Summarised in a back-office
+  dashboard for managers (KPI.md).
+- M2 series: `airlock_jobs{type,status}`, `airlock_job_queue_oldest_seconds`,
+  `airlock_jobs_lease_expired`, `airlock_patients`, `airlock_studies{state}`,
+  `airlock_sessions`, `airlock_ratelimit_locked`, `airlock_audit_entries`;
+  bridge: `airlock_bridge_jobs_total{outcome}`, `airlock_bridge_last_cycle_timestamp_seconds`.
 - Alerts: job failure rate, queue age, disk watermarks, certificate expiry,
   audit chain mismatch, SMS budget, overdue requests.

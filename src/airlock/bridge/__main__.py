@@ -1,6 +1,6 @@
 """Bridge entry point (internal network).
 
-    python -m airlock.bridge run [--once]     job loop (bridge API client: M2)
+    python -m airlock.bridge run [--once]     job loop over the bridge API
     python -m airlock.bridge echo             C-ECHO the PACS
     python -m airlock.bridge find --patient-id P0048213
     python -m airlock.bridge get 1.2.840… --dest /tmp/study
@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import argparse
 import logging
+import signal
 import sys
-import time
+import threading
 from pathlib import Path
 
 from airlock.bridge.dicom.pacs import PacsClient, PacsError
-from airlock.config import bridge_settings
+from airlock.bridge.handlers.context import BridgeContext
+from airlock.config import BridgeSettings, bridge_settings
 
 log = logging.getLogger("airlock.bridge")
 
@@ -78,20 +80,39 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return 0 if result.complete else 2
             case "run":
-                return _run(once=args.once, interval=settings.poll_interval)
+                return _run(settings, pacs, once=args.once)
     except (PacsError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0
 
 
-def _run(*, once: bool, interval: float) -> int:
-    # M2: claim jobs over the bridge API (mTLS + HMAC) and dispatch to handlers:
-    # catalog.refresh, catalog.reconcile, preview.render, pack.build, report.fetch,
-    # upload.import, ticket.resolve.
-    log.info("bridge started; bridge API client not implemented yet (ROADMAP M2)")
-    while not once:
-        time.sleep(interval)
+def build_context(settings: BridgeSettings, pacs: PacsClient) -> BridgeContext:
+    from airlock.bridge import api, hippo
+    from airlock.bridge.state import BridgeState
+
+    return BridgeContext(
+        settings=settings,
+        api=api.BridgeApi(api.http_client(settings), settings.worker_name),
+        pacs=pacs,
+        hippo=hippo.HippoClient(hippo.http_client(settings.hippo), settings.hippo),
+        state=BridgeState.open(settings.state_db),
+    )
+
+
+def _run(settings: BridgeSettings, pacs: PacsClient, *, once: bool) -> int:
+    from airlock.bridge.worker import Worker
+
+    worker = Worker(build_context(settings, pacs))
+    if once:
+        n = worker.run_once()
+        log.info("processed %d job(s)", n)
+        return 0
+    stop = threading.Event()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda *_: stop.set())
+    log.info("bridge %s polling %s", settings.worker_name, settings.portal_url)
+    worker.run_forever(settings.poll_interval, stop)
     return 0
 
 
