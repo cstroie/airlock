@@ -25,6 +25,7 @@ from airlock.shared.bridge_protocol import (
     ClaimResponse,
     Complete,
     DeclaredIdentity,
+    EidClaim,
     Fail,
     Heartbeat,
     JobOut,
@@ -227,6 +228,15 @@ class BridgeApi:
         if r.status_code != 200:
             raise BridgeApiError(r.status_code, "/bridge/uploads/declared")
         return DeclaredIdentity.model_validate_json(r.content)
+
+    def get_eid_claim(self, flow_id: str) -> EidClaim | None:
+        """The ROeID identity to match; None once the flow is gone or answered."""
+        r = self.http.get(f"/bridge/eid/{flow_id}")
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/eid")
+        return EidClaim.model_validate_json(r.content)
 
     def get_upload_file(self, upload_id: str, file_id: str, dest: Path, *, sha256: str | None) -> None:
         """Stream one scanned upload file to ``dest`` and check its hash."""

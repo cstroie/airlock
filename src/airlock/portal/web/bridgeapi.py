@@ -15,8 +15,8 @@ from sqlalchemy import select
 from airlock.portal import files, metrics, notify
 from airlock.portal.access.deps import bridge
 from airlock.portal.database import DB
-from airlock.portal.models import Study, Upload, UploadFile, UploadStatus
-from airlock.portal.services import catalog, deliveries, otp, retrieval, uploads
+from airlock.portal.models import EidFlow, Study, Upload, UploadFile, UploadStatus
+from airlock.portal.services import catalog, deliveries, eid, otp, retrieval, uploads
 from airlock.shared import jobs
 from airlock.shared.bridge_protocol import (
     Ack,
@@ -26,6 +26,8 @@ from airlock.shared.bridge_protocol import (
     ClaimResponse,
     Complete,
     DeclaredIdentity,
+    EidClaim,
+    EidMatchResult,
     Fail,
     Heartbeat,
     JobOut,
@@ -87,12 +89,24 @@ def complete(job_id: uuid.UUID, body: Complete, request: Request, db: DB, key: B
                 uploads.record_result(db, request.app.state.settings, upload_id, body.result)
             except ValidationError:
                 uploads.import_failed(db, upload_id, "invalid import result")
+    if job is not None and job.type == JobType.EID_MATCH and (flow_id := _flow_of(job)) is not None:
+        try:
+            eid.record_match(db, flow_id, EidMatchResult.model_validate(body.result).hospital_key)
+        except ValidationError:
+            eid.match_failed(db, flow_id)
     return Ack(ok=True)
 
 
 def _upload_of(job: Job) -> uuid.UUID | None:
     try:
         return uuid.UUID(str(job.payload.get("upload_id", "")))
+    except ValueError:
+        return None
+
+
+def _flow_of(job: Job) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(job.payload.get("flow_id", "")))
     except ValueError:
         return None
 
@@ -106,6 +120,8 @@ def fail(job_id: uuid.UUID, body: Fail, db: DB, key: Bridge) -> Ack:
         retrieval.job_failed(db, job)
         if job.type == JobType.UPLOAD_IMPORT and (upload_id := _upload_of(job)) is not None:
             uploads.import_failed(db, upload_id, body.error)
+        if job.type == JobType.EID_MATCH and (flow_id := _flow_of(job)) is not None:
+            eid.match_failed(db, flow_id)
     return Ack(ok=True)
 
 
@@ -210,6 +226,16 @@ def upload_declared(request: Request, db: DB, upload_id: uuid.UUID, key: Bridge)
         raise HTTPException(status_code=404)
     declared = uploads.declared_identity(request.app.state.settings, upload)
     return DeclaredIdentity.model_validate(declared)
+
+
+@router.get("/eid/{flow_id}", name="bridge_eid_claim")
+def eid_claim(request: Request, db: DB, flow_id: uuid.UUID, key: Bridge) -> EidClaim:
+    """The identity of a ROeID sign-in, only while the flow waits for the match (M8)."""
+    flow = db.get(EidFlow, flow_id)
+    claim = eid.identity_for_bridge(request.app.state.settings, flow) if flow is not None else None
+    if claim is None:
+        raise HTTPException(status_code=404)
+    return EidClaim.model_validate(claim)
 
 
 @router.get("/uploads/{upload_id}/files/{file_id}", name="bridge_upload_file")

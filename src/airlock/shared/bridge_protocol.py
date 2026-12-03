@@ -245,3 +245,17 @@ class DeclaredIdentity(_Msg):
     family: str = Field(min_length=1, max_length=64)
     given: str = Field(min_length=1, max_length=64)
     birth: date
+
+
+class EidClaim(_Msg):
+    """The identity from a ROeID sign-in (M8), for the bridge to match in HippoBridge.
+    The CNP is erased on the portal as soon as the bridge answers."""
+
+    cnp: str = Field(pattern=r"^[1-9][0-9]{12}$")
+    family: str = Field(min_length=1, max_length=64)
+    given: str = Field(min_length=1, max_length=64)
+    birth: date
+
+
+class EidMatchResult(_Msg):
+    hospital_key: str = Field(default="", max_length=64)  # empty: no exact match

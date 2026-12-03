@@ -153,7 +153,9 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 
 - [x] M8a: OIDC relying party (PKCE, state, nonce, JWKS signature check), sign-in and
   account creation, linking from the account page, sealed CNP, own-records grant (SPEC D81–D84)
-- [ ] M8b: `eid.match` on the bridge (HippoBridge lookup by CNP, exact names and birth date)
+- [x] M8b: `eid.match` on the bridge (HippoBridge lookup by CNP, exact names and birth date;
+  the patient is published in the catalog, only the hospital key returns) (SPEC D85)
+- [ ] Teens (16–17) on their own account: pending SPEC Q3 (`AIRLOCK_EID_MIN_AGE`)
 
 ## M9 — Hardening and go-live (M)
 
