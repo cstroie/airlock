@@ -1,0 +1,189 @@
+# Airlock Imaging Exchange — IT Security
+
+Status: draft v0.1, 2026-12-03. Complements ARCHITECTURE § 6 and the DPIA.
+Target: OWASP ASVS 4.0 level 2; level 3 for authentication, session
+management and access control.
+
+---
+
+## 1. Assets and threat actors
+
+| Asset | Why it matters |
+|---|---|
+| Children's images and reports | Special-category data of vulnerable subjects |
+| Grants and restrictions | Decide who sees which child; a wrong grant is a breach |
+| Identity documents (staging) | Enable identity theft |
+| Bridge channel credentials | The only path from the DMZ toward the inside |
+| PACS integrity | Clinical safety: wrong or forged images in the record |
+| Availability | Statutory deadlines; front-desk work depends on it |
+
+| Actor | Motive | Typical attack |
+|---|---|---|
+| Opportunistic Internet attacker | Ransom, resale | Scanning, known CVEs, credential stuffing |
+| Estranged parent / relative | Access to a specific child | Social engineering at the desk, account recovery abuse, ticket theft |
+| Fraudster | Money | SMS pumping (toll fraud), spam via notification channels |
+| Abuser of resources | Disruption | Flood of requests, uploads, pack builds |
+| Malicious uploader | Foothold, falsification | Malware, parser exploits, forged DICOM |
+| Insider | Curiosity, coercion | Excess staff access, unlogged lookups |
+
+## 2. Architecture controls (summary)
+
+- DMZ portal with **no route inward**; internal bridge pulls (ADR 0002).
+- Separate nginx virtual hosts **and separate PHP-FPM pools with separate
+  system users**: `airlock-public`, `airlock-staff`, `airlock-bridgeapi`. The
+  public pool cannot read staff-only secrets (e.g. the document-decryption
+  key is available only to the staff pool).
+- Bridge API: mutual TLS + HMAC-signed requests + IP allow-list.
+- No DICOM parsing in the DMZ; parsing only on the bridge, sandboxed.
+- Files outside the web root, random names, served with `X-Accel-Redirect`.
+
+## 3. Abuse, flood and denial-of-service protection
+
+Defence in layers, outermost first.
+
+### 3.1 Network edge
+
+| Control | Setting (initial) |
+|---|---|
+| Upstream / ISP DDoS mitigation | Hospital ISP service **[hospital to check]** |
+| Firewall: only 443 public | ICMP rate-limited; no other ports |
+| nginx `limit_conn` per IP | 20 concurrent |
+| nginx `limit_req` per IP | general 10 r/s burst 40; auth endpoints 1 r/s burst 5; upload chunk endpoint 5 r/s |
+| Body size | 64 MB per tus chunk; 1 MB for forms |
+| Timeouts | `client_header_timeout`/`client_body_timeout` 15 s (slowloris) |
+| fail2ban on nginx logs | Ban IPs with repeated 401/403/429 for 1 h; escalating |
+| Geo policy | Optional: stricter limits for non-EU traffic, never a hard block (patients travel) |
+
+### 3.2 Application rate limits (Symfony RateLimiter, stored in PostgreSQL / APCu)
+
+| Action | Key | Limit |
+|---|---|---|
+| Login | account + IP | 5 / 15 min, then lockout 15 min doubling, max 24 h |
+| Ticket redemption | IP; ticket | 10 / h per IP; 5 wrong attempts per ticket → ticket locked, desk re-issue |
+| SMS OTP send | ticket / account; phone; IP | 3 / 10 min; 10 / day per phone |
+| OTP verify | session | 5 attempts per code |
+| Password reset | account; IP | 3 / h |
+| Remote document submission | IP; email; phone | 3 / day |
+| Requests (pack/preview) | requester; patient | 5 open per requester; 10 per patient per day; duplicates merged |
+| Upload | uploader; IP | 5 concurrent; 20 GB / day per uploader; global staging quota |
+| One-time link use | link | quota bytes and expiry set by staff |
+| Bridge API | client cert | generous; anomalies alerted |
+
+### 3.3 Automated abuse
+
+- **No open registration** (SPEC § 4.2): accounts arise only from tickets,
+  eID, the front desk, or a remote document submission.
+- Remote document submission and public forms are protected by a
+  **self-hosted proof-of-work challenge** (no third-party CAPTCHA, no
+  tracking) and a honeypot field.
+- **SMS pumping**: SMS are sent only to numbers confirmed at the desk or
+  verified in the account; Romanian numbers only by default; per-number and
+  global daily SMS budgets with an alert at 80 %; provider-side fraud
+  protection enabled **[hospital: SMS contract]**.
+- **Email bombing**: per-address limits; notifications are never sent to
+  unverified addresses.
+- **Enumeration**: identical responses and timing for existing / non-existing
+  accounts, tickets and links; no patient search for any external user.
+
+### 3.4 Resource exhaustion
+
+- Job queue caps: max queued jobs per type; max concurrent `pack.build` and
+  `preview.render` on the bridge; PACS C-MOVE concurrency and an archive
+  retrieval window (ARCHITECTURE § 9).
+- Disk watermarks: at 80 % new pack builds queue; at 90 % new uploads are
+  refused with a friendly message; alerts at both.
+- Upload archives: max file count, max expansion ratio, max path depth, no
+  symlinks, no absolute or `..` paths.
+- Graceful degradation: if the bridge is down, requests queue and the portal
+  says so; the desk channel remains.
+
+## 4. Authentication and session
+
+- Argon2id; minimum 12 characters; check against a local breached-password
+  list (no external call).
+- Mandatory 2FA; WebAuthn preferred, TOTP, SMS as last resort.
+- Re-authentication before download, account changes, and staff approvals.
+- Sessions: `Secure`, `HttpOnly`, `SameSite=Strict`; 15 min idle, 8 h
+  absolute; rotation on login and privilege change; staff sessions 30 min
+  idle.
+- Recovery only through D, R or E (SPEC § 4.2).
+- Staff: local accounts, 2FA mandatory, internal network only, role review
+  every 6 months.
+
+## 5. Authorisation
+
+- One access service (voters); deny by default; no repository call returns
+  patient data without a voter decision.
+- Route × role matrix tests in CI; a new route without tests fails CI.
+- Opaque random identifiers; no StudyInstanceUID, accession, CNP or name in
+  URLs.
+- Holds, restrictions and the report gate are evaluated in the same service.
+
+## 6. Data protection in code
+
+- Twig auto-escaping; strict CSP (`script-src 'self'`, no inline);
+  `frame-ancestors 'none'`; HSTS; `nosniff`; `Referrer-Policy: no-referrer`;
+  `Permissions-Policy` minimal.
+- CSRF tokens on every state-changing request.
+- Logs and metrics: a Monolog processor strips known sensitive fields;
+  reviewed in code review.
+- Encryption: LUKS volumes; libsodium for documents and staging (ADR 0010).
+
+## 7. Keys and certificates (from M2)
+
+| Secret | Where | Rotation |
+|---|---|---|
+| Bridge mTLS CA and client certificate | Bridge host, private CA kept offline | 1 year |
+| Bridge HMAC key | Both hosts, Symfony vault | 1 year / on suspicion |
+| Document/staging master key | Portal, staff pool only | 1 year (re-wrap file keys) |
+| APP_SECRET, DB passwords | Symfony vault per host | On staff change |
+| TLS certificates (public) | Portal | Automatic (ACME) or yearly |
+| TOTP secrets | Database, encrypted with a key in the vault | — |
+
+Generation, storage, backup and rotation procedures go into the operations
+runbook; vault decryption keys are backed up offline (two people).
+
+## 8. Integrity of the clinical record
+
+- Patient uploads always reviewed; provenance mark on every external study
+  (SPEC § 10.5).
+- Withdrawal on patient/study corrections (SPEC § 11).
+- Imports verified by C-FIND after C-STORE.
+
+## 9. Logging, monitoring, audit
+
+- Hash-chained audit log of every patient-data access and staff action; daily
+  export to the internal network; chain verification job alerts on mismatch.
+- Security events (lockouts, rate-limit hits, 4xx/5xx spikes, failed bridge
+  auth, AV hits, disk watermarks, SMS budget) → alerts to IT.
+- Staff access review: monthly report of staff accesses per patient for the
+  `auditor`.
+
+## 10. Supply chain and hardening
+
+- `composer audit` and Debian security updates; pinned versions; lock file
+  committed; release tarballs built in CI with checksums.
+- Hosts: minimal Debian, `unattended-upgrades`, SSH keys only from the admin
+  network, AppArmor profiles for php-fpm and Orthanc, auditd.
+- Bridge systemd sandboxing (see `deploy/systemd`).
+- Third-party front-end code vendored and reviewed (tus client, DICOM
+  header parser); no CDNs.
+
+## 11. Testing
+
+- Unit and functional tests (access matrix, rate limits, report gate).
+- Static analysis in CI.
+- Fuzzing of the upload archive handler and the DICOM summary parser.
+- Security review before Pilot 1; external penetration test before go-live;
+  re-test after major changes.
+
+## 12. Incident response
+
+- Runbook: detect → contain (disable bridge channel, revoke tokens, put the
+  portal in maintenance) → assess → notify → recover → review.
+- **GDPR**: notify ANSPDCP within 72 h when required; inform the affected
+  families when the risk is high (Art. 33/34).
+- **NIS2**: if the hospital is an essential or important entity, report
+  significant incidents to DNSC (early warning 24 h, notification 72 h, final
+  report 1 month) — see compliance/REGULATORY.md.
+- `security.txt` on the public host with a contact for vulnerability reports.

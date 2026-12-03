@@ -1,6 +1,7 @@
 # Airlock Imaging Exchange — Architecture
 
-Status: **draft v0.1**. Decisions are recorded in [`adr/`](adr/).
+Status: **draft v0.2** (2026-12-03). Decisions are recorded in [`adr/`](adr/).
+Security detail: [SECURITY.md](SECURITY.md).
 
 ## 1. Zones and components
 
@@ -13,7 +14,7 @@ Status: **draft v0.1**. Decisions are recorded in [`adr/`](adr/).
  │ Providers    │         │   bridge vhost:  /bridge/*      │    jobs, catalog, packs,    │     │        │           │
  └──────────────┘         │   staff vhost:   /backoffice/*  │◀── uploads, results         │     │ REST   │ HTTPS     │ C-STORE
                           ├─────────────────────────────────┤    (bridge → portal only)   │     ▼        ▼           ▼
- ┌──────────────┐         │ PostgreSQL (portal DB)          │                             │  Orthanc   FHIR       PACS
+ ┌──────────────┐         │ PostgreSQL (portal DB)          │                             │  Orthanc  HippoBridge  PACS
  │ ROeID (OIDC) │◀───────▶│ ClamAV (clamd)                  │                             │  gateway   gateway    (DIMSE)
  │ SMS gateway  │◀────────│ Storage: packs, uploads (LUKS)  │                             │     ▲  C-MOVE / C-FIND │
  │ Mail relay   │◀────────│                                 │                             │     └────────────────────┘
@@ -31,12 +32,17 @@ Status: **draft v0.1**. Decisions are recorded in [`adr/`](adr/).
 | Portal → internal network | **nothing** |
 | Bridge → Portal | 443 bridge vhost, mutual TLS |
 | Staff LAN → Portal | 443 staff vhost |
-| Bridge → Orthanc, FHIR gateway | internal only |
+| Bridge → Orthanc, HippoBridge (FHIR) | internal only |
 | Orthanc ↔ PACS | DICOM (C-FIND, C-MOVE, C-STORE) |
 
 A compromise of the portal exposes what is in the portal (accounts, catalog
 stubs for patients with active grants, packs not yet expired, staged uploads),
 but gives **no path** to PACS, the HIS or the hospital network.
+
+Each virtual host has its **own PHP-FPM pool and system user**
+(`airlock-public`, `airlock-staff`, `airlock-bridgeapi`). Secrets are readable
+only by the pool that needs them (e.g. the document-decryption key only by
+the staff pool).
 
 ## 2. Code organisation
 
@@ -54,14 +60,17 @@ Bounded contexts (`src/`):
 | `Identity` | Requester accounts, 2FA, ROeID OIDC, tickets, document verification | portal |
 | `Access` | Grants, restrictions, age rules, voters (the only access-control path) | portal |
 | `Catalog` | Patient stubs and study listings published by the bridge | portal |
-| `Retrieval` | Requests, packs, downloads, expiry | portal |
-| `Upload` | tus endpoint, staging, scanning, one-time links, provider uploads | portal |
+| `Release` | Report gate, holds, exceptions, withdrawal of corrected studies | portal |
+| `Retrieval` | Requests, packs, previews, downloads, expiry, desk media | portal |
+| `ThirdParty` | Staff-initiated releases to outside parties | portal |
+| `Tracking` | GDPR deadlines, escalation, indicators | portal |
+| `Upload` | tus endpoint, staging, scanning, one-time links, provider uploads, desk CD ingest | portal |
 | `Provider` | External institutions and their users | portal |
 | `BackOffice` | Staff UI, queues, ticket printing | portal |
 | `Notification` | Email and SMS, templates in RO/EN/HU | portal |
 | `Audit` | Append-only, hash-chained audit log | portal |
 | `BridgeApi` | Portal side of the bridge channel (mTLS controllers) | portal |
-| `Bridge` | Job polling, FHIR client, Orthanc client, pack builder, upload importer, dcmtk wrappers | bridge |
+| `Bridge` | Job polling, HippoBridge (FHIR) client, Orthanc client, pack builder, preview renderer, upload importer, reconciler, dcmtk wrappers | bridge |
 | `Shared` | Value objects, clock, crypto helpers, job contracts | both |
 
 ## 3. Bridge channel
@@ -77,6 +86,8 @@ with a shared key), so that a stolen certificate alone is not enough.
 | `POST /bridge/jobs/{id}/complete` / `fail` | Final state with result or error code |
 | `PUT  /bridge/packs/{id}` | Upload a pack in chunks (Content-Range), SHA-256 checked |
 | `PUT  /bridge/reports/{id}` | Upload a report PDF |
+| `PUT  /bridge/previews/{id}` | Upload a rendered preview (image stack + index) |
+| `POST /bridge/withdrawals` | Report studies that moved, were deleted or merged → immediate withdrawal |
 | `POST /bridge/catalog` | Upsert patient stubs and study listings |
 | `GET  /bridge/uploads/{id}/content` | Download a scanned upload for import |
 | `POST /bridge/tickets` | Publish visit tickets (code hash, accessions, phone) |
@@ -97,11 +108,13 @@ queued ──claim──▶ running ──complete──▶ done
 
 | Job type | Created by | Bridge work |
 |---|---|---|
-| `catalog.refresh` | login, ticket redemption, refresh | FHIR: Patient, RelatedPerson, ImagingStudy, DiagnosticReport → `POST /bridge/catalog` |
+| `catalog.refresh` | login, ticket redemption, refresh | Studies from **PACS C-FIND** (authoritative, covers orthopedics); demographics, contacts and report status from **HippoBridge** → `POST /bridge/catalog`; detects moved / deleted studies → `POST /bridge/withdrawals` |
+| `catalog.reconcile` | nightly, for every patient with an open grant | Same comparison as above, without a user trigger |
+| `preview.render` | approved request with preview | Orthanc rendered frames per series, down-sampled, default window → WebP/JPEG stack → upload; deleted from Orthanc |
 | `pack.build` | approved request | Orthanc: C-MOVE from PACS → `/studies/{id}/media` (optionally transcoded) → add viewer, reports, README, manifest → upload → delete from Orthanc |
 | `report.fetch` | report status became final | FHIR DiagnosticReport → PDF → upload |
-| `upload.import` | upload scanned | download → validate → convert → match → reconcile → C-STORE → verify |
-| `ticket.sync` | schedule | Pull visit tickets created in the back-office or the HIS **[OPEN]** |
+| `upload.import` | upload scanned, or desk CD ingest | download → validate → convert → match → (automatic only for provider channels) → reconcile → provenance mark → C-STORE → verify |
+| `ticket.resolve` | ticket issued at a desk | Resolve the accession(s) to the patient and studies (PACS C-FIND + HippoBridge) |
 
 Portal-side jobs (Symfony Messenger, Doctrine transport, `portal` role
 only): notifications, expiry and cleanup, ClamAV scans.
@@ -113,12 +126,17 @@ requester(id, email, phone_e164, password_hash, locale, mfa_*, assurance_max, st
 patient(id, hospital_key, display_name, birth_date, sex, contact_phones[], updated_at)   -- stub from the bridge
 grant(id, requester_id, patient_id, relation, basis, scope, accessions[], valid_from, valid_until, status)
 restriction(id, patient_id, person_ref, reason, document_ref, created_by, created_at, lifted_at)
-ticket(id, code_hash, patient_id, accessions[], phone_e164, expires_at, redeemed_at)
-study(id, patient_id, study_uid, accession, study_date, modality, description, complete, report_status, confidential)
-request(id, requester_id, patient_id, variant, status, approved_by, created_at)
+ticket(id, code_hash, patient_id, accessions[], phone_e164, receiver_name, receiver_relation, receiver_doc_type, receiver_doc_last4, issued_by, issued_at, expires_at, redeemed_at)
+study_hold(id, study_id, reason, placed_by, placed_at, lifted_by, lifted_at)
+release_exception(id, study_id, reason_category, motivation, document_ref, decided_by, decided_at)
+ortho_report(id, study_id, file_ref, attached_by, attached_at)
+study(id, patient_id, study_uid, accession, study_date, modality, description, complete, report_status, report_source, released, withdrawn_at)
+request(id, channel = online | desk | third_party, requester_id, patient_id, variant, wants_preview, wants_pack, status, approved_by, received_at, due_at, extended_until, extension_reason, closed_at)
+preview(id, request_id, path, expires_at)
+third_party_release(id, request_id, recipient_name, recipient_org, recipient_contact, basis_category, motivation, document_ref, created_by, approved_by, link_token_hash, pin_hash)
 request_study(request_id, study_id)
 pack(id, request_id, path, size, sha256, ready_at, expires_at, downloads)
-upload(id, channel, uploader_ref, patient_id, status, staging_path, size, scan_result, match_result, created_at)
+upload(id, channel = patient | link | provider | desk, uploader_ref, patient_id, status, staging_path, size, scan_result, match_result, provenance, reviewed_by, created_at)
 upload_link(id, token_hash, patient_id, created_by, expires_at, quota_bytes, pin_hash)
 provider(id, name, registration_no, status) ; provider_user(id, provider_id, email, …)
 staff(id, username, password_hash, roles[], mfa_*)
@@ -154,7 +172,7 @@ audit(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_has
 
 | Host | Packages | Services |
 |---|---|---|
-| `airlock-portal` (DMZ) | nginx, php8.4-fpm (+ pgsql, intl, sodium, mbstring), postgresql-17, clamav-daemon | `php-fpm`, `airlock-messenger@.service`, timers: cleanup, expiry, audit seal |
+| `airlock-portal` (DMZ) | nginx, php8.4-fpm (+ pgsql, intl, sodium, mbstring), postgresql-17, clamav-daemon, fail2ban | 3 `php-fpm` pools, `airlock-messenger@.service`, timers: cleanup, expiry, deadlines, audit seal, backups |
 | `airlock-bridge` (internal) | php8.4-cli, dcmtk, orthanc, orthanc-gdcm (JPEG 2000), Weasis portable (vendored) | `airlock-bridge.service` (N workers), `orthanc.service` |
 
 Orthanc on the bridge host is a **cache**: studies are moved in, packed and
@@ -192,3 +210,47 @@ Uploader      Portal                         Bridge                    PACS
   │              │◀──── complete(result) ───────│                         │
   │◀─ email+SMS ─│                              │                         │
 ```
+
+## 9. Capacity
+
+Sizing inputs to confirm in Pilot 1; formulas stay valid.
+
+| Quantity | Formula | Initial assumption | Result |
+|---|---|---|---|
+| Pack storage (DMZ) | requests/day × avg pack × 7 days × 1.3 | 40 × 0.6 GB | ≈ 220 GB → provision **500 GB** |
+| Preview storage (DMZ) | requests/day × avg preview × 7 days | 40 × 40 MB | ≈ 11 GB |
+| Upload staging (DMZ) | uploads/day × avg size × 7 days × 1.5 | 10 × 0.8 GB | ≈ 85 GB → **200 GB** |
+| Orthanc cache (bridge) | concurrent jobs × largest study × 2 | 4 × 3 GB | ≈ 25 GB → **200 GB** |
+| Uplink | packs/day × avg pack × avg downloads ÷ busy hours | 40 × 0.6 GB × 1.5 ÷ 8 h | ≈ 4.5 GB/h ≈ **10 Mbit/s** average; peaks higher |
+| Bridge → DMZ link | as packs + previews | | internal, not a constraint |
+
+Controls:
+- Bridge concurrency: `pack.build` 2, `preview.render` 2, `upload.import` 2
+  (configurable).
+- PACS protection: max 2 concurrent C-MOVE; studies older than the online tier
+  retrieved only in an **archive window** (e.g. 19:00–07:00).
+- Download bandwidth shaping per connection in nginx (`limit_rate` after the
+  first 50 MB) so one download cannot fill the uplink.
+- Disk watermarks: 80 % → queue new builds; 90 % → refuse new uploads; alerts.
+
+## 10. Backups and recovery (from M1)
+
+| Data | Method | Frequency | Keep |
+|---|---|---|---|
+| Portal database | `pg_dump` encrypted → internal backup server, pulled by the bridge host | nightly + WAL archiving | 30 days |
+| Audit export | Daily append to the internal audit store | daily | per retention |
+| Configuration, vault keys | Offline, two custodians | on change | — |
+| Packs, previews, staging | **Not backed up** (transient, reproducible) | — | — |
+
+Restore test every quarter; RPO 24 h (≤ 15 min with WAL), RTO 1 working day.
+
+## 11. Metrics and monitoring (from M2)
+
+- Counters and timings without health data: requests by channel and state,
+  time to ready, downloads, previews, exceptions, holds, withdrawals,
+  uploads by channel and outcome, automatic-import share, review queue age,
+  deadline status, job failures, rate-limit hits, SMS volume and cost.
+- Exposed on an internal-only endpoint (Prometheus text format) and
+  summarised in a back-office dashboard for managers (KPI.md).
+- Alerts: job failure rate, queue age, disk watermarks, certificate expiry,
+  audit chain mismatch, SMS budget, overdue requests.

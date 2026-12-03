@@ -1,143 +1,157 @@
 # Airlock Imaging Exchange — Roadmap
 
-Status: draft v0.1, 2026-12-03. Each milestone ends with a demonstrable result
-and its exit criteria. Size is relative effort (S < M < L), not a date.
+Status: draft v0.2, 2026-12-03 (after the gap review). Each milestone ends
+with a demonstrable result. Size is relative effort (S < M < L), not a date.
+
+**Team:** the radiologist leading the project (product owner, development)
+and the head of the radiology department (sponsor, approvals). Operation
+after go-live: radiology department + hospital IT. First-line support:
+radiology department.
 
 ## Overview
 
 ```
-M0 Foundations ─▶ M1 Core & access ─▶ M2 Bridge channel ─▶ M3 Tickets + SMS ─▶ M4 Retrieval ══▶ PILOT 1
-                                                                                     │
-                       M5 Identity D/R, restrictions, age rules ◀────────────────────┤
-                       M6 Upload pipeline ═════════════════════════════════════════▶ PILOT 2
-                       M7 Provider accounts
-                       M8 ROeID (when the external approval arrives)
-                                                                   ─▶ M9 Hardening & go-live
-Track O (organisational, starts now, runs in parallel)
+M0 Foundations ─▶ M1 Core, access, audit, backups ─▶ M2 Bridge, keys, metrics, reconciliation
+   ─▶ M3 Tickets ─▶ M4 Release & retrieval (report gate, preview, desk CD, deadlines)
+   ══▶ PILOT 1 (entry: DPIA approved + security review)
+   ─▶ M5 Representation, recovery, third-party release
+   ─▶ M6 Uploads + CD ingest ══▶ PILOT 2
+   ─▶ M7 Provider accounts ─▶ M8 ROeID (when approved) ─▶ M9 Hardening & go-live
+   ─▶ Phase 2: communication campaign, inpatient and ER ticket desks
+Track O (hospital, starts now, parallel)
 ```
 
-## Track O — organisational prerequisites (start now: long lead times)
+## Track O — hospital prerequisites
 
-| # | Item | Needed by |
-|---|---|---|
-| O1 | Appoint / involve the DPO; review the DPIA and ROPA drafts | M4 (pilot), M9 |
-| O2 | FHIR gateway: list of resources, profiles, a test endpoint with test patients | M2 |
-| O3 | PACS: register the Orthanc AE title (C-MOVE, C-STORE); a test PACS or test patients | M4 |
-| O4 | Network: DMZ VM, internal VM, firewall rules (ARCHITECTURE § 1), certificates | M4 |
-| O5 | SMS gateway contract (EU provider, Art. 28 agreement) | M3 |
-| O6 | ROeID relying-party application | M8 |
-| O7 | Front-desk and radiology procedures; staff training | Pilot 1 |
-| O8 | Privacy notice and terms in RO / EN / HU | Pilot 1 |
-| O9 | Decide the open questions (SPEC § 15) | as listed per milestone |
+| # | Item | Owner | Needed by |
+|---|---|---|---|
+| O1 | DPO: review and **approve** the DPIA and ROPA | DPO | Pilot 1 |
+| O2 | HippoBridge: test endpoint; coverage of Patient, RelatedPerson, DiagnosticReport; orthopedics plan (SPEC Q1, Q2) | HippoBridge | M2 |
+| O3 | PACS: register the Orthanc AE title; test PACS or test patients | Radiology IT | M2 |
+| O4 | VMs and firewall per HARDWARE.md and ARCHITECTURE § 1 | Hospital IT | M4 |
+| O5 | SMS gateway contract (EU, Art. 28 agreement, fraud protection, sender name) | Management | M3 |
+| O6 | ROeID relying-party application | IT | M8 |
+| O7 | Desk procedures (ID and relationship check, restrictions, CD export/ingest); staff training | Radiology, orthopedics desks | Pilot 1 |
+| O8 | Approve the information notice and terms (docs/legal) | Legal, DPO | Pilot 1 |
+| O9 | Email deliverability: SPF, DKIM, DMARC for the sending domain | Hospital IT | M3 |
+| O10 | Budget: SMS, certificates, penetration test, optional hardware | Management | M3 |
+| O11 | NIS2: entity type, DNSC registration, link to the incident procedure (compliance/REGULATORY § 1) | IT security officer | Pilot 1 |
+| O12 | Confirm "not a medical device" (compliance/REGULATORY § 2) | Legal | Pilot 1 |
+| O13 | Support: radiology contact, hours, script | Radiology | Pilot 1 |
+| O14 | Legal points: children in care, third-party release visibility, retention (SPEC Q5–Q7) | Legal, DPO | M5 |
+| O15 | Front-desk equipment (HARDWARE § 6) | Hospital IT | M3 |
 
-## M0 — Foundations (S) — *mostly done*
+## M0 — Foundations (S)
 
-- [x] Specification, architecture, ADRs, compliance drafts
+- [x] Specification, architecture, ADRs, compliance drafts, roadmap
 - [x] Symfony skeleton, two roles, CI, sample deploy units
-- [ ] Development environment: Debian 13 VM (Vagrant) or documented local setup with PostgreSQL
-- [ ] PostgreSQL service in CI; coding standard (php-cs-fixer); static analysis (phpstan) in CI
-- [ ] Fakes: in-memory FHIR client and Orthanc client for tests and demos
+- [ ] Front-end design system and page prototypes
+- [ ] Development setup: Debian 13 VM or documented local setup; PostgreSQL in CI
+- [ ] php-cs-fixer; static analysis in CI (outside this sandbox)
+- [ ] **Synthetic data**: public DICOM sample studies re-identified to fake patients; fake HippoBridge patients, parents, reports
+- [ ] Fakes for `PacsGateway`, `MediaBuilder`, `PreviewRenderer`, FHIR client (ADR 0014)
+- [ ] Staging host plan (HARDWARE § 4)
 
-Exit: a fresh clone runs `composer test` and starts both roles against a local database.
+Exit: a fresh clone runs tests and both roles against a local database with synthetic data.
 
-## M1 — Core domain, access control, audit, staff (M)
+## M1 — Core domain, access, audit, staff, backups (M)
 
-- Entities and migrations: requester, patient stub, grant, restriction, study, staff, audit
-- `Access` voters: the single authorisation path; deny by default
-- Age rules: parent grants end at 18; patient's own grant from 16
-- Audit log: append-only, hash-chained, with a verification command
-- Staff accounts: local, Argon2id, TOTP 2FA, roles; back-office shell on the staff host only
+- Entities and migrations (ARCHITECTURE § 5); `Access` voters, deny by default
+- Age and representation rules (parent, guardian, institution; 16 and 18)
+- Restrictions with dual-control lifting
+- Hash-chained audit log + verification command
+- Staff accounts, roles, TOTP/WebAuthn; staff vhost; separate PHP-FPM pools
+- Database backups and a restore test (ARCHITECTURE § 10)
 - Route × role test matrix
 
-Exit: staff log in with 2FA; every route has tests for allowed and denied roles; the audit chain verifies.
+Exit: staff log in with 2FA; every route tested for allowed and denied roles; backup restored on staging.
 
-## M2 — Bridge channel and jobs (M)
+## M2 — Bridge channel, keys, metrics, reconciliation (M)
 
-- Bridge API: mutual TLS + HMAC signatures, schema-validated payloads
-- Job table with claim / lease / heartbeat / retry / fail-to-staff-queue
-- Bridge loop (`airlock:bridge:run`), systemd unit, graceful stop
-- FHIR client (real + fake); `catalog.refresh` job
+- Bridge API: mTLS + HMAC; schemas; job claim / lease / retry
+- Key and certificate procedures (SECURITY § 7)
+- `catalog.refresh` (PACS C-FIND + HippoBridge), `catalog.reconcile`, withdrawals
+- Orthanc and dcmtk adapters behind interfaces (ADR 0014)
+- Metrics endpoint and first alerts (ARCHITECTURE § 11)
 
-Exit: with the fake FHIR, a catalog refresh fills the portal's patient and study stubs end to end; a killed bridge releases its jobs.
+Exit: synthetic patients sync end to end; a study moved in the test PACS disappears from the portal within one cycle; a killed bridge releases its jobs.
 
-Depends on: O2 for the real FHIR client.
+## M3 — Tickets and requester accounts (M)
 
-## M3 — Visit tickets and requester accounts (M)
+- Desk ticket issue: ID and relationship check form, restriction warning, receiver record, phone confirmation, print (A5 or 80 mm)
+- Redemption + SMS code; account creation; 2FA; no open registration
+- Notifications (email, SMS) in RO/EN/HU
+- Abuse protection: rate limits, SMS budgets, proof-of-work (SECURITY § 3)
 
-- Back-office: print a visit ticket (PDF with QR) from an accession number
-- Ticket redemption + SMS one-time code to the phone on file
-- Requester accounts: registration, password, 2FA (SMS, TOTP; WebAuthn later), recovery
-- Notifications: email and SMS behind interfaces, RO / EN / HU templates
-- Rate limits and lockouts on login, ticket and OTP endpoints
+Exit: at the radiology desk, a verified parent receives a ticket and sees that visit on the portal.
 
-Exit: a parent redeems a ticket, creates an account and sees that visit's studies.
+## M4 — Release and retrieval (L)
 
-Depends on: O5; open question 5 (who prints tickets).
-
-## M4 — Retrieval (L)
-
-- Requests: select studies, choose variant (original / JPEG 2000 lossless), auto-approval rules
-- Bridge `pack.build`: C-MOVE via Orthanc, `/media`, transcoding, Weasis, README, manifest, ZIP64
-- Chunked pack upload to the portal with checksum
-- Download: re-authentication, `X-Accel-Redirect`, HTTP Range, 7 days / 3 downloads
-- `report.fetch` and the "report ready" notification
-- Study completeness check; cleanup timers (packs, Orthanc cache)
+- Report gate; orthopedic report attachment (interim); exceptions with motivation; holds
+- Requests: preview and/or pack; variant; limits; duplicate merging
+- `preview.render` + mobile preview viewer ("not for diagnosis")
+- `pack.build`: C-MOVE, `/media`, JPEG 2000 option, reports, README, manifest; viewer as separate download
+- Downloads: re-authentication, `X-Accel-Redirect`, Range, 7 days / 3 downloads
+- **Desk requests and CD/USB export** (ISO option)
+- **Deadline tracking** dashboard and escalation
 - Per-patient access history page
+- Capacity controls (ARCHITECTURE § 9)
 
-Exit: on the test PACS, a 1 GB CT pack is built in under 15 min and opens in Weasis and in another hospital's PACS import.
+Exit: on staging, a released CT is previewed on a phone in < 5 min and its pack opens in Weasis and imports into a PACS; a desk CD is produced from the same pipeline.
 
-### ▶ Pilot 1 — internal
+### ▶ Pilot 1 — radiology and orthopedics outpatient desks
 
-Staff families and volunteers, ticket method only, a few weeks. Requires O1, O3, O4, O7, O8.
-Measure: success rate, support calls, pack sizes, times.
+Entry criteria: **DPIA approved (O1)**, **security review done**, O4, O7, O8, O11, O12, O13 complete.
+Scope: ticket method; families who agree; a few weeks.
+Handling of problems: procedures and settings are tuned, the pilot continues; incidents follow the legal procedures.
+Measure: KPI K1–K11, K16, K20–K26.
 
-## M5 — Identity methods D and R, restrictions (M)
+## M5 — Representation, recovery, third-party release (M)
 
-- Front-desk verification and parent–child linking (method D)
-- Remote document upload, encrypted, verifier queue, deletion after decision (method R)
-- Custody restrictions with immediate suspension; dual control on lifting
-- Confidential study flag; history requests beyond the window with radiology approval
+- Front-desk verification (D) incl. guardians and institutional representatives
+- Remote documents (R) for adults, verifier queue, deletion after decision
+- Teen accounts via D
+- Account recovery through D / R / E; account closure
+- **Third-party release**: recipient, legal basis, motivation, document, dual approval, PIN delivery, tracking
+- History requests beyond the window with approval
 
-Exit: all four DPIA risks R1, R9, R10 measures demonstrably in place.
+Exit: every representation type can be created, used and ended; a third-party release is delivered and fully traceable.
 
-## M6 — Upload pipeline (L)
+## M6 — Uploads and CD ingest (L)
 
-- tus resumable upload; browser-side DICOM summary; encrypted staging
-- ClamAV, archive limits
-- One-time upload links (staff-created) and patient/parent uploads
-- Bridge `upload.import`: validation, PDF/JPEG/PNG conversion, FHIR match, exact-match rule, reconciliation, C-STORE, verification
-- Radiology review queue with thumbnails and match differences
+- tus resumable upload; browser DICOM summary; encrypted staging; ClamAV; archive limits
+- One-time provider links; patient/parent uploads (always reviewed)
+- **Desk CD ingest** with in-place match confirmation
+- Bridge import: validation, conversion, match, automatic import for providers, reconciliation, provenance mark, C-STORE, verification
+- Review queue with thumbnails and match differences
 
-Exit: an external CD with the CNP imports automatically and correctly; a mismatched one lands in the queue; nothing reaches PACS without passing the rule or review.
+Exit: provider upload with matching identity imports automatically with `EXT-PRV`; a patient upload waits for review; a desk CD imports with `EXT-CD`.
 
-### ▶ Pilot 2 — uploads
+### ▶ Pilot 2 — uploads and ingest
 
-A few partner providers through one-time links, plus patient uploads.
-Measure: share of automatic imports, review workload.
+Partner providers via one-time links, patient uploads, desk ingest. Measure K12–K15.
 
 ## M7 — Provider accounts (S)
 
-- Institution registry, provider users with 2FA, upload for referred patients
+Institution registry, provider users with 2FA. Depends on SPEC Q4.
 
-Depends on: open question 2 (unknown patients).
+## M8 — ROeID / eIDAS (S–M)
 
-## M8 — ROeID / eIDAS login (S–M)
-
-- OIDC integration; CNP matched on the bridge; own-records grant
-
-Depends on: O6. Can be scheduled whenever the approval arrives.
+OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depends on O6.
 
 ## M9 — Hardening and go-live (M)
 
-- External penetration test and fixes
-- DPIA sign-off by the DPO; final ROPA
-- `docs/INSTALL.md` and operations runbook (backups, restore test, certificate rotation, key rotation, incident response)
-- Monitoring and alerting (job failures, cleanup failures, disk, certificate expiry)
-- Load test (concurrent pack builds, large uploads)
-- WCAG 2.1 AA review; translation review by native speakers
+- External penetration test and fixes; fuzzing of upload handling
+- DPIA final sign-off; ROPA final; NIS2 measure mapping complete
+- `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
+- Load test; WCAG 2.1 AA review; native-speaker review of EN and HU
+- Management dashboard and monthly KPI report
 
-Exit: go-live approval by management, IT security and the DPO.
+Exit: go-live approved by management, IT security and the DPO.
 
-## Deferred (after go-live)
+## Phase 2 (after go-live)
 
-Online viewer, STOW-RS for machines, ISO images, delegation to third parties, heirs' access.
+- Communication: posters, leaflets, hospital web page, desk scripts
+- Ticket issuing at inpatient wards and the emergency department
+- Orthopedic reports from HippoBridge (when available)
+- Deferred items: diagnostic web viewer, STOW-RS, delegation, heirs' access

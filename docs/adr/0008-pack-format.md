@@ -1,6 +1,6 @@
 # ADR 0008 — Pack format: IHE PDI ZIP with a portable viewer
 
-- Status: accepted
+- Status: accepted; viewer-in-pack amended by ADR 0012
 - Date: 2026-12-03
 
 ## Context

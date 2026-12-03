@@ -1,11 +1,11 @@
 # ADR 0006 — FHIR gateway as the source of patient, study and report data
 
-- Status: accepted
+- Status: accepted; gateway named HippoBridge (2026-12-03)
 - Date: 2026-12-03
 
 ## Context
 
-The hospital exposes HIS/RIS data through an internal FHIR gateway. Airlock
+The hospital exposes HIS/RIS data through an internal FHIR gateway, **HippoBridge**. It is functional for radiology, not yet for orthopedics; the study list therefore comes from PACS C-FIND, and HippoBridge supplies demographics, contacts and reports. Airlock
 needs demographics, parent contacts, study lists, completion status and
 reports.
 

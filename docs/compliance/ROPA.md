@@ -2,7 +2,7 @@
 
 Controller: **[hospital name, address, contact]**
 DPO: **[name, contact]**
-Version: draft 0.1, 2026-12-03 — for review by the DPO.
+Version: draft 0.2, 2026-12-03 — for review by the DPO.
 
 Common to all entries:
 - **Security measures (Art. 32)**: see `DPIA.md` § 5.
@@ -75,3 +75,32 @@ Common to all entries:
 | Legal basis | Art. 6(1)(b)/(c)/(f) **[VERIFY]** |
 | Data | Name, email, roles, authentication data, activity |
 | Retention | Account lifetime + audit period |
+
+## A7. Third-party release
+
+| Field | Content |
+|---|---|
+| Purpose | Release of imaging studies to outside parties on a documented legal basis |
+| Legal basis | Per release: Art. 6(1)(a)/(c)/(e) with Art. 9(2)(a)/(f)/(h) — the category is recorded with each release **[VERIFY]** |
+| Data subjects | Patients; recipients' contact persons |
+| Data | Studies, reports, recipient identity and contact, motivation, supporting document |
+| Recipients | Courts, police, prosecutors, other healthcare providers, lawyers, insurers |
+| Retention | **[OPEN — DPO]** with the release record |
+
+## A8. Front-desk media and CD ingest
+
+| Field | Content |
+|---|---|
+| Purpose | Produce CD/USB copies for walk-in requests; ingest CDs brought by patients |
+| Legal basis | As A1 and A3 |
+| Data | As A1 and A3; identity check record |
+| Retention | As A1 and A3 |
+
+## A9. Request tracking and indicators
+
+| Field | Content |
+|---|---|
+| Purpose | Meet statutory deadlines; report service indicators to management |
+| Legal basis | Art. 6(1)(c) (Art. 12(3), 5(2)) |
+| Data | Request metadata; indicators are aggregated and contain no personal data |
+| Retention | Request metadata as the audit log; aggregates indefinitely |

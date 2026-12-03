@@ -1,40 +1,55 @@
 # Airlock Imaging Exchange — Specification
 
-Status: **draft v0.1** — derived from the design discussion. Items marked
+Status: **draft v0.2** (2026-12-03) — after the gap review. Items marked
 **[OPEN]** need a decision; items marked **[VERIFY]** are assumptions about
 laws, vendors or hospital systems that must be checked.
+
+Related: [ARCHITECTURE](ARCHITECTURE.md) · [SECURITY](SECURITY.md) ·
+[ROADMAP](ROADMAP.md) · [KPI](KPI.md) · [ADRs](adr/) ·
+[compliance](compliance/) · [legal drafts](legal/)
 
 ---
 
 ## 1. Purpose
 
-Airlock Imaging Exchange (code name `airlock`) is a hospital-operated web
-service that:
+Airlock Imaging Exchange (code name `airlock`) is a hospital-operated service
+that:
 
-1. **Releases imaging** — lets patients, and the parents or legal
-   representatives of minor patients, request and download their own imaging
-   studies (DICOM) and reports from the hospital archive.
-2. **Receives imaging** — lets patients, parents and external healthcare
-   providers send DICOM studies performed elsewhere, which are reconciled to
-   the hospital's patient identity and imported into the hospital PACS.
+1. **Releases imaging** — patients, and the legal representatives of minor
+   patients, request and receive their imaging studies with the report:
+   online preview, download, or CD/USB at the front desk.
+2. **Receives imaging** — patients, parents and external providers send
+   studies performed elsewhere (online, or as a CD brought to the front desk);
+   they are reconciled to the hospital patient and imported into PACS.
+3. **Releases to third parties** — hospital staff release studies to outside
+   parties (other hospitals, doctors, courts, police), tracked, motivated and
+   documented.
 
 Context: a **pediatric hospital in Romania**. Most requesters are parents.
-GDPR applies, together with Romanian national law.
+GDPR and Romanian national law apply.
+
+Ownership: the **radiology department** and the **hospital IT staff**.
+Product owners: the radiologist leading the project and the head of the
+radiology department. First-line support: the radiology department.
 
 ## 2. Glossary
 
 | Term | Meaning |
 |---|---|
 | Portal | The public web application in the DMZ (patients, providers, staff back-office). |
-| Bridge | The internal worker inside the hospital network. Only the bridge talks to PACS, Orthanc and the FHIR gateway. |
+| Bridge | The internal worker. Only the bridge talks to PACS, Orthanc and HippoBridge. |
+| HippoBridge | The hospital's internal FHIR gateway to the HIS/RIS. Functional for radiology; not yet for orthopedics. |
 | Requester | A person with a portal account who asks for access to a patient's studies. |
-| Patient | The person the images belong to. Usually a minor. |
-| Grant | A record that a requester may access a patient's studies, with a scope, a legal basis and a validity period. |
-| Ticket | A one-time access code printed for one visit (accession) and handed to the accompanying adult. |
-| Pack | The downloadable ZIP built for one request. |
-| Assurance level | How strongly a requester's identity and relationship to the patient were proven. |
-| Reconciliation | Rewriting the patient identity in an external study so that it matches the hospital's patient record. |
-| CNP | Romanian personal numeric code (Cod Numeric Personal). |
+| Legal representative | Parent with parental authority, guardian, or the institution holding legal representation of a child in care. |
+| Grant | A record that a requester may access a patient's studies, with scope, legal basis and validity. |
+| Ticket | A one-time access code issued at a front desk, for one visit, to a verified legal representative (or adult patient). |
+| Release | Making a study visible and downloadable for a grant. |
+| Report gate | The rule that a study is released only with its final report (§ 5). |
+| Pack | The downloadable ZIP for one request. |
+| Preview | A mobile-friendly online view of rendered images. **Not for diagnosis.** |
+| Hospital patient ID | The PACS / HIS patient identifier. The only reliable key for newborns and foreign patients. |
+| CNP | Romanian personal numeric code. |
+| Provenance mark | The tags that identify an imported external study and its source (§ 10.5). |
 
 ## 3. Actors and roles
 
@@ -42,290 +57,383 @@ GDPR applies, together with Romanian national law.
 
 | Actor | Can |
 |---|---|
-| **Adult patient** (≥ 18) | Access own studies; upload own external studies; grant access to others **[OPEN: delegation in v1?]**. |
-| **Teen patient** (16–17) | Hold an own account with access to own studies. Parents keep access in parallel. |
-| **Parent / legal representative** | Access a linked child's studies until the child turns 18; upload studies for a linked child. |
-| **Provider user** | A user of a registered external institution. Uploads studies, through an account or a one-time upload link. |
-| **One-time-link uploader** | Anyone holding a valid upload link created by hospital staff for one patient. No account. |
+| **Adult patient** (≥ 18) | Access own studies; upload own external studies. Delegation to others **[OPEN]**. |
+| **Teen patient** (16–17) | Hold an own grant to own studies (§ 4.4). Parents keep access in parallel. |
+| **Parent** (with parental authority) | Access a linked child's studies until 18; upload studies for the child. |
+| **Guardian** | As a parent, on the basis of the guardianship decision, for its duration. |
+| **Institutional representative** | Named staff of the institution holding legal representation of a child in care (e.g. DGASPC). Access for the child, on the basis of the placement decision, for its duration **[VERIFY legal: who signs, foster carers]**. |
+| **Provider user** | User of a registered external institution; uploads studies. |
+| **One-time-link uploader** | Holder of an upload link created by staff for one patient. |
+| **Third-party recipient** | Outside party receiving a staff-initiated release (§ 9). No account. |
 
 ### 3.2 Hospital staff (back-office)
 
 | Role | Can |
 |---|---|
-| `front_desk` | Print visit tickets; verify identity in person; create and link accounts; register parental restrictions. |
-| `verifier` | Review remotely uploaded identity documents; approve or reject relationship links. |
-| `radiology` | Review the upload queue; approve or reject imports; mark studies confidential; review history requests. |
-| `provider_admin` | Register external institutions and manage their users. |
-| `auditor` | Read-only access to the audit log and statistics (the DPO). |
-| `admin` | Configuration and staff accounts. No access to patient data unless also given another role. |
+| `front_desk` | Issue tickets after ID and restriction checks; verify identity in person; link representatives; produce CDs/USB; ingest CDs. |
+| `verifier` | Review remote identity documents; approve or reject representative links. |
+| `radiology` | Review uploads; approve releases without report (exceptions); place and lift holds; approve history requests; attach orthopedic reports **[interim]**. |
+| `release_officer` | Create and send third-party releases (§ 9). |
+| `head` | Second approval where dual control applies (restriction lift, selected third-party releases); reads indicators. |
+| `provider_admin` | Register institutions and their users. |
+| `auditor` | Read-only audit log and indicators (DPO). |
+| `admin` | Configuration and staff accounts; no patient data unless also given another role. |
 
-Staff accounts are local to Airlock, with mandatory two-factor login (TOTP or
-WebAuthn). The back-office is reachable **only from the hospital internal
-network** (separate virtual host, IP allow-list).
+Ticket issuing starts at the **radiology** and **orthopedics outpatient**
+front desks; inpatient wards and the emergency department follow later.
 
-## 4. Identity assurance and access grants
+Staff accounts are local, with mandatory 2FA (TOTP or WebAuthn). The
+back-office is reachable only from the hospital internal network.
+
+## 4. Identity, representation and grants
 
 ### 4.1 Assurance methods
 
-| Code | Method | What it proves | Grant scope | Approval |
-|---|---|---|---|---|
-| **T** | Visit ticket + SMS code to the phone on file | Holds the paper given at the visit and the phone registered in the hospital system for that patient | That visit (accession numbers on the ticket) | Automatic |
-| **E** | ROeID / eIDAS login (OIDC) **[VERIFY: availability for hospitals as relying party]** | The requester's own identity, including CNP | Own studies, full window | Automatic for own studies; a child link still needs D or R |
-| **D** | Front-desk check (ID card + birth certificate or court decision) | Identity and relationship | Full window for the linked patient | Staff action itself |
-| **R** | Remote upload of ID document + relationship document | Identity and relationship, checked by hand | Full window for the linked patient | `verifier` approval |
+| Code | Method | Grant scope | Approval |
+|---|---|---|---|
+| **T** | **Ticket** issued at the front desk to an adult patient or a **verified legal representative** (ID checked; restrictions checked; receiver recorded), redeemed online with an SMS code to the phone confirmed at issue | That visit | Automatic |
+| **E** | ROeID / eIDAS (OIDC) **[VERIFY: relying party for hospitals; minors]** | Own studies, full window | Automatic |
+| **D** | Front-desk check: ID card + birth certificate / guardianship / placement decision | Full window for the linked patient | Staff action itself |
+| **R** | Remote upload of the same documents, checked by a verifier | Full window | `verifier` |
 
-Rules:
+Ticket issue (method T) — the front desk:
 
-- An account is always protected by password + second factor (SMS, TOTP or
-  WebAuthn). The second factor is not the same thing as the assurance level.
-- Method T can be used without an account for one session, but the requester
-  is invited to create an account, so the grant persists.
-- Phone numbers used for T come from the hospital record (patient or parent
-  contact in the FHIR gateway), never from user input.
-- Remotely uploaded identity documents are **deleted right after the
-  decision**. Airlock keeps only: decision, verifier, timestamp, document type,
-  the last 4 characters of the document number, and the reason for a
-  rejection.
+1. checks the receiver's ID card and their relationship to the patient
+   (parent shown on the birth certificate or recorded in the HIS, guardian or
+   institution with a decision);
+2. sees and respects any **restriction** on that patient — a restricted person
+   gets no ticket;
+3. confirms or enters the receiver's mobile number;
+4. prints the ticket; Airlock records receiver name, relationship, document
+   type and last 4 characters of its number, and the issuing staff member.
 
-### 4.2 Grants
+### 4.2 Accounts
+
+- Password (Argon2id) + mandatory second factor (TOTP, WebAuthn, or SMS).
+- No anonymous self-registration: an account is created only while redeeming
+  a ticket, after an eID login, at the front desk, or as part of a remote
+  document submission (protected against automated abuse, see SECURITY).
+- **Recovery** of a lost second factor or phone: only through D, R or E. An
+  email link alone never restores access to an account with an active grant.
+- **Closure** by the requester: grants revoked, pending requests cancelled,
+  contact data and credentials deleted; identity-check decisions and audit
+  entries kept for their retention period (§ 13).
+
+### 4.3 Grants and restrictions
 
 ```
 Grant(requester, patient, scope = visit:{accessions} | window,
-      basis = T | E | D | R, relation = self | parent | guardian,
+      basis = T | E | D | R | staff, relation = self | parent | guardian | institution,
       valid_from, valid_until, status = active | suspended | revoked)
 ```
 
-- **Parent grants** end automatically on the child's 18th birthday.
-- **Either parent** may obtain a grant independently (joint parental
-  authority), **unless a restriction is registered** for that person on that
-  patient. Restrictions are entered by `front_desk` with a reference to the
-  supporting document (court decision), and they suspend existing grants
-  immediately.
-- **Teen access from 16**: a patient aged 16–17 may obtain an own grant
-  (methods D or E **[VERIFY: ROeID for minors]**). Parent grants continue
-  until 18.
-- **At 18**: parent grants end; the patient keeps or obtains their own.
-  Access to studies from childhood passes to the patient.
-- **Confidential studies**: `radiology` can flag a study as confidential when
-  clinically justified. Such studies are hidden from parent grants. No
-  self-service hiding by teens in v1.
-- Every grant check is enforced in a single access-control service
-  (Symfony voters); controllers never query patient data directly.
+- Parent grants end on the child's 18th birthday; guardian and institution
+  grants end with the decision (or at 18, whichever comes first).
+- Either parent may obtain a grant, **unless a restriction** is registered for
+  that person and patient. Restrictions are entered by `front_desk` with the
+  document reference, suspend grants immediately, and are lifted only with
+  dual control (`front_desk` + `head`).
+- At 18 the patient's own access continues; studies from childhood pass to
+  the patient.
+- All checks go through one access service (Symfony voters), deny by default.
 
-### 4.3 Study window
+### 4.4 Teen access (16–17)
 
-- Default visible window: **the last N years** (configurable, proposed N = 5).
-- Older studies (up to the full archive) can be requested, but each one goes
-  to `radiology` approval, because retrieval from long-term storage is slow.
-- Studies are listed only when **complete**: the RIS status (through FHIR) is
-  completed, and Orthanc has seen no new instances for a configurable time
-  (default 30 min).
+- Routes: **D** at the front desk with the teen's own ID card (issued from
+  age 14) and own phone number, or **E** if ROeID accepts minors.
+- **R** is not offered to minors (remote documents for minors are too easy to
+  misuse).
+- Parents are not notified of the teen's own access and keep their own.
+- A teen cannot hide studies from parents in v1; `radiology` can place a
+  clinical **hold** (§ 5.3).
 
-## 5. Retrieval flow
+### 4.5 Patients without a CNP
 
-1. The requester logs in, or redeems a ticket and passes the SMS code.
-2. The portal shows the catalog: the patients the requester holds grants for,
-   and their studies (date, modality, description, report status). The bridge
-   refreshes the catalog on demand (§ 8).
-3. The requester selects one or more studies and the pack variant:
-   - **original** (default): byte-for-byte the transfer syntax stored in PACS;
-   - **compact**: JPEG 2000 lossless.
-4. The request is approved automatically, or queued for staff (studies older
-   than the window, flagged requests).
-5. The bridge builds the pack (§ 6) and uploads it to the portal.
-6. The requester is notified (email + SMS, no medical content).
-7. Download: login required, re-authentication with the second factor before
-   the first download, HTTP Range supported.
-8. The pack expires **7 days** after it is ready or after **3 completed
-   downloads**, whichever comes first. Resumed partial downloads of the same
-   file do not count as new downloads.
+Newborns and foreign patients are identified by the **hospital patient ID**
+from PACS/HIS. Tickets work unchanged (they reference accessions). eID
+matching does not apply. Upload matching requires the hospital patient ID;
+otherwise the upload goes to review. The UI calls it "hospital patient
+number" and explains where it is printed.
 
-Limits (configurable): max studies per request, max concurrent requests per
-account, max pack size.
+## 5. Release rules
 
-## 6. Pack
+### 5.1 Report gate (default)
 
-Follows **IHE PDI** (Portable Data for Imaging) so that any hospital can
-import it like a patient CD.
+A study is released **only together with its final report**:
+
+- the **radiology report** (HippoBridge `DiagnosticReport`, status final), or
+- for X-rays performed directly for orthopedics, the **orthopedic report**.
+
+Orthopedic reports are not available in HippoBridge. **Interim:** orthopedics
+staff attach the report (PDF or scan) in the back-office; until then the study
+stays held. **[OPEN: long-term orthopedic report source; how to recognise
+orthopedic-direct X-rays — requesting department, procedure code, or AE
+title]**
+
+### 5.2 Exception: release without report
+
+`radiology` may release selected studies **before the report** when justified:
+
+- chosen per study, never in bulk;
+- a reason category (e.g. *urgent consultation elsewhere*, *transfer of care*,
+  *parent request with clinical agreement*) and a mandatory free-text
+  motivation; optional supporting document;
+- recorded in the audit log and counted in the indicators;
+- the requester sees "report not yet available"; the report is delivered
+  separately when final, with a notification.
+
+### 5.3 Holds
+
+`radiology` may place a **hold** on any study (e.g. suspected abuse, sensitive
+finding awaiting a clinical discussion). A held study is hidden from all
+external grants until the hold is lifted; holds need a reason and are audited.
+
+### 5.4 Completeness
+
+A study is released only when complete (RIS status completed and no new
+instances for a configurable time, default 30 min).
+
+### 5.5 Window
+
+Default window: the last N years (configurable, proposed 5). Older studies
+can be requested; each goes to `radiology` approval.
+
+## 6. Retrieval
+
+1. Login, or ticket redemption with the SMS code.
+2. Catalog: patients with grants, studies with release state (released /
+   awaiting report / on hold — no reason shown).
+3. The requester selects studies and chooses:
+   - **Preview** (online, phone-friendly, not for diagnosis), and/or
+   - **Download**: pack variant *original* (default) or *JPEG 2000 lossless*;
+     optional viewer included.
+4. Automatic approval within the window; staff approval otherwise.
+5. The bridge builds preview and/or pack; the requester is notified.
+6. Download requires re-authentication; HTTP Range supported.
+7. Pack: 7 days or 3 completed downloads. Preview: 7 days, renewable.
+
+Limits (configurable): studies per request, open requests per requester and
+per patient, packs per patient per day; duplicate requests are merged.
+
+## 7. Delivery formats
+
+### 7.1 Pack (IHE PDI)
 
 ```
-AIRLOCK_<request-id>.zip
+AIRLOCK_<request>.zip
 ├── DICOMDIR
-├── DICOM/…                 (instances, file names as PDI requires: 8.3, uppercase)
-├── VIEWER/                 (Weasis portable — Windows, macOS, Linux)
-├── REPORTS/<study>.pdf     (when signed at build time)
-├── README.html             (RO / EN / HU: how to open, what is inside)
-└── MANIFEST.txt            (studies, series count, SHA-256 of each file)
+├── DICOM/…                (8.3 uppercase names)
+├── REPORTS/<study>.pdf
+├── README.html            (RO / EN / HU)
+├── MANIFEST.txt           (studies, series, SHA-256 per file)
+└── VIEWER/                (only if requested)
 ```
 
-- No ZIP encryption (AES ZIPs cannot be opened by the Windows built-in tool).
-  Protection relies on authenticated, single-user, expiring delivery.
-  **[OPEN: an optional encrypted variant for providers?]**
-- Lossy compression is never applied.
-- The images are **not anonymised**: this is the patient's own record.
+- No ZIP encryption; not signed (decided). Never lossy.
+- The portable viewer (Weasis) is offered as a **separate download**, once per
+  device, and optionally inside the pack.
 
-## 7. Reports
+### 7.2 Online preview
 
-- Images are released when the study is complete, **before the report is
-  signed** if necessary.
-- The portal shows the report status per study: pending / final / amended.
-- When a report becomes final (or is amended), the requester is notified and
-  can download the PDF **separately**. The pack is not rebuilt.
-- Report source: FHIR `DiagnosticReport` (`presentedForm` PDF, or generated
-  from text) **[VERIFY: what the FHIR gateway exposes]**.
+- Rendered by the bridge: per series, a down-sampled image stack (JPEG/WebP)
+  at the default window, plus the report PDF.
+- Shown by a small built-in viewer: scroll through the stack, zoom, pan;
+  works on phones.
+- Every screen states **"Preview — not for diagnosis"** (RO/EN/HU).
+- No DICOM is parsed or served in the DMZ for the preview.
 
-## 8. Catalog synchronisation
+### 7.3 Front-desk media (CD / USB)
 
-The portal never queries hospital systems. The bridge publishes only what is
-needed, only for patients with an active grant or a pending request:
+For walk-in requests (identity verified in person), the front desk creates a
+desk request; the same pack builder produces the pack, optionally an **ISO**
+image; the staff workstation burns or copies it. Desk requests count in
+deadline tracking and indicators.
 
-- patient stub: internal patient key, display name, date of birth, contact
-  phone numbers for SMS (from the patient or a related person);
-- per study: StudyInstanceUID (stored, **never shown in URLs**), accession,
-  date, modality, description, completeness, report status, confidential flag.
+## 8. Request tracking (GDPR deadlines)
 
-Triggers: ticket redemption, login (debounced, e.g. at most once per hour per
-patient), explicit refresh, and report-status polling for open studies.
+- Every request (online, desk, third-party) has `received_at` and
+  `due_at = received_at + 1 month` (Art. 12(3)).
+- Extension by up to 2 months: staff action with reason; the requester is
+  informed within the first month.
+- Back-office dashboard: open, due soon, overdue; daily digest to `radiology`;
+  overdue items escalate to `head`.
 
-## 9. Upload flow
+## 9. Third-party release
 
-### 9.1 Who and how
+Staff-initiated release to an outside party (other hospital, doctor, court,
+police, prosecutor, insurer, lawyer):
 
-| Channel | Target patient chosen by | Notes |
+1. `release_officer` creates the release: patient, studies, **recipient**
+   (institution, person, contact), **legal basis** (category: patient's
+   written consent, legal obligation / court order, continuity of care, …),
+   **motivation** (free text), **supporting document** (uploaded, encrypted).
+2. Dual approval by `head` for configurable categories (e.g. police, court,
+   lawyer).
+3. Delivery: one-time link to the recipient's email + PIN by a separate
+   channel (SMS or phone); 7 days, 3 downloads; or desk media.
+4. Tracked like any request (§ 8), fully audited.
+5. Shown in the patient's access history, unless a legal restriction applies
+   (e.g. confidentiality of a criminal investigation) **[VERIFY legal]**.
+
+## 10. Upload and ingest
+
+### 10.1 Channels
+
+| Channel | Target patient fixed by | Import |
 |---|---|---|
-| Patient / parent account | The uploader picks one of their **already granted** patients | No free patient search, ever. |
-| One-time upload link | Staff, when creating the link | Link: random token, expiry (default 14 days), size quota, optional PIN sent separately. |
-| Provider account | The provider enters the patient's CNP + name + date of birth | The patient must exist in the hospital system; otherwise the upload goes to the queue. **[OPEN]** |
+| Patient / parent account | The uploader's own grants | **Always reviewed** |
+| One-time provider link | Staff, when creating the link | Automatic on exact match |
+| Provider account | Provider enters CNP or hospital patient ID, name, birth date | Automatic on exact match; unknown patient **[OPEN]** |
+| **Front-desk CD ingest** | Staff, at ingest | Staff confirm the match on the ingest screen (review done in place) |
 
-### 9.2 Client side
+### 10.2 Client side
 
-- Accepts: loose DICOM files, a CD folder (with DICOMDIR), a ZIP, PDF, JPEG, PNG.
-- Parses DICOM headers in the browser (dicomParser) and shows a summary before
-  sending: patient name, date of birth, study date, modality, series and image
-  counts. The uploader confirms.
-- Drops obvious junk before sending (viewer executables, autorun files).
-- Upload: resumable chunks (tus protocol), max size configurable
-  (proposed 4 GB).
+Loose DICOM, CD folder (DICOMDIR), ZIP, PDF, JPEG, PNG. The browser reads
+DICOM headers and shows a summary to confirm; executables and autorun files
+are dropped; resumable upload (tus), max 4 GB (configurable). An upload with
+more than one patient is not accepted automatically (goes to review).
 
-### 9.3 Server pipeline
+### 10.3 Portal pipeline (DMZ)
 
-1. **Portal (DMZ)**: store the chunks in encrypted staging → reassemble →
-   ClamAV scan → archive limits (file count, expansion ratio, path traversal)
-   → status `scanned`.
-2. **Bridge (internal)** pulls the upload:
-   1. DICOM validation (dcmtk), in a sandboxed process.
-   2. PDF → Encapsulated PDF (`pdf2dcm`); JPEG/PNG → Secondary Capture
-      (`img2dcm`), attached to the same study.
-   3. **Match** against the one target patient through the FHIR gateway.
-   4. **Automatic import** only if all of these hold:
-      - DICOM only (no photos or scans);
-      - CNP present in the study and equal to the patient's;
-      - date of birth equal;
-      - name equal after normalisation (diacritics removed, case, word order);
-      - no StudyInstanceUID already in PACS.
-      Otherwise → `radiology` review queue.
-   5. **Reconcile**: PatientID ← hospital ID; IssuerOfPatientID ← hospital;
-      name and date of birth ← hospital values; the original values go into
-      OtherPatientIDsSequence; StudyDescription prefixed per configuration;
-      the original InstitutionName is kept.
-   6. Store to Orthanc → C-STORE to PACS → verify (C-FIND) → status `imported`.
-3. The uploader is notified: accepted / rejected (with a non-medical reason).
+Encrypted staging → reassembly → ClamAV → archive limits → `scanned`.
 
-## 10. Notifications
+### 10.4 Bridge pipeline (internal)
 
-- Channels: email (hospital mail relay) and SMS (commercial gateway, EU-based
-  **[VERIFY: contract with an EU provider]**).
-- Content: event type + portal link. **Never** a patient name, diagnosis,
-  modality or body part.
-- Languages: Romanian (default), English, Hungarian — per the account's
-  preference.
+1. DICOM validation in a sandbox.
+2. PDF → Encapsulated PDF; JPEG/PNG → Secondary Capture.
+3. Match against the one target patient (HippoBridge; hospital patient ID or
+   CNP).
+4. **Automatic import** only for provider channels and only if: DICOM only;
+   CNP or hospital patient ID present and equal; birth date equal; normalised
+   name equal; StudyInstanceUID not already in PACS. Otherwise → review.
+5. Reconcile (IHE IRWF): hospital PatientID/Issuer, name, birth date; the
+   originals into OtherPatientIDsSequence; InstitutionName kept.
+6. **Provenance mark** (§ 10.5).
+7. Orthanc → C-STORE to PACS → verify by C-FIND → `imported`.
 
-## 11. Back-office
+### 10.5 Provenance mark
 
-- Ticket printing for a visit (PDF with a QR code), from the accession number.
-- Identity and relationship: verify, link, unlink, restrictions.
-- Queues: identity documents, history requests, uploads, failed jobs.
-- Upload review: header summary, thumbnails (rendered by the bridge), match
-  diff, accept / reject / reassign.
-- Provider registry and one-time upload links.
-- Audit search, per-patient access history, statistics.
+Every imported external study carries:
 
-## 12. Retention
+- a StudyDescription prefix by source: `EXT-PRV` (provider), `EXT-PAT`
+  (patient / parent), `EXT-CD` (front-desk ingest) — configurable;
+- a private tag block `AIRLOCK` with source type, upload ID and import date.
+
+Radiologists can therefore always tell hospital-acquired from external, and
+patient-supplied from provider-supplied images.
+
+## 11. Data correction and withdrawal
+
+- On every catalog refresh and nightly for open grants, the bridge compares
+  the portal's study list with PACS/HippoBridge.
+- A study that **moved to another patient**, was deleted, or whose patient was
+  merged or split is **withdrawn at once**: hidden, packs and previews deleted,
+  open requests cancelled, staff alerted.
+- If the study was already downloaded or previewed by the wrong party, the
+  **breach procedure** starts (DPIA M25).
+- Patient merges: grants move to the surviving patient only after staff
+  review.
+
+## 12. Notifications
+
+Email and SMS; no patient name, diagnosis, modality or body part; language
+per account. SMS only to numbers confirmed at ticket issue or verified in the
+account; Romanian numbers only by default.
+
+## 13. Retention
 
 | Data | Retention (proposed) |
 |---|---|
 | Packs | 7 days or 3 downloads |
-| Report PDFs on the portal | Same as the pack; on demand afterwards |
+| Previews | 7 days, renewable |
 | Upload staging — imported | Deleted 7 days after import |
-| Upload staging — rejected | 30 days, then deleted |
-| Identity document scans | Deleted right after the decision |
-| Catalog stubs on the portal | Deleted 30 days after the last active grant ends |
-| Requester accounts | Deactivated after 24 months without login; deleted 12 months later |
-| Audit log | **[OPEN]** — to be set by the DPO (proposed 10 years) |
+| Upload staging — rejected | 30 days |
+| Identity and representation documents (remote) | Deleted right after the decision |
+| Third-party release documents | With the release record **[OPEN — DPO]** |
+| Catalog stubs | 30 days after the last active grant ends |
+| Requester accounts | Deactivated after 24 months without login; deleted 12 months later; or on closure |
+| Ticket records | 1 year **[OPEN — DPO]** |
+| Audit log | **[OPEN — DPO]** proposed 10 years |
 | Application logs | 90 days, no health data |
+| Metrics | Aggregated only; indefinite |
 
-## 13. Non-functional requirements
+## 14. Non-functional requirements
 
-- **Security**: OWASP ASVS 4.0 level 2, level 3 for authentication and access
-  control. External penetration test before go-live.
-- **Privacy**: no health data in URLs, logs, emails, SMS or analytics. No
+- **Security**: see [SECURITY.md](SECURITY.md). OWASP ASVS 4.0 L2, L3 for
+  authentication and access control.
+- **Privacy**: no health data in URLs, logs, notifications, metrics; no
   third-party scripts, fonts or analytics.
-- **Accessibility**: WCAG 2.1 AA.
-- **Languages**: RO, EN, HU from day one (Symfony Translation; no literal text
-  in templates).
-- **Browsers**: current evergreen browsers; phone first.
-- **Performance**: pack of a 1 GB CT ready in < 15 min from a PACS online
-  tier; a 2 GB upload resumable across network loss.
-- **Availability**: business-hours support; jobs survive restarts; no data loss
-  on a portal crash (job states are persisted).
+- **Accessibility**: WCAG 2.1 AA. **Phone first.**
+- **Languages**: RO (default), EN, HU.
+- **Performance**: 1 GB CT pack in < 15 min from the online PACS tier;
+  preview of a typical study in < 5 min; 2 GB upload resumable.
+- **Capacity**: see ARCHITECTURE § 9.
+- **Observability**: metrics and alerts without health data from the first
+  pilot (KPI.md).
+- **Regulatory**: not a medical device (compliance/REGULATORY.md); preview
+  labelled "not for diagnosis".
 
-## 14. Out of scope for v1
+## 15. Out of scope for v1
 
-- Online viewer (OHIF / Stone).
-- Machine-to-machine upload (DICOMweb STOW-RS).
-- ISO / CD burning.
-- Access by heirs of deceased patients.
-- Self-service delegation to third parties (e.g. a doctor elsewhere).
+Diagnostic online viewer; machine-to-machine upload (STOW-RS); delegation to
+arbitrary third persons by patients; heirs of deceased patients; signed packs.
 
-## 15. Open questions
+## 16. Open questions
 
-1. Delegation: may an adult patient grant access to another person in v1?
-2. Provider uploads for patients unknown to the hospital: reject, or queue for
-   registration?
-3. Audit log retention period.
-4. An optional encrypted pack variant for providers.
-5. Ticket issuance: printed by Airlock at the front desk, or by the HIS through
-   an API?
-6. ROeID: can the hospital become a relying party, and does it cover minors
-   aged 16–17?
-7. Which FHIR resources and profiles does the internal gateway expose
-   (Patient, RelatedPerson, ImagingStudy, ServiceRequest, DiagnosticReport)?
-8. Fee policy: the first copy is free (GDPR Art. 15(3)); additional copies?
+| # | Question | Owner | Blocks |
+|---|---|---|---|
+| Q1 | Orthopedic reports: long-term source (HippoBridge extension?) and how to recognise orthopedic-direct X-rays | Radiology + HippoBridge | M4 |
+| Q2 | HippoBridge coverage: Patient / RelatedPerson for all patients? ImagingStudy for orthopedics? | HippoBridge | M2 |
+| Q3 | ROeID: relying party for the hospital; minors 16–17 | IT | M8 |
+| Q4 | Provider uploads for patients unknown to the hospital | Radiology | M7 |
+| Q5 | Retention: audit log, ticket records, third-party release documents | DPO | M1 |
+| Q6 | Legal representation of children in care: who signs; foster carers | Legal | M5 |
+| Q7 | Third-party releases hidden from the patient: when | Legal / DPO | M5 |
+| Q8 | Delegation by adult patients | Radiology | after v1 |
+| Q9 | Fees for further copies (first copy free) | Management | Pilot 1 |
 
-## 16. Decision log
+## 17. Decision log
 
 | # | Decision | Date |
 |---|---|---|
 | D1 | Romania, pediatric hospital | 2026-12-03 |
-| D2 | On-premises; portal in DMZ; internal bridge pulls jobs (pull model) | 2026-12-03 |
-| D3 | PACS is DIMSE-only → Orthanc gateway on the internal side | 2026-12-03 |
-| D4 | Symfony (PHP) | 2026-12-03 |
+| D2 | On-premises; portal in DMZ; internal bridge pulls jobs | 2026-12-03 |
+| D3 | DIMSE-only PACS → Orthanc gateway | 2026-12-03 |
+| D4 | Symfony | 2026-12-03 |
 | D5 | Identity methods: ticket + SMS, ROeID, front desk, remote documents | 2026-12-03 |
 | D6 | Either parent, unless restricted | 2026-12-03 |
 | D7 | Teen own access from 16; parent access until 18 | 2026-12-03 |
 | D8 | Staff approve exceptions only | 2026-12-03 |
-| D9 | Rolling window by default; older studies on request with approval | 2026-12-03 |
-| D10 | Images released before the report; report delivered separately when signed | 2026-12-03 |
-| D11 | Pack variant chosen by the patient: original or JPEG 2000 lossless | 2026-12-03 |
-| D12 | Delivery: IHE PDI ZIP with a portable viewer; no online viewer in v1 | 2026-12-03 |
-| D13 | Uploaders: patients/parents, one-time provider links, provider accounts | 2026-12-03 |
-| D14 | Uploads go to the main PACS after reconciliation | 2026-12-03 |
-| D15 | Non-DICOM accepted: PDF, JPEG, PNG (converted) | 2026-12-03 |
-| D16 | Automatic import on an exact match; otherwise staff review | 2026-12-03 |
-| D17 | Notifications by email and SMS | 2026-12-03 |
-| D18 | Packs: 7 days / 3 downloads | 2026-12-03 |
-| D19 | Languages: RO, EN, HU | 2026-12-03 |
-| D20 | DPO not yet involved → DPIA and Art. 30 drafts prepared for later review | 2026-12-03 |
-| D21 | HIS/RIS data through an internal FHIR gateway | 2026-12-03 |
+| D9 | Rolling window; older studies on request with approval | 2026-12-03 |
+| ~~D10~~ | ~~Images before the report~~ — superseded by D24 | 2026-12-03 |
+| D11 | Pack variant chosen by the requester | 2026-12-03 |
+| D12 | IHE PDI ZIP; ~~no online viewer~~ — amended by D26 | 2026-12-03 |
+| D13 | Uploaders: patients/parents, one-time links, provider accounts | 2026-12-03 |
+| D14 | Uploads to main PACS after reconciliation | 2026-12-03 |
+| D15 | PDF, JPEG, PNG accepted (converted) | 2026-12-03 |
+| D16 | Automatic import on exact match — restricted by D27 | 2026-12-03 |
+| D17 | Email and SMS | 2026-12-03 |
+| D18 | Packs 7 days / 3 downloads | 2026-12-03 |
+| D19 | RO, EN, HU | 2026-12-03 |
+| D20 | DPIA and Art. 30 drafts for later DPO review | 2026-12-03 |
+| D21 | HIS/RIS through the internal FHIR gateway (HippoBridge) | 2026-12-03 |
 | D22 | Staff: local accounts + 2FA | 2026-12-03 |
-| D23 | Deployment: Debian VMs, system packages, systemd | 2026-12-03 |
+| D23 | Debian VMs, system packages, systemd | 2026-12-03 |
+| D24 | Report gate: images only with the final report (radiology or orthopedic); staff exception with motivation | 2026-12-03 |
+| D25 | Tickets only to an adult patient or verified legal representative; restriction check at issue | 2026-12-03 |
+| D26 | Online mobile preview, not for diagnosis; viewer as separate download | 2026-12-03 |
+| D27 | Patient/parent uploads always reviewed; automatic import only from providers | 2026-12-03 |
+| D28 | Provenance mark on every imported external study | 2026-12-03 |
+| D29 | Withdrawal on patient/study corrections; breach procedure if already seen | 2026-12-03 |
+| D30 | Recovery only through D, R or E | 2026-12-03 |
+| D31 | Guardians and institutional representatives supported | 2026-12-03 |
+| D32 | Patients without CNP matched by hospital patient ID | 2026-12-03 |
+| D33 | Teens: D (own ID card) or E; no R for minors | 2026-12-03 |
+| D34 | GDPR deadline tracking for all requests | 2026-12-03 |
+| D35 | Third-party release: tracked, motivated, documented, dual approval by category | 2026-12-03 |
+| D36 | Account closure by the requester | 2026-12-03 |
+| D37 | Front-desk CD export (with ISO) and CD ingest | 2026-12-03 |
+| D38 | Packs not signed | 2026-12-03 |
+| D39 | Ticket issuing starts at radiology and orthopedics outpatient desks | 2026-12-03 |
+| D40 | Ownership: radiology + hospital IT; support: radiology | 2026-12-03 |
+| D41 | Pilot problems tune the procedure; no stop criteria (legal incident duties still apply) | 2026-12-03 |

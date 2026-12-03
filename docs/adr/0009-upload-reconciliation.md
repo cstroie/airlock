@@ -1,6 +1,6 @@
 # ADR 0009 — Upload reconciliation and automatic import
 
-- Status: accepted
+- Status: accepted; trust by channel amended by ADR 0013
 - Date: 2026-12-03
 
 ## Context
