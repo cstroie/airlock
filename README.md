@@ -11,6 +11,7 @@ Status: **design + skeleton**. No functional features yet.
 | Document | Content |
 |---|---|
 | [docs/SPEC.md](docs/SPEC.md) | Specification: actors, identity and grants, flows, retention, decision log, open questions |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, pilots, organisational prerequisites |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Zones, components, bridge API, jobs, data model, security controls, deployment |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/compliance/DPIA.md](docs/compliance/DPIA.md) | Data protection impact assessment — draft for the DPO |
