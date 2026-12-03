@@ -183,7 +183,8 @@ exercise the portal there with synthetic data, then repeat the waiting acceptanc
   (`build-release.sh`, `smoke-release.sh`). Found: the bridge extra lacked SQLAlchemy
 - [x] Synthetic data on staging: `python -m airlock.staging roster|hippo|pacs`, staging-only units
   (docs/STAGING.md). Found: the bridge followed FHIR `next` links to any host, with its token
-- Load-test script for staging
+- [x] Load-test script for staging (`deploy/scripts/load-test.py`, STAGING § 6); a short run in the
+  release smoke test
 
 Exit: a clean Debian 13 host installed from INSTALL.md passes preflight and the acceptance
 checks with synthetic data.

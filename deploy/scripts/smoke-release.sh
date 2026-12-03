@@ -6,6 +6,7 @@
 #   deploy/scripts/smoke-release.sh [release-dir]   (default: dist/release)
 set -eu
 rel=$(cd "${1:-dist/release}" && pwd)
+scripts=$(cd "$(dirname "$0")" && pwd)
 python=${PYTHON:-python3.13}
 work=$(mktemp -d)
 trap 'kill $(cat "$work"/*.pid 2>/dev/null) 2>/dev/null || true; rm -rf "$work"' EXIT
@@ -48,6 +49,7 @@ for vhost in public staff bridgeapi; do
 done
 "$python" -c "import urllib.request as r; assert b'</html>' in r.urlopen('http://127.0.0.1:18080/login').read()"
 echo "public: /login renders (templates, catalogs and static files are in the wheel)"
+portal/bin/python "$scripts/load-test.py" http://127.0.0.1:18080 --workers 4 --seconds 3 --max-errors 0
 
 # Preflight runs against the installed package (dev settings: warnings, no schema failure).
 portal/bin/airlock-admin preflight --role staff | tee preflight.txt || true

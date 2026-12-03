@@ -82,7 +82,22 @@ failures; that is expected on staging only.
 | M6 uploads, scanning, import | yes (stand-in PACS stores) | O3 (C-STORE acceptance) |
 | Load test | yes (`deploy/scripts/load-test.py`) | — |
 
-## 6. Switching to the hospital's test systems
+## 6. Load test
+
+`deploy/scripts/load-test.py` (needs only httpx) from a machine outside the DMZ, through
+nginx, so TLS and the proxy are part of the measurement:
+
+```sh
+deploy/scripts/load-test.py https://<staging-public> --workers 20 --seconds 120 --max-p95 0.5 --max-errors 0
+deploy/scripts/load-test.py https://<staging-public> --path /visits --cookie <name>=<value> --workers 10
+```
+
+Targets for the pilot (ARCHITECTURE § 9 expects ≈ 40 requests a day; these leave a wide margin): 20 concurrent clients on the
+public pages with p95 under 500 ms and no 5xx; signed-in pages under 1 s. Watch the host
+(`top`, MariaDB slow log) during the run, and record the results with the hardware used.
+429 answers on signed-in paths mean the per-session limits work; lower `--workers`.
+
+## 7. Switching to the hospital's test systems
 
 1. `systemctl disable --now airlock-staging-hippo airlock-staging-pacs`; remove the units.
 2. Restore the PACS and HippoBridge lines of `bridge.env` (INSTALL § 3), `echo` both.
