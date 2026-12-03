@@ -11,6 +11,14 @@
         <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
         {% include 'staff/_error.html' %}
 
+        {% if ctx.can(Perm.IDENTITY_DESK) %}
+        <div class="choice" role="group" aria-label="{{ _('staff.ticket.scope') }}">
+            <label><input type="radio" name="scope" value="visit"{% if form.scope != 'window' %} checked{% endif %}> {{ _('staff.ticket.scope_visit') }}</label>
+            <label><input type="radio" name="scope" value="window"{% if form.scope == 'window' %} checked{% endif %}> {{ _('staff.ticket.scope_window') }}</label>
+        </div>
+        <p class="hint">{{ _('staff.ticket.scope_hint') }}</p>
+        {% endif %}
+
         <h2 class="eyebrow"><span class="mono">01</span><span>{{ _('staff.ticket.visit') }}</span></h2>
         <dl class="sheet">
             <dt>{{ _('staff.ticket.patient') }}</dt><dd><strong>{{ patient.display_name }}</strong> · <span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }} · <span class="mono">{{ patient.hospital_key }}</span></dd>
@@ -40,6 +48,17 @@
                 {% for r in relations %}<option value="{{ r }}"{% if r == form.relation %} selected{% endif %}>{{ _('relation.' ~ r) }}</option>{% endfor %}
             </select>
         </div>
+        {% if ctx.can(Perm.IDENTITY_DESK) %}
+        <div class="field">
+            <label for="dref">{{ _('staff.ticket.decision_ref') }}</label>
+            <input class="input" id="dref" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}">
+            <span class="hint">{{ _('staff.ticket.decision_hint') }}</span>
+        </div>
+        <div class="field">
+            <label for="vu">{{ _('staff.ticket.valid_until') }}</label>
+            <input class="input mono" id="vu" name="valid_until" type="date" value="{{ form.valid_until }}">
+        </div>
+        {% endif %}
         <div class="field">
             <label for="doc">{{ _('staff.ticket.document') }}</label>
             <select class="select" id="doc" name="id_document">

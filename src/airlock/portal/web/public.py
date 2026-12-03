@@ -20,10 +20,10 @@ from sqlalchemy.orm import Session
 from airlock.config import PortalSettings
 from airlock.portal import audit, ratelimit
 from airlock.portal.access.deps import RequesterContext, client_ip, public, requester
-from airlock.portal.crypto import verify_password
+from airlock.portal.crypto import hash_password, password_problems, verify_password
 from airlock.portal.database import DB
-from airlock.portal.models import Requester, Ticket, WebSession
-from airlock.portal.services import otp, requesters, retrieval, tickets
+from airlock.portal.models import AccountRecovery, Requester, Ticket, WebSession
+from airlock.portal.services import otp, recovery, requesters, retrieval, tickets
 from airlock.portal.services.codes import mask_phone, normalise_phone, pow_challenge, pow_ok, ticket_key
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.sessions import AuthLevel, Sessions
@@ -141,6 +141,9 @@ def ticket_start(
         return _home(request, db, ws, error="ticket.too_many", status_code=429)
     ticket = tickets.find(db, _key(request), _joined(code))
     if ticket is None:
+        rec = recovery.find(db, _key(request), _joined(code))
+        if rec is not None:
+            return _recovery_start(request, db, ws, rec)
         audit.record(
             db,
             actor_type="anonymous",
@@ -350,6 +353,111 @@ def _complete_login(request: Request, db: Session, ws: WebSession, account: Requ
     return response
 
 
+# -- account recovery (desk code, SPEC § 4.2) ------------------------------------------------------
+
+
+def _recovery_start(request: Request, db: Session, ws: WebSession, rec: AccountRecovery) -> Response:
+    try:
+        challenge = otp.send(
+            db,
+            purpose="recover",
+            subject_key=f"recovery:{rec.id}",
+            phone=rec.phone_e164,
+            locale=_locale(request),
+            settings=_settings(request),
+        )
+    except RuleViolation as exc:
+        return _home(request, db, ws, error=exc.code, status_code=429)
+    ws.pending_recovery_id, ws.otp_challenge_id = rec.id, challenge.id
+    return _see_other(str(request.url_for("recover")))
+
+
+def _pending_recovery(db: Session, ws: WebSession | None) -> AccountRecovery | None:
+    if ws is None or ws.auth_level != AuthLevel.NONE or ws.pending_recovery_id is None:
+        return None
+    rec = db.get(AccountRecovery, ws.pending_recovery_id)
+    return rec if rec is not None and recovery.usable(rec) else None
+
+
+def _recover_page(
+    request: Request,
+    db: Session,
+    ws: WebSession,
+    rec: AccountRecovery,
+    error: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return render(
+        request,
+        "recover.html",
+        status_code=status_code,
+        csrf=ws.csrf_token,
+        error=error,
+        phone=mask_phone(rec.phone_e164),
+        wait=otp.resend_wait(db, ws.otp_challenge_id),
+        who=None,
+    )
+
+
+@router.get("/recover", name="recover", response_class=HTMLResponse)
+def recover_form(request: Request, db: DB, ws: PreLogin) -> Response:
+    rec = _pending_recovery(db, ws)
+    if rec is None or ws is None:
+        return _see_other(str(request.url_for("home")))
+    return _recover_page(request, db, ws, rec)
+
+
+@router.post("/recover", name="recover_post")
+def recover(
+    request: Request,
+    db: DB,
+    ws: PreLogin,
+    code: CodeCells,
+    password: Annotated[str, Form(max_length=256)],
+    confirm: Annotated[str, Form(max_length=256)],
+) -> Response:
+    rec = _pending_recovery(db, ws)
+    if rec is None or ws is None:
+        return _see_other(str(request.url_for("home")))
+    ip = client_ip(request)
+    # The password first: a rejected password must not use up the SMS code.
+    problem = "password.mismatch" if password != confirm else recovery.password_problem(db, rec, password)
+    if problem:
+        return _recover_page(request, db, ws, rec, problem, 400)
+    if not otp.check(db, ws.otp_challenge_id, _joined(code), purpose="recover"):
+        if recovery.wrong_code(db, rec, ip):
+            ws.pending_recovery_id = ws.otp_challenge_id = None
+            return _message(request, "recovery.locked.title", "recovery.locked.text", 400)
+        return _recover_page(request, db, ws, rec, "sms.invalid", 400)
+    try:
+        account = recovery.complete(db, rec, password, ip=ip)
+    except RuleViolation as exc:
+        return _recover_page(request, db, ws, rec, exc.code, 400)
+    _sessions(request).end_all(db, account.id)  # every other device is signed out
+    return _complete_login(request, db, ws, account)
+
+
+@router.post("/recover/resend", name="recover_resend")
+def recover_resend(request: Request, db: DB, ws: PreLogin) -> Response:
+    rec = _pending_recovery(db, ws)
+    if rec is None or ws is None:
+        return _see_other(str(request.url_for("home")))
+    if otp.resend_wait(db, ws.otp_challenge_id) == 0:
+        try:
+            challenge = otp.send(
+                db,
+                purpose="recover",
+                subject_key=f"recovery:{rec.id}",
+                phone=rec.phone_e164,
+                locale=_locale(request),
+                settings=_settings(request),
+            )
+        except RuleViolation as exc:
+            return _recover_page(request, db, ws, rec, exc.code, 429)
+        ws.otp_challenge_id = challenge.id
+    return _see_other(str(request.url_for("recover")))
+
+
 # -- login -----------------------------------------------------------------------------------------
 
 
@@ -555,3 +663,134 @@ def email_verify(request: Request, db: DB, _ws: PreLogin, t: str = "") -> HTMLRe
     if ok:
         return _message(request, "email.verified.title", "email.verified.text", 200)
     return _message(request, "email.invalid.title", "email.invalid.text", 400)
+
+
+# -- the requester's account (SPEC § 4.2) ------------------------------------------------------------
+
+
+def _account_settings(
+    request: Request,
+    ctx: RequesterContext,
+    *,
+    section: str | None = None,
+    error: str | None = None,
+    done: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    account = ctx.requester
+    return render(
+        request,
+        "account.html",
+        status_code=status_code,
+        account=account,
+        phone=mask_phone(account.phone_e164) if account.phone_e164 else "—",
+        section=section,
+        error=error,
+        done=done,
+        who=_who(ctx),
+    )
+
+
+def _password_ok(request: Request, db: Session, ctx: RequesterContext, password: str) -> str | None:
+    """None when the password is right; else the error code. Shares the login lockout."""
+    key = f"login-r:{ctx.requester.id}:{client_ip(request)}"
+    if ratelimit.locked_until(db, key):
+        return "login.locked"
+    if not verify_password(ctx.requester.password_hash, password):
+        ratelimit.failure(db, key, ratelimit.LOGIN)
+        return "login.invalid"
+    ratelimit.success(db, key)
+    return None
+
+
+@router.get("/account", name="account", response_class=HTMLResponse)
+def account_page(request: Request, ctx: Account) -> HTMLResponse:
+    return _account_settings(request, ctx)
+
+
+@router.post("/account/email", name="account_email")
+def account_email(
+    request: Request, db: DB, ctx: Account, email: Annotated[str, Form(max_length=254)]
+) -> Response:
+    address = email.strip().lower()
+    if not requesters.EMAIL_RE.fullmatch(address):
+        return _account_settings(request, ctx, section="email", error="account.bad_email", status_code=400)
+    requesters.start_email_verification(db, ctx.requester, address)
+    audit.record(
+        db,
+        actor_type="requester",
+        actor_id=ctx.requester.id,
+        action="account.email_change",
+        ip=client_ip(request),
+    )
+    return _account_settings(request, ctx, done="account.page.email_sent")
+
+
+@router.post("/account/password", name="account_password")
+def account_password(
+    request: Request,
+    db: DB,
+    ctx: Account,
+    current: Annotated[str, Form(max_length=256)],
+    password: Annotated[str, Form(max_length=256)],
+    confirm: Annotated[str, Form(max_length=256)],
+) -> Response:
+    def again(code: str, status_code: int = 400) -> HTMLResponse:
+        return _account_settings(request, ctx, section="password", error=code, status_code=status_code)
+
+    wrong = _password_ok(request, db, ctx, current)
+    if wrong:
+        return again(wrong, 429 if wrong == "login.locked" else 401)
+    if password != confirm:
+        return again("password.mismatch")
+    account = ctx.requester
+    problems = password_problems(
+        password,
+        context=(
+            *account.display_name.split(),
+            (account.phone_e164 or "")[-6:],
+            (account.email or "").split("@")[0],
+        ),
+    )
+    if problems:
+        return again(problems[0])
+    account.password_hash = hash_password(password)
+    _sessions(request).end_all(db, account.id)
+    audit.record(
+        db,
+        actor_type="requester",
+        actor_id=account.id,
+        action="account.password_change",
+        ip=client_ip(request),
+    )
+    _ws, token = _sessions(request).start(
+        db, subject_id=account.id, auth_level=AuthLevel.MFA, ip=client_ip(request)
+    )
+    response = _see_other(str(request.url_for("account")))
+    _sessions(request).set_cookie(response, token)
+    return response
+
+
+@router.post("/account/close", name="account_close")
+def account_close(
+    request: Request,
+    db: DB,
+    ctx: Account,
+    password: Annotated[str, Form(max_length=256)],
+    understood: Annotated[str, Form(max_length=1)] = "",
+) -> Response:
+    wrong = _password_ok(request, db, ctx, password)
+    if wrong:
+        return _account_settings(
+            request, ctx, section="close", error=wrong, status_code=429 if wrong == "login.locked" else 401
+        )
+    if not understood:
+        return _account_settings(
+            request, ctx, section="close", error="account.close_confirm", status_code=400
+        )
+    account_id = ctx.requester.id
+    recovery.close(db, ctx.requester, ip=client_ip(request))
+    _sessions(request).end_all(db, account_id)
+    response = _message(request, "account.closed.title", "account.closed.text", 200)
+    _sessions(request).clear_cookie(response)
+    return response

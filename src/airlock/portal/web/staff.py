@@ -10,7 +10,9 @@ from __future__ import annotations
 import base64
 import re
 import uuid
+from datetime import date, datetime, time
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 import segno
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -29,6 +31,7 @@ from airlock.portal.i18n import current_locale, gettext
 from airlock.portal.models import (
     AccessGrant,
     AuditLog,
+    GrantStatus,
     Patient,
     Relation,
     Requester,
@@ -38,6 +41,7 @@ from airlock.portal.models import (
     Ticket,
     WebSession,
 )
+from airlock.portal.services import grants as grant_service
 from airlock.portal.services import restrictions, staff_accounts
 from airlock.portal.services import tickets as ticket_service
 from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
@@ -552,6 +556,7 @@ def _ticket_form_page(
         locales=LOCALES,
         form=form,
         error=error,
+        Perm=Perm,
     )
 
 
@@ -576,6 +581,9 @@ def ticket_new(
         "locale": "ro",
         "desk": "radiology",
         "paper": "80mm",
+        "scope": "visit",
+        "decision_ref": "",
+        "valid_until": "",
     }
     return _ticket_form_page(request, db, ctx, patient, form)
 
@@ -595,6 +603,9 @@ def ticket_issue(
     desk: Annotated[str, Form(max_length=16)] = "radiology",
     paper: Annotated[str, Form(max_length=8)] = "80mm",
     accession: Annotated[list[str], Form()] = [],  # noqa: B006  (FastAPI form default)
+    scope: Annotated[str, Form(max_length=8)] = "visit",
+    decision_ref: Annotated[str, Form(max_length=200)] = "",
+    valid_until: Annotated[date | None, Form()] = None,
     check_id: Annotated[str, Form(max_length=1)] = "",
     check_relation: Annotated[str, Form(max_length=1)] = "",
     check_restriction: Annotated[str, Form(max_length=1)] = "",
@@ -612,6 +623,9 @@ def ticket_issue(
         "locale": locale if locale in LOCALES else "ro",
         "desk": desk,
         "paper": paper if paper in ("80mm", "a5") else "80mm",
+        "scope": scope,
+        "decision_ref": decision_ref,
+        "valid_until": valid_until.isoformat() if valid_until else "",
     }
 
     def again(code: str) -> HTMLResponse:
@@ -619,6 +633,13 @@ def ticket_issue(
 
     if not (check_id and check_relation and check_restriction and check_phone):
         return again("ticket.checks_required")
+    if scope == "window" and not ctx.can(Perm.IDENTITY_DESK):
+        raise HTTPException(status_code=403)
+    ends = (
+        datetime.combine(valid_until, time(23, 59), ZoneInfo(settings.timezone))
+        if valid_until is not None and scope == "window"
+        else None
+    )
     number = normalise_phone(phone, settings.sms_allowed_prefixes)
     if number is None:
         return again("ticket.bad_phone")
@@ -638,6 +659,9 @@ def ticket_issue(
             staff_id=ctx.staff.id,
             valid_days=settings.ticket_valid_days,
             tz=settings.timezone,
+            scope=scope,
+            valid_until=ends,
+            decision_ref=decision_ref,
         )
     except RuleViolation as exc:
         return again(exc.code)
@@ -675,6 +699,29 @@ def _ticket_print(
         paper=paper,
         t=t,
     )
+
+
+@router.post("/grants/{grant_id}/revoke", name="staff_grant_revoke")
+def grant_revoke(
+    request: Request,
+    db: DB,
+    grant_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.IDENTITY_DESK))],
+    reason: Annotated[str, Form(max_length=200)] = "",
+) -> Response:
+    """End a grant at the desk: the decision ended, the relationship was wrong, the holder
+    asks. A restriction is the tool for a barred person (it also blocks new grants)."""
+    grant = db.get(AccessGrant, grant_id, with_for_update=True)
+    if grant is None:
+        raise HTTPException(status_code=404)
+    patient = _patient_or_404(db, grant.patient_id)
+    text = " ".join(reason.split())
+    if grant.status == GrantStatus.REVOKED:
+        return _patient_page(request, db, ctx, patient, error="grant.already_revoked", status_code=400)
+    if len(text) < 5:
+        return _patient_page(request, db, ctx, patient, error="grant.reason_required", status_code=400)
+    grant_service.revoke_grant(db, grant, reason=text, actor_type="staff", actor_id=ctx.staff.id)
+    return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
 
 
 @router.post("/tickets/{ticket_id}/revoke", name="staff_ticket_revoke")

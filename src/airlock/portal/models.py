@@ -292,6 +292,12 @@ class Ticket(Base):
     issued_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
     status: Mapped[str] = mapped_column(String(16), default=TicketStatus.ISSUED)
+    # visit: method T, the named studies. window: method D, identity and relationship
+    # checked in person, full window until valid_until (end of a guardianship or placement
+    # decision; age limits apply anyway).
+    scope: Mapped[str] = mapped_column(String(8), default="visit", server_default="visit")
+    valid_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    decision_ref: Mapped[str | None] = mapped_column(String(200))
     failed_codes: Mapped[int] = mapped_column(Integer, default=0)
     redeemed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     requester_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("requester.id"), index=True)
@@ -315,13 +321,41 @@ class TicketAccession(Base):
     accession: Mapped[str] = mapped_column(String(64), primary_key=True)
 
 
+class RecoveryStatus(StrEnum):
+    ISSUED = "issued"
+    USED = "used"
+    LOCKED = "locked"
+    REVOKED = "revoked"
+
+
+class AccountRecovery(Base):
+    """A desk-issued code that restores an account (SPEC § 4.2: recovery only through D,
+    R or E): the holder confirms the phone checked in person and sets a new password."""
+
+    __tablename__ = "account_recovery"
+
+    id: Mapped[uuid.UUID] = _id()
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("requester.id"), index=True)
+    basis: Mapped[str] = mapped_column(String(1))  # D (desk) | R (remote documents)
+    phone_e164: Mapped[str] = mapped_column(String(16))  # the phone to use from now on
+    id_document: Mapped[str | None] = mapped_column(String(16))
+    id_last4: Mapped[str | None] = mapped_column(String(4))
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    status: Mapped[str] = mapped_column(String(16), default=RecoveryStatus.ISSUED)
+    failed_codes: Mapped[int] = mapped_column(Integer, default=0)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
 class OtpChallenge(Base):
     """A one-time SMS code (ticket redemption or login). Only its hash is stored."""
 
     __tablename__ = "otp_challenge"
 
     id: Mapped[uuid.UUID] = _id()
-    purpose: Mapped[str] = mapped_column(String(16))  # ticket | login
+    purpose: Mapped[str] = mapped_column(String(16))  # ticket | login | recover
     phone_e164: Mapped[str | None] = mapped_column(String(16))  # None: decoy for unknown accounts
     code_hash: Mapped[str] = mapped_column(String(64))
     attempts: Mapped[int] = mapped_column(Integer, default=0)
@@ -576,6 +610,7 @@ class WebSession(Base):
     # Requester flows in progress: the ticket being redeemed, the SMS code sent, and the
     # proof-of-work counter (each challenge is valid once).
     pending_ticket_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    pending_recovery_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pow_seq: Mapped[int] = mapped_column(Integer, default=0)
 

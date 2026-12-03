@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('account.page.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('account.page.title') }}</h1>
+        {% if done %}<div class="confirm" role="status">{{ _(done) }}</div>{% endif %}
+        <dl class="sheet">
+            <dt>{{ _('account.name') }}</dt><dd>{{ account.display_name }}</dd>
+            <dt>{{ _('account.page.phone') }}</dt><dd class="mono">{{ phone }}</dd>
+            <dt>{{ _('account.email') }}</dt><dd>{% if account.email %}{{ account.email }} {% if account.email_verified_at %}<span class="status status--ok">{{ _('account.page.email_ok') }}</span>{% else %}<span class="status status--wait">{{ _('account.page.email_wait') }}</span>{% endif %}{% else %}—{% endif %}</dd>
+            <dt>{{ _('account.page.since') }}</dt><dd>{{ account.created_at|local }}</dd>
+        </dl>
+        <p class="small muted">{{ _('account.page.phone_note') }}</p>
+    </header>
+
+    <section class="section" aria-labelledby="h-em">
+        <h2 class="eyebrow" id="h-em"><span class="mono">01</span><span>{{ _('account.email') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('account_email') }}">
+            <input type="hidden" name="csrf" value="{{ who.csrf }}">
+            {% if section == 'email' %}{% include 'partials/error.html' %}{% endif %}
+            <div class="field">
+                <label for="email">{{ _('account.page.new_email') }}</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                <span class="hint">{{ _('account.email_hint') }}</span>
+            </div>
+            <button class="btn" type="submit">{{ _('account.page.email_submit') }}</button>
+        </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-pw">
+        <h2 class="eyebrow" id="h-pw"><span class="mono">02</span><span>{{ _('account.page.password') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('account_password') }}">
+            <input type="hidden" name="csrf" value="{{ who.csrf }}">
+            {% if section == 'password' %}{% include 'partials/error.html' %}{% endif %}
+            <div class="field">
+                <label for="cur">{{ _('account.page.current') }}</label>
+                <input class="input" id="cur" type="password" name="current" autocomplete="current-password" maxlength="256" required>
+            </div>
+            <div class="field">
+                <label for="np">{{ _('account.password') }}</label>
+                <input class="input" id="np" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+                <span class="hint">{{ _('account.password_hint') }}</span>
+            </div>
+            <div class="field">
+                <label for="nc">{{ _('account.confirm') }}</label>
+                <input class="input" id="nc" type="password" name="confirm" autocomplete="new-password" maxlength="256" required>
+            </div>
+            <button class="btn" type="submit">{{ _('account.page.password_submit') }}</button>
+        </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-close">
+        <h2 class="eyebrow" id="h-close"><span class="mono">03</span><span>{{ _('account.close.heading') }}</span></h2>
+        <p>{{ _('account.close.text') }}</p>
+        <form class="form-narrow" method="post" action="{{ path('account_close') }}">
+            <input type="hidden" name="csrf" value="{{ who.csrf }}">
+            {% if section == 'close' %}{% include 'partials/error.html' %}{% endif %}
+            <div class="field">
+                <label for="cp">{{ _('login.password') }}</label>
+                <input class="input" id="cp" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+            </div>
+            <label class="check"><input type="checkbox" name="understood" value="1" required> <span>{{ _('account.close.confirm') }}</span></label>
+            <p></p>
+            <button class="btn btn--ghost" type="submit">{{ _('account.close.submit') }}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -12,7 +12,7 @@
 
     <div class="printticket printticket--{{ paper }}" lang="{{ ticket.locale }}">
         <div class="pt-head"><strong>airlock</strong><span>{{ t('desk.' ~ ticket.desk) }} · {{ ticket.issued_at|local }}</span></div>
-        <div class="pt-small">{{ t('print.for') }}<br><strong>{{ short_name }}</strong> — {{ visit_date }}</div>
+        <div class="pt-small">{{ t('print.for') }}<br><strong>{{ short_name }}</strong> — {% if ticket.scope == 'window' %}{{ t('print.window') }}{% else %}{{ visit_date }}{% endif %}</div>
         <div class="pt-row">
             <div><div class="pt-code">{% for g in code_groups %}{{ g }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div></div>
             <img class="pt-qr" src="{{ qr }}" alt="{{ t('print.qr') }}">

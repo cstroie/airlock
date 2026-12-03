@@ -136,17 +136,27 @@
         <div class="register-wrap">
             <table class="register">
                 <thead><tr>
-                    <th>{{ _('staff.grant.relation') }}</th><th>{{ _('staff.grant.basis') }}</th>
-                    <th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th><th>{{ _('staff.grant.since') }}</th>
+                    <th>{{ _('staff.grant.holder') }}</th><th>{{ _('staff.grant.relation') }}</th><th>{{ _('staff.grant.basis') }}</th>
+                    <th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th><th>{{ _('staff.grant.since') }}</th><th></th>
                 </tr></thead>
                 <tbody>
                 {% for g in grants %}
                     <tr>
+                        <td>{% if ctx.can(Perm.IDENTITY_DESK) %}<a href="{{ path('staff_account', account_id=g.requester_id) }}">{{ requesters.get(g.requester_id, '—') }}</a>{% else %}{{ requesters.get(g.requester_id, '—') }}{% endif %}</td>
                         <td>{{ _('relation.' ~ g.relation) }}</td>
                         <td class="num">{{ g.basis }}</td>
                         <td>{{ _('scope.' ~ g.scope) }}{% if g.accessions %}<span class="sub mono">{{ g.accession_set|sort|join(', ') }}</span>{% endif %}</td>
                         <td>{{ _('grant_status.' ~ g.status) }}</td>
-                        <td class="when">{{ g.valid_from|local }}</td>
+                        <td class="when">{{ g.valid_from|local }}{% if g.valid_until %}<span class="sub">→ {{ g.valid_until|local }}</span>{% endif %}</td>
+                        <td>
+                        {% if g.status != 'revoked' and ctx.can(Perm.IDENTITY_DESK) %}
+                            <form method="post" action="{{ path('staff_grant_revoke', grant_id=g.id) }}" class="inline">
+                                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                <input class="input small" name="reason" maxlength="200" required minlength="5" placeholder="{{ _('staff.grant.revoke_reason') }}" aria-label="{{ _('staff.grant.revoke_reason') }}">
+                                <button class="btn btn--quiet small" type="submit">{{ _('staff.grant.revoke') }}</button>
+                            </form>
+                        {% elif g.revoke_reason %}<span class="sub">{{ g.revoke_reason }}</span>{% endif %}
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

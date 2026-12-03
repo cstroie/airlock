@@ -1566,3 +1566,207 @@ msgstr "Legal deadline passed: %(overdue)s requests — Airlock"
 
 msgid "notify.email.escalation.body"
 msgstr "%(overdue)s requests are past the legal response deadline (open: %(open)s, awaiting approval: %(pending)s, failed: %(failed)s, due within 7 days: %(due_soon)s).\n\n%(site)s%(path)s"
+
+msgid "account.close_confirm"
+msgstr "Confirm that you understand what closing the account does."
+
+msgid "account.not_found"
+msgstr "There is no account with this phone number."
+
+msgid "grant.already_revoked"
+msgstr "Access was already revoked."
+
+msgid "grant.reason_required"
+msgstr "Write the reason (at least 5 characters)."
+
+msgid "recovery.account_closed"
+msgstr "The account is closed."
+
+msgid "recovery.not_usable"
+msgstr "The recovery code is no longer valid. Ask the desk for a new one."
+
+msgid "recovery.phone_taken"
+msgstr "The phone number belongs to another account."
+
+msgid "ticket.bad_scope"
+msgstr "Choose the kind of ticket."
+
+msgid "ticket.decision_ended"
+msgstr "The decision has already ended."
+
+msgid "ticket.decision_required"
+msgstr "For a guardian or institution, enter the decision's reference."
+
+msgid "recovery_status.issued"
+msgstr "Issued"
+
+msgid "recovery_status.used"
+msgstr "Used"
+
+msgid "recovery_status.locked"
+msgstr "Locked"
+
+msgid "recovery_status.revoked"
+msgstr "Revoked"
+
+msgid "account.page.title"
+msgstr "My account"
+
+msgid "account.page.phone"
+msgstr "Phone"
+
+msgid "account.page.since"
+msgstr "Account created"
+
+msgid "account.page.phone_note"
+msgstr "The phone number is changed only at the desk, with your identity document."
+
+msgid "account.page.email_ok"
+msgstr "confirmed"
+
+msgid "account.page.email_wait"
+msgstr "not confirmed"
+
+msgid "account.page.new_email"
+msgstr "New address"
+
+msgid "account.page.email_submit"
+msgstr "Send the confirmation link"
+
+msgid "account.page.email_sent"
+msgstr "We sent a confirmation link to the new address."
+
+msgid "account.page.password"
+msgstr "Password"
+
+msgid "account.page.current"
+msgstr "Current password"
+
+msgid "account.page.password_submit"
+msgstr "Change the password"
+
+msgid "account.close.heading"
+msgstr "Closing the account"
+
+msgid "account.close.text"
+msgstr "Access to all studies ends, open requests are cancelled, and the phone, email address and password are deleted. Decisions and the access log are kept for the period the law requires. Access again needs a new ticket."
+
+msgid "account.close.confirm"
+msgstr "I understand; close the account."
+
+msgid "account.close.submit"
+msgstr "Close the account"
+
+msgid "account.closed.title"
+msgstr "The account was closed"
+
+msgid "account.closed.text"
+msgstr "Your contact details and password were deleted."
+
+msgid "recover.title"
+msgstr "Account recovery"
+
+msgid "recover.lede"
+msgstr "Enter the code sent by SMS and choose a new password. The code was sent to"
+
+msgid "recover.submit"
+msgstr "Save and sign in"
+
+msgid "recover.note"
+msgstr "Other devices will be signed out. Access to studies stays as it was."
+
+msgid "recovery.locked.title"
+msgstr "The code was locked"
+
+msgid "recovery.locked.text"
+msgstr "Too many wrong SMS codes. Ask the desk for a new recovery code."
+
+msgid "print.window"
+msgstr "full access"
+
+msgid "print.recovery"
+msgstr "Account recovery for"
+
+msgid "print.recovery_how"
+msgstr "Go to %(site)s, enter the code, then the SMS code and a new password. Valid until %(until)s."
+
+msgid "staff.accounts.title"
+msgstr "Accounts"
+
+msgid "staff.accounts.lede"
+msgstr "Find by phone number, for account recovery at the desk."
+
+msgid "staff.accounts.phone"
+msgstr "Phone"
+
+msgid "staff.accounts.find"
+msgstr "Find"
+
+msgid "staff.accounts.created"
+msgstr "Created"
+
+msgid "staff.accounts.last_login"
+msgstr "Last sign-in"
+
+msgid "staff.accounts.state"
+msgstr "State"
+
+msgid "staff.accounts.open"
+msgstr "Active"
+
+msgid "staff.accounts.closed"
+msgstr "Closed"
+
+msgid "staff.home.accounts_desc"
+msgstr "Account recovery after an ID check"
+
+msgid "staff.grant.holder"
+msgstr "Holder"
+
+msgid "staff.grant.revoke"
+msgstr "Revoke"
+
+msgid "staff.grant.revoke_reason"
+msgstr "Reason"
+
+msgid "staff.recovery.heading"
+msgstr "Recovery at the desk"
+
+msgid "staff.recovery.lede"
+msgstr "Check the holder's ID against the account name. The printed code lets them set a new password after an SMS code to the phone below."
+
+msgid "staff.recovery.phone"
+msgstr "Phone to use from now on"
+
+msgid "staff.recovery.phone_hint"
+msgstr "The same or a new one; confirm it aloud."
+
+msgid "staff.recovery.check_id"
+msgstr "I checked the ID; the name matches the account."
+
+msgid "staff.recovery.issue"
+msgstr "Issue the recovery code"
+
+msgid "staff.recovery.print_title"
+msgstr "Recovery code"
+
+msgid "staff.ticket.scope"
+msgstr "Kind of access"
+
+msgid "staff.ticket.scope_visit"
+msgstr "Today's visit"
+
+msgid "staff.ticket.scope_window"
+msgstr "Full access (relationship checked with documents)"
+
+msgid "staff.ticket.scope_hint"
+msgstr "Full access: birth certificate, guardianship or placement decision, or the 16–17-year-old patient's own ID. No studies are chosen."
+
+msgid "staff.ticket.decision_ref"
+msgstr "Decision reference"
+
+msgid "staff.ticket.decision_hint"
+msgstr "For a guardian or institution."
+
+msgid "staff.ticket.valid_until"
+msgstr "Decision valid until"

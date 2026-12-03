@@ -1566,3 +1566,207 @@ msgstr "Lejárt törvényes határidő: %(overdue)s kérés — Airlock"
 
 msgid "notify.email.escalation.body"
 msgstr "%(overdue)s kérés túllépte a törvényes válaszadási határidőt (nyitott: %(open)s, jóváhagyásra vár: %(pending)s, sikertelen: %(failed)s, 7 napon belül esedékes: %(due_soon)s).\n\n%(site)s%(path)s"
+
+msgid "account.close_confirm"
+msgstr "Erősítse meg, hogy érti, mi történik a fiók megszüntetésekor."
+
+msgid "account.not_found"
+msgstr "Nincs fiók ezzel a telefonszámmal."
+
+msgid "grant.already_revoked"
+msgstr "A hozzáférést már visszavonták."
+
+msgid "grant.reason_required"
+msgstr "Írja be az indoklást (legalább 5 karakter)."
+
+msgid "recovery.account_closed"
+msgstr "A fiók megszűnt."
+
+msgid "recovery.not_usable"
+msgstr "A helyreállító kód már nem érvényes. Kérjen újat a pultnál."
+
+msgid "recovery.phone_taken"
+msgstr "A telefonszám egy másik fiókhoz tartozik."
+
+msgid "ticket.bad_scope"
+msgstr "Válassza ki a jegy típusát."
+
+msgid "ticket.decision_ended"
+msgstr "A határozat már lejárt."
+
+msgid "ticket.decision_required"
+msgstr "Gyám vagy intézmény esetén adja meg a határozat számát."
+
+msgid "recovery_status.issued"
+msgstr "Kiadva"
+
+msgid "recovery_status.used"
+msgstr "Felhasználva"
+
+msgid "recovery_status.locked"
+msgstr "Zárolva"
+
+msgid "recovery_status.revoked"
+msgstr "Visszavonva"
+
+msgid "account.page.title"
+msgstr "Fiókom"
+
+msgid "account.page.phone"
+msgstr "Telefon"
+
+msgid "account.page.since"
+msgstr "Fiók létrehozva"
+
+msgid "account.page.phone_note"
+msgstr "A telefonszám csak a pultnál, személyi igazolvánnyal módosítható."
+
+msgid "account.page.email_ok"
+msgstr "megerősítve"
+
+msgid "account.page.email_wait"
+msgstr "nincs megerősítve"
+
+msgid "account.page.new_email"
+msgstr "Új cím"
+
+msgid "account.page.email_submit"
+msgstr "Megerősítő link küldése"
+
+msgid "account.page.email_sent"
+msgstr "Megerősítő linket küldtünk az új címre."
+
+msgid "account.page.password"
+msgstr "Jelszó"
+
+msgid "account.page.current"
+msgstr "Jelenlegi jelszó"
+
+msgid "account.page.password_submit"
+msgstr "Jelszó módosítása"
+
+msgid "account.close.heading"
+msgstr "A fiók megszüntetése"
+
+msgid "account.close.text"
+msgstr "Az összes vizsgálathoz való hozzáférés megszűnik, a folyamatban lévő kérések törlődnek, a telefonszám, az e-mail-cím és a jelszó törlődik. A döntések és a hozzáférési napló a törvényes ideig megmarad. Új hozzáféréshez új jegy kell."
+
+msgid "account.close.confirm"
+msgstr "Értem; a fiók megszüntetése."
+
+msgid "account.close.submit"
+msgstr "Fiók megszüntetése"
+
+msgid "account.closed.title"
+msgstr "A fiók megszűnt"
+
+msgid "account.closed.text"
+msgstr "Az elérhetőségeket és a jelszót töröltük."
+
+msgid "recover.title"
+msgstr "Fiók helyreállítása"
+
+msgid "recover.lede"
+msgstr "Adja meg az SMS-ben kapott kódot, és válasszon új jelszót. A kódot erre a számra küldtük:"
+
+msgid "recover.submit"
+msgstr "Mentés és belépés"
+
+msgid "recover.note"
+msgstr "A többi eszközön kijelentkeztetjük. A vizsgálatokhoz való hozzáférés változatlan marad."
+
+msgid "recovery.locked.title"
+msgstr "A kód zárolva"
+
+msgid "recovery.locked.text"
+msgstr "Túl sok hibás SMS-kód. Kérjen új helyreállító kódot a pultnál."
+
+msgid "print.window"
+msgstr "teljes hozzáférés"
+
+msgid "print.recovery"
+msgstr "Fiók helyreállítása:"
+
+msgid "print.recovery_how"
+msgstr "Lépjen a %(site)s oldalra, adja meg a kódot, majd az SMS-kódot és egy új jelszót. Érvényes eddig: %(until)s."
+
+msgid "staff.accounts.title"
+msgstr "Fiókok"
+
+msgid "staff.accounts.lede"
+msgstr "Keresés telefonszám alapján, fiók-helyreállításhoz a pultnál."
+
+msgid "staff.accounts.phone"
+msgstr "Telefon"
+
+msgid "staff.accounts.find"
+msgstr "Keresés"
+
+msgid "staff.accounts.created"
+msgstr "Létrehozva"
+
+msgid "staff.accounts.last_login"
+msgstr "Utolsó belépés"
+
+msgid "staff.accounts.state"
+msgstr "Állapot"
+
+msgid "staff.accounts.open"
+msgstr "Aktív"
+
+msgid "staff.accounts.closed"
+msgstr "Megszűnt"
+
+msgid "staff.home.accounts_desc"
+msgstr "Fiók-helyreállítás személyazonosság-ellenőrzés után"
+
+msgid "staff.grant.holder"
+msgstr "Jogosult"
+
+msgid "staff.grant.revoke"
+msgstr "Visszavonás"
+
+msgid "staff.grant.revoke_reason"
+msgstr "Indok"
+
+msgid "staff.recovery.heading"
+msgstr "Helyreállítás a pultnál"
+
+msgid "staff.recovery.lede"
+msgstr "Ellenőrizze a jogosult igazolványát a fiók nevével. A nyomtatott kóddal új jelszót állíthat be az alábbi telefonra küldött SMS-kód után."
+
+msgid "staff.recovery.phone"
+msgstr "Mostantól használt telefon"
+
+msgid "staff.recovery.phone_hint"
+msgstr "Ugyanaz vagy új; erősítse meg hangosan."
+
+msgid "staff.recovery.check_id"
+msgstr "Ellenőriztem az igazolványt; a név egyezik a fiókkal."
+
+msgid "staff.recovery.issue"
+msgstr "Helyreállító kód kiadása"
+
+msgid "staff.recovery.print_title"
+msgstr "Helyreállító kód"
+
+msgid "staff.ticket.scope"
+msgstr "Hozzáférés típusa"
+
+msgid "staff.ticket.scope_visit"
+msgstr "A mai vizit"
+
+msgid "staff.ticket.scope_window"
+msgstr "Teljes hozzáférés (kapcsolat iratokkal ellenőrizve)"
+
+msgid "staff.ticket.scope_hint"
+msgstr "Teljes hozzáférés: születési anyakönyvi kivonat, gyámsági vagy elhelyezési határozat, vagy a 16–17 éves beteg saját igazolványa. Vizsgálatot nem kell választani."
+
+msgid "staff.ticket.decision_ref"
+msgstr "Határozat száma"
+
+msgid "staff.ticket.decision_hint"
+msgstr "Gyám vagy intézmény esetén."
+
+msgid "staff.ticket.valid_until"
+msgstr "A határozat érvényes eddig"

@@ -1,0 +1,19 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.accounts.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.accounts.title') }}</nav>
+        <h1>{{ _('staff.accounts.title') }}</h1>
+        <p class="lede">{{ _('staff.accounts.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="get" action="{{ path('staff_accounts') }}">
+        {% include 'staff/_error.html' %}
+        <div class="field">
+            <label for="ph">{{ _('staff.accounts.phone') }}</label>
+            <input class="input mono" id="ph" name="phone" type="tel" value="{{ phone }}" maxlength="32" autocomplete="off" required>
+        </div>
+        <button class="btn" type="submit">{{ _('staff.accounts.find') }}</button>
+    </form>
+</div>
+{% endblock %}

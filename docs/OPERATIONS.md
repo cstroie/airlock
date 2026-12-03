@@ -186,6 +186,23 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   systems) before issuing; check ID and relationship; read any restriction
   shown; confirm the phone aloud; print (80 mm or A5). The code is shown
   once; a lost or locked ticket is revoked and re-issued.
+- **Full access (method D).** Same form, "Full access": check the birth
+  certificate (parent), the guardianship or placement decision (enter its
+  number and end date), or a 16–17-year-old patient's own ID with their own
+  phone. No studies are chosen; the grant covers the whole window and ends
+  with the decision or at 18.
+- **Ending a grant.** Patient page → Access → Revoke, with a reason. For a
+  person who must be barred, place a restriction instead (it also blocks new
+  grants).
+- **Recovery (lost phone or password).** Accounts → phone number (or the
+  holder's name on the patient page) → check the holder's ID against the
+  account name → phone to use from now on → print the recovery code (48 h).
+  The holder enters it on the home page, confirms the SMS code and sets a new
+  password; other devices are signed out. A new code revokes the previous
+  one. Never restore an account by email or over the phone.
+- **Closure.** Holders close their account from "My account" (password
+  required). Grants end, open requests are cancelled, contact data and the
+  password are deleted.
 
 ## 11. Release files, desk media and deadlines
 

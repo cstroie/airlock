@@ -10,6 +10,9 @@
         {% if ctx.can(Perm.PATIENT_VIEW) %}
             <li><a href="{{ path('staff_patient_lookup') }}"><span class="index__title">{{ _('staff.home.patients') }}</span><span class="index__desc">{{ _('staff.home.patients_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% endif %}
+        {% if ctx.can(Perm.IDENTITY_DESK) %}
+            <li><a href="{{ path('staff_accounts') }}"><span class="index__title">{{ _('staff.accounts.title') }}</span><span class="index__desc">{{ _('staff.home.accounts_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        {% endif %}
         {% if ctx.can(Perm.RESTRICTION_VIEW) %}
             <li><a href="{{ path('staff_restrictions') }}"><span class="index__title">{{ _('staff.home.restrictions') }}</span><span class="index__desc">{{ _('staff.home.restrictions_desc') }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
         {% endif %}

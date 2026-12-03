@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import uuid
 from collections.abc import Iterable
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, object_session
@@ -37,6 +37,8 @@ from airlock.shared.db import utcnow
 DESKS = ("radiology", "orthopedics")
 ID_DOCUMENTS = ("id_card", "passport", "residence")
 TICKET_RELATIONS = (Relation.SELF, Relation.PARENT, Relation.GUARDIAN, Relation.INSTITUTION)
+SCOPES = ("visit", "window")
+DECISION_RELATIONS = (Relation.GUARDIAN, Relation.INSTITUTION)
 MAX_WRONG_CODES = 5
 _LAST4 = re.compile(r"[A-Z0-9]{4}")
 
@@ -67,8 +69,15 @@ def issue(
     staff_id: uuid.UUID,
     valid_days: int,
     tz: str,
+    scope: str = "visit",
+    valid_until: datetime | None = None,
+    decision_ref: str = "",
 ) -> tuple[Ticket, str]:
-    """Create a ticket; returns it with the clear code, which is shown once (printed)."""
+    """Create a ticket; returns it with the clear code, which is shown once (printed).
+
+    ``scope="window"`` is method D (SPEC § 4.1): full access for the linked patient. It
+    names no studies; guardians and institutions need the decision's reference, and the
+    grant ends with the decision when ``valid_until`` is given."""
     name = " ".join(receiver_name.split())
     last4 = id_last4.strip().upper()
     chosen = sorted(set(accessions))
@@ -84,24 +93,36 @@ def issue(
         raise RuleViolation("ticket.bad_relation") from exc
     if rel not in TICKET_RELATIONS:
         raise RuleViolation("ticket.bad_relation")
-    available = {s.accession for s in ticketable_studies(db, patient.id)}
-    if not chosen:
-        raise RuleViolation("ticket.no_studies")
-    if not set(chosen) <= available:
-        raise RuleViolation("ticket.unknown_study")
+    if scope not in SCOPES:
+        raise RuleViolation("ticket.bad_scope")
+    decision = " ".join(decision_ref.split())[:200]
+    if scope == "window":
+        chosen = []
+        if rel in DECISION_RELATIONS and not decision:
+            raise RuleViolation("ticket.decision_required")
+        if valid_until is not None and valid_until <= utcnow():
+            raise RuleViolation("ticket.decision_ended")
+    else:
+        decision, valid_until = "", None
+        available = {s.accession for s in ticketable_studies(db, patient.id)}
+        if not chosen:
+            raise RuleViolation("ticket.no_studies")
+        if not set(chosen) <= available:
+            raise RuleViolation("ticket.unknown_study")
+    basis = Basis.DESK if scope == "window" else Basis.TICKET
 
     # The account behind this phone, if any, must not be restricted for this patient.
     holder = db.scalar(select(Requester).where(Requester.phone_e164 == phone))
     restricted = holder is not None and grants.is_restricted(db, patient.id, holder.id)
-    decision = may_create_grant(
+    allowed = may_create_grant(
         relation=rel,
-        basis=Basis.TICKET,
+        basis=basis,
         patient=patient,
         today=local_date(utcnow(), tz),
         restricted=restricted,
     )
-    if not decision:
-        raise RuleViolation(f"grant.{decision.reason}")
+    if not allowed:
+        raise RuleViolation(f"grant.{allowed.reason}")
 
     for _ in range(5):  # a collision in 60 bits is not expected; the unique index decides
         code = new_code()
@@ -125,6 +146,9 @@ def issue(
         issued_at=now,
         expires_at=now + timedelta(days=valid_days),
         status=TicketStatus.ISSUED,
+        scope=scope,
+        valid_until=valid_until,
+        decision_ref=decision or None,
         failed_codes=0,
         accessions=[TicketAccession(accession=a) for a in chosen],
     )
@@ -145,6 +169,9 @@ def issue(
             "document": f"{id_document}:{last4}",
             "phone": mask_phone(phone),
             "accessions": chosen,
+            "scope": scope,
+            "decision": decision or None,
+            "valid_until": valid_until.isoformat() if valid_until else None,
         },
     )
     return ticket, code
@@ -184,7 +211,8 @@ def wrong_code(db: Session, ticket: Ticket, ip: str | None) -> bool:
 
 
 def redeem(db: Session, ticket: Ticket, requester: Requester, *, tz: str, ip: str | None) -> AccessGrant:
-    """Turn the ticket into a visit grant for ``requester``. Rules are re-checked here."""
+    """Turn the ticket into a grant for ``requester``: visit (T) or full window (D).
+    Rules are re-checked here."""
     if not redeemable(ticket):
         raise RuleViolation("ticket.not_redeemable")
     if requester.phone_e164 != ticket.phone_e164:
@@ -196,9 +224,10 @@ def redeem(db: Session, ticket: Ticket, requester: Requester, *, tz: str, ip: st
         requester_id=requester.id,
         patient=patient,
         relation=Relation(ticket.relation),
-        basis=Basis.TICKET,
-        scope=GrantScope.VISIT,
+        basis=Basis.DESK if ticket.scope == "window" else Basis.TICKET,
+        scope=GrantScope.WINDOW if ticket.scope == "window" else GrantScope.VISIT,
         accessions=ticket.accession_list,
+        valid_until=ticket.valid_until,
         staff_id=None,
         tz=tz,
     )

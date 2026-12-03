@@ -129,3 +129,10 @@ GRANT INSERT ON airlock.notification                      TO 'airlock-bridgeapi'
 GRANT SELECT, UPDATE ON airlock.retrieval_request         TO 'airlock-admin'@'localhost';
 GRANT SELECT, UPDATE ON airlock.pack                      TO 'airlock-admin'@'localhost';
 GRANT SELECT, UPDATE ON airlock.preview                   TO 'airlock-admin'@'localhost';
+
+-- M5a: desk verification, recovery, closure.
+-- Staff issues recovery codes; public redeems them and closes accounts (revokes the
+-- holder's own grants, cancels the holder's open requests).
+GRANT SELECT, INSERT, UPDATE ON airlock.account_recovery TO 'airlock-staff'@'localhost';
+GRANT SELECT, UPDATE ON airlock.account_recovery         TO 'airlock-public'@'localhost';
+GRANT UPDATE ON airlock.access_grant                     TO 'airlock-public'@'localhost';

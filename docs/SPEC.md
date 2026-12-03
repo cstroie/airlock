@@ -457,3 +457,6 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D53 | Download re-authentication: a password entered within 10 minutes; the login itself counts. A download counts toward the 3 when it starts at byte 0; resumed ranges do not | 2026-12-03 |
 | D54 | Identical requests (same studies and options) that are open or ready are merged into the existing one. Studies outside the window make the whole request wait for radiology | 2026-12-03 |
 | D55 | Orthopedic reports attached by staff mark the study final (source orthopedic) and are kept across catalogue syncs; the bridge never overwrites them | 2026-12-03 |
+| D56 | Method D is delivered as a "full access" ticket: same print, SMS and account steps as method T, no studies named, window scope; guardians and institutions need the decision reference, and the grant ends on the decision's end date | 2026-12-03 |
+| D57 | Desk recovery: one-time code (48 h) printed after an ID check, bound to the phone confirmed in person; redeemed with an SMS code to that phone and a new password; every session of the account ends; grants unchanged | 2026-12-03 |
+| D58 | Closure: grants revoked, open requests cancelled, phone, email and password deleted at once; the name stays on decisions and audit entries; the phone is free for a new account | 2026-12-03 |

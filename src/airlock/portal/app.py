@@ -21,7 +21,16 @@ from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
 from airlock.portal.sessions import SessionPolicy, Sessions
 from airlock.portal.templating import STATIC_DIR
-from airlock.portal.web import bridgeapi, design, health, public, requests_public, staff, staff_release
+from airlock.portal.web import (
+    bridgeapi,
+    design,
+    health,
+    public,
+    requests_public,
+    staff,
+    staff_identity,
+    staff_release,
+)
 from airlock.shared.db import make_engine, make_sessionmaker
 
 
@@ -72,6 +81,7 @@ def create_app(
                 raise RuntimeError("staff site needs AIRLOCK_TICKET_KEY")
             app.include_router(staff.router)
             app.include_router(staff_release.router)
+            app.include_router(staff_identity.router)
         case Vhost.BRIDGEAPI:
             if not settings.bridge_hmac_keys:
                 raise RuntimeError("bridge API needs AIRLOCK_BRIDGE_HMAC_KEYS")

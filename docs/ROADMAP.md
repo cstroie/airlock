@@ -119,12 +119,12 @@ Measure: KPI K1–K11, K16, K20–K26.
 
 ## M5 — Representation, recovery, third-party release (M)
 
-- Front-desk verification (D) incl. guardians and institutional representatives
-- Remote documents (R) for adults, verifier queue, deletion after decision
-- Teen accounts via D
-- Account recovery through D / R / E; account closure
-- **Third-party release**: recipient, legal basis, motivation, document, dual approval, PIN delivery, tracking
-- History requests beyond the window with approval
+- [x] Front-desk verification (D) incl. guardians and institutional representatives
+- [ ] Remote documents (R) for adults, verifier queue, deletion after decision
+- [x] Teen accounts via D
+- [ ] Account recovery through D / R / E; account closure (D and closure done; R in M5b, E with M8)
+- [ ] **Third-party release**: recipient, legal basis, motivation, document, dual approval, PIN delivery, tracking
+- [x] History requests beyond the window with approval (M4: studies outside the window wait for radiology)
 
 Exit: every representation type can be created, used and ended; a third-party release is delivered and fully traceable.
 

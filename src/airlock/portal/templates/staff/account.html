@@ -1,0 +1,88 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ account.display_name }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_accounts') }}">{{ _('staff.accounts.title') }}</a></nav>
+        <h1>{{ account.display_name }}</h1>
+        <dl class="sheet">
+            <dt>{{ _('staff.accounts.phone') }}</dt><dd class="mono">{{ phone or '—' }}</dd>
+            <dt>{{ _('staff.accounts.created') }}</dt><dd>{{ account.created_at|local }}</dd>
+            <dt>{{ _('staff.accounts.last_login') }}</dt><dd>{% if account.last_login_at %}{{ account.last_login_at|local }}{% else %}—{% endif %}</dd>
+            <dt>{{ _('staff.accounts.state') }}</dt><dd>{% if account.closed_at %}<span class="status status--bad">{{ _('staff.accounts.closed') }}</span> {{ account.closed_at|local }}{% else %}<span class="status status--ok">{{ _('staff.accounts.open') }}</span>{% endif %}</dd>
+        </dl>
+    </header>
+
+    <section class="section" aria-labelledby="h-gr">
+        <h2 class="eyebrow" id="h-gr"><span class="mono">01</span><span>{{ _('staff.grant.heading') }}</span></h2>
+        {% if grants %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('staff.ticket.patient') }}</th><th>{{ _('staff.grant.relation') }}</th><th>{{ _('staff.grant.basis') }}</th><th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th></tr></thead>
+            <tbody>
+            {% for g, p in grants %}
+                <tr>
+                    <td>{% if ctx.can(Perm.PATIENT_VIEW) %}<a href="{{ path('staff_patient', patient_id=p.id) }}">{{ p.display_name }}</a>{% else %}{{ p.display_name }}{% endif %} <span class="sub mono">{{ p.hospital_key }}</span></td>
+                    <td>{{ _('relation.' ~ g.relation) }}</td>
+                    <td class="num">{{ g.basis }}</td>
+                    <td>{{ _('scope.' ~ g.scope) }}</td>
+                    <td>{{ _('grant_status.' ~ g.status) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p class="muted">{{ _('staff.grant.none') }}</p>{% endif %}
+    </section>
+
+    {% if not account.closed_at %}
+    <section class="section" aria-labelledby="h-rec">
+        <h2 class="eyebrow" id="h-rec"><span class="mono">02</span><span>{{ _('staff.recovery.heading') }}</span></h2>
+        <p class="lede">{{ _('staff.recovery.lede') }}</p>
+        <form class="form-narrow" method="post" action="{{ path('staff_recovery_issue', account_id=account.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            {% include 'staff/_error.html' %}
+            <div class="field">
+                <label for="doc">{{ _('staff.ticket.document') }}</label>
+                <select class="select" id="doc" name="id_document">
+                    {% for d in documents %}<option value="{{ d }}"{% if d == form.id_document %} selected{% endif %}>{{ _('id_document.' ~ d) }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="last4">{{ _('staff.ticket.last4') }}</label>
+                <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}">
+            </div>
+            <div class="field">
+                <label for="tel">{{ _('staff.recovery.phone') }}</label>
+                <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}">
+                <span class="hint">{{ _('staff.recovery.phone_hint') }}</span>
+            </div>
+            <div class="field">
+                <label for="loc">{{ _('staff.ticket.language') }}</label>
+                <select class="select" id="loc" name="locale">
+                    {% for l in locales %}<option value="{{ l }}"{% if l == account.locale %} selected{% endif %}>{{ _('language.' ~ l) }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="fmt">{{ _('staff.ticket.format') }}</label>
+                <select class="select" id="fmt" name="paper">
+                    <option value="80mm"{% if form.paper == '80mm' %} selected{% endif %}>80 mm</option>
+                    <option value="a5"{% if form.paper == 'a5' %} selected{% endif %}>A5</option>
+                </select>
+            </div>
+            <ul class="checklist">
+                <li><label class="check"><input type="checkbox" name="check_id" value="1" required> <span>{{ _('staff.recovery.check_id') }}</span></label></li>
+                <li><label class="check"><input type="checkbox" name="check_phone" value="1" required> <span>{{ _('staff.ticket.check_phone') }}</span></label></li>
+            </ul>
+            <button class="btn" type="submit">{{ _('staff.recovery.issue') }}</button>
+        </form>
+        {% if recoveries %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('staff.ticket.issued') }}</th><th>{{ _('staff.ticket.state') }}</th></tr></thead>
+            <tbody>
+            {% for r in recoveries %}<tr><td class="when">{{ r.created_at|local }}</td><td>{{ _('recovery_status.' ~ r.status) }}</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

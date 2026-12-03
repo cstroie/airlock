@@ -36,6 +36,7 @@
                 {% elif who and who.csrf is defined %}
                     <span class="who">{{ who.name }}</span>
                     <a href="{{ path('visits') }}">{{ _('nav.visits') }}</a>
+                    <a href="{{ path('account') }}">{{ _('nav.account') }}</a>
                     <form class="nav__form" method="post" action="{{ path('logout') }}">
                         <input type="hidden" name="csrf" value="{{ who.csrf }}">
                         <button class="nav__button" type="submit">{{ _('nav.logout') }}</button>

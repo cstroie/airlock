@@ -1565,3 +1565,207 @@ msgstr "Termen legal depășit: %(overdue)s cereri — Airlock"
 
 msgid "notify.email.escalation.body"
 msgstr "%(overdue)s cereri au depășit termenul legal de răspuns (deschise: %(open)s, așteaptă aprobare: %(pending)s, eșuate: %(failed)s, termen în 7 zile: %(due_soon)s).\n\n%(site)s%(path)s"
+
+msgid "account.close_confirm"
+msgstr "Confirmați că ați înțeles ce se întâmplă la închiderea contului."
+
+msgid "account.not_found"
+msgstr "Nu există un cont cu acest număr de telefon."
+
+msgid "grant.already_revoked"
+msgstr "Accesul a fost deja retras."
+
+msgid "grant.reason_required"
+msgstr "Scrieți motivul (cel puțin 5 caractere)."
+
+msgid "recovery.account_closed"
+msgstr "Contul este închis."
+
+msgid "recovery.not_usable"
+msgstr "Codul de recuperare nu mai este valabil. Cereți altul la ghișeu."
+
+msgid "recovery.phone_taken"
+msgstr "Numărul de telefon aparține altui cont."
+
+msgid "ticket.bad_scope"
+msgstr "Alegeți tipul tichetului."
+
+msgid "ticket.decision_ended"
+msgstr "Hotărârea a expirat deja."
+
+msgid "ticket.decision_required"
+msgstr "Pentru tutore sau instituție, introduceți numărul hotărârii."
+
+msgid "recovery_status.issued"
+msgstr "Emis"
+
+msgid "recovery_status.used"
+msgstr "Folosit"
+
+msgid "recovery_status.locked"
+msgstr "Blocat"
+
+msgid "recovery_status.revoked"
+msgstr "Anulat"
+
+msgid "account.page.title"
+msgstr "Contul meu"
+
+msgid "account.page.phone"
+msgstr "Telefon"
+
+msgid "account.page.since"
+msgstr "Cont creat"
+
+msgid "account.page.phone_note"
+msgstr "Numărul de telefon se schimbă doar la ghișeu, cu actul de identitate."
+
+msgid "account.page.email_ok"
+msgstr "confirmat"
+
+msgid "account.page.email_wait"
+msgstr "neconfirmat"
+
+msgid "account.page.new_email"
+msgstr "Adresă nouă"
+
+msgid "account.page.email_submit"
+msgstr "Trimite linkul de confirmare"
+
+msgid "account.page.email_sent"
+msgstr "Am trimis un link de confirmare la adresa nouă."
+
+msgid "account.page.password"
+msgstr "Parola"
+
+msgid "account.page.current"
+msgstr "Parola actuală"
+
+msgid "account.page.password_submit"
+msgstr "Schimbă parola"
+
+msgid "account.close.heading"
+msgstr "Închiderea contului"
+
+msgid "account.close.text"
+msgstr "Accesul la toate investigațiile se încheie, cererile în curs se anulează, iar telefonul, adresa de e-mail și parola se șterg. Deciziile și jurnalul de acces se păstrează pe durata prevăzută de lege. Pentru acces din nou este nevoie de un tichet nou."
+
+msgid "account.close.confirm"
+msgstr "Am înțeles; închide contul."
+
+msgid "account.close.submit"
+msgstr "Închide contul"
+
+msgid "account.closed.title"
+msgstr "Contul a fost închis"
+
+msgid "account.closed.text"
+msgstr "Datele de contact și parola au fost șterse."
+
+msgid "recover.title"
+msgstr "Recuperarea contului"
+
+msgid "recover.lede"
+msgstr "Introduceți codul primit prin SMS și alegeți o parolă nouă. Codul a fost trimis la"
+
+msgid "recover.submit"
+msgstr "Salvează și intră în cont"
+
+msgid "recover.note"
+msgstr "Celelalte dispozitive vor fi deconectate. Accesul la investigații rămâne neschimbat."
+
+msgid "recovery.locked.title"
+msgstr "Codul a fost blocat"
+
+msgid "recovery.locked.text"
+msgstr "Prea multe coduri SMS greșite. Cereți un cod de recuperare nou la ghișeu."
+
+msgid "print.window"
+msgstr "acces complet"
+
+msgid "print.recovery"
+msgstr "Recuperarea contului pentru"
+
+msgid "print.recovery_how"
+msgstr "Intrați pe %(site)s, introduceți codul, apoi codul primit prin SMS și o parolă nouă. Valabil până la %(until)s."
+
+msgid "staff.accounts.title"
+msgstr "Conturi"
+
+msgid "staff.accounts.lede"
+msgstr "Căutare după numărul de telefon, pentru recuperarea contului la ghișeu."
+
+msgid "staff.accounts.phone"
+msgstr "Telefon"
+
+msgid "staff.accounts.find"
+msgstr "Caută"
+
+msgid "staff.accounts.created"
+msgstr "Creat"
+
+msgid "staff.accounts.last_login"
+msgstr "Ultima intrare"
+
+msgid "staff.accounts.state"
+msgstr "Stare"
+
+msgid "staff.accounts.open"
+msgstr "Activ"
+
+msgid "staff.accounts.closed"
+msgstr "Închis"
+
+msgid "staff.home.accounts_desc"
+msgstr "Recuperare cont după verificarea actului"
+
+msgid "staff.grant.holder"
+msgstr "Titular"
+
+msgid "staff.grant.revoke"
+msgstr "Retrage"
+
+msgid "staff.grant.revoke_reason"
+msgstr "Motiv"
+
+msgid "staff.recovery.heading"
+msgstr "Recuperare la ghișeu"
+
+msgid "staff.recovery.lede"
+msgstr "Verificați actul titularului față de numele contului. Codul tipărit permite setarea unei parole noi, după un cod SMS trimis la telefonul de mai jos."
+
+msgid "staff.recovery.phone"
+msgstr "Telefonul de folosit de acum"
+
+msgid "staff.recovery.phone_hint"
+msgstr "Același sau unul nou; confirmați-l cu voce tare."
+
+msgid "staff.recovery.check_id"
+msgstr "Am verificat actul de identitate; numele corespunde contului."
+
+msgid "staff.recovery.issue"
+msgstr "Emite codul de recuperare"
+
+msgid "staff.recovery.print_title"
+msgstr "Cod de recuperare"
+
+msgid "staff.ticket.scope"
+msgstr "Tipul accesului"
+
+msgid "staff.ticket.scope_visit"
+msgstr "Vizita de azi"
+
+msgid "staff.ticket.scope_window"
+msgstr "Acces complet (relație verificată cu acte)"
+
+msgid "staff.ticket.scope_hint"
+msgstr "Acces complet: certificat de naștere, hotărâre de tutelă sau de plasament, ori actul propriu al pacientului de 16–17 ani. Nu se aleg investigații."
+
+msgid "staff.ticket.decision_ref"
+msgstr "Numărul hotărârii"
+
+msgid "staff.ticket.decision_hint"
+msgstr "Pentru tutore sau instituție."
+
+msgid "staff.ticket.valid_until"
+msgstr "Hotărârea este valabilă până la"
