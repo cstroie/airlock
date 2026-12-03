@@ -20,7 +20,7 @@ those reports are not in HippoBridge.
   reason category and mandatory motivation; audited and counted.
 - Holds: `radiology` can hide any study from external grants, with a reason.
 - All three rules are evaluated in the `Release` context and the access
-  voters; there is no other path to a study.
+  policy service; there is no other path to a study.
 
 ## Consequences
 

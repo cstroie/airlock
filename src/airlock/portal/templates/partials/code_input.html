@@ -1,0 +1,16 @@
+{# Segmented code input. groups × size cells; works without JavaScript (one field per cell).
+   Context: name, label_id; optional groups (3), size (4), inputmode, autocomplete. #}
+{% set groups = groups|default(3) %}
+{% set size = size|default(4) %}
+<div class="code" data-code-input role="group" aria-labelledby="{{ label_id }}">
+    {% for g in range(1, groups + 1) %}
+        {% if not loop.first %}<span class="code__sep" aria-hidden="true"></span>{% endif %}
+        <span class="code__group">
+            {% for c in range(1, size + 1) %}
+                <input class="code__cell" name="{{ name }}[]" maxlength="1" autocomplete="{{ autocomplete|default('off') if g == 1 and c == 1 else 'off' }}"
+                       inputmode="{{ inputmode|default('text') }}" autocapitalize="characters" spellcheck="false"
+                       aria-label="{{ _('code.cell', n=(g - 1) * size + c, total=groups * size) }}">
+            {% endfor %}
+        </span>
+    {% endfor %}
+</div>

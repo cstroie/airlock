@@ -129,7 +129,7 @@ the planned measures.
 | M4 | Custody restrictions registered by staff, effective immediately. |
 | M5 | Front-desk procedure with document checklist; dual control for restriction removal. |
 | M6 | Throttling and lockout on login, ticket and OTP endpoints. |
-| M7 | Single access-control path (voters), deny by default. |
+| M7 | Single access-control path (one policy service), deny by default. |
 | M8 | Opaque random identifiers; no identifiers in URLs. |
 | M9 | DMZ portal with no route inward; bridge pulls jobs over mutual TLS. |
 | M10 | Hardened hosts, minimal packages, security updates, CSP and headers. |

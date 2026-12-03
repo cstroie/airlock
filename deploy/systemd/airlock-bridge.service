@@ -1,0 +1,37 @@
+# Bridge (internal host). Concurrency per job type is configured, not by instances.
+[Unit]
+Description=Airlock bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=airlock-bridge
+Group=airlock-bridge
+EnvironmentFile=/etc/airlock/bridge.env
+StateDirectory=airlock-bridge
+ExecStart=/opt/airlock/venv/bin/python -m airlock.bridge run
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

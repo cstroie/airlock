@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Cererea {{ req.number }} · airlock{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="#">Matei Marinescu</a> / Cererea <span class="mono">{{ req.number }}</span></nav>
+        <h1>Pregătim investigațiile.</h1>
+        <p class="lede">Imaginile sunt aduse din arhivă și verificate. Vă anunțăm prin SMS și e-mail când sunt gata — de obicei în mai puțin de o jumătate de oră.</p>
+        {% with state='chamber' %}{% include 'design/_lock.html' %}{% endwith %}
+    </header>
+
+    <div class="split split--wide-left">
+        <section aria-labelledby="h-det">
+            <h2 class="eyebrow" id="h-det"><span class="mono">01</span><span>Detalii</span></h2>
+            <dl class="sheet">
+                <dt>Număr</dt><dd class="mono">{{ req.number }}</dd>
+                <dt>Primită</dt><dd>{{ req.received }}</dd>
+                <dt>Investigații</dt><dd>{{ req.studies }} · {{ req.size }}</dd>
+                <dt>Ce ați cerut</dt><dd>Previzualizare pe telefon și pachet pentru medic</dd>
+                <dt>Format pachet</dt><dd>{{ req.variant }}</dd>
+                <dt>Termen legal</dt><dd>{{ req.due }}</dd>
+            </dl>
+        </section>
+
+        <aside aria-labelledby="h-next">
+            <h2 class="eyebrow" id="h-next"><span class="mono">02</span><span>După ce e gata</span></h2>
+            <ul class="index">
+                <li><a href="#"><span class="index__title">Previzualizare</span><span class="index__desc">Pe telefon, 7 zile. Nu pentru diagnostic.</span><span class="arrow" aria-hidden="true">→</span></a></li>
+                <li><a href="#"><span class="index__title">Pachet DICOM</span><span class="index__desc">Pentru medic: 7 zile sau 3 descărcări.</span><span class="arrow" aria-hidden="true">→</span></a></li>
+                <li><a href="#"><span class="index__title">Program de vizualizare</span><span class="index__desc">Weasis, pentru calculator. O singură dată pe dispozitiv.</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+        </aside>
+    </div>
+
+    <section class="section" aria-labelledby="h-states">
+        <h2 class="eyebrow" id="h-states"><span class="mono">03</span><span>Prototip: celelalte stări</span></h2>
+        {% with state='received' %}{% include 'design/_lock.html' %}{% endwith %}
+        {% with state='ready' %}{% include 'design/_lock.html' %}{% endwith %}
+    </section>
+</div>
+{% endblock %}

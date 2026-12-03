@@ -1,0 +1,153 @@
+# Airlock Imaging Exchange — Hungarian messages. Message ids are keys, not source text.
+# Draft: to be reviewed by a native speaker (ROADMAP M9).
+msgid ""
+msgstr ""
+"Project-Id-Version: airlock 0.1\n"
+"Language: hu\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "a11y.language"
+msgstr "Nyelv"
+
+msgid "a11y.main_nav"
+msgstr "Fő navigáció"
+
+msgid "a11y.skip"
+msgstr "Ugrás a tartalomra"
+
+msgid "app.name"
+msgstr "Airlock képalkotási adatcsere"
+
+msgid "brand.desk"
+msgstr "Ügyfélszolgálat"
+
+msgid "brand.sub"
+msgstr "Képalkotási adatcsere"
+
+msgid "code.cell"
+msgstr "%(n)s. karakter (összesen %(total)s)"
+
+msgid "footer.about"
+msgstr "A szolgáltatásról"
+
+msgid "footer.accessibility"
+msgstr "Akadálymentesség"
+
+msgid "footer.contact"
+msgstr "Kérdések: radiológiai osztály, hétfőtől péntekig 8 és 15 óra között."
+
+msgid "footer.disclaimer"
+msgstr "Az online előnézet nem diagnosztikai célú."
+
+msgid "footer.faq"
+msgstr "Gyakori kérdések"
+
+msgid "footer.help"
+msgstr "Segítség"
+
+msgid "footer.privacy"
+msgstr "Adatvédelem"
+
+msgid "footer.security"
+msgstr "Biztonsági probléma bejelentése"
+
+msgid "footer.terms"
+msgstr "Felhasználási feltételek"
+
+msgid "footer.viewer"
+msgstr "Képmegjelenítő program (DICOM)"
+
+msgid "home.eyebrow"
+msgstr "Radiológia és orvosi képalkotás"
+
+msgid "home.how"
+msgstr "Hogyan működik"
+
+msgid "home.lede"
+msgstr "A kórházban készült röntgen-, ultrahang-, CT- és MR-vizsgálatok a lelettel együtt — telefonon megtekintve vagy letöltve az orvosa számára."
+
+msgid "home.more"
+msgstr "További szolgáltatások"
+
+msgid "home.noticket.text"
+msgstr "Igazolja személyazonosságát a pultnál vagy online, hogy minden vizsgálathoz hozzáférjen."
+
+msgid "home.noticket.title"
+msgstr "Nincs jegye?"
+
+msgid "home.preview_notice"
+msgstr "<strong>Az előnézet nem diagnosztikai célú.</strong> Segít megnézni a felvételeket telefonon. Az orvos a letöltött csomag teljes fájljait használja."
+
+msgid "home.providers.text"
+msgstr "Küldjön vizsgálatokat a hozzánk beutalt betegekről."
+
+msgid "home.providers.title"
+msgstr "Egészségügyi szolgáltatóknak"
+
+msgid "home.send.text"
+msgstr "Töltse fel a CD-t vagy a fájlokat, hogy orvosaink az archívumban elérjék őket."
+
+msgid "home.send.title"
+msgstr "Máshol készült vizsgálatok beküldése"
+
+msgid "home.step1.text"
+msgstr "A vizsgálat után a szülő vagy törvényes képviselő a személyi igazolványa bemutatásával jegyet kap."
+
+msgid "home.step1.title"
+msgstr "Kérje el a jegyet a pultnál"
+
+msgid "home.step2.text"
+msgstr "Erősítse meg az SMS-ben kapott kóddal, és válasszon jelszót. A fiók a későbbi vizsgálatokhoz is megmarad."
+
+msgid "home.step2.title"
+msgstr "Adja meg a kódot"
+
+msgid "home.step3.text"
+msgstr "A felvételek a lelet aláírása után jelennek meg. Megnézheti őket telefonon, vagy letöltheti a teljes csomagot az orvos számára."
+
+msgid "home.step3.title"
+msgstr "Megtekintés vagy letöltés"
+
+msgid "home.title"
+msgstr "Gyermeke felvételei, a lelettel együtt."
+
+msgid "nav.account"
+msgstr "Fiókom"
+
+msgid "nav.login"
+msgstr "Bejelentkezés"
+
+msgid "nav.logout"
+msgstr "Kijelentkezés"
+
+msgid "site.institution"
+msgstr "Gyermekkórház · Radiológiai és Orvosi Képalkotási Osztály"
+
+msgid "site.institution_short"
+msgstr "Radiológia és orvosi képalkotás"
+
+msgid "ticket.code_hint"
+msgstr "12 karakter; a kis- és nagybetű nem számít."
+
+msgid "ticket.code_label"
+msgstr "A jegyen szereplő kód"
+
+msgid "ticket.continue"
+msgstr "Tovább"
+
+msgid "ticket.have_account"
+msgstr "Van már fiókja?"
+
+msgid "ticket.stub"
+msgstr "Jegy"
+
+msgid "ticket.title"
+msgstr "Kaptam egy jegyet"
+
+msgid "ticket.where"
+msgstr "A jegyet a vizsgálat után a radiológiai vagy az ortopédiai pultnál kapja meg."
+

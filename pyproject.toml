@@ -1,0 +1,81 @@
+[project]
+name = "airlock"
+version = "0.1.0"
+description = "Airlock Imaging Exchange: patient imaging retrieval and DICOM upload portal"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.13"
+# Shared by both roles. Role-specific dependencies are in the extras below,
+# so the DMZ portal host never installs DICOM libraries (ADR 0002, 0016).
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+portal = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.18",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "pymysql>=1.1",  # MariaDB driver, pure Python (ADR 0017)
+    "argon2-cffi>=23.1",
+    "pyotp>=2.9",
+    "webauthn>=2.2",
+    "babel>=2.16",
+]
+bridge = [
+    "pydicom>=3.0",
+    "pynetdicom>=2.1",
+    "numpy>=2.1",
+    "pillow>=11.0",
+    "pylibjpeg>=2.0",
+    "pylibjpeg-openjpeg>=2.4",
+    "pylibjpeg-libjpeg>=2.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "httpx2>=2.17.0",
+]
+
+[project.scripts]
+airlock-bridge = "airlock.bridge.__main__:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/airlock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning:airlock.*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src"]
+[[tool.mypy.overrides]]
+module = ["pynetdicom.*", "pydicom.*"]
+ignore_missing_imports = true

@@ -1,0 +1,16 @@
+{# Airlock track. state: received | chamber | ready | done #}
+<div class="lock" data-state="{{ state }}" role="img"
+     aria-label="{{ {'received': 'Cerere primită', 'chamber': 'În pregătire', 'ready': 'Gata', 'done': 'Ridicată'}[state] }}">
+    <div class="lock__track">
+        <div class="lock__zone lock__zone--before"><span class="lock__marker"></span></div>
+        <div class="lock__gate lock__gate--in"></div>
+        <div class="lock__zone lock__zone--chamber"><span class="lock__marker"></span></div>
+        <div class="lock__gate lock__gate--out"></div>
+        <div class="lock__zone lock__zone--after"><span class="lock__marker"></span></div>
+    </div>
+    <div class="lock__labels" aria-hidden="true">
+        <span>Cerere primită</span>
+        <span>În pregătire</span>
+        <span>Gata de descărcat</span>
+    </div>
+</div>

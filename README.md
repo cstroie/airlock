@@ -4,7 +4,9 @@ Hospital service for **releasing imaging studies** to patients and the
 parents of minor patients, and for **receiving DICOM studies** performed
 elsewhere, from patients and external providers.
 
-Status: **design + skeleton**. No functional features yet.
+Status: **design + skeleton**. Working: translated home page, page
+prototypes, job queue, PACS client (C-ECHO, C-FIND, C-GET, C-STORE),
+preview rendering, DICOMDIR packs. No user-facing features yet.
 
 ## Documents
 
@@ -13,7 +15,7 @@ Status: **design + skeleton**. No functional features yet.
 | [docs/SPEC.md](docs/SPEC.md) | Specification: actors, identity and grants, flows, retention, decision log, open questions |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, pilots, hospital prerequisites |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threats, abuse and flood protection, authentication, keys, incident response |
-| [docs/HARDWARE.md](docs/HARDWARE.md) | Server and front-desk hardware specification |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | Hosting options (two VMs / one server), server and front-desk hardware |
 | [docs/KPI.md](docs/KPI.md) | Indicators for management |
 | [docs/DESIGN.md](docs/DESIGN.md) | Visual design system and page prototypes (`/_design` in dev) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Zones, components, bridge API, jobs, data model, security controls, deployment |
@@ -26,8 +28,8 @@ Status: **design + skeleton**. No functional features yet.
 ## In short
 
 ```
-Internet ──▶ Portal (DMZ, Symfony) ◀── mTLS ── Bridge (internal) ──▶ Orthanc ⇄ PACS
-                                                       └──────────▶ HippoBridge (FHIR, HIS/RIS)
+Internet ──▶ Portal (DMZ, FastAPI) ◀── mTLS ── Bridge (internal, Python) ──▶ PACS (C-FIND, C-GET, C-STORE)
+                                                      └──────────────────▶ HippoBridge (FHIR, HIS/RIS)
 ```
 
 The portal never connects into the hospital network. The internal bridge
@@ -35,30 +37,44 @@ claims jobs from it, does the DICOM and HIS work, and pushes back results.
 
 ## Stack
 
-PHP 8.4 (8.3 supported), Symfony 7.4 LTS, PostgreSQL 17, nginx, Orthanc,
-dcmtk, ClamAV, Debian 13, systemd.
+Python 3.13; portal: FastAPI, Jinja2, SQLAlchemy, MariaDB; bridge:
+pynetdicom, pydicom, numpy, Pillow; nginx, ClamAV, Debian 13, systemd.
+Decisions: ADR 0015 (Python/FastAPI), 0016 (native DICOM, C-GET), 0017 (MariaDB).
 
 ## Development
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```sh
-composer install
-php bin/console about                      # portal role (default)
-APP_ROLE=bridge php bin/console list airlock
-composer lint
-composer test
+uv sync --all-extras                      # .venv with portal, bridge and dev tools
+uv run pytest                             # tests (fake PACS runs in-process)
+uv run ruff check src tests && uv run mypy
+
+# Portal with page prototypes on http://127.0.0.1:8000
+AIRLOCK_ENV=dev AIRLOCK_SERVE_STATIC=true AIRLOCK_COOKIE_SECURE=false \
+  uv run uvicorn --factory airlock.portal.app:public_app --reload
+
+# Bridge diagnostics against a PACS (test patients only)
+AIRLOCK_PACS_HOST=10.0.0.5 AIRLOCK_PACS_PORT=104 AIRLOCK_PACS_CALLED_AET=PACS \
+AIRLOCK_PACS_CALLING_AET=AIRLOCK uv run python -m airlock.bridge echo
+uv run python -m airlock.bridge find --patient-id P0048213
+uv run python -m airlock.bridge get 1.2.840.… --dest /tmp/study
 ```
 
-Configuration: `.env` holds committed defaults only. Put local values in
-`.env.local`; production secrets go in the Symfony secrets vault.
+Configuration comes from `AIRLOCK_*` environment variables (`src/airlock/config.py`);
+in production from systemd environment files per process.
+Database tests use SQLite unless `AIRLOCK_TEST_DATABASE_URL` points to MariaDB
+(`mariadb+pymysql://user:pass@host/db`), as in CI.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `src/Kernel.php` | Kernel with two roles, `portal` and `bridge` (`APP_ROLE`) |
-| `src/<Context>/` | Bounded contexts — see ARCHITECTURE § 2 |
-| `config/roles/<role>/` | Role-specific services and routes |
-| `translations/` | RO (default), EN, HU |
+| `src/airlock/portal/` | FastAPI app factory (one app per vhost), templates, static files, `.po` catalogs |
+| `src/airlock/bridge/` | Bridge entry point; `dicom/`: PACS client, storage contexts, preview, media, matching, provenance |
+| `src/airlock/shared/` | Database layer, job queue, identifiers |
+| `src/airlock/config.py` | Settings for both roles |
+| `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS |
 | `deploy/` | Sample nginx and systemd units |
 | `docs/` | Specification, architecture, ADRs, compliance drafts |
 

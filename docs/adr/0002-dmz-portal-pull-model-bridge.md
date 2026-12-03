@@ -14,7 +14,7 @@ network and hold the complete records of every patient.
 - The portal runs in the DMZ and **never opens a connection into the
   internal network**.
 - An internal **bridge** process polls the portal for jobs over HTTPS with
-  mutual TLS, does all the work against Orthanc, PACS and the FHIR gateway,
+  mutual TLS, does all the work against PACS and the FHIR gateway,
   and pushes back only the results (catalog entries, packs, reports, import
   outcomes).
 - The bridge publishes data only for patients with an active grant or a
@@ -32,7 +32,7 @@ network and hold the complete records of every patient.
 
 ## Alternatives
 
-- **Portal queries Orthanc/FHIR directly**: simpler, but one portal
+- **Portal queries PACS/FHIR directly**: simpler, but one portal
   vulnerability opens the whole archive. Rejected.
 - **Bridge reads the portal database directly**: avoids an API, but puts
   database credentials and a wide protocol across the zone boundary. Rejected

@@ -1,6 +1,6 @@
 # ADR 0003 — Orthanc as the DICOM gateway
 
-- Status: accepted
+- Status: **superseded by ADR 0016** (2026-12-03)
 - Date: 2026-12-03
 
 ## Context

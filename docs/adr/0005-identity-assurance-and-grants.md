@@ -22,7 +22,7 @@ restrictions must be respected.
 - Either parent may obtain a grant unless a **restriction** is registered;
   parent grants end at the child's 18th birthday; patients aged 16–17 may hold
   their own grant in parallel.
-- All checks pass through a single access service (Symfony voters).
+- All checks pass through a single access policy service.
 
 ## Consequences
 

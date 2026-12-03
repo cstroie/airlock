@@ -34,7 +34,7 @@ legislatie.just.ro and dnsc.ro must be checked **[VERIFY]**.
 Airlock is not an entity of its own; it becomes **part of the hospital's
 network and information systems** and therefore of its NIS2 obligations:
 
-1. **Asset register**: add Airlock (portal, bridge, Orthanc, certificates) to
+1. **Asset register**: add Airlock (portal, bridge, certificates) to
    the hospital's inventory and risk assessment.
 2. **Risk-management measures (NIS2 Art. 21)**: map SECURITY.md controls to
    the hospital's measures — access control, MFA, encryption, incident

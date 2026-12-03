@@ -1,6 +1,6 @@
 # Airlock Imaging Exchange — Architecture
 
-Status: **draft v0.2** (2026-12-03). Decisions are recorded in [`adr/`](adr/).
+Status: **draft v0.3** (2026-12-03): Python/FastAPI, native DICOM with C-GET, MariaDB (ADR 0015–0017). Decisions are recorded in [`adr/`](adr/).
 Security detail: [SECURITY.md](SECURITY.md).
 
 ## 1. Zones and components
@@ -9,15 +9,15 @@ Security detail: [SECURITY.md](SECURITY.md).
               Internet                          │   DMZ                                  │   Hospital internal network
                                                 │                                        │
  ┌──────────────┐  HTTPS  ┌─────────────────────┴──────────┐                             │
- │ Patients     │────────▶│ nginx ─ php-fpm  (Portal)       │                             │
- │ Parents      │         │   public vhost:  /              │◀── HTTPS (mTLS) ────────────┤── Bridge workers (php-cli, systemd)
- │ Providers    │         │   bridge vhost:  /bridge/*      │    jobs, catalog, packs,    │     │        │           │
- └──────────────┘         │   staff vhost:   /backoffice/*  │◀── uploads, results         │     │ REST   │ HTTPS     │ C-STORE
-                          ├─────────────────────────────────┤    (bridge → portal only)   │     ▼        ▼           ▼
- ┌──────────────┐         │ PostgreSQL (portal DB)          │                             │  Orthanc  HippoBridge  PACS
- │ ROeID (OIDC) │◀───────▶│ ClamAV (clamd)                  │                             │  gateway   gateway    (DIMSE)
- │ SMS gateway  │◀────────│ Storage: packs, uploads (LUKS)  │                             │     ▲  C-MOVE / C-FIND │
- │ Mail relay   │◀────────│                                 │                             │     └────────────────────┘
+ │ Patients     │────────▶│ nginx ─ uvicorn  (Portal)       │                             │
+ │ Parents      │         │   public vhost:  /              │◀── HTTPS (mTLS) ────────────┤── Bridge (Python, systemd)
+ │ Providers    │         │   bridge vhost:  /bridge/*      │    jobs, catalog, packs,    │     │                │
+ └──────────────┘         │   staff vhost:   /backoffice/*  │◀── uploads, results         │     │ HTTPS (FHIR)   │ DIMSE: C-ECHO, C-FIND,
+                          ├─────────────────────────────────┤    (bridge → portal only)   │     ▼                ▼ C-GET, C-STORE
+ ┌──────────────┐         │ MariaDB (portal DB)             │                             │  HippoBridge         PACS
+ │ ROeID (OIDC) │◀───────▶│ ClamAV                          │                             │  gateway             (bridge always
+ │ SMS gateway  │◀────────│ Storage: packs, uploads (LUKS)  │                             │                       initiates)
+ │ Mail relay   │◀────────│                                 │                             │
  └──────────────┘         └─────────────────────┬───────────┘                             │
                                                 │       ▲                                 │
                                                 │       └── staff browsers (internal only)│
@@ -32,33 +32,38 @@ Security detail: [SECURITY.md](SECURITY.md).
 | Portal → internal network | **nothing** |
 | Bridge → Portal | 443 bridge vhost, mutual TLS |
 | Staff LAN → Portal | 443 staff vhost |
-| Bridge → Orthanc, HippoBridge (FHIR) | internal only |
-| Orthanc ↔ PACS | DICOM (C-FIND, C-MOVE, C-STORE) |
+| Bridge → HippoBridge (FHIR) | internal only |
+| Bridge → PACS | DICOM association initiated by the bridge (C-ECHO, C-FIND, C-GET, C-STORE); **no inbound DICOM port** on the bridge |
 
 A compromise of the portal exposes what is in the portal (accounts, catalog
 stubs for patients with active grants, packs not yet expired, staged uploads),
 but gives **no path** to PACS, the HIS or the hospital network.
 
-Each virtual host has its **own PHP-FPM pool and system user**
-(`airlock-public`, `airlock-staff`, `airlock-bridgeapi`). Secrets are readable
-only by the pool that needs them (e.g. the document-decryption key only by
-the staff pool).
+Each virtual host has its **own uvicorn process, system user and MariaDB
+account** (`airlock-public`, `airlock-staff`, `airlock-bridgeapi`). Secrets are
+readable only by the process that needs them (e.g. the document-decryption key
+only by the staff process). Database rights follow the same split (ADR 0017).
+
+Hosting options when the hospital can offer less than two separate VMs:
+HARDWARE § 2.
 
 ## 2. Code organisation
 
-One Symfony code base, two deployment roles selected by environment:
+One Python package (`src/airlock`), two deployment roles (ADR 0015). Each host
+installs only its extra: `airlock[portal]` in the DMZ, `airlock[bridge]`
+internally; **the DMZ host has no DICOM libraries** (checked in CI).
 
 | Role | Runs | Entry points |
 |---|---|---|
-| `portal` | DMZ | `public/index.php` (3 vhosts), `bin/console` for scheduler, cleanup, notifications |
-| `bridge` | Internal | `bin/console airlock:bridge:run` (long-running, systemd), no web entry point |
+| `portal` | DMZ | `airlock.portal.app:{public,staff,bridgeapi}_app` (uvicorn, 3 vhosts); worker and timers for notifications, cleanup, expiry |
+| `bridge` | Internal | `python -m airlock.bridge run` (long-running, systemd); `echo`, `find`, `get` diagnostics; no web entry point |
 
-Bounded contexts (`src/`):
+Bounded contexts (modules under `airlock.portal`, `airlock.bridge`, `airlock.shared`):
 
 | Namespace | Responsibility | Role |
 |---|---|---|
 | `Identity` | Requester accounts, 2FA, ROeID OIDC, tickets, document verification | portal |
-| `Access` | Grants, restrictions, age rules, voters (the only access-control path) | portal |
+| `Access` | Grants, restrictions, age rules; one policy service (the only access-control path) | portal |
 | `Catalog` | Patient stubs and study listings published by the bridge | portal |
 | `Release` | Report gate, holds, exceptions, withdrawal of corrected studies | portal |
 | `Retrieval` | Requests, packs, previews, downloads, expiry, desk media | portal |
@@ -70,7 +75,7 @@ Bounded contexts (`src/`):
 | `Notification` | Email and SMS, templates in RO/EN/HU | portal |
 | `Audit` | Append-only, hash-chained audit log | portal |
 | `BridgeApi` | Portal side of the bridge channel (mTLS controllers) | portal |
-| `Bridge` | Job polling, HippoBridge (FHIR) client, Orthanc client, pack builder, preview renderer, upload importer, reconciler, dcmtk wrappers | bridge |
+| `Bridge` | Job polling, HippoBridge (FHIR) client, PACS client (pynetdicom), pack builder (pydicom), preview renderer, upload importer, reconciler | bridge |
 | `Shared` | Value objects, clock, crypto helpers, job contracts | both |
 
 ## 3. Bridge channel
@@ -110,14 +115,15 @@ queued ──claim──▶ running ──complete──▶ done
 |---|---|---|
 | `catalog.refresh` | login, ticket redemption, refresh | Studies from **PACS C-FIND** (authoritative, covers orthopedics); demographics, contacts and report status from **HippoBridge** → `POST /bridge/catalog`; detects moved / deleted studies → `POST /bridge/withdrawals` |
 | `catalog.reconcile` | nightly, for every patient with an open grant | Same comparison as above, without a user trigger |
-| `preview.render` | approved request with preview | Orthanc rendered frames per series, down-sampled, default window → WebP/JPEG stack → upload; deleted from Orthanc |
-| `pack.build` | approved request | Orthanc: C-MOVE from PACS → `/studies/{id}/media` (optionally transcoded) → add viewer, reports, README, manifest → upload → delete from Orthanc |
+| `preview.render` | approved request with preview | C-GET into the job directory → frames per series, down-sampled, default window (pydicom + Pillow) → WebP stack → upload; job directory deleted |
+| `pack.build` | approved request | C-GET from PACS (instances of other studies refused) → optional JPEG 2000 lossless → DICOMDIR file set (pydicom `FileSet`) → reports, README, manifest → upload; job directory deleted |
 | `report.fetch` | report status became final | FHIR DiagnosticReport → PDF → upload |
 | `upload.import` | upload scanned, or desk CD ingest | download → validate → convert → match → (automatic only for provider channels) → reconcile → provenance mark → C-STORE → verify |
 | `ticket.resolve` | ticket issued at a desk | Resolve the accession(s) to the patient and studies (PACS C-FIND + HippoBridge) |
 
-Portal-side jobs (Symfony Messenger, Doctrine transport, `portal` role
-only): notifications, expiry and cleanup, ClamAV scans.
+The queue is the `job` table in MariaDB; claims use `SELECT … FOR UPDATE SKIP
+LOCKED` (`airlock.shared.jobs`). Portal-side work (notifications, expiry and
+cleanup, ClamAV scans) runs in a portal worker process from the same table.
 
 ## 5. Data model (portal, abridged)
 
@@ -155,43 +161,44 @@ audit(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_has
 
 | Area | Control |
 |---|---|
-| Authentication | Argon2id passwords; mandatory 2FA (SMS OTP, TOTP, WebAuthn); re-authentication before download and before sensitive changes; account lockout and per-IP throttling (Symfony RateLimiter) |
+| Authentication | Argon2id passwords (argon2-cffi); mandatory 2FA (SMS OTP, TOTP via pyotp, WebAuthn via py_webauthn); re-authentication before download and before sensitive changes; account lockout and per-IP throttling (rate limiter in MariaDB) |
 | Session | Secure, HttpOnly, SameSite=Strict cookies; 15 min idle, 8 h absolute; session id rotated on login |
-| Authorisation | Only through `Access` voters; deny by default; tests for every route × role |
-| Input | Symfony Forms + Validator; strict JSON schemas on the bridge API |
-| Output | Twig auto-escaping; strict CSP (no inline script), HSTS, `nosniff`, `frame-ancestors 'none'` |
-| CSRF | Symfony CSRF tokens on every state-changing form |
+| Authorisation | Only through the `Access` policy service (a FastAPI dependency on every route); deny by default; tests for every route × role |
+| Input | Pydantic models for forms and the bridge API; strict schemas, unknown fields rejected |
+| Output | Jinja2 auto-escaping; strict CSP (no inline script or style, tested), HSTS, `nosniff`, `frame-ancestors 'none'` |
+| CSRF | Synchronizer token (server-side session) on every state-changing form; SameSite cookies |
 | Files | Stored outside the web root under random names; served via `X-Accel-Redirect` after the access check; `Content-Disposition: attachment` |
 | Uploads | Size and count limits, ClamAV, archive-bomb limits, no execution, DICOM parsing only on the bridge in a sandboxed process (systemd `ProtectSystem`, `NoNewPrivileges`, `PrivateNetwork`) |
-| Secrets | Symfony secrets vault / environment files readable only by the service user |
+| Secrets | systemd environment files / credentials readable only by the service user |
 | At rest | LUKS on the portal data volume; libsodium encryption for identity document scans and staged uploads |
 | Audit | Every access to patient data, every grant change, every download, every staff action; hash-chained; exported daily to the internal network by the bridge |
-| Dependencies | `composer audit` in CI; Debian security updates; pinned versions |
+| Dependencies | `uv.lock` with hashes; `pip-audit` in CI; Debian security updates |
 
 ## 7. Deployment (Debian 13)
 
 | Host | Packages | Services |
 |---|---|---|
-| `airlock-portal` (DMZ) | nginx, php8.4-fpm (+ pgsql, intl, sodium, mbstring), postgresql-17, clamav-daemon, fail2ban | 3 `php-fpm` pools, `airlock-messenger@.service`, timers: cleanup, expiry, deadlines, audit seal, backups |
-| `airlock-bridge` (internal) | php8.4-cli, dcmtk, orthanc, orthanc-gdcm (JPEG 2000), Weasis portable (vendored) | `airlock-bridge.service` (N workers), `orthanc.service` |
+| `airlock-portal` (DMZ) | nginx, python3 (3.13), mariadb-server (11.8), clamav-daemon, fail2ban; application in `/opt/airlock/venv` with `airlock[portal]` | `airlock-portal@{public,staff,bridgeapi}.service`, portal worker, timers: cleanup, expiry, deadlines, audit seal, backups |
+| `airlock-bridge` (internal) | python3 (3.13); application in `/opt/airlock/venv` with `airlock[bridge]`; Weasis portable (vendored, for the separate download) | `airlock-bridge.service` (concurrency per job type in configuration) |
 
-Orthanc on the bridge host is a **cache**: studies are moved in, packed and
-deleted. It is not an archive. Its REST API listens on localhost only.
+The bridge keeps **no study cache**: each job retrieves into its own work
+directory, which is deleted when the job ends. Local bookkeeping (import
+journal, sync cursors) is a SQLite file (ADR 0017).
 
 ## 8. Sequences
 
 ### 8.1 Ticket redemption → download
 
 ```
-Parent        Portal                        Bridge                 FHIR/Orthanc/PACS
+Parent        Portal                        Bridge                 FHIR/PACS
   │ code ───────▶│ check hash, throttle         │                         │
   │◀─ SMS OTP ───│ send to phone on the ticket  │                         │
   │ OTP ────────▶│ grant(visit) + catalog.refresh job                     │
   │              │◀──── claim ──────────────────│── ImagingStudy ────────▶│
   │              │◀──── POST /bridge/catalog ───│                         │
   │ select ─────▶│ request (auto-approved) → pack.build job               │
-  │              │◀──── claim ──────────────────│── C-MOVE ─────────────▶│
-  │              │                              │── /media, add viewer    │
+  │              │◀──── claim ──────────────────│── C-GET ──────────────▶│
+  │              │                              │── DICOMDIR, reports     │
   │              │◀──── PUT /bridge/packs/{id} ─│                         │
   │◀─ email+SMS ─│ ready                        │                         │
   │ download ───▶│ re-auth, X-Accel-Redirect, count, audit                │
@@ -203,7 +210,7 @@ Parent        Portal                        Bridge                 FHIR/Orthanc/
 Uploader      Portal                         Bridge                    PACS
   │ tus chunks ─▶│ staging (encrypted)          │                         │
   │              │ ClamAV, archive checks → upload.import job             │
-  │              │◀──── claim, GET content ─────│ dciodvfy, convert       │
+  │              │◀──── claim, GET content ─────│ validate, convert       │
   │              │                              │ FHIR match → exact?     │
   │              │                              │  yes: reconcile ─ C-STORE ─▶│
   │              │                              │  no:  → review queue    │
@@ -220,14 +227,14 @@ Sizing inputs to confirm in Pilot 1; formulas stay valid.
 | Pack storage (DMZ) | requests/day × avg pack × 7 days × 1.3 | 40 × 0.6 GB | ≈ 220 GB → provision **500 GB** |
 | Preview storage (DMZ) | requests/day × avg preview × 7 days | 40 × 40 MB | ≈ 11 GB |
 | Upload staging (DMZ) | uploads/day × avg size × 7 days × 1.5 | 10 × 0.8 GB | ≈ 85 GB → **200 GB** |
-| Orthanc cache (bridge) | concurrent jobs × largest study × 2 | 4 × 3 GB | ≈ 25 GB → **200 GB** |
+| Job directories (bridge) | concurrent jobs × largest study × 2 | 6 × 3 GB | ≈ 36 GB → **150–300 GB** (HARDWARE § 3) |
 | Uplink | packs/day × avg pack × avg downloads ÷ busy hours | 40 × 0.6 GB × 1.5 ÷ 8 h | ≈ 4.5 GB/h ≈ **10 Mbit/s** average; peaks higher |
 | Bridge → DMZ link | as packs + previews | | internal, not a constraint |
 
 Controls:
 - Bridge concurrency: `pack.build` 2, `preview.render` 2, `upload.import` 2
   (configurable).
-- PACS protection: max 2 concurrent C-MOVE; studies older than the online tier
+- PACS protection: max 2 concurrent C-GET; studies older than the online tier
   retrieved only in an **archive window** (e.g. 19:00–07:00).
 - Download bandwidth shaping per connection in nginx (`limit_rate` after the
   first 50 MB) so one download cannot fill the uplink.
@@ -237,12 +244,12 @@ Controls:
 
 | Data | Method | Frequency | Keep |
 |---|---|---|---|
-| Portal database | `pg_dump` encrypted → internal backup server, pulled by the bridge host | nightly + WAL archiving | 30 days |
+| Portal database | `mariadb-dump --single-transaction` encrypted → internal backup server, pulled by the bridge host; binary log for point-in-time recovery | nightly + binlog | 30 days |
 | Audit export | Daily append to the internal audit store | daily | per retention |
 | Configuration, vault keys | Offline, two custodians | on change | — |
 | Packs, previews, staging | **Not backed up** (transient, reproducible) | — | — |
 
-Restore test every quarter; RPO 24 h (≤ 15 min with WAL), RTO 1 working day.
+Restore test every quarter; RPO 24 h (≤ 15 min with binlog shipping), RTO 1 working day.
 
 ## 11. Metrics and monitoring (from M2)
 

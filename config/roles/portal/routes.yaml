@@ -1,8 +1,0 @@
-health:
-    resource: ../../../src/Health/
-    type: attribute
-
-when@dev:
-    design:
-        resource: ../../../src/Design/
-        type: attribute

@@ -1,0 +1,152 @@
+# Airlock Imaging Exchange — Romanian messages. Message ids are keys, not source text.
+msgid ""
+msgstr ""
+"Project-Id-Version: airlock 0.1\n"
+"Language: ro\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n == 0 || n != 1 && n % 100 >= 1 && n % 100 <= 19 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "a11y.language"
+msgstr "Limba"
+
+msgid "a11y.main_nav"
+msgstr "Navigare principală"
+
+msgid "a11y.skip"
+msgstr "Salt la conținut"
+
+msgid "app.name"
+msgstr "Airlock — schimb de imagistică"
+
+msgid "brand.desk"
+msgstr "Ghișeu"
+
+msgid "brand.sub"
+msgstr "Schimb de imagistică"
+
+msgid "code.cell"
+msgstr "Caracterul %(n)s din %(total)s"
+
+msgid "footer.about"
+msgstr "Despre serviciu"
+
+msgid "footer.accessibility"
+msgstr "Accesibilitate"
+
+msgid "footer.contact"
+msgstr "Întrebări: secția de radiologie, de luni până vineri, între orele 8 și 15."
+
+msgid "footer.disclaimer"
+msgstr "Previzualizarea online nu servește diagnosticului."
+
+msgid "footer.faq"
+msgstr "Întrebări frecvente"
+
+msgid "footer.help"
+msgstr "Ajutor"
+
+msgid "footer.privacy"
+msgstr "Protecția datelor"
+
+msgid "footer.security"
+msgstr "Raportați o problemă de securitate"
+
+msgid "footer.terms"
+msgstr "Termeni de utilizare"
+
+msgid "footer.viewer"
+msgstr "Programul de vizualizare (DICOM)"
+
+msgid "home.eyebrow"
+msgstr "Radiologie și imagistică medicală"
+
+msgid "home.how"
+msgstr "Cum funcționează"
+
+msgid "home.lede"
+msgstr "Radiografii, ecografii, CT și RMN efectuate în spital, cu buletinul de interpretare — pe telefon sau descărcate pentru medicul dumneavoastră."
+
+msgid "home.more"
+msgstr "Alte servicii"
+
+msgid "home.noticket.text"
+msgstr "Verificați-vă identitatea la ghișeu sau online, pentru acces la toate investigațiile."
+
+msgid "home.noticket.title"
+msgstr "Nu aveți tichet?"
+
+msgid "home.preview_notice"
+msgstr "<strong>Previzualizarea nu servește diagnosticului.</strong> Ea vă ajută să vedeți imaginile pe telefon. Medicul folosește fișierele complete din pachetul descărcat."
+
+msgid "home.providers.text"
+msgstr "Trimiteți investigații pentru pacienții îndrumați către noi."
+
+msgid "home.providers.title"
+msgstr "Pentru unități medicale"
+
+msgid "home.send.text"
+msgstr "Încărcați CD-ul sau fișierele, iar medicii noștri le vor avea în arhivă."
+
+msgid "home.send.title"
+msgstr "Trimiteți investigații făcute în altă parte"
+
+msgid "home.step1.text"
+msgstr "După investigație, părintele sau reprezentantul legal primește un tichet, pe baza actului de identitate."
+
+msgid "home.step1.title"
+msgstr "Primiți tichetul la ghișeu"
+
+msgid "home.step2.text"
+msgstr "Confirmați cu codul primit prin SMS și alegeți o parolă. Contul rămâne pentru investigațiile următoare."
+
+msgid "home.step2.title"
+msgstr "Introduceți codul"
+
+msgid "home.step3.text"
+msgstr "Imaginile apar după semnarea buletinului. Le vedeți pe telefon sau descărcați pachetul complet pentru medic."
+
+msgid "home.step3.title"
+msgstr "Vedeți sau descărcați"
+
+msgid "home.title"
+msgstr "Imaginile copilului dumneavoastră, împreună cu rezultatul."
+
+msgid "nav.account"
+msgstr "Contul meu"
+
+msgid "nav.login"
+msgstr "Autentificare"
+
+msgid "nav.logout"
+msgstr "Ieșire"
+
+msgid "site.institution"
+msgstr "Spitalul de Copii · Secția Radiologie și Imagistică Medicală"
+
+msgid "site.institution_short"
+msgstr "Radiologie și Imagistică Medicală"
+
+msgid "ticket.code_hint"
+msgstr "12 caractere. Nu contează dacă literele sunt mari sau mici."
+
+msgid "ticket.code_label"
+msgstr "Codul de pe tichet"
+
+msgid "ticket.continue"
+msgstr "Continuă"
+
+msgid "ticket.have_account"
+msgstr "Aveți deja cont?"
+
+msgid "ticket.stub"
+msgstr "Tichet"
+
+msgid "ticket.title"
+msgstr "Am primit un tichet"
+
+msgid "ticket.where"
+msgstr "Tichetul se primește la ghișeul radiologiei sau al ortopediei, după investigație."
+

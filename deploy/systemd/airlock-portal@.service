@@ -1,0 +1,49 @@
+# Portal application, one instance per virtual host (DMZ host):
+#   systemctl enable --now airlock-portal@public airlock-portal@staff airlock-portal@bridgeapi
+# Each instance runs as its own user (airlock-public, airlock-staff, airlock-bridgeapi)
+# with its own MariaDB account (ADR 0017) and environment file.
+[Unit]
+Description=Airlock portal (%i)
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=airlock-%i
+Group=airlock-%i
+SupplementaryGroups=www-data
+EnvironmentFile=/etc/airlock/portal-%i.env
+RuntimeDirectory=airlock
+RuntimeDirectoryPreserve=yes
+UMask=0007
+ExecStart=/opt/airlock/venv/bin/uvicorn --factory airlock.portal.app:%i_app \
+    --uds /run/airlock/%i.sock --workers 2 --proxy-headers --forwarded-allow-ips=* \
+    --no-server-header --log-level info
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/airlock
+
+[Install]
+WantedBy=multi-user.target

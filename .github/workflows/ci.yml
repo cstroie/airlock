@@ -10,19 +10,39 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        php: ['8.3', '8.4']
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: airlock_test
+          MARIADB_USER: airlock
+          MARIADB_PASSWORD: ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      AIRLOCK_TEST_DATABASE_URL: mariadb+pymysql://airlock:ci-only@127.0.0.1:3306/airlock_test
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: astral-sh/setup-uv@v6
         with:
-          php-version: ${{ matrix.php }}
-          extensions: intl, mbstring, pdo_pgsql, sodium
-          coverage: none
-      - run: composer validate --strict
-      - run: composer install --no-interaction --no-progress
-      - run: composer audit
-      - run: composer lint
-      - run: APP_ROLE=bridge php bin/console lint:container
-      - run: composer test
+          python-version: '3.13'
+      - run: uv sync --all-extras --locked
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy
+      - run: uv run pytest
+      - run: uv run --with pip-audit pip-audit --skip-editable
+
+  portal-without-dicom:
+    # The DMZ host installs only the portal extra: prove the portal never imports DICOM code.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --extra portal --locked
+      - run: uv run python -c "import airlock.portal.app, sys; assert not any(m.startswith(('pydicom', 'pynetdicom')) for m in sys.modules)"

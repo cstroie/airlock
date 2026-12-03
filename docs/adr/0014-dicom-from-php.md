@@ -1,6 +1,6 @@
 # ADR 0014 — How PHP handles DICOM
 
-- Status: accepted (details ADR 0003)
+- Status: **superseded by ADR 0016** (2026-12-03)
 - Date: 2026-12-03
 
 ## Context

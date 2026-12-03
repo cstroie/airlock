@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Design · airlock{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <p class="eyebrow"><span class="mono">DEV</span><span>Prototipuri de pagină</span></p>
+        <h1>Sistemul vizual Airlock</h1>
+        <p class="lede">Hârtie caldă, cerneală albastru-negru, linii fine, un singur ton de semnal. Ecluza — două porți și o cameră între ele — arată starea cererilor.</p>
+    </header>
+
+    <section class="section">
+        <h2 class="eyebrow"><span class="mono">01</span><span>Pagini</span></h2>
+        <ul class="index">
+            <li><a href="{{ path('home') }}"><span class="index__title">Pagina principală</span><span class="index__desc">Pagină reală, tradusă RO / EN / HU</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            {% for slug, title in pages.items() %}
+                <li><a href="{{ path('design_page', page=slug) }}"><span class="index__title">{{ title }}</span><span class="index__desc mono">/_design/{{ slug }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="section">
+        <h2 class="eyebrow"><span class="mono">02</span><span>Culori</span></h2>
+        <div class="swatches">
+            <div class="swatch sw-paper"><i></i><b>Hârtie</b><span>--paper</span></div>
+            <div class="swatch sw-sunk"><i></i><b>Hârtie adâncită</b><span>--paper-sunk</span></div>
+            <div class="swatch sw-raised"><i></i><b>Hârtie ridicată</b><span>--paper-raised</span></div>
+            <div class="swatch sw-ink"><i></i><b>Cerneală</b><span>--ink</span></div>
+            <div class="swatch sw-soft"><i></i><b>Cerneală atenuată</b><span>--ink-soft</span></div>
+            <div class="swatch sw-rule"><i></i><b>Linie</b><span>--rule</span></div>
+            <div class="swatch sw-signal"><i></i><b>Semnal</b><span>--signal</span></div>
+            <div class="swatch sw-ok"><i></i><b>Disponibil</b><span>--ok</span></div>
+            <div class="swatch sw-wait"><i></i><b>În așteptare</b><span>--wait</span></div>
+            <div class="swatch sw-held"><i></i><b>Reținut</b><span>--held</span></div>
+            <div class="swatch sw-bad"><i></i><b>Retras / eroare</b><span>--bad</span></div>
+            <div class="swatch sw-lb"><i></i><b>Negatoscop</b><span>--lb-bg</span></div>
+        </div>
+    </section>
+
+    <section class="section split">
+        <div>
+            <h2 class="eyebrow"><span class="mono">03</span><span>Tipografie</span></h2>
+            <h1>Titlu serif, Source Serif 4</h1>
+            <p class="lede">Introducere în serif, mai mare, pentru vocea instituției.</p>
+            <p>Textul curent este IBM Plex Sans, cu diacritice corecte: ș, ț, ă, î, â — și maghiare: ő, ű, á, é.</p>
+            <p class="mono">C-2026-04817 · 2026-11-27 · KQ7M-2XPA-9RTE</p>
+        </div>
+        <div>
+            <h2 class="eyebrow"><span class="mono">04</span><span>Stări</span></h2>
+            <p><span class="status status--ok">Disponibilă, cu rezultat</span></p>
+            <p><span class="status status--wait">Se așteaptă rezultatul</span></p>
+            <p><span class="status status--held">Indisponibilă momentan</span></p>
+            <p><span class="status status--bad">Retrasă</span></p>
+            <p><span class="tag">CT</span> <span class="tag">MR</span> <span class="tag">DX</span> <span class="tag">US</span></p>
+            <p><button class="btn" type="button">Acțiune principală</button> <button class="btn btn--ghost" type="button">Secundară</button></p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="eyebrow"><span class="mono">05</span><span>Ecluza — starea unei cereri</span></h2>
+        {% for state in ['received', 'chamber', 'ready'] %}
+            {% with state=state %}{% include 'design/_lock.html' %}{% endwith %}
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

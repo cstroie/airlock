@@ -1,6 +1,6 @@
 # Airlock Imaging Exchange — Roadmap
 
-Status: draft v0.2, 2026-12-03 (after the gap review). Each milestone ends
+Status: draft v0.3, 2026-12-03 (Python stack, ADR 0015–0017). Each milestone ends
 with a demonstrable result. Size is relative effort (S < M < L), not a date.
 
 **Team:** the radiologist leading the project (product owner, development)
@@ -27,8 +27,8 @@ Track O (hospital, starts now, parallel)
 |---|---|---|---|
 | O1 | DPO: review and **approve** the DPIA and ROPA | DPO | Pilot 1 |
 | O2 | HippoBridge: test endpoint; coverage of Patient, RelatedPerson, DiagnosticReport; orthopedics plan (SPEC Q1, Q2) | HippoBridge | M2 |
-| O3 | PACS: register the Orthanc AE title; test PACS or test patients | Radiology IT | M2 |
-| O4 | VMs and firewall per HARDWARE.md and ARCHITECTURE § 1 | Hospital IT | M4 |
+| O3 | PACS: register the Airlock AE title for C-FIND, C-GET and C-STORE; test PACS or test patients; test with `airlock.bridge echo/find/get` | Radiology IT | M2 |
+| O4 | Choose the hosting option (HARDWARE § 2: two VMs / one server, two VMs / one OS); VMs and firewall per HARDWARE and ARCHITECTURE § 1 | Hospital IT, IT security | M4 |
 | O5 | SMS gateway contract (EU, Art. 28 agreement, fraud protection, sender name) | Management | M3 |
 | O6 | ROeID relying-party application | IT | M8 |
 | O7 | Desk procedures (ID and relationship check, restrictions, CD export/ingest); staff training | Radiology, orthopedics desks | Pilot 1 |
@@ -44,23 +44,27 @@ Track O (hospital, starts now, parallel)
 ## M0 — Foundations (S)
 
 - [x] Specification, architecture, ADRs, compliance drafts, roadmap
-- [x] Symfony skeleton, two roles, CI, sample deploy units
+- [x] ~~Symfony skeleton~~ → Python skeleton: FastAPI portal (3 vhosts), bridge CLI, CI, sample deploy units (ADR 0015)
+- [x] DICOM layer: PACS client (C-ECHO, C-FIND, C-GET, C-STORE), preview rendering, DICOMDIR, JPEG 2000 lossless, matching, provenance mark; fake PACS for tests (ADR 0016)
+- [x] Job queue on MariaDB/SQLite (ADR 0017)
 - [x] Front-end design system and page prototypes (docs/DESIGN.md)
-- [ ] Development setup: Debian 13 VM or documented local setup; PostgreSQL in CI
-- [ ] php-cs-fixer; static analysis in CI (outside this sandbox)
+- [x] Local development setup (README); MariaDB in CI
+- [ ] Debian 13 VM matching production
+- [x] ruff, mypy (strict), pytest, pip-audit in CI
 - [ ] **Synthetic data**: public DICOM sample studies re-identified to fake patients; fake HippoBridge patients, parents, reports
-- [ ] Fakes for `PacsGateway`, `MediaBuilder`, `PreviewRenderer`, FHIR client (ADR 0014)
+- [ ] Fake HippoBridge (FHIR) for tests
 - [ ] Staging host plan (HARDWARE § 4)
 
 Exit: a fresh clone runs tests and both roles against a local database with synthetic data.
 
 ## M1 — Core domain, access, audit, staff, backups (M)
 
-- Entities and migrations (ARCHITECTURE § 5); `Access` voters, deny by default
+- Entities and Alembic migrations (ARCHITECTURE § 5); `Access` policy service, deny by default
+- Sessions, CSRF, rate limiter (own modules, ADR 0015); MariaDB accounts per process
 - Age and representation rules (parent, guardian, institution; 16 and 18)
 - Restrictions with dual-control lifting
 - Hash-chained audit log + verification command
-- Staff accounts, roles, TOTP/WebAuthn; staff vhost; separate PHP-FPM pools
+- Staff accounts, roles, TOTP/WebAuthn; staff vhost; separate processes and users
 - Database backups and a restore test (ARCHITECTURE § 10)
 - Route × role test matrix
 
@@ -71,7 +75,7 @@ Exit: staff log in with 2FA; every route tested for allowed and denied roles; ba
 - Bridge API: mTLS + HMAC; schemas; job claim / lease / retry
 - Key and certificate procedures (SECURITY § 7)
 - `catalog.refresh` (PACS C-FIND + HippoBridge), `catalog.reconcile`, withdrawals
-- Orthanc and dcmtk adapters behind interfaces (ADR 0014)
+- PACS acceptance tests against the hospital test PACS; review the storage SOP class list (ADR 0016)
 - Metrics endpoint and first alerts (ARCHITECTURE § 11)
 
 Exit: synthetic patients sync end to end; a study moved in the test PACS disappears from the portal within one cycle; a killed bridge releases its jobs.
@@ -90,7 +94,7 @@ Exit: at the radiology desk, a verified parent receives a ticket and sees that v
 - Report gate; orthopedic report attachment (interim); exceptions with motivation; holds
 - Requests: preview and/or pack; variant; limits; duplicate merging
 - `preview.render` + mobile preview viewer ("not for diagnosis")
-- `pack.build`: C-MOVE, `/media`, JPEG 2000 option, reports, README, manifest; viewer as separate download
+- `pack.build`: C-GET, DICOMDIR, JPEG 2000 option, reports, README, manifest; viewer as separate download
 - Downloads: re-authentication, `X-Accel-Redirect`, Range, 7 days / 3 downloads
 - **Desk requests and CD/USB export** (ISO option)
 - **Deadline tracking** dashboard and escalation

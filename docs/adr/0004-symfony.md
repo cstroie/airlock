@@ -1,6 +1,6 @@
 # ADR 0004 — Symfony framework
 
-- Status: accepted
+- Status: **superseded by ADR 0015** (2026-12-03)
 - Date: 2026-12-03
 
 ## Context

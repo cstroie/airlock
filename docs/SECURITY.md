@@ -29,10 +29,13 @@ management and access control.
 ## 2. Architecture controls (summary)
 
 - DMZ portal with **no route inward**; internal bridge pulls (ADR 0002).
-- Separate nginx virtual hosts **and separate PHP-FPM pools with separate
-  system users**: `airlock-public`, `airlock-staff`, `airlock-bridgeapi`. The
-  public pool cannot read staff-only secrets (e.g. the document-decryption
-  key is available only to the staff pool).
+- Separate nginx virtual hosts **and separate uvicorn processes with separate
+  system users and MariaDB accounts**: `airlock-public`, `airlock-staff`,
+  `airlock-bridgeapi`. The public process cannot read staff-only secrets (e.g.
+  the document-decryption key is available only to the staff process), and
+  its database account has no rights on staff-only tables. The audit table
+  is INSERT-only for every application account (ADR 0017).
+- The DMZ host has no DICOM libraries installed (`airlock[portal]` only).
 - Bridge API: mutual TLS + HMAC-signed requests + IP allow-list.
 - No DICOM parsing in the DMZ; parsing only on the bridge, sandboxed.
 - Files outside the web root, random names, served with `X-Accel-Redirect`.
@@ -54,7 +57,7 @@ Defence in layers, outermost first.
 | fail2ban on nginx logs | Ban IPs with repeated 401/403/429 for 1 h; escalating |
 | Geo policy | Optional: stricter limits for non-EU traffic, never a hard block (patients travel) |
 
-### 3.2 Application rate limits (Symfony RateLimiter, stored in PostgreSQL / APCu)
+### 3.2 Application rate limits (own limiter, counters in MariaDB)
 
 | Action | Key | Limit |
 |---|---|---|
@@ -88,7 +91,7 @@ Defence in layers, outermost first.
 ### 3.4 Resource exhaustion
 
 - Job queue caps: max queued jobs per type; max concurrent `pack.build` and
-  `preview.render` on the bridge; PACS C-MOVE concurrency and an archive
+  `preview.render` on the bridge; PACS C-GET concurrency and an archive
   retrieval window (ARCHITECTURE § 9).
 - Disk watermarks: at 80 % new pack builds queue; at 90 % new uploads are
   refused with a friendly message; alerts at both.
@@ -112,8 +115,8 @@ Defence in layers, outermost first.
 
 ## 5. Authorisation
 
-- One access service (voters); deny by default; no repository call returns
-  patient data without a voter decision.
+- One access policy service, applied as a FastAPI dependency on every route;
+  deny by default; no query returns patient data without a policy decision.
 - Route × role matrix tests in CI; a new route without tests fails CI.
 - Opaque random identifiers; no StudyInstanceUID, accession, CNP or name in
   URLs.
@@ -121,11 +124,11 @@ Defence in layers, outermost first.
 
 ## 6. Data protection in code
 
-- Twig auto-escaping; strict CSP (`script-src 'self'`, no inline);
+- Jinja2 auto-escaping; strict CSP (`script-src 'self'`, no inline script or style, tested);
   `frame-ancestors 'none'`; HSTS; `nosniff`; `Referrer-Policy: no-referrer`;
   `Permissions-Policy` minimal.
 - CSRF tokens on every state-changing request.
-- Logs and metrics: a Monolog processor strips known sensitive fields;
+- Logs and metrics: a logging filter strips known sensitive fields;
   reviewed in code review.
 - Encryption: LUKS volumes; libsodium for documents and staging (ADR 0010).
 
@@ -134,9 +137,9 @@ Defence in layers, outermost first.
 | Secret | Where | Rotation |
 |---|---|---|
 | Bridge mTLS CA and client certificate | Bridge host, private CA kept offline | 1 year |
-| Bridge HMAC key | Both hosts, Symfony vault | 1 year / on suspicion |
-| Document/staging master key | Portal, staff pool only | 1 year (re-wrap file keys) |
-| APP_SECRET, DB passwords | Symfony vault per host | On staff change |
+| Bridge HMAC key | Both hosts, systemd credentials | 1 year / on suspicion |
+| Document/staging master key | Portal, staff process only | 1 year (re-wrap file keys) |
+| Application secret key, DB passwords | systemd credentials / environment files per process | On staff change |
 | TLS certificates (public) | Portal | Automatic (ACME) or yearly |
 | TOTP secrets | Database, encrypted with a key in the vault | — |
 
@@ -161,11 +164,14 @@ runbook; vault decryption keys are backed up offline (two people).
 
 ## 10. Supply chain and hardening
 
-- `composer audit` and Debian security updates; pinned versions; lock file
-  committed; release tarballs built in CI with checksums.
+- `uv.lock` with hashes committed; `pip-audit` in CI; Debian security
+  updates; release wheels built in CI with checksums.
 - Hosts: minimal Debian, `unattended-upgrades`, SSH keys only from the admin
-  network, AppArmor profiles for php-fpm and Orthanc, auditd.
-- Bridge systemd sandboxing (see `deploy/systemd`).
+  network, AppArmor profiles for the portal and bridge services, auditd.
+- systemd sandboxing for every service (see `deploy/systemd`).
+- PACS input: C-FIND keys checked for wildcards (no unbounded or wildcard
+  queries); C-GET refuses instances of any other study and UIDs that are not
+  valid file names (ADR 0016).
 - Third-party front-end code vendored and reviewed (tus client, DICOM
   header parser); no CDNs.
 

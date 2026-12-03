@@ -1,7 +1,7 @@
 # Airlock Imaging Exchange — Visual Design
 
-Status: v0.1, 2026-12-03. Prototypes: run the portal in `dev` and open
-`/_design` (routes exist only in the dev environment).
+Status: v0.2, 2026-12-03. Prototypes: run the portal in `dev` and open
+`/_design` (routes exist only in the dev and test environments; see README).
 
 ## Idea
 
@@ -37,12 +37,12 @@ prepared and checked, the outer gate open when it is ready.
 
 | File | What it holds |
 |---|---|
-| `public/css/airlock.css` | Tokens, fonts, all components |
-| `public/js/code-input.js` | Segmented code fields |
-| `public/js/viewer.js` | Preview viewer (stack scroll, zoom, pan, pinch) |
-| `templates/partials/` | Masthead, brand, footer, code input |
-| `templates/design/` | Page prototypes with fictional data |
-| `src/Design/` | Dev-only controller and demo data |
+| `src/airlock/portal/static/css/airlock.css` | Tokens, fonts, all components |
+| `src/airlock/portal/static/js/code-input.js` | Segmented code fields |
+| `src/airlock/portal/static/js/viewer.js` | Preview viewer (stack scroll, zoom, pan, pinch) |
+| `src/airlock/portal/templates/partials/` | Masthead, brand, footer, code input (Jinja2) |
+| `src/airlock/portal/templates/design/` | Page prototypes with fictional data |
+| `src/airlock/portal/web/design.py` | Dev-only routes and demo data |
 
 ## Prototypes
 

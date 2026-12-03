@@ -1,0 +1,153 @@
+# Airlock Imaging Exchange — English messages. Message ids are keys, not source text.
+# Draft: to be reviewed by a native speaker (ROADMAP M9).
+msgid ""
+msgstr ""
+"Project-Id-Version: airlock 0.1\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "a11y.language"
+msgstr "Language"
+
+msgid "a11y.main_nav"
+msgstr "Main navigation"
+
+msgid "a11y.skip"
+msgstr "Skip to content"
+
+msgid "app.name"
+msgstr "Airlock Imaging Exchange"
+
+msgid "brand.desk"
+msgstr "Front desk"
+
+msgid "brand.sub"
+msgstr "Imaging exchange"
+
+msgid "code.cell"
+msgstr "Character %(n)s of %(total)s"
+
+msgid "footer.about"
+msgstr "About"
+
+msgid "footer.accessibility"
+msgstr "Accessibility"
+
+msgid "footer.contact"
+msgstr "Questions: radiology department, Monday to Friday, 8:00–15:00."
+
+msgid "footer.disclaimer"
+msgstr "The online preview is not for diagnosis."
+
+msgid "footer.faq"
+msgstr "Frequently asked questions"
+
+msgid "footer.help"
+msgstr "Help"
+
+msgid "footer.privacy"
+msgstr "Data protection"
+
+msgid "footer.security"
+msgstr "Report a security issue"
+
+msgid "footer.terms"
+msgstr "Terms of use"
+
+msgid "footer.viewer"
+msgstr "Image viewer (DICOM)"
+
+msgid "home.eyebrow"
+msgstr "Radiology and medical imaging"
+
+msgid "home.how"
+msgstr "How it works"
+
+msgid "home.lede"
+msgstr "X-rays, ultrasound, CT and MRI performed in the hospital, with the radiologist's report — on your phone, or downloaded for your doctor."
+
+msgid "home.more"
+msgstr "Other services"
+
+msgid "home.noticket.text"
+msgstr "Verify your identity at the desk or online to access all examinations."
+
+msgid "home.noticket.title"
+msgstr "No ticket?"
+
+msgid "home.preview_notice"
+msgstr "<strong>The preview is not for diagnosis.</strong> It lets you see the images on your phone. Doctors use the complete files from the downloaded package."
+
+msgid "home.providers.text"
+msgstr "Send examinations for patients referred to us."
+
+msgid "home.providers.title"
+msgstr "For healthcare providers"
+
+msgid "home.send.text"
+msgstr "Upload the CD or the files so that our doctors have them in the archive."
+
+msgid "home.send.title"
+msgstr "Send examinations done elsewhere"
+
+msgid "home.step1.text"
+msgstr "After the examination, the parent or legal representative receives a ticket on showing their identity card."
+
+msgid "home.step1.title"
+msgstr "Get the ticket at the desk"
+
+msgid "home.step2.text"
+msgstr "Confirm with the code sent by SMS and choose a password. The account stays for future examinations."
+
+msgid "home.step2.title"
+msgstr "Enter the code"
+
+msgid "home.step3.text"
+msgstr "Images appear once the report is signed. View them on your phone, or download the full package for a doctor."
+
+msgid "home.step3.title"
+msgstr "View or download"
+
+msgid "home.title"
+msgstr "Your child's images, together with the report."
+
+msgid "nav.account"
+msgstr "My account"
+
+msgid "nav.login"
+msgstr "Sign in"
+
+msgid "nav.logout"
+msgstr "Sign out"
+
+msgid "site.institution"
+msgstr "Children's Hospital · Radiology and Medical Imaging"
+
+msgid "site.institution_short"
+msgstr "Radiology and Medical Imaging"
+
+msgid "ticket.code_hint"
+msgstr "12 characters, not case-sensitive."
+
+msgid "ticket.code_label"
+msgstr "Code on the ticket"
+
+msgid "ticket.continue"
+msgstr "Continue"
+
+msgid "ticket.have_account"
+msgstr "Already have an account?"
+
+msgid "ticket.stub"
+msgstr "Ticket"
+
+msgid "ticket.title"
+msgstr "I have a ticket"
+
+msgid "ticket.where"
+msgstr "You receive the ticket at the radiology or orthopaedics desk after the examination."
+

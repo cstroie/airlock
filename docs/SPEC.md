@@ -37,7 +37,7 @@ radiology department. First-line support: the radiology department.
 | Term | Meaning |
 |---|---|
 | Portal | The public web application in the DMZ (patients, providers, staff back-office). |
-| Bridge | The internal worker. Only the bridge talks to PACS, Orthanc and HippoBridge. |
+| Bridge | The internal worker. Only the bridge talks to PACS and HippoBridge. |
 | HippoBridge | The hospital's internal FHIR gateway to the HIS/RIS. Functional for radiology; not yet for orthopedics. |
 | Requester | A person with a portal account who asks for access to a patient's studies. |
 | Legal representative | Parent with parental authority, guardian, or the institution holding legal representation of a child in care. |
@@ -135,7 +135,7 @@ Grant(requester, patient, scope = visit:{accessions} | window,
   dual control (`front_desk` + `head`).
 - At 18 the patient's own access continues; studies from childhood pass to
   the patient.
-- All checks go through one access service (Symfony voters), deny by default.
+- All checks go through one access policy service, deny by default.
 
 ### 4.4 Teen access (16–17)
 
@@ -309,7 +309,7 @@ Encrypted staging → reassembly → ClamAV → archive limits → `scanned`.
 5. Reconcile (IHE IRWF): hospital PatientID/Issuer, name, birth date; the
    originals into OtherPatientIDsSequence; InstitutionName kept.
 6. **Provenance mark** (§ 10.5).
-7. Orthanc → C-STORE to PACS → verify by C-FIND → `imported`.
+7. C-STORE to PACS → verify by C-FIND → `imported`.
 
 ### 10.5 Provenance mark
 
@@ -398,8 +398,8 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 |---|---|---|
 | D1 | Romania, pediatric hospital | 2026-12-03 |
 | D2 | On-premises; portal in DMZ; internal bridge pulls jobs | 2026-12-03 |
-| D3 | DIMSE-only PACS → Orthanc gateway | 2026-12-03 |
-| D4 | Symfony | 2026-12-03 |
+| ~~D3~~ | ~~DIMSE-only PACS → Orthanc gateway~~ — superseded by D43 | 2026-12-03 |
+| ~~D4~~ | ~~Symfony~~ — superseded by D42 | 2026-12-03 |
 | D5 | Identity methods: ticket + SMS, ROeID, front desk, remote documents | 2026-12-03 |
 | D6 | Either parent, unless restricted | 2026-12-03 |
 | D7 | Teen own access from 16; parent access until 18 | 2026-12-03 |
@@ -437,3 +437,7 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D39 | Ticket issuing starts at radiology and orthopedics outpatient desks | 2026-12-03 |
 | D40 | Ownership: radiology + hospital IT; support: radiology | 2026-12-03 |
 | D41 | Pilot problems tune the procedure; no stop criteria (legal incident duties still apply) | 2026-12-03 |
+| D42 | All Python: FastAPI portal, Python bridge (ADR 0015) | 2026-12-03 |
+| D43 | No Orthanc: pynetdicom/pydicom on the bridge; retrieval by C-GET (ADR 0016) | 2026-12-03 |
+| D44 | MariaDB for the portal; SQLite for bridge-local state (ADR 0017) | 2026-12-03 |
+| D45 | Hosting options A/B/C prepared for the hospital's choice (HARDWARE § 2) | 2026-12-03 |
