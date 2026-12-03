@@ -20,4 +20,5 @@ security:
     access_control:
         - { path: ^/healthz$, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/_design, roles: PUBLIC_ACCESS }   # routes exist in dev only
         - { path: ^/, roles: ROLE_USER }

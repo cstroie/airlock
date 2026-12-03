@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Investigații · airlock{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <p class="eyebrow"><span>Investigații</span></p>
+        <h1>Matei Marinescu</h1>
+        <p class="lede">Investigațiile din ultimii 5 ani. Imaginile devin disponibile după semnarea rezultatului.</p>
+    </header>
+
+    <nav class="patients" aria-label="Copii">
+        {% for c in children %}
+            <a href="#" {% if loop.first %}aria-current="page"{% endif %}>
+                <span class="name">{{ c.name }}</span>
+                <span class="meta">n. {{ c.born }} · {{ c.age }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    <form id="req" method="post" action="#">
+        <table class="ledger">
+            <caption class="visually-hidden">Investigațiile lui Matei Marinescu</caption>
+            <thead>
+                <tr>
+                    <th class="c-sel"><span class="visually-hidden">Selectează</span></th>
+                    <th class="c-date">Data</th>
+                    <th class="c-mod">Tip</th>
+                    <th class="c-desc">Investigație</th>
+                    <th class="c-state">Stare</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in studies %}
+                    <tr {% if s.disabled ?? false %}data-disabled{% endif %}>
+                        <td class="c-sel"><input type="checkbox" name="s[]" value="{{ loop.index }}" aria-label="Selectează {{ s.desc }}" {% if s.checked %}checked{% endif %} {% if s.disabled ?? false %}disabled{% endif %}></td>
+                        <td class="c-date">{{ s.date }}</td>
+                        <td class="c-mod"><span class="tag">{{ s.mod }}</span></td>
+                        <td class="c-desc">{{ s.desc }}<span class="sub">{{ s.series }} {{ s.series == 1 ? 'serie' : 'serii' }} · {{ s.images }} {{ s.images == 1 ? 'imagine' : 'imagini' }}</span></td>
+                        <td class="c-state"><span class="status status--{{ s.state }}">{{ s.label }}</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="small faint">Investigațiile mai vechi de 5 ani se pot cere separat; le aprobă secția de radiologie. <a href="#">Cereți investigații mai vechi</a></p>
+    </form>
+</div>
+
+<div class="actionbar">
+    <div class="wrap">
+        <p class="actionbar__count"><span class="mono">2</span> selectate · <span class="muted">≈ 340 MB</span></p>
+        <div class="choice" role="group" aria-label="Ce doriți">
+            <label><input type="checkbox" form="req" name="preview" checked> Previzualizare pe telefon</label>
+            <label><input type="checkbox" form="req" name="pack" checked> Pachet pentru medic (DICOM)</label>
+        </div>
+        <div class="actionbar__actions">
+            <button class="btn" type="submit" form="req">Pregătește <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+    </div>
+</div>
+{% endblock %}

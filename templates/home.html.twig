@@ -1,6 +1,49 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <h1>{{ 'app.name'|trans }}</h1>
-    <p>{{ 'home.intro'|trans }}</p>
+<div class="wrap">
+    <section class="pagehead split" aria-labelledby="h-home">
+        <div>
+            <p class="eyebrow"><span>{{ 'home.eyebrow'|trans }}</span></p>
+            <h1 id="h-home">{{ 'home.title'|trans }}</h1>
+            <p class="lede">{{ 'home.lede'|trans }}</p>
+        </div>
+
+        <form class="ticket" method="post" action="#" aria-labelledby="h-ticket">
+            <span class="ticket__notch ticket__notch--top" aria-hidden="true"></span>
+            <span class="ticket__notch ticket__notch--bottom" aria-hidden="true"></span>
+            <div class="ticket__stub" aria-hidden="true"><span>{{ 'ticket.stub'|trans }}</span></div>
+            <div class="ticket__body">
+                <h2 class="ticket__title" id="h-ticket">{{ 'ticket.title'|trans }}</h2>
+                <p class="muted small">{{ 'ticket.where'|trans }}</p>
+                <p class="label" id="lbl-code">{{ 'ticket.code_label'|trans }}</p>
+                {% include 'partials/code_input.html.twig' with {name: 'code', label_id: 'lbl-code'} %}
+                <p class="small faint">{{ 'ticket.code_hint'|trans }}</p>
+                <button class="btn btn--wide" type="submit">{{ 'ticket.continue'|trans }} <span class="arrow" aria-hidden="true">→</span></button>
+                <p class="small muted">{{ 'ticket.have_account'|trans }} <a href="#">{{ 'nav.login'|trans }}</a></p>
+            </div>
+        </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-how">
+        <h2 class="eyebrow" id="h-how"><span class="mono">01</span><span>{{ 'home.how'|trans }}</span></h2>
+        <ol class="steps">
+            <li><span class="n">I</span><h3>{{ 'home.step1.title'|trans }}</h3><p>{{ 'home.step1.text'|trans }}</p></li>
+            <li><span class="n">II</span><h3>{{ 'home.step2.title'|trans }}</h3><p>{{ 'home.step2.text'|trans }}</p></li>
+            <li><span class="n">III</span><h3>{{ 'home.step3.title'|trans }}</h3><p>{{ 'home.step3.text'|trans }}</p></li>
+        </ol>
+        <p class="notice notice--signal">{{ 'home.preview_notice'|trans|raw }}</p>
+    </section>
+
+    <section class="section" aria-labelledby="h-more">
+        <h2 class="eyebrow" id="h-more"><span class="mono">02</span><span>{{ 'home.more'|trans }}</span></h2>
+        <ul class="index">
+            <li><a href="#"><span class="index__title">{{ 'home.send.title'|trans }}</span><span class="index__desc">{{ 'home.send.text'|trans }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="#"><span class="index__title">{{ 'home.noticket.title'|trans }}</span><span class="index__desc">{{ 'home.noticket.text'|trans }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="#"><span class="index__title">{{ 'home.providers.title'|trans }}</span><span class="index__desc">{{ 'home.providers.text'|trans }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+    </section>
+</div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/code-input.js') }}" defer></script>{% endblock %}

@@ -1,4 +1,62 @@
 app:
     name: 'Airlock — schimb de imagistică'
+brand:
+    sub: 'Schimb de imagistică'
+    desk: 'Ghișeu'
+site:
+    institution: 'Spitalul de Copii · Secția Radiologie și Imagistică Medicală'
+    institution_short: 'Radiologie și Imagistică Medicală'
+a11y:
+    skip: 'Salt la conținut'
+    language: 'Limba'
+    main_nav: 'Navigare principală'
+nav:
+    login: 'Autentificare'
+    account: 'Contul meu'
+    logout: 'Ieșire'
+footer:
+    contact: 'Întrebări: secția de radiologie, de luni până vineri, între orele 8 și 15.'
+    disclaimer: 'Previzualizarea online nu servește diagnosticului.'
+    about: 'Despre serviciu'
+    privacy: 'Protecția datelor'
+    terms: 'Termeni de utilizare'
+    accessibility: 'Accesibilitate'
+    help: 'Ajutor'
+    faq: 'Întrebări frecvente'
+    viewer: 'Programul de vizualizare (DICOM)'
+    security: 'Raportați o problemă de securitate'
+code:
+    cell: 'Caracterul %n% din %total%'
+ticket:
+    stub: 'Tichet'
+    title: 'Am primit un tichet'
+    where: 'Tichetul se primește la ghișeul radiologiei sau al ortopediei, după investigație.'
+    code_label: 'Codul de pe tichet'
+    code_hint: '12 caractere. Nu contează dacă literele sunt mari sau mici.'
+    continue: 'Continuă'
+    have_account: 'Aveți deja cont?'
 home:
-    intro: 'Solicitați imaginile radiologice ale dumneavoastră sau ale copilului dumneavoastră și trimiteți investigații efectuate în altă parte.'
+    eyebrow: 'Radiologie și imagistică medicală'
+    title: 'Imaginile copilului dumneavoastră, împreună cu rezultatul.'
+    lede: 'Radiografii, ecografii, CT și RMN efectuate în spital, cu buletinul de interpretare — pe telefon sau descărcate pentru medicul dumneavoastră.'
+    how: 'Cum funcționează'
+    step1:
+        title: 'Primiți tichetul la ghișeu'
+        text: 'După investigație, părintele sau reprezentantul legal primește un tichet, pe baza actului de identitate.'
+    step2:
+        title: 'Introduceți codul'
+        text: 'Confirmați cu codul primit prin SMS și alegeți o parolă. Contul rămâne pentru investigațiile următoare.'
+    step3:
+        title: 'Vedeți sau descărcați'
+        text: 'Imaginile apar după semnarea buletinului. Le vedeți pe telefon sau descărcați pachetul complet pentru medic.'
+    preview_notice: '<strong>Previzualizarea nu servește diagnosticului.</strong> Ea vă ajută să vedeți imaginile pe telefon. Medicul folosește fișierele complete din pachetul descărcat.'
+    more: 'Alte servicii'
+    send:
+        title: 'Trimiteți investigații făcute în altă parte'
+        text: 'Încărcați CD-ul sau fișierele, iar medicii noștri le vor avea în arhivă.'
+    noticket:
+        title: 'Nu aveți tichet?'
+        text: 'Verificați-vă identitatea la ghișeu sau online, pentru acces la toate investigațiile.'
+    providers:
+        title: 'Pentru unități medicale'
+        text: 'Trimiteți investigații pentru pacienții îndrumați către noi.'

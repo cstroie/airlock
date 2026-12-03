@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Emitere tichet · Ghișeu · airlock{% endblock %}
+{% block body_class %}desk{% endblock %}
+
+{% block masthead %}
+    {% embed 'partials/masthead.html.twig' with {sub: 'brand.desk'} %}
+        {% block nav %}
+            <span class="desk-badge">Radiologie · Ghișeu 2</span>
+            <span class="who">as. Elena Dobre</span>
+            <a href="#">Ieșire</a>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs noprint"><a href="#">Ghișeu</a> / Tichet nou</nav>
+        <h1>Tichet pentru o vizită</h1>
+    </header>
+
+    <div class="split split--wide-left">
+        <form method="post" action="#" class="noprint" aria-labelledby="h-issue">
+            <h2 class="eyebrow" id="h-issue"><span class="mono">01</span><span>Vizita</span></h2>
+            <dl class="sheet">
+                <dt>Pacient</dt><dd><strong>Matei Marinescu</strong> · n. <span class="mono">2016-04-11</span> · ID spital <span class="mono">P0048213</span></dd>
+                <dt>Investigații</dt><dd><span class="tag">MR</span> RM genunchi drept &ensp;<span class="mono faint">A26-118734</span><br><span class="tag">DX</span> Rx genunchi drept &ensp;<span class="mono faint">A26-118701</span></dd>
+            </dl>
+
+            <div class="alert" role="alert"><strong>Restricție înregistrată.</strong> Marinescu Radu (tată) — acces suspendat prin hotărârea nr. 1234/2026. Nu emiteți tichet acestei persoane.</div>
+
+            <h2 class="eyebrow"><span class="mono">02</span><span>Cine primește tichetul</span></h2>
+            <div class="field">
+                <label for="rcv">Nume și prenume</label>
+                <input class="input" id="rcv" value="Marinescu Andreea">
+            </div>
+            <div class="field">
+                <label for="rel">Calitatea</label>
+                <select class="select" id="rel"><option>Mamă</option><option>Tată</option><option>Tutore</option><option>Reprezentant instituție</option><option>Pacient major</option></select>
+            </div>
+            <div class="field">
+                <label for="doc">Act de identitate — ultimele 4 caractere</label>
+                <input class="input mono" id="doc" value="8812" inputmode="numeric">
+                <span class="hint">Nu se scanează și nu se păstrează copia actului.</span>
+            </div>
+            <div class="field">
+                <label for="tel">Telefon mobil pentru SMS</label>
+                <input class="input mono" id="tel" value="+40 7·· ··· 41 07">
+                <span class="hint">Din fișa pacientului. Confirmați-l verbal cu persoana.</span>
+            </div>
+
+            <h2 class="eyebrow"><span class="mono">03</span><span>Verificări</span></h2>
+            <ul class="checklist">
+                <li><label class="check"><input type="checkbox" checked> <span>Am verificat actul de identitate al persoanei.</span></label></li>
+                <li><label class="check"><input type="checkbox" checked> <span>Am verificat calitatea de părinte (certificat de naștere sau fișa pacientului).</span></label></li>
+                <li><label class="check"><input type="checkbox"> <span>Persoana nu este cea cu restricție.</span></label></li>
+            </ul>
+            <button class="btn" type="button">Emite și tipărește</button>
+        </form>
+
+        <aside aria-labelledby="h-print">
+            <h2 class="eyebrow noprint" id="h-print"><span class="mono">04</span><span>Previzualizare tipărire · 80 mm</span></h2>
+            <div class="printticket">
+                <div class="pt-head"><strong>airlock</strong><span>Radiologie · 03.12.2026</span></div>
+                <div class="pt-small">Codul pentru investigațiile lui<br><strong>Matei M.</strong> — 27.11.2026</div>
+                <div class="pt-row">
+                    <div>
+                        <div class="pt-code">KQ7M<br>2XPA<br>9RTE</div>
+                    </div>
+                    <svg class="pt-qr" viewBox="0 0 29 29" aria-label="Cod QR (exemplu)" role="img" shape-rendering="crispEdges">
+                        <rect width="29" height="29" fill="#fff"/>
+                        <path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h1v1H9zM11 0h2v1h-2zM14 1h1v2h-1zM9 2h2v1H9zM12 3h3v1h-3zM10 4h1v2h-1zM16 4h2v1h-2zM13 5h2v2h-2zM18 6h1v3h-1zM8 8h3v1H8zM0 9h2v1H0zM4 9h3v1H4zM12 9h4v1h-4zM20 9h2v2h-2zM24 9h5v1h-5zM2 11h2v2H2zM6 11h4v1H6zM14 11h1v3h-1zM17 11h2v1h-2zM23 11h1v2h-1zM26 11h2v1h-2zM0 13h1v2H0zM9 13h3v1H9zM16 13h3v2h-3zM21 13h1v1h-1zM25 13h4v1h-4zM4 14h2v2H4zM11 15h2v2h-2zM20 15h3v1h-3zM27 15h2v3h-2zM1 17h3v1H1zM7 17h3v1H7zM15 17h4v1h-4zM23 17h2v2h-2zM5 19h2v2H5zM10 19h1v3h-1zM13 19h3v1h-3zM18 19h3v1h-3zM8 21h1v1H8zM12 21h2v2h-2zM16 21h1v3h-1zM20 21h1v1h-1zM24 21h3v1h-3zM9 23h2v1H9zM18 23h4v1h-4zM25 23h1v3h-1zM8 25h3v1H8zM13 25h2v2h-2zM19 25h2v2h-2zM27 25h2v1h-2zM10 27h2v2h-2zM16 27h2v1h-2zM22 27h2v2h-2zM26 27h1v2h-1z"/>
+                    </svg>
+                </div>
+                <div class="pt-small">Intrați pe <strong>imagistica.example.ro</strong> sau scanați codul QR. Veți primi un SMS la numărul confirmat la ghișeu. Valabil până la 03.01.2027.</div>
+                <div class="pt-cut">Păstrați tichetul pentru dumneavoastră. Personalul spitalului nu vă va cere niciodată codul.</div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

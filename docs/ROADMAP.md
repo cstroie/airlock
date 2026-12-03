@@ -45,7 +45,7 @@ Track O (hospital, starts now, parallel)
 
 - [x] Specification, architecture, ADRs, compliance drafts, roadmap
 - [x] Symfony skeleton, two roles, CI, sample deploy units
-- [ ] Front-end design system and page prototypes
+- [x] Front-end design system and page prototypes (docs/DESIGN.md)
 - [ ] Development setup: Debian 13 VM or documented local setup; PostgreSQL in CI
 - [ ] php-cs-fixer; static analysis in CI (outside this sandbox)
 - [ ] **Synthetic data**: public DICOM sample studies re-identified to fake patients; fake HippoBridge patients, parents, reports

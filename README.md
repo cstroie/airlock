@@ -15,6 +15,7 @@ Status: **design + skeleton**. No functional features yet.
 | [docs/SECURITY.md](docs/SECURITY.md) | Threats, abuse and flood protection, authentication, keys, incident response |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Server and front-desk hardware specification |
 | [docs/KPI.md](docs/KPI.md) | Indicators for management |
+| [docs/DESIGN.md](docs/DESIGN.md) | Visual design system and page prototypes (`/_design` in dev) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Zones, components, bridge API, jobs, data model, security controls, deployment |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/compliance/DPIA.md](docs/compliance/DPIA.md) | Data protection impact assessment — draft for the DPO |

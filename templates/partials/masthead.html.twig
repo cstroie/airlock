@@ -1,0 +1,35 @@
+{% set current = app.request.locale %}
+<header class="masthead">
+    <div class="masthead__strip">
+        <div class="wrap">
+            <span class="masthead__inst">{{ 'site.institution'|trans }}</span>
+            <ul class="langs" aria-label="{{ 'a11y.language'|trans }}">
+                {% for code in ['ro', 'en', 'hu'] %}
+                    <li>
+                        {% if code == current %}
+                            <span aria-current="true" lang="{{ code }}">{{ code|upper }}</span>
+                        {% else %}
+                            <a href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}">{{ code|upper }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="masthead__main">
+        <div class="wrap">
+            {% include 'partials/brand.html.twig' %}
+            <nav class="nav" aria-label="{{ 'a11y.main_nav'|trans }}">
+                {% block nav %}
+                    {% if who is defined %}
+                        <span class="who">{{ who }}</span>
+                        <a href="#">{{ 'nav.account'|trans }}</a>
+                        <a href="#">{{ 'nav.logout'|trans }}</a>
+                    {% else %}
+                        <a href="#">{{ 'nav.login'|trans }}</a>
+                    {% endif %}
+                {% endblock %}
+            </nav>
+        </div>
+    </div>
+</header>

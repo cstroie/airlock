@@ -2,13 +2,25 @@
 <html lang="{{ app.request.locale }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
     <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('fonts/ibm-plex-sans-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/source-serif-4-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/airlock.css') }}">
+    {% block head %}{% endblock %}
 </head>
-<body>
-    <main>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip" href="#main">{{ 'a11y.skip'|trans }}</a>
+    {% block masthead %}{% include 'partials/masthead.html.twig' %}{% endblock %}
+    <main id="main">
         {% block body %}{% endblock %}
     </main>
+    {% block colophon %}{% include 'partials/colophon.html.twig' %}{% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>
