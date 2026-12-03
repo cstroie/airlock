@@ -183,3 +183,11 @@ GRANT SELECT, INSERT, UPDATE ON airlock.eid_identity      TO 'airlock-public'@'l
 GRANT SELECT, UPDATE ON airlock.eid_flow                  TO 'airlock-bridgeapi'@'localhost';
 GRANT SELECT, DELETE ON airlock.eid_flow                  TO 'airlock-admin'@'localhost';
 GRANT SELECT, DELETE ON airlock.eid_identity              TO 'airlock-staff'@'localhost';
+
+-- M9: monthly indicators (airlock-admin indicators): aggregates read from these tables.
+GRANT SELECT ON airlock.ticket              TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.requester           TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.study               TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.third_party_release TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.restriction         TO 'airlock-admin'@'localhost';
+GRANT SELECT ON airlock.eid_identity        TO 'airlock-admin'@'localhost';

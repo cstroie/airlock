@@ -3015,3 +3015,75 @@ msgstr "A fiók már nem létezik."
 
 msgid "eid.bad_purpose"
 msgstr "Érvénytelen kérés."
+
+msgid "staff.indicators.title"
+msgstr "Mutatók"
+
+msgid "staff.indicators.lede"
+msgstr "Összesített adatok a vezetésnek, személyes adatok nélkül. A sorok (lejárt, felülvizsgálat, korlátozások) a jelenlegi állapotot mutatják."
+
+msgid "staff.indicators.csv"
+msgstr "CSV letöltése"
+
+msgid "staff.indicators.name"
+msgstr "Mutató"
+
+msgid "staff.indicators.value"
+msgstr "Érték"
+
+msgid "staff.indicators.detail"
+msgstr "Bontás"
+
+msgid "staff.indicators.note"
+msgstr "Időtartamok: medián / 90. percentilis. A K3 minden fiók utolsó belépését számolja, így a korábbi hónapokra alsó becslés. A K20, K21, K23 és K26 más forrásból származik (támogatási számláló, monitorozás)."
+
+msgid "staff.home.indicators_desc"
+msgstr "Havi mutatók a vezetésnek"
+
+msgid "kpi.K1"
+msgstr "Online arány (online ÷ online + pult)"
+
+msgid "kpi.K2"
+msgstr "Beváltott jegyek a kiadottakból"
+
+msgid "kpi.K3"
+msgstr "Aktív fiókok a hónapban"
+
+msgid "kpi.K6"
+msgstr "Elkészülési idő (jóváhagyás → kész)"
+
+msgid "kpi.K7"
+msgstr "Határidőn belül lezárt kérések"
+
+msgid "kpi.K8"
+msgstr "Lejárt nyitott kérések (most)"
+
+msgid "kpi.K12"
+msgstr "Feltöltések csatornánként"
+
+msgid "kpi.K13"
+msgstr "Automatikus import (szolgáltatók)"
+
+msgid "kpi.K14"
+msgstr "Felülvizsgálati sor kora (medián / max)"
+
+msgid "kpi.K15"
+msgstr "Elutasított feltöltések"
+
+msgid "kpi.K16"
+msgstr "Visszavont vizsgálatok"
+
+msgid "kpi.K18"
+msgstr "Harmadik félnek kiadások kategóriánként"
+
+msgid "kpi.K19"
+msgstr "Aktív korlátozások (új a hónapban)"
+
+msgid "kpi.K22"
+msgstr "Sikertelen feladatok"
+
+msgid "kpi.K24"
+msgstr "Elküldött SMS-ek"
+
+msgid "kpi.E1"
+msgstr "Összekapcsolt ROeID azonosítók"

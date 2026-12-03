@@ -164,7 +164,7 @@ OIDC login; CNP match on the bridge; own-records grant; teens if allowed. Depend
 - DPIA final sign-off; ROPA final; NIS2 measure mapping complete
 - [x] `docs/INSTALL.md`, operations runbook (backups, restore, rotation, incidents)
 - Load test; WCAG 2.1 AA review; native-speaker review of EN and HU
-- Management dashboard and monthly KPI report
+- [x] Management dashboard and monthly KPI report (staff *Indicators*, CSV, `airlock-admin indicators`)
 
 Exit: go-live approved by management, IT security and the DPO.
 

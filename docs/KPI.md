@@ -1,9 +1,15 @@
 # Airlock Imaging Exchange — Indicators
 
-Status: draft v0.1, 2026-12-03. For the head of department and hospital
+Status: v1.0, 2026-12-03 (M9). For the head of department and hospital
 management. All indicators are **aggregated**; none contains personal or
-health data. Shown in the back-office dashboard (`head`, `auditor`) and in a
-monthly PDF report.
+health data. Shown on the staff site at *Indicators* (`head`, `auditor`), month by
+month, with a CSV download (audited); `airlock-admin indicators [--month YYYY-MM]` prints
+the same CSV for the monthly report (default: the previous month).
+
+Computed now: K1–K3, K6–K8, K12–K16, K18, K19, K22, K24, and E1 (ROeID identities linked).
+K3 uses each account's last sign-in, so for past months it is a lower bound. Not computed:
+K4, K5, K9–K11, K17, K20, K21, K23, K25, K26 (other sources: monitoring, the incident log,
+desk counts before go-live).
 
 ## 1. Service and adoption
 

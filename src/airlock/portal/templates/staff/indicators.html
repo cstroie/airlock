@@ -1,0 +1,30 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.indicators.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.indicators.title') }}</nav>
+        <h1>{{ _('staff.indicators.title') }} <span class="mono">{{ month }}</span></h1>
+        <p class="lede">{{ _('staff.indicators.lede') }}</p>
+        <p>
+            <a class="btn btn--ghost" href="{{ path('staff_indicators') }}?month={{ month.previous() }}">← {{ month.previous() }}</a>
+            <a class="btn btn--ghost" href="{{ path('staff_indicators') }}?month={{ month.next() }}">{{ month.next() }} →</a>
+            <a class="btn" href="{{ path('staff_indicators_csv') }}?month={{ month }}">{{ _('staff.indicators.csv') }}</a>
+        </p>
+    </header>
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>#</th><th>{{ _('staff.indicators.name') }}</th><th>{{ _('staff.indicators.value') }}</th><th>{{ _('staff.indicators.detail') }}</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+            <tr>
+                <td class="mono">{{ r.code }}</td>
+                <td>{{ _('kpi.' ~ r.code) }}</td>
+                <td class="mono">{{ r.value }}</td>
+                <td class="mono">{% for k, v in r.detail|dictsort %}{{ k }} {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    <p class="hint">{{ _('staff.indicators.note') }}</p>
+</div>
+{% endblock %}

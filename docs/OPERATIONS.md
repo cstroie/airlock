@@ -355,7 +355,13 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   an unknown key); otherwise check the clock and the configured issuer.
 - Unfinished flows are removed by `airlock-portal purge-sessions`.
 
-## 17. Key rotation
+## 17. Monthly indicators
+
+On the first working day: `airlock-admin indicators > airlock-indicators-<YYYY-MM>.csv`
+(the previous month) for the management report (KPI.md). The same figures are on the staff
+site at *Indicators*.
+
+## 18. Key rotation
 
 Generate the new key as in INSTALL § 2.4, keep the old one with the offline keys until the
 rotation is finished, restart the services that read it. What each rotation costs:
@@ -374,7 +380,7 @@ rotation is finished, restart the services that read it. What each rotation cost
 
 Record each rotation (date, key, who) in the security log.
 
-## 18. Incidents
+## 19. Incidents
 
 Follow SECURITY § 12. First moves, in order of how much they stop:
 
@@ -385,7 +391,7 @@ Follow SECURITY § 12. First moves, in order of how much they stop:
 | Bridge host or channel compromised | Stop `airlock-portal@bridgeapi` (the portal then gets no new data and sends nothing in); remove the client fingerprint and HMAC key id; reissue (§ 8) |
 | Public site under attack or leaking | Stop `airlock-portal@public`; nginx answers 502 to everyone; staff site keeps working |
 | Malware found in an upload | It never left staging (scanned before the bridge can fetch it); check the AV hit in the audit log, nothing else to do |
-| Key leaked | Rotate it (§ 17), then judge which data it exposed (SECURITY § 7) |
+| Key leaked | Rotate it (§ 18), then judge which data it exposed (SECURITY § 7) |
 
 Then: keep logs and the audit chain (`airlock-admin audit-verify`, copy of the latest
 export), assess with the DPO whether ANSPDCP must be notified within 72 h and whether

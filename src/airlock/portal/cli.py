@@ -148,6 +148,26 @@ def cmd_purge_sessions(db: Session, _args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_indicators(db: Session, args: argparse.Namespace) -> int:
+    """Monthly indicators as CSV (KPI.md): the previous month unless --month is given."""
+    from airlock.config import portal_settings
+    from airlock.portal.services import indicators
+    from airlock.shared.db import utcnow
+
+    tz = portal_settings().timezone
+    try:
+        month = (
+            indicators.Month.parse(args.month)
+            if args.month
+            else indicators.Month.containing(utcnow(), tz).previous()
+        )
+    except ValueError:
+        print("--month must be YYYY-MM", file=sys.stderr)
+        return 2
+    print("\n".join(indicators.csv_lines(month, indicators.compute(db, month, tz))))
+    return 0
+
+
 def cmd_schedule_reconcile(db: Session, _args: argparse.Namespace) -> int:
     """Nightly: one catalog.reconcile job per patient with an active grant (SPEC § 11)."""
     from airlock.portal.services.catalog import patient_keys_with_open_grants
@@ -237,6 +257,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("deadline-digest", help="queue the daily request-deadline digest (timer)").set_defaults(
         func=cmd_deadline_digest
     )
+    p = sub.add_parser("indicators", help="monthly management indicators as CSV (KPI.md)")
+    p.add_argument("--month", help="YYYY-MM; default: the previous month")
+    p.set_defaults(func=cmd_indicators)
     sub.add_parser("schedule-reconcile", help="queue the nightly catalogue reconcile (timer)").set_defaults(
         func=cmd_schedule_reconcile
     )

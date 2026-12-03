@@ -40,6 +40,7 @@ from airlock.portal.web import (
     requests_public,
     staff,
     staff_identity,
+    staff_indicators,
     staff_providers,
     staff_release,
     staff_review,
@@ -118,6 +119,7 @@ def create_app(
             app.include_router(staff_uploads.router)
             app.include_router(staff_review.router)
             app.include_router(staff_providers.router)
+            app.include_router(staff_indicators.router)
         case Vhost.BRIDGEAPI:
             if not settings.bridge_hmac_keys:
                 raise RuntimeError("bridge API needs AIRLOCK_BRIDGE_HMAC_KEYS")

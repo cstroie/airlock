@@ -3014,3 +3014,75 @@ msgstr "Contul nu mai există."
 
 msgid "eid.bad_purpose"
 msgstr "Cerere nevalidă."
+
+msgid "staff.indicators.title"
+msgstr "Indicatori"
+
+msgid "staff.indicators.lede"
+msgstr "Valori agregate pentru conducere, fără date personale. Cozile (restanțe, revizuire, restricții) arată starea de acum."
+
+msgid "staff.indicators.csv"
+msgstr "Descarcă CSV"
+
+msgid "staff.indicators.name"
+msgstr "Indicator"
+
+msgid "staff.indicators.value"
+msgstr "Valoare"
+
+msgid "staff.indicators.detail"
+msgstr "Detaliu"
+
+msgid "staff.indicators.note"
+msgstr "Durate: mediană / percentila 90. K3 numără ultima autentificare a fiecărui cont, deci pentru lunile trecute este o limită inferioară. K20, K21, K23 și K26 vin din alte surse (contor de suport, monitorizare)."
+
+msgid "staff.home.indicators_desc"
+msgstr "Indicatori lunari pentru conducere"
+
+msgid "kpi.K1"
+msgstr "Pondere online (online ÷ online + ghișeu)"
+
+msgid "kpi.K2"
+msgstr "Bilete folosite din cele emise"
+
+msgid "kpi.K3"
+msgstr "Conturi active în lună"
+
+msgid "kpi.K6"
+msgstr "Timp până la gata (aprobare → gata)"
+
+msgid "kpi.K7"
+msgstr "Cereri închise în termenul legal"
+
+msgid "kpi.K8"
+msgstr "Cereri deschise peste termen (acum)"
+
+msgid "kpi.K12"
+msgstr "Încărcări, pe canal"
+
+msgid "kpi.K13"
+msgstr "Import automat (furnizori)"
+
+msgid "kpi.K14"
+msgstr "Vârsta cozii de revizuire (mediană / max)"
+
+msgid "kpi.K15"
+msgstr "Încărcări respinse"
+
+msgid "kpi.K16"
+msgstr "Studii retrase"
+
+msgid "kpi.K18"
+msgstr "Eliberări către terți, pe categorie"
+
+msgid "kpi.K19"
+msgstr "Restricții active (noi în lună)"
+
+msgid "kpi.K22"
+msgstr "Joburi eșuate"
+
+msgid "kpi.K24"
+msgstr "SMS-uri trimise"
+
+msgid "kpi.E1"
+msgstr "Identități ROeID legate"

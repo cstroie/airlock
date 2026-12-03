@@ -3015,3 +3015,75 @@ msgstr "The account no longer exists."
 
 msgid "eid.bad_purpose"
 msgstr "Invalid request."
+
+msgid "staff.indicators.title"
+msgstr "Indicators"
+
+msgid "staff.indicators.lede"
+msgstr "Aggregated figures for management, without personal data. Queues (overdue, review, restrictions) show the state now."
+
+msgid "staff.indicators.csv"
+msgstr "Download CSV"
+
+msgid "staff.indicators.name"
+msgstr "Indicator"
+
+msgid "staff.indicators.value"
+msgstr "Value"
+
+msgid "staff.indicators.detail"
+msgstr "Breakdown"
+
+msgid "staff.indicators.note"
+msgstr "Durations: median / 90th percentile. K3 counts each account's last sign-in, so for past months it is a lower bound. K20, K21, K23 and K26 come from other sources (support counter, monitoring)."
+
+msgid "staff.home.indicators_desc"
+msgstr "Monthly indicators for management"
+
+msgid "kpi.K1"
+msgstr "Online share (online ÷ online + desk)"
+
+msgid "kpi.K2"
+msgstr "Tickets redeemed of those issued"
+
+msgid "kpi.K3"
+msgstr "Accounts active in the month"
+
+msgid "kpi.K6"
+msgstr "Time to ready (approval → ready)"
+
+msgid "kpi.K7"
+msgstr "Requests closed within the statutory deadline"
+
+msgid "kpi.K8"
+msgstr "Open requests past due (now)"
+
+msgid "kpi.K12"
+msgstr "Uploads, by channel"
+
+msgid "kpi.K13"
+msgstr "Automatic import (providers)"
+
+msgid "kpi.K14"
+msgstr "Review queue age (median / max)"
+
+msgid "kpi.K15"
+msgstr "Uploads rejected"
+
+msgid "kpi.K16"
+msgstr "Studies withdrawn"
+
+msgid "kpi.K18"
+msgstr "Third-party releases, by category"
+
+msgid "kpi.K19"
+msgstr "Active restrictions (new in the month)"
+
+msgid "kpi.K22"
+msgstr "Failed jobs"
+
+msgid "kpi.K24"
+msgstr "SMS sent"
+
+msgid "kpi.E1"
+msgstr "ROeID identities linked"
