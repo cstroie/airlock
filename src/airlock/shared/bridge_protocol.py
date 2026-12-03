@@ -199,3 +199,34 @@ class Withdrawals(_Msg):
 class WithdrawalResult(_Msg):
     withdrawn: int
     unknown: int
+
+
+# -- upload.import (SPEC § 10.4) ---------------------------------------------------------------------
+
+
+class ImportedStudy(_Msg):
+    """One study found in an upload, as the bridge read and matched it. ``source_*`` are the
+    file's own demographics (shown to the reviewer beside the hospital's); a national ID in
+    PatientID is masked by the bridge."""
+
+    study_uid: Uid
+    study_date: str = Field(default="", max_length=8)
+    modality: str = Field(default="", max_length=64)
+    description: str = Field(default="", max_length=64)
+    instances: int = Field(ge=0)
+    source_name: str = Field(default="", max_length=200)
+    source_birth_date: str = Field(default="", max_length=8)
+    source_patient_id: str = Field(default="", max_length=64)
+    differences: list[str] = Field(default_factory=list, max_length=10)
+    id_equal: bool = False
+    exists: bool = False  # already in the PACS: never imported twice
+    imported: bool = False
+
+
+class UploadImportResult(_Msg):
+    outcome: str = Field(pattern=r"^(imported|review)$")
+    reason: str = Field(default="", max_length=64)  # why it went to review
+    studies: list[ImportedStudy] = Field(default_factory=list, max_length=200)
+    documents: int = Field(default=0, ge=0)  # PDF / images converted (one study)
+    invalid: int = Field(default=0, ge=0)  # files that are not readable DICOM
+    skipped: int = Field(default=0, ge=0)  # DICOMDIR, unknown types

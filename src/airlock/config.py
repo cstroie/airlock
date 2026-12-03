@@ -173,6 +173,7 @@ class HippoSettings(BaseSettings):
     timeout: float = 20
     patient_identifier_system: str = "urn:hospital:patient-id"
     accession_identifier_system: str = "urn:hospital:accession"
+    cnp_identifier_system: str = "urn:ro:cnp"  # national ID (SPEC Q2); empty: not offered
 
 
 class BridgeSettings(BaseSettings):
@@ -198,6 +199,10 @@ class BridgeSettings(BaseSettings):
     completeness_quiet_minutes: int = 30
     # Portable viewer copied into packs on request (SPEC § 7.1); offered separately as well.
     viewer_dir: Path | None = None
+    # Imports of external studies (SPEC § 10.4-10.5).
+    issuer_of_patient_id: str = "HOSPITAL"  # IssuerOfPatientID written on reconciled studies
+    import_max_files: int = 20000
+    import_max_expanded: int = 8 * 1024**3
     require_ris_completed: bool = True
     pacs: PacsSettings = Field(default_factory=PacsSettings)
     hippo: HippoSettings = Field(default_factory=lambda: HippoSettings())

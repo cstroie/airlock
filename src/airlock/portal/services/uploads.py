@@ -41,7 +41,7 @@ from airlock.portal.models import (
 )
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
-from airlock.shared.bridge_protocol import JobType
+from airlock.shared.bridge_protocol import JobType, UploadImportResult
 from airlock.shared.db import utcnow
 
 FRAME = struct.Struct(">I")
@@ -688,3 +688,59 @@ def purge(db: Session, settings: PortalSettings) -> dict[str, int]:
         delete_files(settings, upload)
         out["files"] += 1
     return out
+
+
+# -- import results (SPEC § 10.4-10.5) --------------------------------------------------------------
+
+
+def record_result(db: Session, settings: PortalSettings, upload_id: uuid.UUID, raw: dict[str, Any]) -> None:
+    """``upload.import`` finished: either the studies are in the PACS (imported, the staged
+    files are deleted and the catalog refreshed) or a reviewer has to decide (review)."""
+    result = UploadImportResult.model_validate(raw)
+    upload = db.get(Upload, upload_id, with_for_update=True)
+    if upload is None or upload.status not in (UploadStatus.SCANNED, UploadStatus.REVIEW):
+        return
+    now = utcnow()
+    upload.match_result = result.model_dump()
+    if result.outcome == "imported":
+        upload.status, upload.closed_at = UploadStatus.IMPORTED, now
+        upload.imported_study_uids = [s.study_uid for s in result.studies if s.imported]
+        delete_files(settings, upload)
+        patient = db.get(Patient, upload.patient_id)
+        if patient is not None and upload.imported_study_uids:
+            enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": patient.hospital_key})
+        action = "upload.imported"
+    else:
+        upload.status = UploadStatus.REVIEW
+        action = "upload.review"
+    audit.record(
+        db,
+        actor_type="system",
+        actor_id=None,
+        action=action,
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        details={
+            "upload": str(upload.id),
+            "reason": result.reason,
+            "studies": upload.imported_study_uids if result.outcome == "imported" else len(result.studies),
+        },
+    )
+
+
+def import_failed(db: Session, upload_id: uuid.UUID, error: str) -> None:
+    """The bridge gave up: the upload stays (files kept until purge) for an operator to look at."""
+    upload = db.get(Upload, upload_id, with_for_update=True)
+    if upload is None or upload.status not in (UploadStatus.SCANNED, UploadStatus.REVIEW):
+        return
+    upload.status = UploadStatus.FAILED
+    upload.match_result = {"error": error[:500]}
+    audit.record(
+        db,
+        actor_type="system",
+        actor_id=None,
+        action="upload.import_failed",
+        subject_type="patient",
+        subject_id=upload.patient_id,
+        details={"upload": str(upload.id)},
+    )

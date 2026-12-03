@@ -131,4 +131,5 @@ class FakePacs:
         ds = event.dataset
         ds.file_meta = event.file_meta
         self.stored.append(ds)
+        self.instances.append(ds)  # findable afterwards, as in a real PACS
         return 0x0000

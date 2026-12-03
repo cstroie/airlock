@@ -133,7 +133,7 @@ Exit: every representation type can be created, used and ended; a third-party re
 - [x] tus resumable upload; browser DICOM summary; encrypted staging; ClamAV; archive limits (M6a)
 - [x] One-time provider links; patient/parent uploads (always reviewed) (M6a)
 - [ ] **Desk CD ingest** with in-place match confirmation (M6a: upload with the patient fixed; confirmation of the bridge's match: M6c)
-- [ ] Bridge import: validation, conversion, match, automatic import for providers, reconciliation, provenance mark, C-STORE, verification
+- [x] Bridge import: validation, conversion, match, automatic import for providers, reconciliation, provenance mark, C-STORE, verification (M6b)
 - [ ] Review queue with thumbnails and match differences
 
 Exit: provider upload with matching identity imports automatically with `EXT-PRV`; a patient upload waits for review; a desk CD imports with `EXT-CD`.

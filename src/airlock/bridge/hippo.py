@@ -42,6 +42,9 @@ class PatientInfo:
     display_name: str
     birth_date: date
     sex: str | None
+    family: str = ""
+    given: str = ""
+    cnp: str | None = None  # national ID: compared on the bridge only, never sent to the portal
 
 
 def http_client(settings: HippoSettings) -> httpx.Client:
@@ -67,6 +70,12 @@ def _name(resource: dict[str, Any]) -> str:
         return str(official["text"]).strip()
     parts = [*official.get("given", []), official.get("family", "")]
     return " ".join(p for p in parts if p).strip()
+
+
+def _name_parts(resource: dict[str, Any]) -> tuple[str, str]:
+    names = resource.get("name") or []
+    official = next((n for n in names if n.get("use") == "official"), names[0] if names else {})
+    return str(official.get("family", "") or ""), " ".join(official.get("given", []) or [])
 
 
 class HippoClient:
@@ -115,12 +124,16 @@ class HippoClient:
         if not res.get("birthDate"):
             raise HippoError("HippoBridge patient without birth date")
         gender = {"male": "M", "female": "F"}.get(str(res.get("gender", "")))
+        family, given = _name_parts(res)
         return PatientInfo(
             fhir_id=str(res["id"]),
             hospital_key=hospital_key,
             display_name=_name(res),
             birth_date=date.fromisoformat(str(res["birthDate"])[:10]),
             sex=gender,
+            family=family,
+            given=given,
+            cnp=self._identifier(res, self.s.cnp_identifier_system) if self.s.cnp_identifier_system else None,
         )
 
     def report_status(self, patient: PatientInfo) -> dict[str, str]:

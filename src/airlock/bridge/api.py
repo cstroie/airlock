@@ -217,3 +217,20 @@ class BridgeApi:
                 if r.status_code != 200:
                     raise BridgeApiError(r.status_code, "/bridge/packs")
                 offset, resumed = end + 1, False
+
+    # -- uploads (SPEC § 10.4) -----------------------------------------------------------------------------
+
+    def get_upload_file(self, upload_id: str, file_id: str, dest: Path, *, sha256: str | None) -> None:
+        """Stream one scanned upload file to ``dest`` and check its hash."""
+        path = f"/bridge/uploads/{upload_id}/files/{file_id}"
+        digest = hashlib.sha256()
+        with self.http.stream("GET", path) as r:
+            if r.status_code != 200:
+                raise BridgeApiError(r.status_code, "/bridge/uploads")
+            with dest.open("wb") as out:
+                for block in r.iter_bytes(1 << 20):
+                    digest.update(block)
+                    out.write(block)
+        if sha256 and digest.hexdigest() != sha256:
+            dest.unlink(missing_ok=True)
+            raise BridgeApiError(502, "/bridge/uploads (hash mismatch)")

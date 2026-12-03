@@ -9,6 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, Response, StreamingResponse
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from airlock.portal import files, metrics, notify
@@ -74,10 +75,25 @@ def heartbeat(job_id: uuid.UUID, body: Heartbeat, db: DB, key: Bridge) -> Ack:
 
 
 @router.post("/jobs/{job_id}/complete", name="bridge_complete")
-def complete(job_id: uuid.UUID, body: Complete, db: DB, key: Bridge) -> Ack:
+def complete(job_id: uuid.UUID, body: Complete, request: Request, db: DB, key: Bridge) -> Ack:
     if not jobs.complete(db, job_id, body.worker):
         raise _lost()
+    job = db.get(Job, job_id)
+    if job is not None and job.type == JobType.UPLOAD_IMPORT:
+        upload_id = _upload_of(job)
+        if upload_id is not None:
+            try:
+                uploads.record_result(db, request.app.state.settings, upload_id, body.result)
+            except ValidationError:
+                uploads.import_failed(db, upload_id, "invalid import result")
     return Ack(ok=True)
+
+
+def _upload_of(job: Job) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(job.payload.get("upload_id", "")))
+    except ValueError:
+        return None
 
 
 @router.post("/jobs/{job_id}/fail", name="bridge_fail")
@@ -87,6 +103,8 @@ def fail(job_id: uuid.UUID, body: Fail, db: DB, key: Bridge) -> Ack:
     job = db.get(Job, job_id)
     if job is not None and job.status == JobStatus.FAILED:
         retrieval.job_failed(db, job)
+        if job.type == JobType.UPLOAD_IMPORT and (upload_id := _upload_of(job)) is not None:
+            uploads.import_failed(db, upload_id, body.error)
     return Ack(ok=True)
 
 

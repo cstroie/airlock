@@ -314,3 +314,12 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   staged files are deleted `AIRLOCK_UPLOAD_KEEP_DAYS` (7) after the decision
   (`purge-files`, hourly).
 
+- **Import (bridge).** `upload.import` downloads the scanned files over the bridge channel
+  (hash checked), expands ZIPs within `AIRLOCK_BRIDGE_IMPORT_MAX_FILES` / `AIRLOCK_BRIDGE_IMPORT_MAX_EXPANDED`,
+  matches against HippoBridge and either imports (C-STORE, then C-FIND verification) or sets
+  the upload to *review*. A study already in the PACS is never sent again. The bridge journal
+  (`state.sqlite`, table `import_journal`) lets a retried job continue after a partial import.
+  Set `AIRLOCK_BRIDGE_ISSUER_OF_PATIENT_ID` to the issuer the PACS uses for hospital IDs and
+  `AIRLOCK_HIPPO_CNP_IDENTIFIER_SYSTEM` to the CNP system in HippoBridge.
+- **Failed import.** After the last attempt the upload shows *failed*; the error is in the
+  job and in the upload's match result. Files stay until `purge-files`.

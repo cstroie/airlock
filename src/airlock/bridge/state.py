@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from sqlalchemy import Integer, String
+from sqlalchemy import Integer, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from airlock.shared.db import UTCDateTime, make_engine, make_sessionmaker
@@ -27,6 +27,17 @@ class StudySeen(StateBase):
     instances: Mapped[int] = mapped_column(Integer)
     changed_at: Mapped[datetime] = mapped_column(UTCDateTime)
     seen_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class ImportJournal(StateBase):
+    """Studies stored to the PACS per upload: a retried import does not mistake its own
+    earlier, partial store for a study that was already there."""
+
+    __tablename__ = "import_journal"
+
+    upload_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    study_uid: Mapped[str] = mapped_column(String(64), primary_key=True)
+    stored_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class BridgeState:
@@ -52,3 +63,14 @@ class BridgeState:
                 row.instances, row.changed_at = count, now
             row.seen_at = now
             return row.changed_at
+
+    def imported(self, upload_id: str) -> set[str]:
+        with self.sessions() as db:
+            return set(
+                db.scalars(select(ImportJournal.study_uid).where(ImportJournal.upload_id == upload_id))
+            )
+
+    def record_import(self, upload_id: str, study_uid: str, now: datetime) -> None:
+        with self.sessions.begin() as db:
+            if db.get(ImportJournal, (upload_id, study_uid)) is None:
+                db.add(ImportJournal(upload_id=upload_id, study_uid=study_uid, stored_at=now))

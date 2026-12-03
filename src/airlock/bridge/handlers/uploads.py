@@ -1,0 +1,300 @@
+"""``upload.import`` (SPEC § 10.4-10.5, ADR 0009, 0013).
+
+Download the scanned files, expand ZIPs (with limits), read DICOM headers, match each study
+against the one target patient from HippoBridge, and decide:
+
+- **automatic** (provider channels only): DICOM only, no unreadable files, every study's
+  PatientID or OtherPatientIDs equal to the hospital ID or the CNP, name and birth date
+  equal, and not already in the PACS;
+- **approved** (after review, M6c): the studies the reviewer chose, plus the converted
+  documents if accepted;
+- otherwise **review**: nothing is stored; the portal shows the differences.
+
+Imports are reconciled to the hospital patient, marked with their provenance, sent with
+C-STORE and verified with C-FIND. Study UIDs are kept, so re-uploads are recognised.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+import zipfile
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from pydicom import dcmread
+from pydicom.errors import InvalidDicomError
+from pydicom.uid import generate_uid
+
+from airlock.bridge.dicom import importing
+from airlock.bridge.dicom.match import Expected, match
+from airlock.bridge.dicom.pacs import valid_uid
+from airlock.bridge.dicom.provenance import Source, mark
+from airlock.bridge.handlers.context import BridgeContext, PermanentError
+from airlock.bridge.handlers.retrieval import KEY_RE, _workdir
+from airlock.shared.bridge_protocol import ImportedStudy, UploadImportResult
+
+KINDS = ("dicom", "zip", "pdf", "jpeg", "png")
+CNP_RE = re.compile(r"[1-9]\d{12}")
+
+
+def _sniff(path: Path) -> str:
+    with path.open("rb") as f:
+        head = f.read(132)
+    if len(head) == 132 and head[128:] == b"DICM":
+        return "dicom"
+    if head.startswith(b"%PDF-"):
+        return "pdf"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head.startswith(b"PK\x03\x04"):
+        return "zip"
+    return "other"
+
+
+def _expand(archive: Path, dest: Path, ctx: BridgeContext, budget: list[int]) -> list[Path]:
+    """Regular files only, flat names, within the file-count and size budget (shared per job)."""
+    out: list[Path] = []
+    try:
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                if info.is_dir() or info.flag_bits & 0x1:
+                    continue
+                budget[0] -= 1
+                budget[1] -= info.file_size
+                if budget[0] < 0 or budget[1] < 0:
+                    raise PermanentError("upload exceeds the import limits")
+                target = dest / uuid.uuid4().hex
+                with z.open(info) as src, target.open("wb") as dst:
+                    written = 0
+                    for block in iter(lambda: src.read(1 << 20), b""):
+                        written += len(block)
+                        if written > info.file_size:  # lying header
+                            raise PermanentError("archive entry larger than declared")
+                        dst.write(block)
+                out.append(target)
+    except zipfile.BadZipFile as exc:
+        raise PermanentError("unreadable archive") from exc
+    return out
+
+
+def _mask(patient_id: str) -> str:
+    return "*********" + patient_id[-4:] if CNP_RE.fullmatch(patient_id) else patient_id[:64]
+
+
+def _payload(
+    payload: dict[str, Any],
+) -> tuple[str, str, Source, bool, dict[str, Any] | None, list[dict[str, Any]]]:
+    try:
+        upload_id = str(uuid.UUID(str(payload.get("upload_id", ""))))
+    except ValueError as exc:
+        raise PermanentError("invalid upload_id") from exc
+    key = str(payload.get("hospital_key", ""))
+    if not KEY_RE.fullmatch(key):
+        raise PermanentError("invalid hospital_key")
+    try:
+        source = Source(str(payload.get("provenance", "")))
+    except ValueError as exc:
+        raise PermanentError("invalid provenance") from exc
+    approved = payload.get("approved")
+    files = payload.get("files")
+    if not isinstance(files, list) or not files or len(files) > 20000:
+        raise PermanentError("invalid file list")
+    return (
+        upload_id,
+        key,
+        source,
+        bool(payload.get("automatic")),
+        approved if isinstance(approved, dict) else None,
+        files,
+    )
+
+
+def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
+    upload_id, key, source, automatic, approved, listed = _payload(payload)
+    patient = ctx.hippo.patient(key)
+    if patient is None:
+        raise PermanentError("patient not found in HippoBridge")
+    now = ctx.clock()
+    with _workdir(ctx, "import") as work:
+        raw = work / "raw"
+        raw.mkdir()
+        budget = [ctx.settings.import_max_files, ctx.settings.import_max_expanded]
+        candidates: list[Path] = []
+        documents: list[tuple[str, Path, str]] = []
+        skipped = 0
+        for item in listed:
+            try:
+                file_id = str(uuid.UUID(str(item.get("id", ""))))
+            except ValueError as exc:
+                raise PermanentError("invalid file id") from exc
+            if item.get("kind") not in KINDS:
+                skipped += 1
+                continue
+            dest = raw / file_id.replace("-", "")
+            ctx.api.get_upload_file(upload_id, file_id, dest, sha256=item.get("sha256") or None)
+            found = [dest]
+            if _sniff(dest) == "zip":
+                folder = raw / f"{dest.name}-x"
+                folder.mkdir()
+                found = _expand(dest, folder, ctx, budget)
+            for path in found:
+                kind = _sniff(path)
+                if kind == "dicom":
+                    candidates.append(path)
+                elif kind in ("pdf", "jpeg", "png"):
+                    documents.append((kind, path, str(item.get("name", ""))[-64:]))
+                else:
+                    skipped += 1
+
+        # -- read and group ---------------------------------------------------------------------------
+        by_study: dict[str, list[Path]] = defaultdict(list)
+        headers: dict[str, Any] = {}
+        variants: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
+        invalid = 0
+        for path in candidates:
+            try:
+                ds = dcmread(path, stop_before_pixels=True)
+            except (InvalidDicomError, OSError, ValueError, KeyError):
+                invalid += 1
+                continue
+            sop_class = str(ds.get("SOPClassUID", "") or ds.file_meta.get("MediaStorageSOPClassUID", ""))
+            if sop_class == importing.DICOMDIR_CLASS:
+                skipped += 1
+                continue
+            uids = [
+                str(ds.get(k, "") or "") for k in ("StudyInstanceUID", "SeriesInstanceUID", "SOPInstanceUID")
+            ]
+            if not all(valid_uid(u) for u in uids) or not valid_uid(sop_class):
+                invalid += 1
+                continue
+            by_study[uids[0]].append(path)
+            headers.setdefault(uids[0], ds)
+            variants[uids[0]].add(
+                (
+                    str(ds.get("PatientID", "")),
+                    str(ds.get("PatientName", "")),
+                    str(ds.get("PatientBirthDate", "")),
+                )
+            )
+
+        expected = Expected(
+            patient_id=key,
+            family=patient.family,
+            given=patient.given,
+            birth_date=patient.birth_date.strftime("%Y%m%d"),
+            sex=patient.sex,
+        )
+        ours = {key} | ({patient.cnp} if patient.cnp else set())
+        journal = ctx.state.imported(upload_id)
+        studies: list[ImportedStudy] = []
+        for uid, paths in sorted(by_study.items()):
+            ds = headers[uid]
+            found_match = match(ds, expected)
+            differences = list(found_match.differences)
+            if len(variants[uid]) > 1:
+                differences.append("inconsistent")
+            exists = uid not in journal and bool(ctx.pacs.find_studies(study_uid=uid))
+            studies.append(
+                ImportedStudy(
+                    study_uid=uid,
+                    study_date=str(ds.get("StudyDate", "") or "")[:8],
+                    modality=str(ds.get("Modality", "") or "")[:64],
+                    description=str(ds.get("StudyDescription", "") or "")[:64],
+                    instances=len(paths),
+                    source_name=str(ds.get("PatientName", "") or "").replace("^", " ").strip()[:200],
+                    source_birth_date=str(ds.get("PatientBirthDate", "") or "")[:8],
+                    source_patient_id=_mask(str(ds.get("PatientID", "") or "")),
+                    differences=differences[:10],
+                    id_equal=bool(importing.source_ids(ds) & ours),
+                    exists=exists,
+                )
+            )
+
+        # -- decide ---------------------------------------------------------------------------------
+        reason = ""
+        if approved is not None:
+            chosen = {str(u) for u in approved.get("studies", []) if isinstance(u, str)}
+            take_docs = bool(approved.get("documents"))
+        else:
+            chosen, take_docs = set(), False
+            if not automatic:
+                reason = "always_reviewed"
+            elif documents:
+                reason = "not_dicom_only"
+            elif invalid:
+                reason = "invalid_files"
+            elif not studies:
+                reason = "no_studies"
+            elif not all(s.id_equal for s in studies):
+                reason = "id_mismatch"
+            elif any(s.differences for s in studies):
+                reason = "demographics"
+            elif any(s.exists for s in studies):
+                reason = "already_in_pacs"
+            else:
+                chosen = {s.study_uid for s in studies}
+        if approved is None and reason:
+            return UploadImportResult(
+                outcome="review",
+                reason=reason,
+                studies=studies,
+                documents=len(documents),
+                invalid=invalid,
+                skipped=skipped,
+            ).model_dump()
+
+        # -- import ---------------------------------------------------------------------------------
+        out = work / "out"
+        out.mkdir()
+        stored: dict[str, list[Path]] = defaultdict(list)
+        for s in studies:
+            if s.study_uid not in chosen or s.exists:
+                continue
+            for path in by_study[s.study_uid]:
+                ds = dcmread(path)
+                importing.reconcile(ds, patient, ctx.settings.issuer_of_patient_id)
+                mark(ds, source, upload_id, now)
+                stored[s.study_uid].append(importing.save(ds, out / f"{uuid.uuid4().hex}.dcm"))
+        doc_study = ""
+        if take_docs and documents:
+            doc_study, series = generate_uid(), generate_uid()
+            for n, (kind, path, name) in enumerate(documents, start=1):
+                data = path.read_bytes()
+                try:
+                    convert = importing.pdf_to_dicom if kind == "pdf" else importing.image_to_dicom
+                    doc = convert(data, name or kind.upper(), patient, doc_study, series, n, now)
+                except (OSError, ValueError) as exc:
+                    raise PermanentError(f"cannot convert {kind}: {exc}") from exc
+                doc.StudyDescription = "Documente externe"
+                mark(doc, source, upload_id, now)
+                stored[doc_study].append(importing.save(doc, out / f"{uuid.uuid4().hex}.dcm"))
+
+        for uid, paths in stored.items():
+            sent = ctx.pacs.store(paths)
+            if sent.failed:
+                raise RuntimeError(f"C-STORE failed for {len(sent.failed)} of {len(paths)} instances")
+            hits = ctx.pacs.find_studies(study_uid=uid)
+            if not hits or (hits[0].instances is not None and hits[0].instances < len(paths)):
+                raise RuntimeError(f"study {uid} not verified in the PACS after C-STORE")
+            ctx.state.record_import(upload_id, uid, now)
+
+        imported = [s.model_copy(update={"imported": s.study_uid in stored}) for s in studies]
+        if doc_study:
+            imported.append(
+                ImportedStudy(
+                    study_uid=doc_study,
+                    study_date=now.strftime("%Y%m%d"),
+                    modality="DOC",
+                    description=f"{source.value} Documente externe",
+                    instances=len(stored[doc_study]),
+                    imported=True,
+                    id_equal=True,
+                )
+            )
+        return UploadImportResult(
+            outcome="imported", studies=imported, documents=len(documents), invalid=invalid, skipped=skipped
+        ).model_dump()
