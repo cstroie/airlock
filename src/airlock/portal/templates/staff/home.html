@@ -21,8 +21,9 @@
             {% if ctx.can(Perm.PROVIDER_ADMIN) %}<li><a href="{{ path('staff_providers') }}">{{ _('staff.providers.title') }}</a></li>{% endif %}
             {% if ctx.can(Perm.INDICATORS_READ) %}<li><a href="{{ path('staff_indicators') }}">{{ _('staff.indicators.title') }}</a></li>{% endif %}
             {% if staging %}<li><a href="{{ path('staff_staging_outbox') }}">{{ _('staff.staging.title') }}</a></li>{% endif %}
-            <li><a href="{{ path('staff_keys') }}">{{ _('staff.keys.title') }}</a></li>
+            <li><a href="{{ path('staff_me') }}">{{ _('me.title') }}</a></li>
             {% if ctx.can(Perm.STAFF_ADMIN) %}<li><a href="{{ path('staff_admin') }}">{{ _('staff.home.staff') }}</a></li>{% endif %}
+            {% if ctx.can(Perm.SETTINGS_ADMIN) %}<li><a href="{{ path('staff_settings') }}">{{ _('settings.title') }}</a></li>{% endif %}
             {% if ctx.can(Perm.AUDIT_READ) %}<li><a href="{{ path('staff_audit') }}">{{ _('staff.home.audit') }}</a></li>{% endif %}
         </ul>
     </nav>

@@ -1,0 +1,20 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.reauth.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('staff.reauth.title') }}</h1>
+        <p class="lede">{{ _('staff.reauth.lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('staff_reauth_post') }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'staff/_error.html' %}
+        <div class="field">
+            <label for="password">{{ _('login.password') }}</label>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required autofocus placeholder="{{ _('ph.password') }}">
+        </div>
+        <button class="btn" type="submit">{{ _('staff.reauth.submit') }}</button>
+    </form>
+</div>
+{% endblock %}

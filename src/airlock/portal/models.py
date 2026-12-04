@@ -78,6 +78,7 @@ class Staff(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     roles_reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # every 6 months
+    locale: Mapped[str] = mapped_column(String(2), default="ro")  # interface language, set on My account
 
     roles: Mapped[list[StaffRole]] = relationship(
         back_populates="staff", cascade="all, delete-orphan", lazy="selectin"
@@ -1042,3 +1043,15 @@ class PatientSearch(Base):
     candidates: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     truncated: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+
+
+class Setting(Base):
+    """An operational parameter changed in the portal (SPEC D98). A row overrides the environment
+    default of the same name; deleting the row restores the default."""
+
+    __tablename__ = "setting"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[Any] = mapped_column(JSON)
+    updated_by: Mapped[str] = mapped_column(String(64))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

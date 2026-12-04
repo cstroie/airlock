@@ -1,0 +1,104 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('me.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('me.title') }}</nav>
+        <h1>{{ _('me.title') }}</h1>
+        <p class="lede"><span class="mono">{{ ctx.staff.username }}</span> · {% for r in ctx.staff.role_set|sort %}{{ _('role.' ~ r) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    </header>
+    {% if done %}<div class="confirm" role="status">{{ _('me.done.' ~ done) }}</div>{% endif %}
+
+    <div class="split">
+    <section class="section" aria-labelledby="h-profile">
+        <h2 class="eyebrow" id="h-profile"><span class="mono">01</span><span>{{ _('me.profile') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_me_profile') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            {% if section == 'profile' %}{% include 'staff/_error.html' %}{% endif %}
+            <div class="field">
+                <label for="display_name">{{ _('me.display_name') }}</label>
+                <input class="input" id="display_name" name="display_name" value="{{ ctx.staff.display_name }}" maxlength="120" minlength="3" required autocomplete="name" placeholder="{{ _('ph.name') }}" aria-describedby="display_name-hint">
+                <small class="hint" id="display_name-hint">{{ _('me.display_name_hint') }}</small>
+            </div>
+            <div class="field">
+                <label for="locale">{{ _('me.locale') }}</label>
+                <select class="select" id="locale" name="locale" aria-describedby="locale-hint">
+                    {% for code in locales %}<option value="{{ code }}"{% if code == ctx.staff.locale %} selected{% endif %}>{{ _('lang.' ~ code) }}</option>{% endfor %}
+                </select>
+                <small class="hint" id="locale-hint">{{ _('me.locale_hint') }}</small>
+            </div>
+            <button class="btn" type="submit">{{ _('me.save') }}</button>
+        </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-password">
+        <h2 class="eyebrow" id="h-password"><span class="mono">02</span><span>{{ _('me.password') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_me_password') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            {% if section == 'password' %}{% include 'staff/_error.html' %}{% endif %}
+            <div class="field">
+                <label for="current">{{ _('account.page.current') }}</label>
+                <input class="input" id="current" type="password" name="current" autocomplete="current-password" maxlength="256" required placeholder="{{ _('ph.password') }}">
+            </div>
+            <div class="field">
+                <label for="password">{{ _('account.password') }}</label>
+                <input class="input" id="password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="{{ _('ph.password_new') }}" aria-describedby="pw-hint">
+                <small class="hint" id="pw-hint">{{ _('staff.password.hint') }}</small>
+            </div>
+            <div class="field">
+                <label for="confirm">{{ _('account.confirm') }}</label>
+                <input class="input" id="confirm" type="password" name="confirm" autocomplete="new-password" maxlength="256" required placeholder="{{ _('ph.password_confirm') }}" aria-describedby="confirm-hint">
+                <small class="hint" id="confirm-hint">{{ _('me.password_signout') }}</small>
+            </div>
+            <button class="btn" type="submit">{{ _('me.password_submit') }}</button>
+        </form>
+    </section>
+    </div>
+
+    <section class="section" aria-labelledby="h-factor">
+        <h2 class="eyebrow" id="h-factor"><span class="mono">03</span><span>{{ _('me.factor') }}</span></h2>
+        <dl class="sheet">
+            <dt>{{ _('me.totp') }}</dt>
+            <dd>{{ _('staff.admin.yes') if has_totp else _('staff.admin.no') }} · <a href="{{ path('staff_me_totp') }}">{{ _('me.totp_replace') }}</a></dd>
+            <dt>{{ _('staff.keys.title') }}</dt>
+            <dd>{{ key_count }} · <a href="{{ path('staff_keys') }}">{{ _('me.keys_manage') }}</a></dd>
+        </dl>
+        <p><small class="hint">{{ _('me.factor_hint') }}</small></p>
+    </section>
+
+    <section class="section" aria-labelledby="h-sessions">
+        <h2 class="eyebrow" id="h-sessions"><span class="mono">04</span><span>{{ _('me.sessions') }}</span></h2>
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('me.session_started') }}</th><th>{{ _('me.session_seen') }}</th><th>{{ _('me.session_ip') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for s in sessions %}
+                <tr>
+                    <td class="when">{{ s.created_at|local }}</td>
+                    <td class="when">{{ s.last_seen_at|local }}</td>
+                    <td class="num">{{ s.ip or '—' }}</td>
+                    <td>{% if s.id == ctx.session.id %}<span class="status status--ok">{{ _('me.this_session') }}</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% if sessions|length > 1 %}
+        <form method="post" action="{{ path('staff_me_sessions_end') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <button class="btn btn--ghost" type="submit">{{ _('me.sessions_end') }}</button>
+        </form>
+        {% endif %}
+    </section>
+
+    <section class="section" aria-labelledby="h-events">
+        <h2 class="eyebrow" id="h-events"><span class="mono">05</span><span>{{ _('me.events') }}</span></h2>
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('me.event_when') }}</th><th>{{ _('me.event_what') }}</th><th>{{ _('me.session_ip') }}</th></tr></thead>
+            <tbody>
+            {% for e in events %}
+                <tr><td class="when">{{ e.ts|local }}</td><td>{{ _('me.event.' ~ e.action) }}</td><td class="num">{{ e.ip or '—' }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+</div>
+{% endblock %}

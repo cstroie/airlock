@@ -10,6 +10,7 @@ from __future__ import annotations
 
 ERROR_FIELDS: dict[str, str] = {
     "account.bad_email": "email",
+    "account.name_invalid": "display_name",
     "account.close_confirm": "understood",
     "account.name_required": "name",
     "account.phone_taken": "phone",
@@ -31,6 +32,8 @@ ERROR_FIELDS: dict[str, str] = {
     "request.bad_media": "media",
     "request.bad_variant": "variant",
     "request.too_many_studies": "study[]",
+    "staff.bad_username": "username",
+    "staff.name_required": "username",
     "staff.totp.invalid": "code",
     "ticket.bad_desk": "desk",
     "ticket.bad_document": "id_document",

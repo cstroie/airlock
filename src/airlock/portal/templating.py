@@ -17,7 +17,7 @@ from starlette.responses import HTMLResponse
 from airlock.config import LOCALES
 from airlock.portal.access.permissions import Perm
 from airlock.portal.form_errors import error_field
-from airlock.portal.i18n import current_locale, gettext
+from airlock.portal.i18n import current_locale, gettext, overrides
 
 PORTAL_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PORTAL_DIR / "templates"
@@ -69,6 +69,16 @@ ENV = _environment()
 def render(request: Request, template: str, status_code: int = 200, **context: Any) -> HTMLResponse:
     locale: str = request.scope.get("state", {}).get("locale", "ro")
     token = current_locale.set(locale)
+    names = getattr(request.app.state, "settings", None)
+    wording = {
+        key: text
+        for key, field in (
+            ("site.institution", "institution_name"),
+            ("site.institution_short", "institution_short"),
+        )
+        if (text := (getattr(names, field, None) or {}).get(locale))
+    }
+    over = overrides.set(wording)
     try:
         html = ENV.get_template(template).render(
             request=request,
@@ -78,5 +88,6 @@ def render(request: Request, template: str, status_code: int = 200, **context: A
             **context,
         )
     finally:
+        overrides.reset(over)
         current_locale.reset(token)
     return HTMLResponse(html, status_code=status_code)

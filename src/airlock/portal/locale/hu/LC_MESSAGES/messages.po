@@ -3374,7 +3374,7 @@ msgid "hint.birth"
 msgstr "Születési dátum, mint a személyi igazolványban."
 
 msgid "hint.min"
-msgstr "Legalább {n} karakter."
+msgstr "Legalább %(n)s karakter."
 
 msgid "hint.username_staff"
 msgstr "Személyzeti felhasználóneve."
@@ -3385,3 +3385,410 @@ msgstr "Fiókja e-mail-címe."
 msgid "hint.patient_id"
 msgstr "A fenti választástól függ."
 
+msgid "lang.ro"
+msgstr "Română"
+
+msgid "lang.en"
+msgstr "English"
+
+msgid "lang.hu"
+msgstr "Magyar"
+
+msgid "unit.years"
+msgstr "év"
+
+msgid "unit.days"
+msgstr "nap"
+
+msgid "unit.hours"
+msgstr "óra"
+
+msgid "unit.minutes"
+msgstr "perc"
+
+msgid "unit.times"
+msgstr "alkalom"
+
+msgid "unit.messages"
+msgstr "üzenet"
+
+msgid "settings.title"
+msgstr "Intézmény és paraméterek"
+
+msgid "settings.lede"
+msgstr "A portál működési paraméterei. A módosítás pár másodpercen belül, újraindítás nélkül érvénybe lép, és bekerül a naplóba. A titkok, címek és útvonalak a kiszolgáló konfigurációjában maradnak."
+
+msgid "settings.save"
+msgstr "Mentés"
+
+msgid "settings.saved"
+msgstr "Mentve: %(group)s."
+
+msgid "settings.hint.range"
+msgstr "%(low)s és %(high)s között%(unit)s."
+
+msgid "settings.hint.default"
+msgstr "Alapértelmezés: %(value)s."
+
+msgid "settings.hint.empty"
+msgstr "Üres: a beépített szöveg vagy nincs érték."
+
+msgid "settings.hint.list"
+msgstr "Soronként egy."
+
+msgid "settings.hint.changed"
+msgstr "Módosította: %(who)s, %(when)s."
+
+msgid "settings.invalid.number"
+msgstr "Egész számot adjon meg."
+
+msgid "settings.invalid.range"
+msgstr "Az érték a megengedett tartományon kívül esik."
+
+msgid "settings.invalid.url"
+msgstr "https://-sel kezdődő címet adjon meg."
+
+msgid "settings.invalid.list"
+msgstr "Ellenőrizze a listát: érvényes elemek, ismétlés nélkül, a megengedett darabszámig."
+
+msgid "settings.invalid.text"
+msgstr "A szöveg túl hosszú vagy vezérlőkaraktert tartalmaz."
+
+msgid "settings.group.institution"
+msgstr "Intézmény"
+
+msgid "settings.group.retention"
+msgstr "Megőrzés és érvényesség"
+
+msgid "settings.group.limits"
+msgstr "Korlátok"
+
+msgid "settings.group.sessions"
+msgstr "Munkamenetek és kódok"
+
+msgid "settings.group.notices"
+msgstr "Értesítések"
+
+msgid "settings.institution_name"
+msgstr "Az intézmény neve"
+
+msgid "settings.institution_short"
+msgstr "Osztály neve (lábléc)"
+
+msgid "settings.viewer_download_url"
+msgstr "Képmegjelenítő letöltési címe"
+
+msgid "settings.window_years"
+msgstr "Hozzáférési időszak"
+
+msgid "settings.pack_days"
+msgstr "A képcsomag elérhető"
+
+msgid "settings.pack_max_downloads"
+msgstr "Letöltések csomagonként"
+
+msgid "settings.preview_days"
+msgstr "Az előnézet elérhető"
+
+msgid "settings.ticket_valid_days"
+msgstr "Az ügyfélszolgálati jegy érvényes"
+
+msgid "settings.upload_keep_days"
+msgstr "Az átmeneti feltöltések megőrzése"
+
+msgid "settings.upload_link_days"
+msgstr "A szolgáltatói feltöltési link érvényes"
+
+msgid "settings.upload_open_hours"
+msgstr "A befejezetlen feltöltés törlése"
+
+msgid "settings.remote_review_days"
+msgstr "A távoli azonosítás célideje"
+
+msgid "settings.max_studies_per_request"
+msgstr "Vizsgálatok kérésenként"
+
+msgid "settings.max_open_requests"
+msgstr "Nyitott kérések szülőnként"
+
+msgid "settings.max_requests_per_patient_day"
+msgstr "Kérések betegenként naponta"
+
+msgid "settings.max_queued_packs"
+msgstr "Összeállításra váró csomagok"
+
+msgid "settings.sms_daily_budget"
+msgstr "SMS naponta"
+
+msgid "settings.public_session_idle_minutes"
+msgstr "Szülői munkamenet inaktivitási ideje"
+
+msgid "settings.staff_session_idle_minutes"
+msgstr "Személyzeti munkamenet inaktivitási ideje"
+
+msgid "settings.session_absolute_hours"
+msgstr "A munkamenet legnagyobb hossza"
+
+msgid "settings.reauth_minutes"
+msgstr "A jelszó-ellenőrzés érvényes"
+
+msgid "settings.otp_minutes"
+msgstr "Az SMS-kód érvényes"
+
+msgid "settings.digest_recipients"
+msgstr "Napi határidő-összesítő címzettjei"
+
+msgid "settings.escalation_recipients"
+msgstr "Késedelmes kérések továbbítása"
+
+msgid "settings.sms_allowed_prefixes"
+msgstr "Engedélyezett telefon-előtagok"
+
+msgid "settings.ph.institution_name"
+msgstr "pl. Gyermekkórház"
+
+msgid "settings.ph.institution_short"
+msgstr "pl. Radiológia és Orvosi Képalkotás"
+
+msgid "settings.ph.digest_recipients"
+msgstr "nev@pelda.hu"
+
+msgid "settings.ph.escalation_recipients"
+msgstr "nev@pelda.hu"
+
+msgid "settings.ph.sms_allowed_prefixes"
+msgstr "+407"
+
+msgid "me.title"
+msgstr "Fiókom"
+
+msgid "me.profile"
+msgstr "Adatok"
+
+msgid "me.display_name"
+msgstr "Megjelenített név"
+
+msgid "me.display_name_hint"
+msgstr "Megjelenik a fejlécben és a naplóban."
+
+msgid "me.locale"
+msgstr "Nyelv"
+
+msgid "me.locale_hint"
+msgstr "A bejelentkezés után ezen a nyelven nyílik meg az oldal."
+
+msgid "me.save"
+msgstr "Mentés"
+
+msgid "me.password"
+msgstr "Jelszó"
+
+msgid "me.password_signout"
+msgstr "A jelszó módosításakor a többi munkamenet kijelentkezik."
+
+msgid "me.password_submit"
+msgstr "Jelszó módosítása"
+
+msgid "me.factor"
+msgstr "Második faktor"
+
+msgid "me.totp"
+msgstr "Hitelesítő alkalmazás"
+
+msgid "me.totp_replace"
+msgstr "Új beállítása"
+
+msgid "me.keys_manage"
+msgstr "Biztonsági kulcsok kezelése"
+
+msgid "me.factor_hint"
+msgstr "Az alkalmazás cseréje újra jelszót kér, és kijelentkezteti a többi munkamenetet."
+
+msgid "me.totp.title"
+msgstr "Új hitelesítő alkalmazás"
+
+msgid "me.totp.lede"
+msgstr "Olvassa be a kódot az alkalmazással, majd adja meg a megjelenő 6 jegyű kódot. A régi alkalmazás megszűnik működni."
+
+msgid "me.totp.submit"
+msgstr "Csere"
+
+msgid "me.sessions"
+msgstr "Bejelentkezett munkamenetek"
+
+msgid "me.session_started"
+msgstr "Kezdete"
+
+msgid "me.session_seen"
+msgstr "Utolsó tevékenység"
+
+msgid "me.session_ip"
+msgstr "Cím"
+
+msgid "me.this_session"
+msgstr "Ez a munkamenet"
+
+msgid "me.sessions_end"
+msgstr "Többi munkamenet kijelentkeztetése"
+
+msgid "me.events"
+msgstr "Fiókja friss eseményei"
+
+msgid "me.event_when"
+msgstr "Mikor"
+
+msgid "me.event_what"
+msgstr "Mi"
+
+msgid "me.event.staff.login"
+msgstr "Bejelentkezés"
+
+msgid "me.event.staff.totp_failed"
+msgstr "Hibás hitelesítő kód"
+
+msgid "me.event.staff.password_change"
+msgstr "Jelszó módosítva"
+
+msgid "me.event.staff.totp_enrol"
+msgstr "Hitelesítő alkalmazás beállítva"
+
+msgid "me.event.staff.profile"
+msgstr "Adatok módosítva"
+
+msgid "me.done.profile"
+msgstr "Az adatok mentve."
+
+msgid "me.done.password"
+msgstr "A jelszó módosítva. A többi munkamenet kijelentkezett."
+
+msgid "me.done.totp"
+msgstr "A hitelesítő alkalmazás kicserélve."
+
+msgid "me.done.sessions"
+msgstr "A többi munkamenet kijelentkeztetve."
+
+msgid "account.name_invalid"
+msgstr "A névnek 3–120 karakter hosszúnak kell lennie."
+
+msgid "account.locale_invalid"
+msgstr "Válasszon a felsorolt nyelvek közül."
+
+msgid "staff.reauth.title"
+msgstr "Erősítse meg jelszavát"
+
+msgid "staff.reauth.lede"
+msgstr "Ez a művelet hozzáférést vagy beállítást módosít. A folytatáshoz adja meg jelszavát."
+
+msgid "staff.reauth.submit"
+msgstr "Tovább"
+
+msgid "staff.admin.new"
+msgstr "Új fiók"
+
+msgid "staff.admin.create"
+msgstr "Fiók létrehozása"
+
+msgid "staff.admin.username_hint"
+msgstr "Betű, szám, pont, kötőjel vagy aláhúzás. Később nem módosítható."
+
+msgid "staff.admin.roles_hint"
+msgstr "Legalább egy szerep. Az adminisztrátor más szerep nélkül nem lát betegadatot."
+
+msgid "staff.admin.roles_save_hint"
+msgstr "Az érintett újra bejelentkezéskor kapja meg az új szerepeket."
+
+msgid "staff.admin.open_sessions"
+msgstr "Nyitott munkamenetek"
+
+msgid "staff.admin.self"
+msgstr "Ez a saját fiókja. Jogait és állapotát másik adminisztrátor módosíthatja."
+
+msgid "staff.admin.actions"
+msgstr "Műveletek"
+
+msgid "staff.admin.mark_reviewed"
+msgstr "Szerepek felülvizsgáltnak jelölése"
+
+msgid "staff.admin.reset_password"
+msgstr "Új egyszeri jelszó kiadása"
+
+msgid "staff.admin.reset_password_hint"
+msgstr "A régi jelszó érvényét veszti, az érintett kijelentkezik. Az újat személyesen adja át."
+
+msgid "staff.admin.reset_factor"
+msgstr "Második faktor visszaállítása"
+
+msgid "staff.admin.reset_factor_hint"
+msgstr "Törli a hitelesítő alkalmazást és a kulcsokat; az érintett a következő belépéskor újra regisztrál."
+
+msgid "staff.admin.end_sessions"
+msgstr "Minden munkamenet kijelentkeztetése"
+
+msgid "staff.admin.end_sessions_hint"
+msgstr "Elvesztett eszköz esetén használja."
+
+msgid "staff.admin.disable"
+msgstr "Fiók letiltása"
+
+msgid "staff.admin.enable"
+msgstr "Fiók engedélyezése"
+
+msgid "staff.admin.disable_hint"
+msgstr "A belépés tiltott, a nyitott munkamenetek megszűnnek. Az előzmények megmaradnak."
+
+msgid "staff.admin.enable_hint"
+msgstr "Az érintett a jelenlegi jelszóval újra beléphet."
+
+msgid "staff.done.roles"
+msgstr "A szerepek mentve."
+
+msgid "staff.done.factor"
+msgstr "A második faktor visszaállítva."
+
+msgid "staff.done.active"
+msgstr "Az állapot módosítva."
+
+msgid "staff.done.reviewed"
+msgstr "A szerepek felülvizsgáltnak jelölve."
+
+msgid "staff.done.sessions"
+msgstr "A munkamenetek kijelentkeztetve."
+
+msgid "staff.last_admin"
+msgstr "Legalább egy aktív adminisztrátornak maradnia kell."
+
+msgid "staff.self_edit"
+msgstr "Saját jogait vagy állapotát nem módosíthatja."
+
+msgid "staff.bad_role"
+msgstr "Ismeretlen szerep."
+
+msgid "staff.role_required"
+msgstr "Válasszon legalább egy szerepet."
+
+msgid "staff.name_required"
+msgstr "Adjon meg felhasználónevet és legalább 3 karakteres nevet."
+
+msgid "staff.bad_username"
+msgstr "A felhasználónév csak betűt, számot, pontot, kötőjelet és aláhúzást tartalmazhat."
+
+msgid "staff.issued.title"
+msgstr "Egyszeri jelszó"
+
+msgid "staff.issued.new"
+msgstr "Fiók létrehozva"
+
+msgid "staff.issued.reset"
+msgstr "Új egyszeri jelszó"
+
+msgid "staff.issued.lede"
+msgstr "Az érintett az első belépéskor megváltoztatja, és beállítja a hitelesítő alkalmazást."
+
+msgid "staff.issued.password"
+msgstr "Egyszeri jelszó"
+
+msgid "staff.issued.once"
+msgstr "Csak most látható. Személyesen adja át; nem tároljuk olvasható formában."
+
+msgid "staff.issued.back"
+msgstr "Vissza a fiókhoz"

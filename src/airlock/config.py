@@ -57,6 +57,9 @@ class PortalSettings(BaseSettings):
     staging: bool = False  # staging host only: the SMS outbox page (STAGING § 3)
     cookie_secure: bool = True
 
+    # Per-language overrides of the site.institution texts; empty = the catalog's wording (SPEC D98).
+    institution_name: dict[str, str] = {}
+    institution_short: dict[str, str] = {}
     timezone: str = "Europe/Bucharest"  # ages, birthdays and deadlines are local dates
     window_years: int = 5  # SPEC § 5.5
 

@@ -7,9 +7,10 @@ import uuid
 from collections.abc import Iterable
 
 import pyotp
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from airlock.config import LOCALES
 from airlock.portal import audit
 from airlock.portal.crypto import SecretBox, hash_password, password_problems
 from airlock.portal.models import Role, Staff, StaffRole
@@ -25,7 +26,13 @@ def by_username(db: Session, username: str) -> Staff | None:
 
 
 def create(
-    db: Session, *, username: str, display_name: str, roles: Iterable[Role], actor: str
+    db: Session,
+    *,
+    username: str,
+    display_name: str,
+    roles: Iterable[Role],
+    actor: str,
+    actor_type: str = "system",
 ) -> tuple[Staff, str]:
     """New account with a one-time password; password change and TOTP enrolment at first login."""
     username = username.strip().lower()
@@ -44,7 +51,7 @@ def create(
     db.flush()
     audit.record(
         db,
-        actor_type="system",
+        actor_type=actor_type,
         actor_id=actor,
         action="staff.create",
         subject_type="staff",
@@ -54,15 +61,19 @@ def create(
     return staff, temporary
 
 
-def set_roles(db: Session, staff: Staff, roles: Iterable[Role], *, actor: str) -> None:
+def set_roles(
+    db: Session, staff: Staff, roles: Iterable[Role], *, actor: str, actor_type: str = "system"
+) -> None:
     wanted = set(roles)
+    if staff.active and Role.ADMIN in staff.role_set and Role.ADMIN not in wanted and _last_admin(db, staff):
+        raise RuleViolation("staff.last_admin")
     staff.roles = [r for r in staff.roles if Role(r.role) in wanted] + [
         StaffRole(role=r, granted_by=actor) for r in wanted - staff.role_set
     ]
     staff.roles_reviewed_at = utcnow()
     audit.record(
         db,
-        actor_type="system",
+        actor_type=actor_type,
         actor_id=actor,
         action="staff.roles",
         subject_type="staff",
@@ -75,13 +86,13 @@ def one_time_password() -> str:
     return "-".join(secrets.token_hex(3) for _ in range(4))
 
 
-def reset_password(db: Session, staff: Staff, *, actor: str) -> str:
+def reset_password(db: Session, staff: Staff, *, actor: str, actor_type: str = "system") -> str:
     temporary = one_time_password()
     staff.password_hash = hash_password(temporary)
     staff.must_change_password = True
     audit.record(
         db,
-        actor_type="system",
+        actor_type=actor_type,
         actor_id=actor,
         action="staff.password_reset",
         subject_type="staff",
@@ -90,11 +101,13 @@ def reset_password(db: Session, staff: Staff, *, actor: str) -> str:
     return temporary
 
 
-def set_active(db: Session, staff: Staff, active: bool, *, actor: str) -> None:
+def set_active(db: Session, staff: Staff, active: bool, *, actor: str, actor_type: str = "system") -> None:
+    if not active and staff.active and Role.ADMIN in staff.role_set and _last_admin(db, staff):
+        raise RuleViolation("staff.last_admin")
     staff.active = active
     audit.record(
         db,
-        actor_type="system",
+        actor_type=actor_type,
         actor_id=actor,
         action="staff.enable" if active else "staff.disable",
         subject_type="staff",
@@ -171,12 +184,12 @@ def check_totp(staff: Staff, code: str, box: SecretBox) -> bool:
     return True
 
 
-def reset_totp(db: Session, staff: Staff, *, actor: str) -> None:
+def reset_totp(db: Session, staff: Staff, *, actor: str, actor_type: str = "system") -> None:
     staff.totp_secret_enc = None
     staff.totp_last_step = None
     audit.record(
         db,
-        actor_type="system",
+        actor_type=actor_type,
         actor_id=actor,
         action="staff.totp_reset",
         subject_type="staff",
@@ -186,3 +199,49 @@ def reset_totp(db: Session, staff: Staff, *, actor: str) -> None:
 
 def get(db: Session, staff_id: uuid.UUID) -> Staff | None:
     return db.get(Staff, staff_id)
+
+
+def _last_admin(db: Session, staff: Staff) -> bool:
+    """True when ``staff`` is the only active administrator (the site must keep one)."""
+    others = db.scalar(
+        select(func.count())
+        .select_from(Staff)
+        .join(StaffRole, StaffRole.staff_id == Staff.id)
+        .where(Staff.active.is_(True), StaffRole.role == Role.ADMIN, Staff.id != staff.id)
+    )
+    return not others
+
+
+def mark_reviewed(db: Session, staff: Staff, *, actor: str, actor_type: str = "staff") -> None:
+    """The six-monthly review of someone's roles is done."""
+    staff.roles_reviewed_at = utcnow()
+    audit.record(
+        db,
+        actor_type=actor_type,
+        actor_id=actor,
+        action="staff.roles_reviewed",
+        subject_type="staff",
+        subject_id=staff.id,
+    )
+
+
+def set_profile(db: Session, staff: Staff, *, display_name: str, locale: str) -> bool:
+    """Own display name and interface language. True when something changed."""
+    name = " ".join(display_name.split())
+    if not 3 <= len(name) <= 120:
+        raise RuleViolation("account.name_invalid")
+    if locale not in LOCALES:
+        raise RuleViolation("account.locale_invalid")
+    if (name, locale) == (staff.display_name, staff.locale):
+        return False
+    staff.display_name, staff.locale = name, locale
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=staff.id,
+        action="staff.profile",
+        subject_type="staff",
+        subject_id=staff.id,
+        details={"locale": locale},
+    )
+    return True

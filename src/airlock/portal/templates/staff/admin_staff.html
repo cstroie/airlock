@@ -16,7 +16,7 @@
             <tbody>
             {% for m in members %}
                 <tr>
-                    <td><span class="mono">{{ m.username }}</span><span class="sub">{{ m.display_name }}{% if not m.active %} · {{ _('staff.admin.disabled') }}{% endif %}</span></td>
+                    <td><a class="mono" href="{{ path('staff_admin_member', staff_id=m.id) }}">{{ m.username }}</a><span class="sub">{{ m.display_name }}{% if not m.active %} · {{ _('staff.admin.disabled') }}{% endif %}</span></td>
                     <td>{% for r in m.role_set|sort %}{{ _('role.' ~ r) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
                     <td>{{ _('staff.admin.yes') if m.totp_secret_enc else _('staff.admin.no') }}</td>
                     <td class="when">{{ m.last_login_at|local if m.last_login_at else '—' }}</td>
@@ -26,6 +26,27 @@
             </tbody>
         </table>
     </div>
-    <p class="notice">{{ _('staff.admin.cli') }}</p>
+    <details class="disclose">
+        <summary>{{ _('staff.admin.new') }}</summary>
+        <form method="post" action="{{ path('staff_admin_create') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            {% include 'staff/_error.html' %}
+            <div class="field">
+                <label for="nu">{{ _('staff.admin.user') }}</label>
+                <input class="input mono" id="nu" name="username" maxlength="64" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ana.pop" aria-describedby="nu-hint">
+                <small class="hint" id="nu-hint">{{ _('staff.admin.username_hint') }}</small>
+            </div>
+            <div class="field">
+                <label for="nn">{{ _('me.display_name') }}</label>
+                <input class="input" id="nn" name="display_name" maxlength="120" minlength="3" required autocomplete="off" placeholder="{{ _('ph.name') }}">
+            </div>
+            <fieldset class="field">
+                <legend class="label">{{ _('staff.admin.roles') }}</legend>
+                {% for r in all_roles %}<label class="check"><input type="checkbox" name="role" value="{{ r }}"> <span>{{ _('role.' ~ r) }}</span></label>{% endfor %}
+                <small class="hint">{{ _('staff.admin.roles_hint') }}</small>
+            </fieldset>
+            <button class="btn" type="submit">{{ _('staff.admin.create') }}</button>
+        </form>
+    </details>
 </div>
 {% endblock %}

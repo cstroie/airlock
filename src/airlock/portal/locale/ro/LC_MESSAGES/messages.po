@@ -3373,7 +3373,7 @@ msgid "hint.birth"
 msgstr "Data nașterii, ca în actul de identitate."
 
 msgid "hint.min"
-msgstr "Cel puțin {n} caractere."
+msgstr "Cel puțin %(n)s caractere."
 
 msgid "hint.username_staff"
 msgstr "Numele dvs. de utilizator din personal."
@@ -3384,3 +3384,410 @@ msgstr "Adresa de e-mail a contului dvs."
 msgid "hint.patient_id"
 msgstr "Depinde de alegerea de mai sus."
 
+msgid "lang.ro"
+msgstr "Română"
+
+msgid "lang.en"
+msgstr "English"
+
+msgid "lang.hu"
+msgstr "Magyar"
+
+msgid "unit.years"
+msgstr "ani"
+
+msgid "unit.days"
+msgstr "zile"
+
+msgid "unit.hours"
+msgstr "ore"
+
+msgid "unit.minutes"
+msgstr "minute"
+
+msgid "unit.times"
+msgstr "ori"
+
+msgid "unit.messages"
+msgstr "mesaje"
+
+msgid "settings.title"
+msgstr "Instituție și parametri"
+
+msgid "settings.lede"
+msgstr "Parametrii de funcționare ai portalului. O modificare se aplică în câteva secunde, fără repornire, și este înregistrată în jurnalul de audit. Secretele, adresele și căile rămân în configurația serverului."
+
+msgid "settings.save"
+msgstr "Salvează"
+
+msgid "settings.saved"
+msgstr "Salvat: %(group)s."
+
+msgid "settings.hint.range"
+msgstr "Între %(low)s și %(high)s%(unit)s."
+
+msgid "settings.hint.default"
+msgstr "Implicit: %(value)s."
+
+msgid "settings.hint.empty"
+msgstr "Gol: formularea implicită sau fără valoare."
+
+msgid "settings.hint.list"
+msgstr "Câte unul pe linie."
+
+msgid "settings.hint.changed"
+msgstr "Modificat de %(who)s la %(when)s."
+
+msgid "settings.invalid.number"
+msgstr "Introduceți un număr întreg."
+
+msgid "settings.invalid.range"
+msgstr "Valoarea este în afara intervalului permis."
+
+msgid "settings.invalid.url"
+msgstr "Introduceți o adresă care începe cu https://."
+
+msgid "settings.invalid.list"
+msgstr "Verificați lista: valori valide, fără repetări, în limita permisă."
+
+msgid "settings.invalid.text"
+msgstr "Textul este prea lung sau conține caractere de control."
+
+msgid "settings.group.institution"
+msgstr "Instituție"
+
+msgid "settings.group.retention"
+msgstr "Păstrare și valabilitate"
+
+msgid "settings.group.limits"
+msgstr "Limite"
+
+msgid "settings.group.sessions"
+msgstr "Sesiuni și coduri"
+
+msgid "settings.group.notices"
+msgstr "Notificări"
+
+msgid "settings.institution_name"
+msgstr "Denumirea instituției"
+
+msgid "settings.institution_short"
+msgstr "Denumirea secției (subsol)"
+
+msgid "settings.viewer_download_url"
+msgstr "Adresa de descărcare a programului de vizualizare"
+
+msgid "settings.window_years"
+msgstr "Fereastra de acces"
+
+msgid "settings.pack_days"
+msgstr "Pachetul de imagini disponibil"
+
+msgid "settings.pack_max_downloads"
+msgstr "Descărcări per pachet"
+
+msgid "settings.preview_days"
+msgstr "Previzualizarea disponibilă"
+
+msgid "settings.ticket_valid_days"
+msgstr "Tichetul de ghișeu valabil"
+
+msgid "settings.upload_keep_days"
+msgstr "Încărcările în așteptare păstrate"
+
+msgid "settings.upload_link_days"
+msgstr "Linkul de încărcare pentru furnizori valabil"
+
+msgid "settings.upload_open_hours"
+msgstr "Încărcarea neterminată se șterge după"
+
+msgid "settings.remote_review_days"
+msgstr "Termen țintă pentru verificarea la distanță"
+
+msgid "settings.max_studies_per_request"
+msgstr "Investigații per cerere"
+
+msgid "settings.max_open_requests"
+msgstr "Cereri deschise per părinte"
+
+msgid "settings.max_requests_per_patient_day"
+msgstr "Cereri per pacient pe zi"
+
+msgid "settings.max_queued_packs"
+msgstr "Pachete în așteptare"
+
+msgid "settings.sms_daily_budget"
+msgstr "SMS-uri pe zi"
+
+msgid "settings.public_session_idle_minutes"
+msgstr "Inactivitate sesiune părinte"
+
+msgid "settings.staff_session_idle_minutes"
+msgstr "Inactivitate sesiune personal"
+
+msgid "settings.session_absolute_hours"
+msgstr "Durata maximă a sesiunii"
+
+msgid "settings.reauth_minutes"
+msgstr "Verificarea parolei rămâne validă"
+
+msgid "settings.otp_minutes"
+msgstr "Codul SMS valabil"
+
+msgid "settings.digest_recipients"
+msgstr "Rezumat zilnic al termenelor către"
+
+msgid "settings.escalation_recipients"
+msgstr "Cererile întârziate se escaladează către"
+
+msgid "settings.sms_allowed_prefixes"
+msgstr "Prefixe de telefon permise"
+
+msgid "settings.ph.institution_name"
+msgstr "ex. Spitalul de Copii"
+
+msgid "settings.ph.institution_short"
+msgstr "ex. Radiologie și Imagistică Medicală"
+
+msgid "settings.ph.digest_recipients"
+msgstr "nume@exemplu.ro"
+
+msgid "settings.ph.escalation_recipients"
+msgstr "nume@exemplu.ro"
+
+msgid "settings.ph.sms_allowed_prefixes"
+msgstr "+407"
+
+msgid "me.title"
+msgstr "Contul meu"
+
+msgid "me.profile"
+msgstr "Date personale"
+
+msgid "me.display_name"
+msgstr "Nume afișat"
+
+msgid "me.display_name_hint"
+msgstr "Apare în antet și în jurnalul de audit."
+
+msgid "me.locale"
+msgstr "Limba"
+
+msgid "me.locale_hint"
+msgstr "Limba în care se deschide site-ul după autentificare."
+
+msgid "me.save"
+msgstr "Salvează"
+
+msgid "me.password"
+msgstr "Parola"
+
+msgid "me.password_signout"
+msgstr "Celelalte sesiuni se închid când parola se schimbă."
+
+msgid "me.password_submit"
+msgstr "Schimbă parola"
+
+msgid "me.factor"
+msgstr "Al doilea factor"
+
+msgid "me.totp"
+msgstr "Aplicația de autentificare"
+
+msgid "me.totp_replace"
+msgstr "Configurați una nouă"
+
+msgid "me.keys_manage"
+msgstr "Gestionați cheile de securitate"
+
+msgid "me.factor_hint"
+msgstr "Înlocuirea aplicației cere din nou parola și închide celelalte sesiuni."
+
+msgid "me.totp.title"
+msgstr "Aplicație de autentificare nouă"
+
+msgid "me.totp.lede"
+msgstr "Scanați codul cu aplicația, apoi introduceți codul de 6 cifre afișat. Aplicația veche nu va mai funcționa."
+
+msgid "me.totp.submit"
+msgstr "Înlocuiește"
+
+msgid "me.sessions"
+msgstr "Sesiuni deschise"
+
+msgid "me.session_started"
+msgstr "Început"
+
+msgid "me.session_seen"
+msgstr "Ultima activitate"
+
+msgid "me.session_ip"
+msgstr "Adresă"
+
+msgid "me.this_session"
+msgstr "Această sesiune"
+
+msgid "me.sessions_end"
+msgstr "Închide celelalte sesiuni"
+
+msgid "me.events"
+msgstr "Activitate recentă în contul dvs."
+
+msgid "me.event_when"
+msgstr "Când"
+
+msgid "me.event_what"
+msgstr "Ce"
+
+msgid "me.event.staff.login"
+msgstr "Autentificare"
+
+msgid "me.event.staff.totp_failed"
+msgstr "Cod de autentificare greșit"
+
+msgid "me.event.staff.password_change"
+msgstr "Parola schimbată"
+
+msgid "me.event.staff.totp_enrol"
+msgstr "Aplicație de autentificare configurată"
+
+msgid "me.event.staff.profile"
+msgstr "Date modificate"
+
+msgid "me.done.profile"
+msgstr "Datele au fost salvate."
+
+msgid "me.done.password"
+msgstr "Parola a fost schimbată. Celelalte sesiuni au fost închise."
+
+msgid "me.done.totp"
+msgstr "Aplicația de autentificare a fost înlocuită."
+
+msgid "me.done.sessions"
+msgstr "Celelalte sesiuni au fost închise."
+
+msgid "account.name_invalid"
+msgstr "Numele trebuie să aibă între 3 și 120 de caractere."
+
+msgid "account.locale_invalid"
+msgstr "Alegeți una dintre limbile din listă."
+
+msgid "staff.reauth.title"
+msgstr "Confirmați parola"
+
+msgid "staff.reauth.lede"
+msgstr "Această acțiune modifică accesul sau setările. Introduceți parola pentru a continua."
+
+msgid "staff.reauth.submit"
+msgstr "Continuă"
+
+msgid "staff.admin.new"
+msgstr "Cont nou"
+
+msgid "staff.admin.create"
+msgstr "Creează contul"
+
+msgid "staff.admin.username_hint"
+msgstr "Litere, cifre, punct, cratimă sau liniuță de subliniere. Nu se poate schimba ulterior."
+
+msgid "staff.admin.roles_hint"
+msgstr "Cel puțin un rol. Administratorul nu vede date de pacient fără alt rol."
+
+msgid "staff.admin.roles_save_hint"
+msgstr "Persoana se autentifică din nou pentru a primi rolurile noi."
+
+msgid "staff.admin.open_sessions"
+msgstr "Sesiuni deschise"
+
+msgid "staff.admin.self"
+msgstr "Acesta este contul dvs. Drepturile și starea se modifică de un alt administrator."
+
+msgid "staff.admin.actions"
+msgstr "Acțiuni"
+
+msgid "staff.admin.mark_reviewed"
+msgstr "Marchează rolurile ca verificate"
+
+msgid "staff.admin.reset_password"
+msgstr "Emite o parolă unică nouă"
+
+msgid "staff.admin.reset_password_hint"
+msgstr "Parola veche încetează să funcționeze, iar persoana este deconectată. Predați parola nouă personal."
+
+msgid "staff.admin.reset_factor"
+msgstr "Resetează al doilea factor"
+
+msgid "staff.admin.reset_factor_hint"
+msgstr "Șterge aplicația de autentificare și cheile; persoana se înrolează din nou la următoarea autentificare."
+
+msgid "staff.admin.end_sessions"
+msgstr "Închide toate sesiunile"
+
+msgid "staff.admin.end_sessions_hint"
+msgstr "Folosiți când un dispozitiv se pierde."
+
+msgid "staff.admin.disable"
+msgstr "Dezactivează contul"
+
+msgid "staff.admin.enable"
+msgstr "Activează contul"
+
+msgid "staff.admin.disable_hint"
+msgstr "Autentificarea este refuzată, iar sesiunile deschise se închid. Istoricul rămâne."
+
+msgid "staff.admin.enable_hint"
+msgstr "Persoana se poate autentifica din nou cu parola curentă."
+
+msgid "staff.done.roles"
+msgstr "Rolurile au fost salvate."
+
+msgid "staff.done.factor"
+msgstr "Al doilea factor a fost resetat."
+
+msgid "staff.done.active"
+msgstr "Starea a fost modificată."
+
+msgid "staff.done.reviewed"
+msgstr "Rolurile au fost marcate ca verificate."
+
+msgid "staff.done.sessions"
+msgstr "Sesiunile au fost închise."
+
+msgid "staff.last_admin"
+msgstr "Site-ul trebuie să păstreze cel puțin un administrator activ."
+
+msgid "staff.self_edit"
+msgstr "Nu vă puteți modifica propriile drepturi sau starea."
+
+msgid "staff.bad_role"
+msgstr "Rol necunoscut."
+
+msgid "staff.role_required"
+msgstr "Alegeți cel puțin un rol."
+
+msgid "staff.name_required"
+msgstr "Introduceți un nume de utilizator și un nume de cel puțin 3 caractere."
+
+msgid "staff.bad_username"
+msgstr "Numele de utilizator poate conține doar litere, cifre, punct, cratimă și liniuță de subliniere."
+
+msgid "staff.issued.title"
+msgstr "Parolă unică"
+
+msgid "staff.issued.new"
+msgstr "Cont creat"
+
+msgid "staff.issued.reset"
+msgstr "Parolă unică nouă"
+
+msgid "staff.issued.lede"
+msgstr "Persoana o schimbă și configurează aplicația de autentificare la prima autentificare."
+
+msgid "staff.issued.password"
+msgstr "Parola unică"
+
+msgid "staff.issued.once"
+msgstr "Se afișează doar acum. Predați-o personal; nu este stocată în clar."
+
+msgid "staff.issued.back"
+msgstr "Înapoi la cont"

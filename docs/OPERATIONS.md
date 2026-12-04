@@ -39,7 +39,10 @@ Losing it means every staff member enrols the second factor again.
 
 ## 3. Staff accounts
 
-All changes are audited with the operating-system user as actor.
+All changes are audited with the operating-system user as actor. Since M15 the same tasks are on the staff site
+(*Staff*, administrators): create, roles, one-time password, second-factor reset, disable, role review. Parameters
+(retention, limits, session lifetimes, recipients, institution names) are on *Institution and parameters*; each person
+changes their own name, language, password and authenticator app on *My account*.
 
 | Task | Command (as `airlock-admin`) |
 |---|---|

@@ -27,7 +27,8 @@ from airlock.portal.access.permissions import Perm
 from airlock.portal.access.policy import age_on, local_date
 from airlock.portal.crypto import SecretBox, verify_password
 from airlock.portal.database import DB
-from airlock.portal.i18n import current_locale, gettext
+from airlock.portal.i18n import LOCALE_COOKIE, current_locale, gettext
+from airlock.portal.locale_middleware import ONE_YEAR
 from airlock.portal.models import (
     AccessGrant,
     AuditLog,
@@ -37,7 +38,6 @@ from airlock.portal.models import (
     Relation,
     Requester,
     Restriction,
-    Role,
     Staff,
     Ticket,
     WebSession,
@@ -489,6 +489,15 @@ def _complete_login(request: Request, db: Session, ws: WebSession, staff: Staff)
     )
     response = _see_other(str(request.url_for("staff_home")))
     _sessions(request).set_cookie(response, token)
+    response.set_cookie(  # the language chosen on My account
+        LOCALE_COOKIE,
+        staff.locale,
+        path="/",
+        max_age=ONE_YEAR,
+        secure=request.app.state.settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
     return response
 
 
@@ -1041,14 +1050,6 @@ def restriction_lift_approve(
 
 
 # -- administration and audit -------------------------------------------------------------
-
-
-@router.get("/admin/staff", name="staff_admin", response_class=HTMLResponse)
-def staff_list(
-    request: Request, db: DB, ctx: Annotated[StaffContext, Depends(require(Perm.STAFF_ADMIN))]
-) -> HTMLResponse:
-    members = list(db.scalars(select(Staff).order_by(Staff.username)))
-    return _page(request, "staff/admin_staff.html", ctx, members=members, all_roles=list(Role))
 
 
 @router.get("/audit", name="staff_audit", response_class=HTMLResponse)

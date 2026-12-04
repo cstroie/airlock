@@ -1,0 +1,48 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('settings.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('settings.title') }}</nav>
+        <h1>{{ _('settings.title') }}</h1>
+        <p class="lede">{{ _('settings.lede') }}</p>
+    </header>
+    {% if saved %}<div class="confirm" role="status">{{ _('settings.saved', group=_('settings.group.' ~ saved)) }}</div>{% endif %}
+    {% for g in groups %}
+    <section class="section" aria-labelledby="h-{{ g.name }}">
+        <h2 class="eyebrow" id="h-{{ g.name }}"><span class="mono">{{ '%02d'|format(loop.index) }}</span><span>{{ _('settings.group.' ~ g.name) }}</span></h2>
+        <form method="post" action="{{ path('staff_settings_save', group=g.name) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            {% if error and group == g.name %}<div class="alert" role="alert" id="form-error" tabindex="-1"><strong>{{ _('settings.' ~ bad) }}</strong> {{ _(error) }}</div>{% endif %}
+            <div class="settings-grid">
+            {% for item in g['items'] %}
+                {% set spec = item.spec %}
+                {% for name, loc, value, default in item.fields %}
+                {% set shown = submitted[name] if (group == g.name and name in submitted) else value %}
+                <div class="field">
+                    <label for="s-{{ name }}">{{ _('settings.' ~ spec.key) }}{% if loc %} <span class="mono faint">{{ loc|upper }}</span>{% endif %}</label>
+                    {% if spec.kind.value == 'int' %}
+                    <input class="input mono" id="s-{{ name }}" name="{{ name }}" type="number" inputmode="numeric" min="{{ spec.low }}" max="{{ spec.high }}" value="{{ shown }}" required aria-describedby="s-{{ name }}-hint">
+                    {% elif spec.kind.value == 'list' %}
+                    <textarea class="textarea" id="s-{{ name }}" name="{{ name }}" rows="3" placeholder="{{ _('settings.ph.' ~ spec.key) }}" aria-describedby="s-{{ name }}-hint">{{ shown }}</textarea>
+                    {% elif spec.kind.value == 'url' %}
+                    <input class="input" id="s-{{ name }}" name="{{ name }}" type="url" value="{{ shown }}" maxlength="{{ spec.high }}" placeholder="https://" aria-describedby="s-{{ name }}-hint">
+                    {% else %}
+                    <input class="input" id="s-{{ name }}" name="{{ name }}" value="{{ shown }}" maxlength="{{ spec.high }}" placeholder="{{ _('settings.ph.' ~ spec.key) }}" aria-describedby="s-{{ name }}-hint">
+                    {% endif %}
+                    <small class="hint" id="s-{{ name }}-hint">
+                        {% if spec.kind.value == 'int' %}{{ _('settings.hint.range', low=spec.low, high=spec.high, unit=(' ' ~ _(spec.unit)) if spec.unit else '') }}
+                        {% endif %}{% if spec.kind.value == 'list' %}{{ _('settings.hint.list') }}
+                        {% endif %}{% if default != '' %}{{ _('settings.hint.default', value=default|replace('\n', ', ')) }}{% elif spec.localized or spec.kind.value in ('url', 'text') %}{{ _('settings.hint.empty') }}{% endif %}
+                        {% if loop.first and item.row %}{{ _('settings.hint.changed', who=item.row.updated_by, when=item.row.updated_at|local) }}{% endif %}
+                    </small>
+                </div>
+                {% endfor %}
+            {% endfor %}
+            </div>
+            <button class="btn" type="submit">{{ _('settings.save') }}</button>
+        </form>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

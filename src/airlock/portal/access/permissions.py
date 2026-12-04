@@ -38,6 +38,7 @@ class Perm(StrEnum):
     INDICATORS_READ = "indicators.read"
     AUDIT_READ = "audit.read"
     STAFF_ADMIN = "staff.admin"
+    SETTINGS_ADMIN = "settings.admin"
 
 
 ROLE_PERMS: dict[Role, frozenset[Perm]] = {
@@ -84,7 +85,7 @@ ROLE_PERMS: dict[Role, frozenset[Perm]] = {
     ),
     Role.PROVIDER_ADMIN: frozenset({Perm.PROVIDER_ADMIN, Perm.STAFF_HOME}),
     Role.AUDITOR: frozenset({Perm.AUDIT_READ, Perm.INDICATORS_READ}),
-    Role.ADMIN: frozenset({Perm.STAFF_ADMIN}),
+    Role.ADMIN: frozenset({Perm.STAFF_ADMIN, Perm.SETTINGS_ADMIN}),
 }
 
 # Every staff member reaches the home page.

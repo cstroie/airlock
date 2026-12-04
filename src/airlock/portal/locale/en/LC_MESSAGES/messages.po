@@ -3374,7 +3374,7 @@ msgid "hint.birth"
 msgstr "Date of birth, as on the identity document."
 
 msgid "hint.min"
-msgstr "At least {n} characters."
+msgstr "At least %(n)s characters."
 
 msgid "hint.username_staff"
 msgstr "Your staff username."
@@ -3385,3 +3385,410 @@ msgstr "The e-mail address of your account."
 msgid "hint.patient_id"
 msgstr "Depends on the choice above."
 
+msgid "lang.ro"
+msgstr "Română"
+
+msgid "lang.en"
+msgstr "English"
+
+msgid "lang.hu"
+msgstr "Magyar"
+
+msgid "unit.years"
+msgstr "years"
+
+msgid "unit.days"
+msgstr "days"
+
+msgid "unit.hours"
+msgstr "hours"
+
+msgid "unit.minutes"
+msgstr "minutes"
+
+msgid "unit.times"
+msgstr "times"
+
+msgid "unit.messages"
+msgstr "messages"
+
+msgid "settings.title"
+msgstr "Institution and parameters"
+
+msgid "settings.lede"
+msgstr "Operational parameters of the portal. A change applies within seconds, without a restart, and is recorded in the audit log. Secrets, addresses and paths stay in the server configuration."
+
+msgid "settings.save"
+msgstr "Save"
+
+msgid "settings.saved"
+msgstr "Saved: %(group)s."
+
+msgid "settings.hint.range"
+msgstr "Between %(low)s and %(high)s%(unit)s."
+
+msgid "settings.hint.default"
+msgstr "Default: %(value)s."
+
+msgid "settings.hint.empty"
+msgstr "Empty: the built-in wording or no value."
+
+msgid "settings.hint.list"
+msgstr "One per line."
+
+msgid "settings.hint.changed"
+msgstr "Changed by %(who)s on %(when)s."
+
+msgid "settings.invalid.number"
+msgstr "Enter a whole number."
+
+msgid "settings.invalid.range"
+msgstr "The value is outside the allowed range."
+
+msgid "settings.invalid.url"
+msgstr "Enter an address starting with https://."
+
+msgid "settings.invalid.list"
+msgstr "Check the list: valid entries, no repeats, within the allowed count."
+
+msgid "settings.invalid.text"
+msgstr "The text is too long or contains control characters."
+
+msgid "settings.group.institution"
+msgstr "Institution"
+
+msgid "settings.group.retention"
+msgstr "Retention and validity"
+
+msgid "settings.group.limits"
+msgstr "Limits"
+
+msgid "settings.group.sessions"
+msgstr "Sessions and codes"
+
+msgid "settings.group.notices"
+msgstr "Notifications"
+
+msgid "settings.institution_name"
+msgstr "Institution name"
+
+msgid "settings.institution_short"
+msgstr "Department name (footer)"
+
+msgid "settings.viewer_download_url"
+msgstr "Image viewer download address"
+
+msgid "settings.window_years"
+msgstr "Access window"
+
+msgid "settings.pack_days"
+msgstr "Image pack available for"
+
+msgid "settings.pack_max_downloads"
+msgstr "Downloads per pack"
+
+msgid "settings.preview_days"
+msgstr "Preview available for"
+
+msgid "settings.ticket_valid_days"
+msgstr "Desk ticket valid for"
+
+msgid "settings.upload_keep_days"
+msgstr "Staged uploads kept for"
+
+msgid "settings.upload_link_days"
+msgstr "Provider upload link valid for"
+
+msgid "settings.upload_open_hours"
+msgstr "Unfinished upload discarded after"
+
+msgid "settings.remote_review_days"
+msgstr "Target for remote identity checks"
+
+msgid "settings.max_studies_per_request"
+msgstr "Studies per request"
+
+msgid "settings.max_open_requests"
+msgstr "Open requests per parent"
+
+msgid "settings.max_requests_per_patient_day"
+msgstr "Requests per patient per day"
+
+msgid "settings.max_queued_packs"
+msgstr "Packs waiting to be built"
+
+msgid "settings.sms_daily_budget"
+msgstr "SMS per day"
+
+msgid "settings.public_session_idle_minutes"
+msgstr "Parent session idle timeout"
+
+msgid "settings.staff_session_idle_minutes"
+msgstr "Staff session idle timeout"
+
+msgid "settings.session_absolute_hours"
+msgstr "Longest session"
+
+msgid "settings.reauth_minutes"
+msgstr "Password check stays fresh for"
+
+msgid "settings.otp_minutes"
+msgstr "SMS code valid for"
+
+msgid "settings.digest_recipients"
+msgstr "Daily deadline digest to"
+
+msgid "settings.escalation_recipients"
+msgstr "Overdue requests escalate to"
+
+msgid "settings.sms_allowed_prefixes"
+msgstr "Allowed phone prefixes"
+
+msgid "settings.ph.institution_name"
+msgstr "e.g. Children's Hospital"
+
+msgid "settings.ph.institution_short"
+msgstr "e.g. Radiology and Medical Imaging"
+
+msgid "settings.ph.digest_recipients"
+msgstr "name@example.com"
+
+msgid "settings.ph.escalation_recipients"
+msgstr "name@example.com"
+
+msgid "settings.ph.sms_allowed_prefixes"
+msgstr "+407"
+
+msgid "me.title"
+msgstr "My account"
+
+msgid "me.profile"
+msgstr "Details"
+
+msgid "me.display_name"
+msgstr "Display name"
+
+msgid "me.display_name_hint"
+msgstr "Shown in the header and in the audit log."
+
+msgid "me.locale"
+msgstr "Language"
+
+msgid "me.locale_hint"
+msgstr "The language the site opens in after you sign in."
+
+msgid "me.save"
+msgstr "Save"
+
+msgid "me.password"
+msgstr "Password"
+
+msgid "me.password_signout"
+msgstr "Your other sessions are signed out when the password changes."
+
+msgid "me.password_submit"
+msgstr "Change password"
+
+msgid "me.factor"
+msgstr "Second factor"
+
+msgid "me.totp"
+msgstr "Authenticator app"
+
+msgid "me.totp_replace"
+msgstr "Set up a new one"
+
+msgid "me.keys_manage"
+msgstr "Manage security keys"
+
+msgid "me.factor_hint"
+msgstr "Replacing the authenticator app asks for your password again and signs out your other sessions."
+
+msgid "me.totp.title"
+msgstr "New authenticator app"
+
+msgid "me.totp.lede"
+msgstr "Scan the code with the app, then enter the 6-digit code it shows. The old app stops working."
+
+msgid "me.totp.submit"
+msgstr "Replace"
+
+msgid "me.sessions"
+msgstr "Signed-in sessions"
+
+msgid "me.session_started"
+msgstr "Started"
+
+msgid "me.session_seen"
+msgstr "Last active"
+
+msgid "me.session_ip"
+msgstr "Address"
+
+msgid "me.this_session"
+msgstr "This session"
+
+msgid "me.sessions_end"
+msgstr "Sign out the other sessions"
+
+msgid "me.events"
+msgstr "Recent activity on your account"
+
+msgid "me.event_when"
+msgstr "When"
+
+msgid "me.event_what"
+msgstr "What"
+
+msgid "me.event.staff.login"
+msgstr "Signed in"
+
+msgid "me.event.staff.totp_failed"
+msgstr "Wrong authenticator code"
+
+msgid "me.event.staff.password_change"
+msgstr "Password changed"
+
+msgid "me.event.staff.totp_enrol"
+msgstr "Authenticator app set up"
+
+msgid "me.event.staff.profile"
+msgstr "Details changed"
+
+msgid "me.done.profile"
+msgstr "Details saved."
+
+msgid "me.done.password"
+msgstr "Password changed. Other sessions were signed out."
+
+msgid "me.done.totp"
+msgstr "Authenticator app replaced."
+
+msgid "me.done.sessions"
+msgstr "Other sessions signed out."
+
+msgid "account.name_invalid"
+msgstr "The name must have 3 to 120 characters."
+
+msgid "account.locale_invalid"
+msgstr "Choose one of the listed languages."
+
+msgid "staff.reauth.title"
+msgstr "Confirm your password"
+
+msgid "staff.reauth.lede"
+msgstr "This action changes access or settings. Enter your password to continue."
+
+msgid "staff.reauth.submit"
+msgstr "Continue"
+
+msgid "staff.admin.new"
+msgstr "New account"
+
+msgid "staff.admin.create"
+msgstr "Create account"
+
+msgid "staff.admin.username_hint"
+msgstr "Letters, digits, dot, dash or underscore. Cannot be changed later."
+
+msgid "staff.admin.roles_hint"
+msgstr "At least one role. An administrator sees no patient data without another role."
+
+msgid "staff.admin.roles_save_hint"
+msgstr "The person signs in again to get the new roles."
+
+msgid "staff.admin.open_sessions"
+msgstr "Open sessions"
+
+msgid "staff.admin.self"
+msgstr "This is your own account. Your rights and status are changed by another administrator."
+
+msgid "staff.admin.actions"
+msgstr "Actions"
+
+msgid "staff.admin.mark_reviewed"
+msgstr "Mark roles as reviewed"
+
+msgid "staff.admin.reset_password"
+msgstr "Issue a new one-time password"
+
+msgid "staff.admin.reset_password_hint"
+msgstr "The old password stops working and the person is signed out. Hand the new one over in person."
+
+msgid "staff.admin.reset_factor"
+msgstr "Reset the second factor"
+
+msgid "staff.admin.reset_factor_hint"
+msgstr "Removes the authenticator app and security keys; the person enrols again at the next sign-in."
+
+msgid "staff.admin.end_sessions"
+msgstr "Sign out all sessions"
+
+msgid "staff.admin.end_sessions_hint"
+msgstr "Use when a device is lost."
+
+msgid "staff.admin.disable"
+msgstr "Disable the account"
+
+msgid "staff.admin.enable"
+msgstr "Enable the account"
+
+msgid "staff.admin.disable_hint"
+msgstr "Sign-in is refused and open sessions end. The history stays."
+
+msgid "staff.admin.enable_hint"
+msgstr "The person can sign in again with the current password."
+
+msgid "staff.done.roles"
+msgstr "Roles saved."
+
+msgid "staff.done.factor"
+msgstr "Second factor reset."
+
+msgid "staff.done.active"
+msgstr "Status changed."
+
+msgid "staff.done.reviewed"
+msgstr "Roles marked as reviewed."
+
+msgid "staff.done.sessions"
+msgstr "Sessions signed out."
+
+msgid "staff.last_admin"
+msgstr "The site must keep at least one active administrator."
+
+msgid "staff.self_edit"
+msgstr "You cannot change your own rights or status."
+
+msgid "staff.bad_role"
+msgstr "Unknown role."
+
+msgid "staff.role_required"
+msgstr "Choose at least one role."
+
+msgid "staff.name_required"
+msgstr "Enter a username and a name of at least 3 characters."
+
+msgid "staff.bad_username"
+msgstr "The username may contain letters, digits, dot, dash and underscore only."
+
+msgid "staff.issued.title"
+msgstr "One-time password"
+
+msgid "staff.issued.new"
+msgstr "Account created"
+
+msgid "staff.issued.reset"
+msgstr "New one-time password"
+
+msgid "staff.issued.lede"
+msgstr "The person changes it and sets up the authenticator app at the first sign-in."
+
+msgid "staff.issued.password"
+msgstr "One-time password"
+
+msgid "staff.issued.once"
+msgstr "Shown only now. Hand it over in person; it is not stored in clear."
+
+msgid "staff.issued.back"
+msgstr "Back to the account"

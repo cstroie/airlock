@@ -19,6 +19,8 @@ M0 Foundations ─▶ M1 Core, access, audit, backups ─▶ M2 Bridge, keys, me
    ─▶ M7 Provider accounts ─▶ M8 ROeID (when approved) ─▶ M9 Hardening & go-live
    ─▶ M10 Staging readiness ─▶ M11 Accessibility ─▶ M12 Real HippoBridge and PACS
    ─▶ M13 Live status (SSE) ─▶ M14 lighttpd as a second web server
+   ─▶ M15 Settings and accounts ─▶ M16 Share with the doctor ─▶ M17 Upload deduplication
+   ─▶ M18 Language packs (+ Ukrainian)
    ─▶ Phase 2: communication campaign, inpatient and ER ticket desks
 Track O (hospital, starts now, parallel)
 ```
@@ -276,6 +278,56 @@ certificate headers are configuration (SPEC D97).
 - [ ] The INSTALL smoke checks on a staging host with lighttpd (needs the staging host, O4)
 
 Exit: the INSTALL smoke checks pass on a host with lighttpd instead of nginx.
+
+## M15 — Settings and accounts (M)
+
+Administrators manage the institution's parameters and the staff accounts on the staff site; everyone has a page for
+their own details (SPEC D98, SECURITY § 14).
+
+- [x] `setting` table (migration 0018), closed typed list with bounds, applied within seconds in every process without a restart; `airlock-admin` jobs use it too
+- [x] *Institution and parameters*: institution names per language, retention, limits, sessions and codes, notification recipients
+- [x] Staff administration: create, roles, one-time password, second-factor reset, disable and enable, sign out, role review; no self-edit, one active administrator always
+- [x] *My account*: name, language (also remembered at sign-in), password (other sessions end), new authenticator app, sessions, recent activity
+- [x] Fresh password check (`/reauth`) before every sensitive change; all changes audited
+- [x] Staff database account may write `staff`, `staff_role`, `setting` (accounts.sql); trade-off documented
+- [x] Tests: parameters (change, defaults, bounds, other process, names), accounts, reauth, My account
+- [ ] Staging check of the GO-LIVE rows (needs the staging host, O4)
+
+## M16 — Share with the doctor (M)
+
+A parent forwards a request's result to the child's doctor, who needs no account. The access is granted by the parent
+from their account, limited and revocable.
+
+- [ ] Parent picks a ready request (or study), enters the doctor's email, validity (default 7 days) and what is shared (images, preview, report)
+- [ ] The portal emails a link; the doctor opens it with a short code sent by SMS to the parent-given number or shown to the parent to pass on (decision to take, like the PIN of third-party releases)
+- [ ] The grant is a child of the parent's own: it never exceeds it, ends with it, and is re-decided at every file request (restriction, hold, withdrawal)
+- [ ] Parent sees who opened what and when, and can revoke at any time; the doctor sees only the shared studies
+- [ ] Rate limits, audit, no patient data in the email; tests and a GO-LIVE row
+
+## M17 — Upload deduplication against the PACS (S–M)
+
+After the safety checks pass, the bridge asks the PACS what it already holds and imports only what is new.
+
+- [ ] Only real DICOM is considered (anything else in a zip or folder is ignored, as today)
+- [ ] Per study, series and instance: StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID looked up by C-FIND (study level first, then series, then instances for studies that are present)
+- [ ] Nothing is stored for a study whose instances are all present; a partly present study imports only the missing series or instances; same IDs with different content are flagged for staff (never overwritten)
+- [ ] The review page shows per study: new, already in the PACS, partly present; the parent or provider is told what was skipped
+- [ ] Tests with a fake PACS: all present, partly present, none, conflicting content
+
+## M18 — Language packs (M)
+
+English is built in and always on. Every other language is a pack that administrators activate or deactivate, and that
+translators can take, complete and hand back. Ukrainian is the first new pack (SPEC D19 grows from RO/EN/HU).
+
+- [ ] Pack format: `locale/<code>/messages.po` plus metadata (code, English and native name, completeness); the `.po` keys stay the message ids
+- [ ] English becomes the fallback and the source of keys (today Romanian is); a missing key in a pack shows the English text, never the bare key
+- [ ] Romanian and Hungarian are shipped packs, active by default; Ukrainian ships inactive until the hospital reviews it
+- [ ] *Languages* page for administrators (permission `settings.admin`, fresh password, audited): activate or deactivate, completeness per pack, which language the site offers and the default for new visitors; at least English stays on
+- [ ] Translator support: download the template (all keys, English text as reference, comments with context and the `%(name)s` placeholders) or a pack to continue; upload a pack for validation (every placeholder of the English text present, no unknown keys, size limit, plain text only) and keep it inactive until an administrator activates it
+- [ ] Language switcher, `Accept-Language` negotiation, the staff language setting (M15) and notification templates (SMS, email) use only active packs; deactivating a language moves those who chose it to English
+- [ ] Ukrainian pack: the whole interface and the messages sent to parents; reviewed by a native speaker before it is activated
+- [ ] Right-to-left readiness (a `dir` attribute per pack) without shipping an RTL language yet
+- [ ] Tests: fallback to English, placeholder validation, activate and deactivate, negotiation with inactive packs, completeness count; a11y crawl in Ukrainian
 
 ## Phase 2 (after go-live)
 

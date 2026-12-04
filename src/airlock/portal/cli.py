@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from airlock.config import portal_settings
+from airlock.config import PortalSettings, portal_settings
 from airlock.portal import audit
 from airlock.portal.crypto import generate_data_key, generate_document_keypair
 from airlock.portal.models import Role, Staff
@@ -190,13 +190,21 @@ def cmd_schedule_reconcile(db: Session, _args: argparse.Namespace) -> int:
     return 0
 
 
+def _settings(db: Session) -> PortalSettings:
+    """Environment settings with the parameters changed in the portal (SPEC D98)."""
+    from airlock.portal.services import app_settings
+
+    return app_settings.effective(portal_settings(), app_settings.overrides(db))
+
+
 def cmd_purge_files(db: Session, _args: argparse.Namespace) -> int:
     """Expired or used-up packs and previews, closed requests' files, stale uploads (SPEC § 13)."""
     from airlock.portal.services.housekeeping import purge_files
     from airlock.portal.services.uploads import purge as purge_uploads
 
-    out = purge_files(db, portal_settings())
-    up = purge_uploads(db, portal_settings())
+    settings = _settings(db)
+    out = purge_files(db, settings)
+    up = purge_uploads(db, settings)
     print(
         f"purged {out.packs} packs, {out.previews} previews, {out.staging} partial uploads; "
         f"{out.expired_requests} requests expired; uploads: {up['abandoned']} abandoned, "
@@ -209,7 +217,7 @@ def cmd_scan_uploads(db: Session, _args: argparse.Namespace) -> int:
     """Submitted uploads through ClamAV and the archive limits; clean ones go to the bridge."""
     from airlock.portal.services import uploads
 
-    settings = portal_settings()
+    settings = _settings(db)
     counts = uploads.scan_pending(db, settings, uploads.box_for(settings), uploads.scanner_for(settings))
     print(" ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing to scan")
     return 0
@@ -219,7 +227,7 @@ def cmd_deadline_digest(db: Session, _args: argparse.Namespace) -> int:
     """Daily counts of open, due-soon and overdue requests to radiology; overdue to the head."""
     from airlock.portal.services.housekeeping import queue_digest
 
-    d = queue_digest(db, portal_settings())
+    d = queue_digest(db, _settings(db))
     print(
         f"open {d.open}, pending {d.pending}, failed {d.failed}, due soon {d.due_soon}, overdue {d.overdue}"
     )

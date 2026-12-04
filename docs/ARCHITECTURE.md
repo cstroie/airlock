@@ -343,3 +343,15 @@ Browser ◀── text/event-stream ── public|staff process ◀── reads 
   a `<progress>` bar, and reloads when the page's state is over. Without JavaScript the page is unchanged.
 - **Web servers:** the application sends `X-Accel-Buffering: no`; nginx needs a longer read timeout
   for the two locations and lighttpd `server.stream-response-body = 2` (both in `deploy/`).
+
+## 13. Settings and accounts (M15)
+
+`setting(key, value JSON, updated_by, updated_at)` holds the overrides. `services/app_settings.py` owns the closed list
+(`SPECS`: key, group, kind, bounds), validation and the merge; `settings_live.py` is an ASGI middleware that, at most every
+5 s per process, reads the table and swaps `app.state.settings` for the environment settings with the overrides applied
+(removed rows fall back to the environment value). Sessions pick up the new idle and absolute lifetimes; the institution
+names reach the templates through a context variable that `gettext` checks first. `airlock-admin` jobs merge the same rows.
+
+Routes on the staff site: `/admin/settings` (`settings.admin`), `/admin/staff` and `/admin/staff/{id}` (`staff.admin`),
+`/me`, `/me/totp`, `/reauth` (every staff member). Sensitive POSTs call `need_fresh`: when the session's `reauth_at` is older
+than `reauth_minutes` they redirect to `/reauth?next=…` and nothing happens.

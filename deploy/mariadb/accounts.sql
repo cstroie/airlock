@@ -47,9 +47,10 @@ GRANT SELECT ON airlock.study_hold        TO 'airlock-public'@'localhost';
 GRANT SELECT ON airlock.release_exception TO 'airlock-public'@'localhost';
 GRANT SELECT, INSERT ON airlock.job       TO 'airlock-public'@'localhost';
 
--- Staff vhost: decisions about access. Roles are not editable from the web (airlock-admin only).
-GRANT SELECT, UPDATE ON airlock.staff     TO 'airlock-staff'@'localhost';
-GRANT SELECT ON airlock.staff_role        TO 'airlock-staff'@'localhost';
+-- Staff vhost: decisions about access. M15 (SPEC D98): administrators create accounts and edit roles from the
+-- staff site (permission staff.admin, fresh password check, audited), so this account may write both tables.
+GRANT SELECT, INSERT, UPDATE ON airlock.staff TO 'airlock-staff'@'localhost';
+GRANT SELECT, INSERT, DELETE ON airlock.staff_role TO 'airlock-staff'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON airlock.requester         TO 'airlock-staff'@'localhost';
 GRANT SELECT ON airlock.patient                           TO 'airlock-staff'@'localhost';
 GRANT SELECT ON airlock.study                             TO 'airlock-staff'@'localhost';
@@ -207,3 +208,7 @@ GRANT SELECT ON airlock.alembic_version TO 'airlock-public'@'localhost', 'airloc
 -- them when AIRLOCK_STAGING=true. The table stays empty in production.
 GRANT SELECT, INSERT, DELETE ON airlock.staging_message TO 'airlock-notify'@'localhost';
 GRANT SELECT ON airlock.staging_message                 TO 'airlock-staff'@'localhost';
+
+-- M15: operational parameters kept in the database (SPEC D98). Staff writes them; every process reads them.
+GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.setting TO 'airlock-staff'@'localhost';
+GRANT SELECT ON airlock.setting TO 'airlock-public'@'localhost', 'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost';

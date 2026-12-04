@@ -27,6 +27,7 @@ from airlock.portal.crypto import SecretBox
 from airlock.portal.locale_middleware import LocaleMiddleware
 from airlock.portal.security import SecurityHeadersMiddleware
 from airlock.portal.sessions import SessionPolicy, Sessions
+from airlock.portal.settings_live import SettingsRefresh
 from airlock.portal.templating import STATIC_DIR
 from airlock.portal.web import (
     bridgeapi,
@@ -40,8 +41,10 @@ from airlock.portal.web import (
     remote_public,
     requests_public,
     staff,
+    staff_admin,
     staff_identity,
     staff_indicators,
+    staff_me,
     staff_providers,
     staff_release,
     staff_review,
@@ -67,6 +70,7 @@ def create_app(
         openapi_url=None,
     )
     app.state.settings = settings
+    app.state.base_settings = settings  # the environment; the database overrides sit on top (D98)
     app.state.vhost = vhost
     app.state.db = db or make_sessionmaker(make_engine(settings.database_url.get_secret_value()))
 
@@ -123,6 +127,8 @@ def create_app(
             app.include_router(staff_review.router)
             app.include_router(staff_providers.router)
             app.include_router(staff_indicators.router)
+            app.include_router(staff_me.router)
+            app.include_router(staff_admin.router)
             if settings.staging:
                 app.include_router(staff_staging.router)
         case Vhost.BRIDGEAPI:
@@ -154,6 +160,7 @@ def create_app(
     assert_every_route_has_policy(app)
 
     # Order: the last added runs first. Security headers wrap everything, errors included.
+    app.add_middleware(SettingsRefresh, fastapi=app)
     app.add_middleware(LocaleMiddleware, secure_cookie=settings.cookie_secure)
     app.add_middleware(SecurityHeadersMiddleware)
     return app

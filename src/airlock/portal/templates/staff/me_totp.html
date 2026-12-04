@@ -1,0 +1,28 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('me.totp.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_me') }}">{{ _('me.title') }}</a></nav>
+        <h1>{{ _('me.totp.title') }}</h1>
+        <p class="lede">{{ _('me.totp.lede') }}</p>
+    </header>
+    {% include 'staff/_error.html' %}
+    <div class="enrol">
+        <img class="enrol__qr" src="{{ qr }}" width="220" height="220" alt="{{ _('staff.enrol.qr_alt') }}">
+        <div>
+            <p>{{ _('staff.enrol.manual') }}</p>
+            <p class="secret">{{ secret }}</p>
+            <form class="form-narrow" method="post" action="{{ path('staff_me_totp_post') }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                <input type="hidden" name="sealed" value="{{ sealed }}">
+                <div class="field">
+                    <label for="code">{{ _('staff.totp.code') }}</label>
+                    <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required placeholder="123456" aria-describedby="code-hint"><small class="hint" id="code-hint">{{ _('hint.totp') }}</small>
+                </div>
+                <button class="btn" type="submit">{{ _('me.totp.submit') }}</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

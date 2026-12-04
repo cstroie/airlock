@@ -264,3 +264,18 @@ Server-Sent Events (SPEC D96) open a long-lived, read-only response, so:
   withdrawn stops being served within that time; downloads still re-authenticate (§ 4);
 - open streams are capped per process (503), count against the per-IP connection limit, and the
   progress endpoint is a bridge route like any other (§ 7 checks, strict schema, closed list of stages).
+
+## 14. Settings and staff administration (M15)
+
+- Editable parameters are a closed list with types and bounds; secrets, keys, origins, paths, the bridge and web-server
+  settings stay in the environment, out of reach of the staff site. Bounds keep security-relevant values sane (staff idle
+  5–60 min, session 1–12 h, SMS code 3–30 min).
+- Administrators change parameters and accounts only with a password entered within `reauth_minutes`; every change is an
+  audit entry (key, new value, whether it is the default; for accounts the target and the roles).
+- Nobody changes their own roles, status, password issue or second factor; the last active administrator cannot be
+  demoted or disabled, from the web or the CLI. Role changes, resets and disabling end the person's sessions.
+- Trade-off: before M15 the staff database account could not write roles (only the console `airlock-admin`). It now can, so a
+  compromised staff process could grant itself roles. It cannot hide it (the audit log is append-only and hash-chained),
+  but the database no longer prevents it. Accept for the hospital's size or keep roles on the CLI by revoking
+  `INSERT, DELETE` on `staff_role` and `INSERT` on `staff` from `airlock-staff` (the pages then answer with an error).
+- A new one-time password is shown once, with `Cache-Control: no-store`, and stored only as a hash.

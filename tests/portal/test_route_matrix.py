@@ -111,7 +111,7 @@ def test_staff_route_role_matrix(
 
 
 def test_admin_sees_no_patient_data() -> None:
-    assert ROLE_PERMS[Role.ADMIN] == {Perm.STAFF_ADMIN, Perm.STAFF_HOME}
+    assert ROLE_PERMS[Role.ADMIN] == {Perm.STAFF_ADMIN, Perm.SETTINGS_ADMIN, Perm.STAFF_HOME}
 
 
 def test_every_permission_except_future_ones_is_held_by_some_role() -> None:

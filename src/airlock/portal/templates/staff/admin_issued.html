@@ -1,0 +1,17 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.issued.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_admin') }}">{{ _('staff.home.staff') }}</a></nav>
+        <h1>{{ _('staff.issued.new' if new else 'staff.issued.reset') }}</h1>
+        <p class="lede">{{ _('staff.issued.lede') }}</p>
+    </header>
+    <dl class="sheet form-narrow">
+        <dt>{{ _('staff.admin.user') }}</dt><dd class="mono">{{ member.username }}</dd>
+        <dt>{{ _('staff.issued.password') }}</dt><dd class="secret">{{ password }}</dd>
+    </dl>
+    <p class="notice notice--signal">{{ _('staff.issued.once') }}</p>
+    <p><a class="btn" href="{{ path('staff_admin_member', staff_id=member.id) }}">{{ _('staff.issued.back') }}</a></p>
+</div>
+{% endblock %}

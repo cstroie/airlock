@@ -20,6 +20,8 @@ LOCALE_DIR = Path(__file__).resolve().parent / "locale"
 LOCALE_COOKIE = "lang"
 
 current_locale: ContextVar[str] = ContextVar("current_locale", default=DEFAULT_LOCALE)
+# Wording an administrator changed in the portal (institution names), by message key.
+overrides: ContextVar[Mapping[str, str] | None] = ContextVar("overrides", default=None)
 
 
 @lru_cache
@@ -32,7 +34,12 @@ def catalog(locale: str) -> Mapping[str, str]:
 
 def gettext(key: str, **params: object) -> str:
     """Translate ``key`` in the current locale; Romanian is the fallback, then the key itself."""
-    text = catalog(current_locale.get()).get(key) or catalog(DEFAULT_LOCALE).get(key) or key
+    text = (
+        (overrides.get() or {}).get(key)
+        or catalog(current_locale.get()).get(key)
+        or catalog(DEFAULT_LOCALE).get(key)
+        or key
+    )
     return text % params if params else text
 
 

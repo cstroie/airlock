@@ -152,7 +152,7 @@ def test_staff_security_key(
     _s, secret = make_staff(db_factory, "ana", [Role.FRONT_DESK])
     client = make_client(vhost=Vhost.STAFF)
     login(client, "ana", secret, clock)
-    assert "/me/keys" in client.get("/").text
+    assert "/me/keys" in client.get("/me").text
 
     key = SoftKey()
     page = client.get("/me/keys")

@@ -1,0 +1,75 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ member.username }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_admin') }}">{{ _('staff.home.staff') }}</a> / {{ member.username }}</nav>
+        <h1>{{ member.display_name }}</h1>
+        <p class="lede"><span class="mono">{{ member.username }}</span>{% if not member.active %} · {{ _('staff.admin.disabled') }}{% endif %}</p>
+    </header>
+    {% if done %}<div class="confirm" role="status">{{ _('staff.done.' ~ done) }}</div>{% endif %}
+    {% include 'staff/_error.html' %}
+    {% if is_self %}<p class="notice">{{ _('staff.admin.self') }}</p>{% endif %}
+
+    <dl class="sheet">
+        <dt>{{ _('staff.admin.second_factor') }}</dt><dd>{{ _('staff.admin.yes') if member.totp_secret_enc else _('staff.admin.no') }} · {{ _('staff.keys.title') }}: {{ key_count }}</dd>
+        <dt>{{ _('staff.admin.last_login') }}</dt><dd>{{ member.last_login_at|local if member.last_login_at else '—' }}</dd>
+        <dt>{{ _('staff.admin.reviewed') }}</dt><dd>{{ member.roles_reviewed_at|local if member.roles_reviewed_at else '—' }}</dd>
+        <dt>{{ _('staff.admin.open_sessions') }}</dt><dd>{{ session_count }}</dd>
+    </dl>
+
+    <section class="section" aria-labelledby="h-roles">
+        <h2 class="eyebrow" id="h-roles"><span class="mono">01</span><span>{{ _('staff.admin.roles') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('staff_admin_roles', staff_id=member.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <fieldset class="field"{% if is_self %} disabled{% endif %}>
+                <legend class="visually-hidden">{{ _('staff.admin.roles') }}</legend>
+                {% for r in all_roles %}<label class="check"><input type="checkbox" name="role" value="{{ r }}"{% if r in member.role_set %} checked{% endif %}> <span>{{ _('role.' ~ r) }}</span></label>{% endfor %}
+                <small class="hint">{{ _('staff.admin.roles_save_hint') }}</small>
+            </fieldset>
+            {% if not is_self %}<button class="btn" type="submit">{{ _('me.save') }}</button>{% endif %}
+        </form>
+        <form method="post" action="{{ path('staff_admin_reviewed', staff_id=member.id) }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <button class="btn btn--quiet" type="submit">{{ _('staff.admin.mark_reviewed') }}</button>
+        </form>
+    </section>
+
+    {% if not is_self %}
+    <section class="section" aria-labelledby="h-actions">
+        <h2 class="eyebrow" id="h-actions"><span class="mono">02</span><span>{{ _('staff.admin.actions') }}</span></h2>
+        <ul class="checklist">
+            <li class="action">
+                <form method="post" action="{{ path('staff_admin_password', staff_id=member.id) }}">
+                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                    <button class="btn btn--ghost" type="submit">{{ _('staff.admin.reset_password') }}</button>
+                    <small class="hint">{{ _('staff.admin.reset_password_hint') }}</small>
+                </form>
+            </li>
+            <li class="action">
+                <form method="post" action="{{ path('staff_admin_factor', staff_id=member.id) }}">
+                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                    <button class="btn btn--ghost" type="submit">{{ _('staff.admin.reset_factor') }}</button>
+                    <small class="hint">{{ _('staff.admin.reset_factor_hint') }}</small>
+                </form>
+            </li>
+            <li class="action">
+                <form method="post" action="{{ path('staff_admin_sessions', staff_id=member.id) }}">
+                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                    <button class="btn btn--ghost" type="submit">{{ _('staff.admin.end_sessions') }}</button>
+                    <small class="hint">{{ _('staff.admin.end_sessions_hint') }}</small>
+                </form>
+            </li>
+            <li class="action">
+                <form method="post" action="{{ path('staff_admin_active', staff_id=member.id) }}">
+                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                    <input type="hidden" name="active" value="{{ '0' if member.active else '1' }}">
+                    <button class="btn btn--ghost" type="submit">{{ _('staff.admin.disable' if member.active else 'staff.admin.enable') }}</button>
+                    <small class="hint">{{ _('staff.admin.disable_hint' if member.active else 'staff.admin.enable_hint') }}</small>
+                </form>
+            </li>
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

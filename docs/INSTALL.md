@@ -73,6 +73,11 @@ cp alembic.ini /opt/airlock/alembic.ini
 that is ahead of the portal only gets refusals from the new route, which it ignores. With nginx, load the
 new `deploy/nginx/airlock-portal.conf` (two `events` locations) and `nginx -t && systemctl reload nginx`.
 
+**Upgrading to settings in the database (migration `0018`, SPEC D98).** Portal host: `alembic upgrade head`
+(adds `setting` and `staff.locale`), then re-apply `deploy/mariadb/accounts.sql` as `airlock-migrate` (grants on `setting`
+and the staff account's write access to `staff` and `staff_role`; SECURITY § 14 explains the trade-off), then restart the
+three portal services. The first administrator is still created with `airlock-admin staff-create`.
+
 ### 2.3 Database
 
 ```sh

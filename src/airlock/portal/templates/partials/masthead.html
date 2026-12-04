@@ -24,7 +24,7 @@
                     {% if desk.badge %}
                         <span class="desk-badge">{% if desk.badge is string %}{{ desk.badge }}{% else %}{% for r in desk.badge %}{{ _('role.' ~ r) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</span>
                     {% endif %}
-                    {% if desk.staff %}<span class="who">{{ desk.staff }}</span>{% endif %}
+                    {% if desk.staff %}{% if desk.csrf %}<a class="who" href="{{ path('staff_me') }}">{{ desk.staff }}</a>{% else %}<span class="who">{{ desk.staff }}</span>{% endif %}{% endif %}
                     {% if desk.csrf %}
                         <form class="nav__form" method="post" action="/logout">
                             <input type="hidden" name="csrf" value="{{ desk.csrf }}">

@@ -71,6 +71,9 @@ With stand-ins first; the lines marked † again with the hospital's test system
 | M13 | Staff *Find a patient* by name | the page fills in by itself; no Check click | ☐ |
 | M13 | Close the browser mid-build; reopen the request | the current stage is shown at once | ☐ |
 | M14 † | On a lighttpd host: INSTALL § 2.7 checks, a pack download with a resumed Range, the bridge from its host | all pass; `airlock-admin preflight --role bridgeapi` shows the name pin (`AIRLOCK_BRIDGE_CLIENT_CNS`) | ☐ |
+| M15 | As administrator: change *Pack available for* to 10 days; open a request page as a parent | the new value applies within 10 s on all three sites; the audit log shows the change | ☐ |
+| M15 | Create an account, sign in with the one-time password, set a new one, enrol the app | first sign-in forces the change; roles apply; *My account* shows the sessions | ☐ |
+| M15 | Reset that person's second factor; disable the account | their sessions end at once; sign-in is refused | ☐ |
 | M10 | Load test (STAGING § 6): 20 clients, 120 s, public pages | p95 < 500 ms, no 5xx; signed-in pages < 1 s | ☐ |
 
 ## 4. Security (ORG, STG)
