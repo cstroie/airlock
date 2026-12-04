@@ -58,6 +58,15 @@ cp alembic.ini /opt/airlock/alembic.ini
 # upgrades: the same three steps, then alembic upgrade head (§ 2.3) and preflight (§ 2.8)
 ```
 
+**Upgrading to patient identity by CNP (migration `0016`, SPEC D95).** In this order:
+
+1. Bridge host: add `AIRLOCK_BRIDGE_CNP_HASH_KEY` to `bridge.env` (§ 3); keep an offline copy.
+2. Portal host: `alembic upgrade head` (§ 2.3). It adds `patient.cnp_hash`, `study.source_key`
+   and `patient_key`, and fills `patient_key` from the existing patients. Back the database up first.
+3. Restart the portal services, then the bridge. Existing patients get their hash at the next
+   `catalog.refresh` (the nightly reconcile does it for every patient with an active grant);
+   two records of the same person are then merged automatically (audit `patient.merge`).
+
 ### 2.3 Database
 
 ```sh
@@ -83,6 +92,13 @@ a copy with the offline keys (SECURITY § 7). Every key is 32 random bytes in ba
 | `AIRLOCK_DOCUMENT_PUBLIC_KEY` / `_PRIVATE_KEY` | OPERATIONS § 12 | public (public key); staff (both) |
 | `AIRLOCK_EID_KEY` | `openssl rand -base64 32` | public, bridgeapi |
 | Bridge HMAC key | `airlock-admin generate-bridge-key` | `portal-bridgeapi.env` and `bridge.env` |
+| `AIRLOCK_BRIDGE_CNP_HASH_KEY` | `openssl rand -base64 32` | `bridge.env` only (SPEC D95) |
+
+`AIRLOCK_BRIDGE_CNP_HASH_KEY` makes the patient identity the portal sees: an HMAC of the CNP,
+so the portal never holds the CNP. It stays on the bridge host, with the offline copy of the
+keys. **Never change it**: a new key gives every patient a new hash and the portal would
+split each one in two. Without it the bridge sends no hash and patients are known by their
+Hipocrate id alone.
 
 ### 2.5 Environment files
 
@@ -172,6 +188,15 @@ sudo -u airlock-bridge env $(cat /etc/airlock/bridge.env | xargs) /opt/airlock/v
 cp deploy/systemd/airlock-bridge.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now airlock-bridge
 ```
+
+Before the first start (and on upgrade to the release with migration `0016`), put the
+patient-identity key in `/etc/airlock/bridge.env`; it is a new, required step:
+
+```sh
+echo "AIRLOCK_BRIDGE_CNP_HASH_KEY=$(openssl rand -base64 32)" >> /etc/airlock/bridge.env
+```
+
+Do it once and keep the offline copy; on a second host or a reinstall, copy the same value.
 
 The bridge has no inbound ports. If the hospital uses a TLS-inspecting proxy, exempt the
 portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
