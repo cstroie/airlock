@@ -17,12 +17,12 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from airlock.config import PortalSettings
-from airlock.portal import audit, files, ratelimit
+from airlock.portal import audit, files, ratelimit, sse
 from airlock.portal.access.deps import RequesterContext, client_ip, requester
 from airlock.portal.crypto import verify_password
 from airlock.portal.database import DB
 from airlock.portal.models import Patient, RequestStatus, RetrievalRequest, Study
-from airlock.portal.services import deliveries, housekeeping, requesters, retrieval
+from airlock.portal.services import deliveries, housekeeping, live, requesters, retrieval
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.requesters import short_name
 from airlock.portal.templating import render
@@ -158,6 +158,22 @@ def view(request: Request, db: DB, ctx: Account, request_id: uuid.UUID) -> HTMLR
 # -- re-authentication -----------------------------------------------------------------------------
 
 REAUTH = ratelimit.LOGIN
+
+
+@router.get("/requests/{request_id}/events", name="request_events")
+def events(request: Request, db: DB, ctx: Account, request_id: uuid.UUID) -> Response:
+    """Live state of one request for its open page (SPEC D96): what the bridge is doing, how
+    far it is, and the status. Same ownership rule as the page; ends when the request is no
+    longer being built."""
+    _own(db, ctx, request_id)
+    requester_id = ctx.requester.id
+    session_factory = request.app.state.db
+
+    def read() -> dict[str, object] | None:
+        with session_factory() as session:
+            return live.request_state(session, request_id, requester_id)
+
+    return sse.stream(request, read)
 
 
 def _safe_next(next_: str) -> str:

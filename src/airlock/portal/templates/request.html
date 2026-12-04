@@ -19,6 +19,7 @@
                 <span>{{ _('lock.received') }}</span><span>{{ _('lock.chamber') }}</span><span>{{ _('lock.ready') }}</span>
             </div>
         </div>
+        {% if req.status == 'approved' %}{% with url=path('request_events', request_id=req.id), status=req.status %}{% include 'partials/live_status.html' %}{% endwith %}{% endif %}
     </header>
 
     <div class="split split--wide-left">
@@ -75,3 +76,4 @@
     </section>
 </div>
 {% endblock %}
+{% block scripts %}{% if req.status == 'approved' %}<script src="{{ asset('js/live-status.js') }}" defer></script>{% endif %}{% endblock %}

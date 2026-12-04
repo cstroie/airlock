@@ -7,6 +7,7 @@
         <h1>{{ _('staff.search.title') }}</h1>
     </header>
     {% if search.status == 'pending' %}
+        {% with url=path('staff_patient_search_events', search_id=search.id), status=search.status %}{% include 'partials/live_status.html' %}{% endwith %}
         <div class="confirm" role="status">{{ _('staff.search.pending') }}</div>
         <p><a class="btn" href="{{ path('staff_patient_search_view', search_id=search.id) }}">{{ _('staff.search.check') }}</a></p>
     {% elif search.status == 'failed' %}
@@ -41,3 +42,4 @@
     <p><a href="{{ path('staff_patient_lookup') }}">{{ _('staff.search.again') }}</a></p>
 </div>
 {% endblock %}
+{% block scripts %}{% if search.status == 'pending' %}<script src="{{ asset('js/live-status.js') }}" defer></script>{% endif %}{% endblock %}

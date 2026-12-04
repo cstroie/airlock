@@ -1,0 +1,14 @@
+{# Live status of a waiting page (SPEC D96): the stream url, the state the page was rendered in,
+   and the words for each stage. static/js/live-status.js fills it in; without JavaScript the
+   page is as it was. Counts go in the progress element, so only changes of stage are announced. #}
+<div class="live notice" data-live="{{ url }}" data-status="{{ status }}"
+     data-t-queued="{{ _('live.queued') }}" data-t-working="{{ _('live.working') }}"
+     data-t-reconnecting="{{ _('live.reconnecting') }}" data-t-part="{{ _('live.part') }}"
+     data-t-retrieving="{{ _('live.stage.retrieving') }}" data-t-compressing="{{ _('live.stage.compressing') }}"
+     data-t-rendering="{{ _('live.stage.rendering') }}" data-t-building="{{ _('live.stage.building') }}"
+     data-t-uploading="{{ _('live.stage.uploading') }}" data-t-searching="{{ _('live.stage.searching') }}"
+     data-t-matching="{{ _('live.stage.matching') }}" data-t-importing="{{ _('live.stage.importing') }}">
+    <p class="live__text" role="status" aria-live="polite">{{ _('live.queued') }}</p>
+    <p class="live__count mono small" hidden></p>
+    <progress class="live__bar" max="100" aria-label="{{ _('live.progress') }}" hidden></progress>
+</div>

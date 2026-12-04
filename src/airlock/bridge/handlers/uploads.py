@@ -29,6 +29,7 @@ from typing import IO, Any
 from pydicom import Dataset, dcmread
 from pydicom.uid import generate_uid
 
+from airlock.bridge import progress
 from airlock.bridge.dicom import importing, preview
 from airlock.bridge.dicom.match import Expected, match, normalise_name
 from airlock.bridge.dicom.pacs import valid_uid
@@ -36,7 +37,7 @@ from airlock.bridge.dicom.provenance import Source, mark
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.bridge.handlers.retrieval import KEY_RE, _workdir
 from airlock.bridge.hippo import PatientInfo
-from airlock.shared.bridge_protocol import ImportedStudy, UploadImportResult
+from airlock.shared.bridge_protocol import ImportedStudy, Stage, UploadImportResult
 
 KINDS = ("dicom", "zip", "pdf", "jpeg", "png")
 THUMB_SIZE = 160
@@ -256,6 +257,7 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                     skipped += 1
 
         # -- read and group ---------------------------------------------------------------------------
+        progress.report(Stage.MATCHING)
         by_study: dict[str, list[Path]] = defaultdict(list)
         headers: dict[str, Any] = {}
         variants: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
@@ -377,7 +379,10 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 mark(doc, source, upload_id, now)
                 stored[doc_study].append(importing.save(doc, out / f"{uuid.uuid4().hex}.dcm"))
 
+        total_instances, sent_instances = sum(len(p) for p in stored.values()), 0
         for uid, paths in stored.items():
+            progress.report(Stage.IMPORTING, sent_instances, total_instances)
+            sent_instances += len(paths)
             sent = ctx.pacs.store(paths)
             if sent.failed:
                 raise RuntimeError(f"C-STORE failed for {len(sent.failed)} of {len(paths)} instances")

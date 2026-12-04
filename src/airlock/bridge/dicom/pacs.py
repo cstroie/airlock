@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -173,11 +173,14 @@ class PacsClient:
 
     # -- C-GET ---------------------------------------------------------------------------
 
-    def get_study(self, study_uid: str, dest: Path) -> GetResult:
+    def get_study(
+        self, study_uid: str, dest: Path, on_progress: Callable[[int, int | None], None] | None = None
+    ) -> GetResult:
         """Retrieve every instance of one study into ``dest`` (created if needed).
 
         Instances of any other study are refused, so a PACS fault can never put a
-        different patient's images into a pack.
+        different patient's images into a pack. ``on_progress(done, total)`` is called after
+        each instance the PACS reports; ``total`` is known once the first status arrives.
         """
         if not valid_uid(study_uid):
             raise ValueError("invalid StudyInstanceUID")
@@ -228,6 +231,10 @@ class PacsClient:
                 result.completed = int(status.get("NumberOfCompletedSuboperations", result.completed))
                 result.failed = int(status.get("NumberOfFailedSuboperations", result.failed))
                 result.warning = int(status.get("NumberOfWarningSuboperations", result.warning))
+                if on_progress is not None:
+                    remaining = status.get("NumberOfRemainingSuboperations")
+                    done = result.completed + result.failed + result.warning
+                    on_progress(done, done + int(remaining) if remaining is not None else None)
         finally:
             if assoc.is_established:
                 assoc.release()

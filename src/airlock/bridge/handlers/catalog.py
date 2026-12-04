@@ -14,10 +14,11 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
+from airlock.bridge import progress
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.bridge.hippo import Exam, PatientInfo, match_studies
 from airlock.bridge.identity import cnp_hash
-from airlock.shared.bridge_protocol import CatalogPatient, CatalogStudy, CatalogUpdate
+from airlock.shared.bridge_protocol import CatalogPatient, CatalogStudy, CatalogUpdate, Stage
 
 KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
 
@@ -45,6 +46,7 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         raise PermanentError("invalid hospital_key")
     now: datetime = ctx.clock()
 
+    progress.report(Stage.SEARCHING)
     info: PatientInfo | None = ctx.hippo.patient(key)
     pacs_id = info.pacs_id if info is not None else key
     hits = [h for h in ctx.pacs.find_studies(patient_id=pacs_id) if h.patient_id == pacs_id]

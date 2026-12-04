@@ -23,10 +23,12 @@ from typing import Any
 
 from pydicom import dcmread
 
+from airlock.bridge import progress
 from airlock.bridge.dicom.media import build_fileset, compress_lossless
 from airlock.bridge.dicom.pacs import GetResult, valid_uid
 from airlock.bridge.dicom.preview import render_series
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
+from airlock.shared.bridge_protocol import Stage
 
 KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
 NUMBER_RE = re.compile(r"[0-9A-F]{8}")
@@ -57,8 +59,15 @@ def _request_id(payload: dict[str, Any]) -> str:
         raise PermanentError("invalid request_id") from exc
 
 
-def _retrieve(ctx: BridgeContext, study_uid: str, dest: Path) -> GetResult:
-    result = ctx.pacs.get_study(study_uid, dest)
+def _retrieve(
+    ctx: BridgeContext, study_uid: str, dest: Path, part: int | None = None, parts: int | None = None
+) -> GetResult:
+    progress.report(Stage.RETRIEVING, 0, None, part, parts)
+    result = ctx.pacs.get_study(
+        study_uid,
+        dest,
+        on_progress=lambda done, total: progress.report(Stage.RETRIEVING, done, total, part, parts),
+    )
     if not result.complete or not result.files:
         raise RuntimeError(
             f"C-GET of {study_uid} incomplete: {len(result.files)} files, "
@@ -121,6 +130,7 @@ def preview_render(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:  # WebP is already compressed
             for n, (label, files) in enumerate(series, 1):
+                progress.report(Stage.RENDERING, n - 1, len(series))
                 out = work / "frames" / str(n)
                 rendered = render_series(files, out)
                 if not rendered.frames:
@@ -139,6 +149,7 @@ def preview_render(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any
             if not index:
                 raise PermanentError("no frame could be rendered")
             z.writestr("index.json", json.dumps({"series": index}))
+        progress.report(Stage.UPLOADING)
         ctx.api.put_preview(request_id, study_uid, buf.getvalue())
     return {"series": len(index), "frames": sum(s["frames"] for s in index)}
 
@@ -247,8 +258,8 @@ def pack_build(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         instances: list[Path] = []
         studies: list[dict[str, str]] = []
         (root / "REPORTS").mkdir(parents=True)
-        for uid in sorted(str(u) for u in uids):
-            got = _retrieve(ctx, uid, work / "get" / uid)
+        for part, uid in enumerate(sorted(str(u) for u in uids), 1):
+            got = _retrieve(ctx, uid, work / "get" / uid, part, len(uids))
             first = dcmread(got.files[0], stop_before_pixels=True)
             date = str(first.get("StudyDate", ""))[:8] or "00000000"
             report = ctx.api.report(uid)
@@ -264,12 +275,14 @@ def pack_build(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
                     "report": report_name,
                 }
             )
-            for f in got.files:
+            for n, f in enumerate(got.files):
                 if variant == "j2k":
+                    progress.report(Stage.COMPRESSING, n, len(got.files), part, len(uids))
                     ds = dcmread(f)
                     if compress_lossless(ds):
                         ds.save_as(f, enforce_file_format=True)
                 instances.append(f)
+        progress.report(Stage.BUILDING)
         build_fileset(instances, root, fileset_id=f"AIRLOCK{number}")
         for f in instances:  # the file set holds copies; free the space early
             f.unlink(missing_ok=True)
@@ -288,12 +301,14 @@ def pack_build(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         if want_zip:
             out = work / f"AIRLOCK_{number}.zip"
             _zip(root, out)
+            progress.report(Stage.UPLOADING)
             ctx.api.put_pack(request_id, "zip", out)
             sizes["zip"] = out.stat().st_size
             out.unlink()
         if want_iso:
             out = work / f"AIRLOCK_{number}.iso"
             _iso(root, out, f"AIRLOCK_{number}")
+            progress.report(Stage.UPLOADING)
             ctx.api.put_pack(request_id, "iso", out)
             sizes["iso"] = out.stat().st_size
     return {"studies": len(studies), "instances": len(instances), **sizes}

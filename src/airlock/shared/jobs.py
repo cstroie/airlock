@@ -43,6 +43,7 @@ class Job(Base):
     lease_owner: Mapped[str | None] = mapped_column(String(64))
     lease_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
     last_error: Mapped[str | None] = mapped_column(Text)
+    progress: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # {stage, done, total}; SPEC D96
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
@@ -96,6 +97,7 @@ def claim(
     job.status = JobStatus.RUNNING
     job.attempts += 1
     job.lease_owner, job.lease_until = worker, now + lease
+    job.progress = None  # a retry starts from the beginning
     return job
 
 
@@ -107,6 +109,25 @@ def heartbeat(
         update(Job)
         .where(Job.id == job_id, Job.lease_owner == worker, Job.status == JobStatus.RUNNING)
         .values(lease_until=utcnow() + lease)
+    )
+    return bool(result.rowcount)  # type: ignore[attr-defined]
+
+
+def progress(
+    session: Session,
+    job_id: uuid.UUID,
+    worker: str,
+    stage: str,
+    done: int | None = None,
+    total: int | None = None,
+    part: int | None = None,
+    parts: int | None = None,
+) -> bool:
+    """Record what the job is doing. False means the job is no longer ours, as for a heartbeat."""
+    result = session.execute(
+        update(Job)
+        .where(Job.id == job_id, Job.lease_owner == worker, Job.status == JobStatus.RUNNING)
+        .values(progress={"stage": stage, "done": done, "total": total, "part": part, "parts": parts})
     )
     return bool(result.rowcount)  # type: ignore[attr-defined]
 

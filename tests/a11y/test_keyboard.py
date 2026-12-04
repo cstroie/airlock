@@ -18,7 +18,15 @@ MAX_STOPS = 400
 _INDEX = """() => {
     const all = Array.from(document.querySelectorAll('*'));
     all.forEach((el, i) => { el.dataset.kbd = String(i); });
-    const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    // The content of a closed <details> is not focusable, though Chromium still gives it client rects.
+    const folded = (el) => {
+        for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
+            if (!d.open && !(el.tagName === 'SUMMARY' && el.parentElement === d)) return true;
+        }
+        return false;
+    };
+    const shown = (el) => el.getClientRects().length > 0
+        && getComputedStyle(el).visibility !== 'hidden' && !folded(el);
     const must = Array.from(document.querySelectorAll('a[href], button:not([disabled]), summary'))
         .filter((el) => shown(el) && el.tabIndex >= 0 && !el.closest('[inert]'));
     return {

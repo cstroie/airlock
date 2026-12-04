@@ -3279,3 +3279,42 @@ msgstr "Megnyitás"
 
 msgid "staff.search.again"
 msgstr "Új keresés"
+
+msgid "live.queued"
+msgstr "A kérésre vár a kórházi rendszer feldolgozása…"
+
+msgid "live.working"
+msgstr "A kérés feldolgozása folyamatban…"
+
+msgid "live.reconnecting"
+msgstr "A kapcsolat megszakadt, újrapróbálkozás…"
+
+msgid "live.part"
+msgstr "{part}. vizsgálat / {parts}"
+
+msgid "live.progress"
+msgstr "Előrehaladás"
+
+msgid "live.stage.retrieving"
+msgstr "Képek lekérése a kórházi archívumból"
+
+msgid "live.stage.compressing"
+msgstr "Képek tömörítése (JPEG 2000, veszteségmentes)"
+
+msgid "live.stage.rendering"
+msgstr "Az előnézet előkészítése"
+
+msgid "live.stage.building"
+msgstr "A csomag összeállítása"
+
+msgid "live.stage.uploading"
+msgstr "Az eredmény feltöltése a portálra"
+
+msgid "live.stage.searching"
+msgstr "Keresés a kórházi rendszerben"
+
+msgid "live.stage.matching"
+msgstr "A páciens azonosságának ellenőrzése"
+
+msgid "live.stage.importing"
+msgstr "Képek importálása az archívumba"

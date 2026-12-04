@@ -15,6 +15,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from airlock.bridge import progress
 from airlock.bridge.api import BridgeApi, BridgeApiError
 from airlock.bridge.handlers import catalog, eid, retrieval, search, uploads
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
@@ -88,8 +89,12 @@ class Worker:
 
         beat = threading.Thread(target=heartbeat, name=f"heartbeat-{job.id}", daemon=True)
         beat.start()
+        reporter = progress.Reporter(
+            lambda stage, done, total, part, parts: self.api.progress(job.id, stage, done, total, part, parts)
+        )
         try:
-            result = self.handlers[job.type](self.ctx, dict(job.payload))
+            with progress.reporting(reporter):
+                result = self.handlers[job.type](self.ctx, dict(job.payload))
         except PermanentError as exc:
             message = f"permanent: {exc}"
             self._finish(job, lost, lambda: self.api.fail(job.id, message, retryable=False), "failed")

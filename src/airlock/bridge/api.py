@@ -29,8 +29,10 @@ from airlock.shared.bridge_protocol import (
     Fail,
     Heartbeat,
     JobOut,
+    JobProgress,
     JobType,
     PatientQuery,
+    Stage,
     WithdrawalReason,
     WithdrawalResult,
     Withdrawals,
@@ -119,6 +121,26 @@ class BridgeApi:
             self._post(
                 f"/bridge/jobs/{job_id}/heartbeat",
                 Heartbeat(worker=self.worker, lease_seconds=lease_seconds),
+                Ack,
+                lost_ok=True,
+            )
+            is not None
+        )
+
+    def progress(
+        self,
+        job_id: uuid.UUID,
+        stage: Stage,
+        done: int | None = None,
+        total: int | None = None,
+        part: int | None = None,
+        parts: int | None = None,
+    ) -> bool:
+        """What the job is doing now (SPEC D96). False: the lease is lost."""
+        return (
+            self._post(
+                f"/bridge/jobs/{job_id}/progress",
+                JobProgress(worker=self.worker, stage=stage, done=done, total=total, part=part, parts=parts),
                 Ack,
                 lost_ok=True,
             )

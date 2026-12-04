@@ -89,6 +89,12 @@ class PortalSettings(BaseSettings):
     max_queued_packs: int = 50
     disk_refuse_percent: int = 90  # SECURITY § 3.4 watermarks
     viewer_download_url: str = ""  # Weasis portable, offered as a separate download
+    # Live status over Server-Sent Events (SPEC D96, M13). A stream lives ``sse_lifetime`` seconds
+    # and the browser reconnects, so a session that ended is noticed; ``sse_max_streams`` is per process.
+    sse_interval: float = 1.5
+    sse_keepalive: float = 15.0
+    sse_lifetime: float = 120.0
+    sse_max_streams: int = 200
     # Uploads (SPEC § 10, SECURITY § 5): one upload is a batch of files sent with tus.
     # Seals staged upload files (public, staff, bridgeapi, admin); not the data key, which
     # stays with the staff process (airlock-admin generate-data-key).

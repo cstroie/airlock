@@ -3279,3 +3279,42 @@ msgstr "Open"
 
 msgid "staff.search.again"
 msgstr "New search"
+
+msgid "live.queued"
+msgstr "The request is waiting for the hospital system to pick it up…"
+
+msgid "live.working"
+msgstr "Working on the request…"
+
+msgid "live.reconnecting"
+msgstr "The connection was interrupted; trying again…"
+
+msgid "live.part"
+msgstr "study {part} of {parts}"
+
+msgid "live.progress"
+msgstr "Progress"
+
+msgid "live.stage.retrieving"
+msgstr "Retrieving the images from the hospital archive"
+
+msgid "live.stage.compressing"
+msgstr "Compressing the images (JPEG 2000, lossless)"
+
+msgid "live.stage.rendering"
+msgstr "Preparing the preview"
+
+msgid "live.stage.building"
+msgstr "Assembling the pack"
+
+msgid "live.stage.uploading"
+msgstr "Sending the result to the portal"
+
+msgid "live.stage.searching"
+msgstr "Searching the hospital system"
+
+msgid "live.stage.matching"
+msgstr "Checking the patient identity"
+
+msgid "live.stage.importing"
+msgstr "Importing the images into the archive"

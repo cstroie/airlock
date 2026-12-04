@@ -10,6 +10,7 @@ import uuid
 from collections import Counter, deque
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import timedelta
 from urllib.parse import urljoin, urlsplit
 
 import pytest
@@ -19,8 +20,20 @@ from sqlalchemy.orm import Session, sessionmaker
 from airlock.config import PortalSettings, Vhost
 from airlock.portal.app import create_app
 from airlock.portal.crypto import hash_password
-from airlock.portal.models import ProviderInstitution, ProviderUser, Role, StagingMessage
+from airlock.portal.models import (
+    ProviderInstitution,
+    ProviderUser,
+    RequestChannel,
+    RequestStatus,
+    RequestStudy,
+    RetrievalRequest,
+    Role,
+    StagingMessage,
+)
 from airlock.portal.sessions import AuthLevel
+from airlock.shared import jobs
+from airlock.shared.bridge_protocol import JobType
+from airlock.shared.db import utcnow
 from tests.portal.staff_support import make_staff
 from tests.portal.test_retrieval import _setup
 
@@ -41,6 +54,32 @@ SKIP = (
     "/healthz",
     "/metrics",
 )
+
+
+def building_request(
+    factory: sessionmaker[Session], patient_id: uuid.UUID, study_id: uuid.UUID, requester_id: uuid.UUID
+) -> tuple[uuid.UUID, uuid.UUID]:
+    """An approved request whose pack job is running on the bridge (M13): the page that waits."""
+    now = utcnow()
+    with factory.begin() as db:
+        req = RetrievalRequest(
+            channel=RequestChannel.ONLINE,
+            requester_id=requester_id,
+            patient_id=patient_id,
+            wants_pack=True,
+            status=RequestStatus.APPROVED,
+            received_at=now,
+            due_at=now + timedelta(days=30),
+            studies=[RequestStudy(study_id=study_id)],
+        )
+        db.add(req)
+        db.flush()
+        job = jobs.enqueue(db, JobType.PACK_BUILD.value, {"request_id": str(req.id)})
+        db.flush()
+        claimed = jobs.claim(db, "w1", [JobType.PACK_BUILD.value])
+        assert claimed is not None and claimed.id == job.id
+        jobs.progress(db, job.id, "w1", "retrieving", 120, 340, 1, 1)
+        return req.id, job.id
 
 
 def _free_port() -> int:
@@ -90,8 +129,9 @@ def serve_sites(settings: PortalSettings, db_factory: sessionmaker[Session]) -> 
         create_app(Vhost.STAFF, s, db=db_factory),
     )
 
-    _patient_id, _studies, requester_id = _setup(db_factory)
+    patient_id, studies, requester_id = _setup(db_factory)
     staff, _secret = make_staff(db_factory, "ana.pop", list(Role))
+    building_request(db_factory, patient_id, studies["DX"], requester_id)
     with db_factory.begin() as db:
         inst = ProviderInstitution(name="Clinica Test", code="RO123", created_by=staff.id)
         db.add(inst)

@@ -6,8 +6,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from airlock.bridge import progress
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
-from airlock.shared.bridge_protocol import MAX_CANDIDATES, PatientCandidate, PatientSearchResult
+from airlock.shared.bridge_protocol import MAX_CANDIDATES, PatientCandidate, PatientSearchResult, Stage
 
 
 def patient_search(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
@@ -17,6 +18,7 @@ def patient_search(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any
     query = ctx.api.get_patient_query(search_id)
     if query is None:  # expired or already answered
         return PatientSearchResult().model_dump(mode="json")
+    progress.report(Stage.SEARCHING)
     found, truncated = ctx.hippo.search(query.query)
     candidates = [
         PatientCandidate(

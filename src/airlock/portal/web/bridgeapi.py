@@ -31,6 +31,7 @@ from airlock.shared.bridge_protocol import (
     Fail,
     Heartbeat,
     JobOut,
+    JobProgress,
     JobType,
     PatientQuery,
     PatientSearchResult,
@@ -75,6 +76,15 @@ def _lost() -> HTTPException:
 @router.post("/jobs/{job_id}/heartbeat", name="bridge_heartbeat")
 def heartbeat(job_id: uuid.UUID, body: Heartbeat, db: DB, key: Bridge) -> Ack:
     if not jobs.heartbeat(db, job_id, body.worker, lease=timedelta(seconds=body.lease_seconds)):
+        raise _lost()
+    return Ack(ok=True)
+
+
+@router.post("/jobs/{job_id}/progress", name="bridge_progress")
+def progress(job_id: uuid.UUID, body: JobProgress, db: DB, key: Bridge) -> Ack:
+    if not jobs.progress(
+        db, job_id, body.worker, body.stage.value, body.done, body.total, body.part, body.parts
+    ):
         raise _lost()
     return Ack(ok=True)
 

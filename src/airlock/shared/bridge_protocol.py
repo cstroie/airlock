@@ -103,6 +103,20 @@ class JobType(StrEnum):
     PATIENT_SEARCH = "patient.search"
 
 
+class Stage(StrEnum):
+    """What a running job is doing; shown to people waiting for it (SPEC D96). Codes only:
+    the portal translates them, and no event carries patient data."""
+
+    RETRIEVING = "retrieving"  # C-GET from the PACS; done/total are instances
+    COMPRESSING = "compressing"  # JPEG 2000 lossless; instances
+    RENDERING = "rendering"  # preview frames; series
+    BUILDING = "building"  # DICOMDIR, reports, manifest, archive
+    UPLOADING = "uploading"  # to the portal
+    SEARCHING = "searching"  # HippoBridge or PACS lookup
+    MATCHING = "matching"  # identity match of an upload or an eID
+    IMPORTING = "importing"  # C-STORE to the PACS; instances
+
+
 class _Msg(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -135,6 +149,15 @@ class ClaimResponse(_Msg):
 class Heartbeat(_Msg):
     worker: Worker
     lease_seconds: int = Field(default=300, ge=30, le=3600)
+
+
+class JobProgress(_Msg):
+    worker: Worker
+    stage: Stage
+    done: int | None = Field(default=None, ge=0, le=10_000_000)
+    total: int | None = Field(default=None, ge=0, le=10_000_000)
+    part: int | None = Field(default=None, ge=1, le=1000)  # "study 2 of 3"
+    parts: int | None = Field(default=None, ge=1, le=1000)
 
 
 class Complete(_Msg):

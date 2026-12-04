@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from airlock.config import LOCALES
-from airlock.portal import audit, ratelimit
+from airlock.portal import audit, ratelimit, sse
 from airlock.portal.access.deps import StaffContext, client_ip, public, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.access.policy import age_on, local_date
@@ -43,7 +43,7 @@ from airlock.portal.models import (
     WebSession,
 )
 from airlock.portal.services import grants as grant_service
-from airlock.portal.services import passkeys, patient_search, restrictions, staff_accounts
+from airlock.portal.services import live, passkeys, patient_search, restrictions, staff_accounts
 from airlock.portal.services import tickets as ticket_service
 from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
 from airlock.portal.services.errors import RuleViolation
@@ -602,6 +602,27 @@ def patient_search_start(
         ip=client_ip(request),
     )
     return _see_other(str(request.url_for("staff_patient_search_view", search_id=search.id)))
+
+
+@router.get("/patients/search/{search_id}/events", name="staff_patient_search_events")
+def patient_search_events(
+    request: Request,
+    db: DB,
+    search_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+) -> Response:
+    """Live state of one's own search while it waits for HippoBridge (SPEC D96)."""
+    search = db.get(PatientSearch, search_id)
+    if search is None or search.staff_id != ctx.staff.id:
+        raise HTTPException(status_code=404)
+    staff_id = ctx.staff.id
+    session_factory = request.app.state.db
+
+    def read() -> dict[str, object] | None:
+        with session_factory() as session:
+            return live.search_state(session, search_id, staff_id)
+
+    return sse.stream(request, read)
 
 
 @router.get("/patients/search/{search_id}", name="staff_patient_search_view", response_class=HTMLResponse)

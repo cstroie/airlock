@@ -3278,3 +3278,42 @@ msgstr "Deschide"
 
 msgid "staff.search.again"
 msgstr "Căutare nouă"
+
+msgid "live.queued"
+msgstr "Cererea așteaptă să fie preluată de sistemul spitalului…"
+
+msgid "live.working"
+msgstr "Se lucrează la cerere…"
+
+msgid "live.reconnecting"
+msgstr "Conexiunea s-a întrerupt; se reîncearcă…"
+
+msgid "live.part"
+msgstr "studiul {part} din {parts}"
+
+msgid "live.progress"
+msgstr "Progres"
+
+msgid "live.stage.retrieving"
+msgstr "Se preiau imaginile din arhiva spitalului"
+
+msgid "live.stage.compressing"
+msgstr "Se comprimă imaginile (JPEG 2000, fără pierderi)"
+
+msgid "live.stage.rendering"
+msgstr "Se pregătește previzualizarea"
+
+msgid "live.stage.building"
+msgstr "Se alcătuiește pachetul"
+
+msgid "live.stage.uploading"
+msgstr "Se încarcă rezultatul în portal"
+
+msgid "live.stage.searching"
+msgstr "Se caută în sistemul spitalului"
+
+msgid "live.stage.matching"
+msgstr "Se verifică identitatea pacientului"
+
+msgid "live.stage.importing"
+msgstr "Se importă imaginile în arhivă"

@@ -167,6 +167,35 @@ def test_report_preview_and_pack_end_to_end(
     assert not list(worker.ctx.settings.work_dir.glob("*"))  # work directories cleaned up
 
 
+def test_the_bridge_reports_what_it_is_doing(
+    released: tuple[Worker, Requester], db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    """SPEC D96: stages and counts reach the portal while the job runs, ending with the upload."""
+    worker, requester = released
+    seen: list[tuple[str, str, int | None, int | None]] = []
+    real = worker.api.progress
+
+    def spy(job_id, stage, done=None, total=None, part=None, parts=None):  # type: ignore[no-untyped-def]
+        with db_factory() as db:
+            job = db.get(Job, job_id)
+            seen.append((job.type if job else "?", stage.value, done, total))
+        return real(job_id, stage, done, total, part, parts)
+
+    worker.api.progress = spy  # type: ignore[method-assign]
+    _create(db_factory, settings, requester, variant="j2k")
+    _drain(worker)
+
+    pack = [(stage, done, total) for kind, stage, done, total in seen if kind == "pack.build"]
+    stages = [stage for stage, _d, _t in pack]
+    assert stages[0] == "retrieving" and stages[-1] == "uploading"
+    assert {"retrieving", "compressing", "building", "uploading"} <= set(stages)
+    assert any(stage == "retrieving" and total for stage, _d, total in pack)  # the PACS says how many
+    assert {"rendering", "uploading"} <= {s for kind, s, _d, _t in seen if kind == "preview.render"}
+    with db_factory() as db:
+        job = db.scalars(select(Job).where(Job.type == "pack.build")).one()
+        assert job.status == JobStatus.DONE and job.progress and job.progress["stage"] == "uploading"
+
+
 def test_jpeg2000_pack_with_iso_for_the_desk(
     released: tuple[Worker, Requester], db_factory: sessionmaker[Session], settings: PortalSettings
 ) -> None:

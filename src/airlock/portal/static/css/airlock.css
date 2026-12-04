@@ -592,3 +592,10 @@ details.disclose > summary { cursor: pointer; font-weight: 500; padding: 0.5rem 
 .compare tr.diff td, .compare tr.diff th { color: var(--bad); font-weight: 600; }
 @media (max-width: 40rem) { .review-study { grid-template-columns: 1fr; } }
 form.inline { display: inline; }
+
+/* Live status of a waiting page (SPEC D96) */
+.live { max-width: var(--measure); }
+.live__text { margin: 0 0 0.5rem; color: var(--ink); }
+.live__count { margin: 0 0 0.25rem; color: var(--ink-soft); }
+.live [hidden] { display: none; }
+.live__bar { display: block; width: 100%; height: 0.5rem; accent-color: var(--signal); }
