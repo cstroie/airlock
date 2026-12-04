@@ -89,7 +89,7 @@ Database tests use SQLite unless `AIRLOCK_TEST_DATABASE_URL` points to MariaDB
 | Path | What it is |
 |---|---|
 | `src/airlock/portal/` | FastAPI app factory (one app per vhost), templates, static files, `.po` catalogs |
-| `src/airlock/bridge/` | Bridge entry point and worker; `api.py`: signed mTLS client; `hippo.py`: HippoBridge FHIR; `handlers/`: job handlers; `dicom/`: PACS client, storage contexts, preview, media, matching, provenance |
+| `src/airlock/bridge/` | Bridge entry point and worker; `api.py`: signed mTLS client; `hippo.py`: HippoBridge client (HTTP Basic, `/fhir`, D90); `handlers/`: job handlers; `dicom/`: PACS client, storage contexts, preview, media, matching, provenance |
 | `src/airlock/shared/` | Database layer, job queue, identifiers, bridge protocol (schemas, signing) |
 | `src/airlock/config.py` | Settings for both roles |
 | `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS, `fake_hippo.py` a fake HippoBridge |

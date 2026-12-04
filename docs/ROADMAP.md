@@ -1,6 +1,6 @@
 # Airlock Imaging Exchange — Roadmap
 
-Status: draft v0.4, 2026-12-03 (Python stack, ADR 0015–0017). Each milestone ends
+Status: draft v0.5, 2026-12-04 (Python stack, ADR 0015–0017; M12: HippoBridge as it is, SPEC D90–D95). Each milestone ends
 with a demonstrable result. Size is relative effort (S < M < L), not a date.
 
 **Team:** the radiologist leading the project (product owner, development)
@@ -17,6 +17,7 @@ M0 Foundations ─▶ M1 Core, access, audit, backups ─▶ M2 Bridge, keys, me
    ─▶ M5 Representation, recovery, third-party release
    ─▶ M6 Uploads + CD ingest ══▶ PILOT 2
    ─▶ M7 Provider accounts ─▶ M8 ROeID (when approved) ─▶ M9 Hardening & go-live
+   ─▶ M10 Staging readiness ─▶ M11 Accessibility ─▶ M12 Real HippoBridge and PACS
    ─▶ Phase 2: communication campaign, inpatient and ER ticket desks
 Track O (hospital, starts now, parallel)
 ```
@@ -26,7 +27,7 @@ Track O (hospital, starts now, parallel)
 | # | Item | Owner | Needed by |
 |---|---|---|---|
 | O1 | DPO: review and **approve** the DPIA and ROPA | DPO | Pilot 1 |
-| O2 | HippoBridge: test endpoint; coverage of Patient, RelatedPerson, DiagnosticReport; orthopedics plan (SPEC Q1, Q2) | HippoBridge | M2 |
+| O2 | HippoBridge: a dedicated Hipocrate service account for the bridge (a radiology account is used meanwhile, D90); RelatedPerson (parents) for all patients; orthopedics plan (SPEC Q1, Q2). The bridge has been run against the real HippoBridge on the hospital LAN (M12) | HippoBridge | M2 |
 | O3 | PACS: register the Airlock AE title for C-FIND, C-GET and C-STORE; test PACS or test patients; test with `airlock.bridge echo/find/get` | Radiology IT | M2 |
 | O4 | Choose the hosting option (HARDWARE § 2: two VMs / one server, two VMs / one OS); VMs and firewall per HARDWARE and ARCHITECTURE § 1 | Hospital IT, IT security | M4 |
 | O5 | SMS gateway contract (EU, Art. 28 agreement, fraud protection, sender name) | Management | M3 |
@@ -77,9 +78,9 @@ Status: met in CI on MariaDB 11.8; the staging restore waits for the host (O4).
 - [x] Bridge API: mTLS + HMAC; schemas; job claim / lease / retry
 - [x] Key and certificate procedures (SECURITY § 7, OPERATIONS § 8, `bridge-pki.sh`)
 - [x] `catalog.refresh` (PACS C-FIND + HippoBridge), `catalog.reconcile`, withdrawals
-- [ ] PACS acceptance tests against the hospital test PACS; review the storage SOP class list (ADR 0016) — waits on O3
+- [ ] PACS acceptance tests against the hospital test PACS; review the storage SOP class list (ADR 0016) — waits on O3 (C-FIND by CNP tried on the real PACS in M12a)
 - [x] Metrics endpoint and first alerts (ARCHITECTURE § 11, OPERATIONS § 9)
-- [ ] HippoBridge against the real test endpoint (identifier systems, paging) — waits on O2
+- [x] HippoBridge against the real endpoint (M12a: HTTP Basic, request matching, report state; D90–D92). Remaining: the dedicated service account (O2)
 
 Exit: synthetic patients sync end to end; a study moved in the test PACS disappears from the portal within one cycle; a killed bridge releases its jobs.
 Status: met against the fake PACS and fake HippoBridge (tests/bridge/test_sync_e2e.py) and a live nginx mTLS check; repeat on staging once O2–O4 are in place.
@@ -210,6 +211,34 @@ checks with synthetic data.
   production host, sign-off
 
 Exit: no automated WCAG violations; the manual review (M9) starts from a clean baseline.
+
+## M12 — HippoBridge and PACS as they are (M)
+
+The bridge was first built against a guessed FHIR profile. M12 rebuilds it on the real
+HippoBridge and PACS, tried on the hospital LAN with a radiology account. Decisions: SPEC D90–D95.
+
+- [x] M12a: HippoBridge access by HTTP Basic; hospital key = Hipocrate patient id; CNP found with
+  `Patient?q=`; PACS C-FIND and imports under the CNP (the portal never sees it); studies matched
+  to Hipocrate requests by CNP, modality and day, no shared accession (D90, D91); report text
+  rendered as PDF on the bridge (fpdf2); fake HippoBridge and staging stand-in serve the real
+  shapes; `airlock.bridge hippo` diagnostic; test suite 30+ min → 1.5 min (SQLite without fsync)
+- [x] M12b: studies without a Hipocrate request (orthopedics room, emergencies) are complete after
+  the quiet period and can be released without report (D93)
+- [x] M12c: staff *Find a patient* by Hipocrate id, CNP or name through a `patient.search` job;
+  sealed query, candidates without CNP, purged after an hour (D94); final report = validation
+  date on the study page (D92)
+- [x] M12d: HippoBridge through `/fhir` only; request state from `DiagnosticReport.status` (D90, D92)
+- [x] M12e: patient identity by `cnp_hash` (HMAC-SHA256, key `AIRLOCK_BRIDGE_CNP_HASH_KEY` on the
+  bridge host); all Hipocrate ids of a patient (`patient_key`); automatic merge of duplicates;
+  migration 0016 (D95; upgrade steps in INSTALL § 2.2)
+- [ ] Dedicated Hipocrate service account for the bridge instead of a radiology account (O2, SPEC Q2)
+- [ ] Orthopedic studies and reports through HippoBridge (SPEC Q1; Phase 2)
+- [ ] Repeat the matching rule (D91) on a sample of real studies; record the share left without a
+  request (two studies claiming one request go to neither)
+
+Exit: on staging against the hospital's test PACS and HippoBridge, a test patient's studies
+are listed with the right requests and report state, a report PDF is produced, staff find the
+patient by name and by CNP, and two records of one person merge.
 
 ## Phase 2 (after go-live)
 

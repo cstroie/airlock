@@ -95,6 +95,7 @@ with a shared key), so that a stolen certificate alone is not enough.
 | `PUT  /bridge/previews/{id}` | Upload a rendered preview (image stack + index) |
 | `POST /bridge/withdrawals` | Report studies that moved, were deleted or merged → immediate withdrawal |
 | `POST /bridge/catalog` | Upsert patient stubs and study listings |
+| `GET  /bridge/searches/{id}` | Sealed staff patient query for a `patient.search` job (SPEC D94) |
 | `GET  /bridge/uploads/{id}/content` | Download a scanned upload for import |
 | `POST /bridge/tickets` | Publish visit tickets (code hash, accessions, phone) |
 
@@ -112,8 +113,11 @@ default, a snapshot of all their studies: studies absent from the snapshot
 are withdrawn (`withdraw_reason = missing`); a study that appears under
 another patient is moved there and withdrawn (`moved`) until staff review.
 Withdrawals are never reversed automatically. Completeness (SPEC § 5.4) is
-decided on the bridge: the RIS order is completed (FHIR ServiceRequest) and
-the instance count has not changed for 30 minutes (bridge-local SQLite).
+decided on the bridge: the Hipocrate request is completed (execution time, or a final
+report) and the instance count has not changed for 30 minutes (bridge-local SQLite); a study
+with no Hipocrate request needs the quiet period alone (SPEC § 5.4, D93). A catalogue call
+identifies the patient by `cnp_hash` first, then by Hipocrate id (D95); a snapshot withdraws
+only the studies of its own id (`study.source_key`).
 
 ## 4. Jobs
 
@@ -150,7 +154,9 @@ are wiped once it is sent or abandoned.
 ```
 requester(id, display_name, email, phone_e164 unique, password_hash, locale, active, phone_verified_at,
           email_verified_at, email_verify_hash, email_verify_expires, created_at, closed_at, last_login_at)
-patient(id, hospital_key, display_name, birth_date, sex, contact_phones[], updated_at)   -- stub from the bridge
+patient(id, hospital_key, cnp_hash unique, display_name, birth_date, sex, contact_phones[], updated_at)   -- stub from the bridge
+patient_key(patient_id, hospital_key unique)                -- every Hipocrate id of a person (D95)
+patient_search(id, staff_id, status, query (sealed), candidates, truncated, created_at)   -- erased at the answer, purged after 1 h (D94)
 access_grant(id, requester_id, patient_id, relation, basis, scope, valid_from, valid_until, status, suspended_by, revoked_at, revoke_reason)
 grant_accession(grant_id, accession)                        -- the visit scope; join table, no arrays in MariaDB
 restriction(id, patient_id, requester_id?, person_name, person_relation, reason, document_ref, created_by, created_at,
@@ -165,7 +171,7 @@ notification(id, channel, recipient, template, locale, params, status, attempts,
 study_hold(id, study_id, reason, placed_by, placed_at, lifted_by, lifted_at)
 release_exception(id, study_id, reason_category, motivation, document_ref, decided_by, decided_at)
 ortho_report(id, study_id, file_ref, attached_by, attached_at)
-study(id, patient_id, study_uid, accession, study_date, modality, description, complete, report_status, report_source, released, withdrawn_at)
+study(id, patient_id, source_key, study_uid, accession = Hipocrate request id, study_date, modality, description, complete, report_status, report_source, released, withdrawn_at)
 request(id, channel = online | desk | third_party, requester_id, patient_id, variant, wants_preview, wants_pack, status, approved_by, received_at, due_at, extended_until, extension_reason, closed_at)
 preview(id, request_id, path, expires_at)
 third_party_release(id, request_id, recipient_name, recipient_org, recipient_contact, basis_category, motivation, document_ref, created_by, approved_by, link_token_hash, pin_hash)

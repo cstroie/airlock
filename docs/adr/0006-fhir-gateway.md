@@ -1,6 +1,6 @@
 # ADR 0006 — FHIR gateway as the source of patient, study and report data
 
-- Status: accepted; gateway named HippoBridge (2026-12-03)
+- Status: accepted; gateway named HippoBridge (2026-12-03); amended 2026-12-04: the real gateway differs from the assumed profile, see SPEC D90–D95 (HTTP Basic, `/fhir` only, requests matched to studies by CNP, modality and day, report text rendered as PDF on the bridge)
 - Date: 2026-12-03
 
 ## Context

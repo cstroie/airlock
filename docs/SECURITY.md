@@ -177,6 +177,7 @@ Defence in layers, outermost first.
 | Application secret key, DB passwords | systemd credentials / environment files per process | On staff change |
 | TLS certificates (public) | Portal | Automatic (ACME) or yearly |
 | TOTP secrets | Database, encrypted with a key in the vault | — |
+| Patient-identity key (`AIRLOCK_BRIDGE_CNP_HASH_KEY`) | Bridge host only, `bridge.env`; offline copy with the other keys | **Never** (a new key splits every patient, SPEC D95) |
 | Ticket key (`AIRLOCK_TICKET_KEY`) | Public and staff processes | On suspicion; invalidates unredeemed tickets |
 | SMS gateway token, SMTP password | Notification sender only (`airlock-notify`) | Per contract / on suspicion |
 
