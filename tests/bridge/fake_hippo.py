@@ -2,8 +2,8 @@
 
 Same routes and response shapes as the real one (SPEC D90), synthetic data only:
 ``Patient/{id}`` (unknown: HTTP 500 OperationOutcome), ``Patient?q={cnp}``,
-``ServiceRequest?patient={id}`` (paged Bundle), ``/api/study/{id}`` and
-``/api/request/{id}/patient`` (raw JSON; a bounced Hipocrate session is HTTP 503).
+``ServiceRequest?patient={id}`` (paged Bundle), ``ServiceRequest/{id}``,
+and ``DiagnosticReport/{id}`` (a bounced Hipocrate session is HTTP 503).
 """
 
 from __future__ import annotations
@@ -24,7 +24,6 @@ BOUNCED = "Hipocrate returned its main page instead of the requested one (sessio
 class FakeReport:
     text: str = "Examinare fără modificări patologice."
     validated_at: str | None = "2026-11-27T12:00:00"  # study page
-    toggle: bool = True  # cerere.asp validate button
     title: str = "CT CRANIU NATIV"
     validator: str = "DR. TEST RADIOLOG"
 
@@ -36,9 +35,24 @@ class FakeExam:
     kind: str = "ct"
     ordered: str = "2026-11-27T08:00:00"
     performed: str | None = "2026-11-27 09:30"
-    cancelled: bool = False
     reports: list[FakeReport] = field(default_factory=list)
-    cerere_bounces: bool = False  # the Hipocrate account cannot open cerere.asp for it
+
+    cancelled: str | None = None  # "cancelled" or "entered-in-error"
+
+    @property
+    def status(self) -> str:
+        """HippoBridge's DiagnosticReport status: registered when not performed, preliminary
+        when performed without text or with text not validated, partial when some written
+        studies are validated, final when all are; or the void state."""
+        if self.cancelled:
+            return self.cancelled
+        written = [r for r in self.reports if r.text.strip()]
+        if not written and not self.performed:
+            return "registered"
+        validated = [r for r in written if r.validated_at]
+        if written and len(validated) == len(written):
+            return "final"
+        return "partial" if validated else "preliminary"
 
 
 @dataclass
@@ -128,40 +142,41 @@ class FakeHippo:
             "authoredOn": e.ordered,
         }
 
-    def _owner(self, e: FakeExam) -> dict[str, Any]:
-        return {"id": e.patient, "name": "SYNTHETIC"}
-
-    def _study(self, e: FakeExam) -> dict[str, Any]:
-        return {
-            "status": "success",
-            "message": "",
-            "patient": self._owner(e),
-            "request": {"date_time": e.ordered[:16]},
-            "studies": [
-                {
-                    "title": r.title,
-                    "result": r.text,
-                    "type": e.kind,
-                    "validation_date": r.validated_at,
-                    "validator": r.validator if r.validated_at else "",
-                }
-                for r in e.reports
-            ],
-        }
-
-    def _cerere(self, e: FakeExam) -> dict[str, Any]:
+    def _report(self, e: FakeExam) -> httpx.Response:
         body: dict[str, Any] = {
-            "status": "success",
-            "message": "",
-            "patient": self._owner(e),
-            "cancelled": e.cancelled,
-            "report": [
-                {"anl_id": f"9{e.request_id}{i}", "label": r.title, "validated": r.toggle, "text": r.text}
-                for i, r in enumerate(e.reports)
-            ],
+            "resourceType": "DiagnosticReport",
+            "id": e.request_id,
+            "status": e.status,
+            "subject": {"reference": f"Patient/{e.patient}"},
+            "basedOn": [{"reference": f"ServiceRequest/{e.request_id}"}],
         }
-        if e.performed:  # absent, not null, when Hipocrate has no execution time
-            body["performed_at"] = e.performed
+        if e.status != "registered":  # omitted while the exam is not performed
+            body["effectiveDateTime"] = (e.performed or e.ordered).replace(" ", "T")
+        if not e.reports:  # no report yet: the resource, without presentedForm
+            return httpx.Response(200, json=body)
+        return httpx.Response(
+            200,
+            json={
+                **body,
+                "presentedForm": [
+                    {
+                        "contentType": "text/markdown",
+                        "title": r.title,
+                        "data": r.text,
+                        "type": e.kind,
+                        "validator": r.validator if r.validated_at else "",
+                        "validation_date": r.validated_at,
+                    }
+                    for r in e.reports
+                ],
+            },
+        )
+
+    def _request(self, e: FakeExam) -> dict[str, Any]:
+        """``ServiceRequest/{id}`` (collection sheet): the patient by CNP only."""
+        cnp = next((i["value"] for i in self.patients[e.patient]["identifier"]), None)
+        body = self._service_request(e)
+        body["subject"] = {"identifier": {"system": CNP_SYSTEM, "value": cnp}} if cnp else {}
         return body
 
     def _handle(self, request: httpx.Request) -> httpx.Response:
@@ -208,14 +223,11 @@ class FakeHippo:
         if parts == ["fhir", "ServiceRequest"]:
             key = params.get("patient", "")
             return self._bundle(request, [self._service_request(e) for e in self.exams if e.patient == key])
-        if parts[0] == "api" and len(parts) >= 3:
+        if parts[:2] in (["fhir", "DiagnosticReport"], ["fhir", "ServiceRequest"]) and len(parts) == 3:
             exam = next((e for e in self.exams if e.request_id == parts[2]), None)
-            if exam is None:  # what HippoBridge answers for a request that does not exist
-                return httpx.Response(200, json={"status": "success", "message": "", "studies": []})
-            if parts[1] == "study":
-                return httpx.Response(200, json=self._study(exam))
-            if parts[1] == "request" and parts[3:] == ["patient"]:
-                if exam.cerere_bounces:
-                    return httpx.Response(503, json={"status": "error", "message": BOUNCED})
-                return httpx.Response(200, json=self._cerere(exam))
+            if exam is None:
+                return self._outcome(404, "Report not found")
+            if parts[1] == "DiagnosticReport":
+                return self._report(exam)
+            return httpx.Response(200, json=self._request(exam))
         return httpx.Response(404)

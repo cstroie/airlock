@@ -24,7 +24,7 @@ the real test systems later.
 | Command | What it does |
 |---|---|
 | `roster` | prints the synthetic patients, parents and studies as CSV (the testers' sheet) |
-| `hippo` | HippoBridge's own routes and shapes (SPEC D90): `Patient/{id}`, `Patient?q={cnp}`, `ServiceRequest?patient=` (paged), `/api/study/{id}`, `/api/request/{id}/patient`; report text, validation date and toggle; HTTP Basic (password `AIRLOCK_STAGING_HIPPO_PASSWORD`) |
+| `hippo` | HippoBridge's own routes and shapes (SPEC D90): `Patient/{id}`, `Patient?q={cnp}`, `ServiceRequest?patient=` (paged), `ServiceRequest/{id}`, `DiagnosticReport/{id}` (status registered / preliminary / final); HTTP Basic (password `AIRLOCK_STAGING_HIPPO_PASSWORD`) |
 | `pacs` | DICOM SCP: C-ECHO, C-FIND, C-GET of the roster's studies (pixels from pydicom's samples), C-STORE of imports (kept, and written to `--store-dir`) |
 
 All three build the same roster from `AIRLOCK_STAGING_ANCHOR`, `_SEED` and `_COUNT`: the

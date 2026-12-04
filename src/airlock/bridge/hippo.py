@@ -6,14 +6,19 @@ Read-only and narrow. What the bridge uses, as HippoBridge serves it:
 * ``GET Patient?q={cnp}``: the patient by national ID; one match is a ``Patient``, several a
   ``Bundle``, none an ``OperationOutcome``;
 * ``GET ServiceRequest?patient={id}``: the patient's requests, imaging and lab;
-* ``GET /api/study/{id}`` (raw JSON): the request's reports as the study page shows them,
-  with text, validation date and validator;
-* ``GET /api/request/{id}/patient`` (raw JSON, from cerere.asp): execution time, cancellation,
-  and the *validate* toggle of each report.
+* ``GET ServiceRequest/{id}``: one request (its ordering time);
+* ``GET DiagnosticReport/{id}``: the request's state and reports. ``status`` is HippoBridge's
+  own, from the performed date and the validator: ``registered`` (not performed),
+  ``preliminary`` (performed without text, or text not validated), ``partial`` (some studies
+  validated), ``final`` (all validated), ``cancelled`` or ``entered-in-error`` (void).
+  ``effectiveDateTime`` (the performed date when known; study, request or check-in date
+  otherwise) is omitted while ``registered``; ``presentedForm`` holds the
+  reports (text, validation date, validator) and is absent without one.
 
-A report is final when every written report has a validation date on the study page
-(SPEC D92). cerere.asp gives the execution time and cancellation; its validate toggle is
-missing on many requests since the Hipocrate upgrades and is not used.
+Only ``/fhir`` endpoints: HippoBridge's raw ``/api`` routes are not for external clients.
+
+A report is final when HippoBridge says so (SPEC D92). Nothing here reads the worklist
+(``Schedule``): it only reflects the moment and says nothing about past requests.
 
 Hipocrate has no accession number shared with the PACS and no report PDF. A PACS study is
 matched to its request by CNP, modality and day (SPEC D91, ``match_exam``); the bridge
@@ -51,6 +56,10 @@ KIND_MODALITIES: dict[str, frozenset[str]] = {
 # Objects that come with a study but say nothing about what was examined.
 NON_IMAGING = frozenset({"SR", "PR", "KO", "OT", "DOC", "REG", "SEG"})
 BOUNCED = "session bounced"
+# DiagnosticReport.status: registered (not performed), preliminary (performed, no text yet),
+# partial, final (result text), cancelled, entered-in-error.
+PERFORMED = frozenset({"preliminary", "partial", "final"})
+VOID = frozenset({"cancelled", "entered-in-error"})
 
 
 class HippoError(RuntimeError):
@@ -90,10 +99,9 @@ class Exam:
     kind: str  # radio | ct | irm | eco | …
     title: str
     ordered: date
-    performed: datetime | None
-    cancelled: bool
+    performed: datetime | None  # effectiveDateTime; absent while registered
     reports: tuple[Report, ...]
-    toggles: tuple[bool, ...] | None  # cerere.asp validate toggles (informative); None: unreadable
+    status: str = "registered"  # DiagnosticReport.status (see PERFORMED, VOID)
 
     @property
     def modalities(self) -> frozenset[str]:
@@ -101,21 +109,20 @@ class Exam:
 
     @property
     def done(self) -> bool:
-        """The RIS considers the exam completed: executed, or reported final. Older requests
-        carry no execution time after Hipocrate upgrades; a final report settles those."""
-        if self.cancelled:
-            return False
-        return self.performed is not None or self.report_status == "final"
+        """The RIS considers the exam completed: HippoBridge no longer says ``registered``."""
+        return self.status in PERFORMED
+
+    @property
+    def cancelled(self) -> bool:
+        return self.status in VOID
 
     @property
     def report_status(self) -> str:
-        """none | preliminary | final: final when every written report is validated (SPEC D92)."""
-        written = [r for r in self.reports if r.text.strip()]
-        if not written:
-            return "none"
-        if self.cancelled:
-            return "preliminary"
-        return "final" if all(r.validated_at is not None for r in written) else "preliminary"
+        """none | preliminary | final from HippoBridge's ``DiagnosticReport.status`` (SPEC D92):
+        only ``final`` is final; ``partial`` is still preliminary."""
+        if self.status == "final":
+            return "final"
+        return "preliminary" if self.status in PERFORMED else "none"
 
     def covers(self, day: date) -> bool:
         """A study on ``day`` can belong to this request: between ordering and execution, or,
@@ -198,16 +205,21 @@ class HippoClient:
 
     # -- transport -------------------------------------------------------------------------------
 
-    def _get(self, url: str, params: dict[str, str] | None = None, *, unknown: str = "") -> dict[str, Any]:
+    def _get(
+        self, url: str, params: dict[str, str] | None = None, *, unknown: str = "", missing: bool = False
+    ) -> dict[str, Any]:
         """JSON from HippoBridge; a bounced Hipocrate session is retried, anything else raises.
         ``unknown``: the error text HippoBridge gives (HTTP 500) when the thing asked for does
-        not exist; that OperationOutcome is returned instead of raising."""
+        not exist; that OperationOutcome is returned instead of raising. ``missing``: an HTTP 404
+        OperationOutcome is returned too."""
         for _ in range(max(1, self.s.retries)):
             r = self.http.get(url, params=params)
             if unknown and r.status_code in (404, 500) and unknown in r.text:
                 body = r.json()
                 if isinstance(body, dict) and body.get("resourceType") == "OperationOutcome":
                     return body
+            if missing and r.status_code == 404 and "OperationOutcome" in r.text:
+                return dict(r.json())
             if r.status_code == 503 and BOUNCED in r.text:
                 continue
             if r.status_code != 200:
@@ -220,8 +232,10 @@ class HippoClient:
             return body
         raise HippoError(f"HippoBridge {url.split('?')[0]}: Hipocrate session keeps bouncing")
 
-    def _search(self, resource: str, params: dict[str, str]) -> Iterator[dict[str, Any]]:
-        url: str | None = resource
+    def _search(
+        self, resource: str, params: dict[str, str], *, url: str | None = None
+    ) -> Iterator[dict[str, Any]]:
+        url = url or resource
         query: dict[str, str] | None = params
         for _ in range(MAX_PAGES):
             if url is None:
@@ -334,28 +348,22 @@ class HippoClient:
 
     # -- requests and reports --------------------------------------------------------------------
 
-    def _raw(self, path: str, patient: PatientInfo, *, optional: bool = False) -> dict[str, Any] | None:
-        """A raw-JSON HippoBridge page about one request, checked to be this patient's."""
-        api = str(self.http.base_url).rstrip("/").removesuffix("/fhir")
-        try:
-            body = self._get(f"{api}/api/{path}")
-        except HippoError:
-            if optional:
-                log.warning("HippoBridge %s unreadable; treated as not done, not final", path.split("?")[0])
-                return None
-            raise
-        if body.get("status") != "success":
-            raise HippoError(f"HippoBridge {path.split('?')[0]}: {str(body.get('message', ''))[:80]}")
-        if not body.get("patient") and not body.get("studies"):
-            return None  # no such request: HippoBridge answers success with nothing in it
-        owner = str((body.get("patient") or {}).get("id", ""))
-        if owner != patient.fhir_id:
-            raise HippoError(f"HippoBridge {path.split('?')[0]} belongs to another patient")
+    def _reports(self, patient: PatientInfo, request_id: str) -> dict[str, Any] | None:
+        """``DiagnosticReport/{id}``: the request's reports as the study page shows them (text,
+        validation date, validator) and state, checked to be this patient's; None when unknown."""
+        body = self._get(f"DiagnosticReport/{request_id}", missing=True)
+        if body.get("resourceType") == "OperationOutcome":
+            return None  # no such request
+        # a request without a report: the resource without presentedForm
+        if body.get("resourceType") != "DiagnosticReport" or str(body.get("id")) != request_id:
+            raise HippoError("HippoBridge DiagnosticReport: unexpected resource")
+        if str((body.get("subject") or {}).get("reference", "")) != f"Patient/{patient.fhir_id}":
+            raise HippoError("HippoBridge DiagnosticReport belongs to another patient")
         return body
 
     def exams(self, patient: PatientInfo) -> list[Exam]:
         """The patient's imaging requests (lab requests skipped), each with its reports."""
-        out = []
+        listed = []
         for res in self._search("ServiceRequest", {"patient": patient.fhir_id}):
             coding = ((res.get("code") or {}).get("coding") or [{}])[0]
             kind = str(coding.get("code", ""))
@@ -367,13 +375,12 @@ class HippoClient:
             ordered = _datetime(res.get("authoredOn"))
             if ordered is None:
                 raise HippoError(f"HippoBridge request {request_id} without a date")
-            study = self._raw(f"study/{request_id}?justification=0", patient)
-            if study is None:
-                raise HippoError(f"HippoBridge request {request_id} listed but not found")
-            cerere = self._raw(f"request/{request_id}/patient", patient, optional=True)
             title = str((res.get("code") or {}).get("text", "") or coding.get("display", ""))
-            out.append(self._exam(request_id, kind, title, ordered, study, cerere))
-        return out
+            listed.append((request_id, kind, title, ordered))
+        return [
+            self._exam(rid, kind, title, ordered, self._reports(patient, rid))
+            for rid, kind, title, ordered in listed
+        ]
 
     @staticmethod
     def _exam(
@@ -381,44 +388,48 @@ class HippoClient:
         kind: str,
         title: str,
         ordered: datetime,
-        study: dict[str, Any],
-        cerere: dict[str, Any] | None,
+        report: dict[str, Any] | None,
     ) -> Exam:
+        status = str((report or {}).get("status", "registered"))
         return Exam(
             request_id=request_id,
             kind=kind,
             title=title,
             ordered=ordered.date(),
-            performed=_datetime(cerere.get("performed_at")) if cerere else None,
-            cancelled=bool(cerere.get("cancelled")) if cerere else False,
+            performed=_datetime((report or {}).get("effectiveDateTime")) if status in PERFORMED else None,
             reports=tuple(
                 Report(
-                    label=str(r.get("title", "") or ""),
-                    text=str(r.get("result", "") or ""),
-                    validated_at=_datetime(r.get("validation_date")),
-                    validator=str(r.get("validator", "") or ""),
+                    label=str(f.get("title", "") or ""),
+                    text=str(f.get("data", "") or ""),
+                    validated_at=_datetime(f.get("validation_date")),
+                    validator=str(f.get("validator", "") or ""),
                 )
-                for r in study.get("studies") or []
+                for f in (report or {}).get("presentedForm") or []
             ),
-            toggles=(
-                tuple(r.get("validated") is True for r in cerere.get("report") or []) if cerere else None
-            ),
+            status=status if status in PERFORMED | VOID else "registered",
         )
 
     def exam(self, patient: PatientInfo, request_id: str) -> Exam | None:
-        """One request, read directly (two pages, not the patient's whole list)."""
+        """One request, read directly (its report and the request itself; not the whole list)."""
         if not request_id.isdigit():
             return None
-        study = self._raw(f"study/{request_id}?justification=0", patient)
-        if study is None:
+        report = self._reports(patient, request_id)
+        if report is None:
             return None
-        reports = study.get("studies") or []
-        kind = next((str(r.get("type")) for r in reports if r.get("type") in KIND_MODALITIES), "")
-        ordered = _datetime((study.get("request") or {}).get("date_time"))
-        if not kind or ordered is None:
+        forms = report.get("presentedForm") or []
+        kind = next((str(f.get("type")) for f in forms if f.get("type") in KIND_MODALITIES), "")
+        if not kind:
             return None  # not an imaging request with a report
-        cerere = self._raw(f"request/{request_id}/patient", patient, optional=True)
-        return self._exam(request_id, kind, str(reports[0].get("title", "")), ordered, study, cerere)
+        req = self._get(f"ServiceRequest/{request_id}")
+        if req.get("resourceType") != "ServiceRequest" or str(req.get("id")) != request_id:
+            raise HippoError("HippoBridge ServiceRequest: unexpected resource")
+        owner = str(((req.get("subject") or {}).get("identifier") or {}).get("value", ""))
+        if patient.cnp and owner and owner != patient.cnp:
+            raise HippoError("HippoBridge ServiceRequest belongs to another patient")
+        ordered = _datetime(req.get("authoredOn"))
+        if ordered is None:
+            return None
+        return self._exam(request_id, kind, str(forms[0].get("title", "")), ordered, report)
 
     def report_pdf(self, patient: PatientInfo, request_id: str) -> bytes | None:
         """The validated report of one request, rendered as a PDF; None until it is final."""

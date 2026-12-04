@@ -158,8 +158,8 @@ def test_ris_order_not_completed_keeps_study_incomplete(
 ) -> None:
     worker, hippo, clock = world
     exam: FakeExam = hippo.exams[0]
-    exam.performed = None  # not executed in the RIS, report not validated yet
-    exam.reports[0].validated_at = None
+    exam.performed = None  # not executed in the RIS, no report yet: HippoBridge says registered
+    exam.reports.clear()
     _enqueue(db_factory, "catalog.refresh")
     worker.run_once()
     clock.now += timedelta(hours=2)

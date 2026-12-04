@@ -2,8 +2,9 @@
 
 Serves what the bridge asks (bridge/hippo.py), in HippoBridge's own shapes (SPEC D90):
 ``/fhir/Patient/{id}`` (unknown: HTTP 500 OperationOutcome), ``/fhir/Patient?q={cnp}``,
-``/fhir/ServiceRequest?patient={id}`` (paged, with ``next`` links), ``/api/study/{id}`` and
-``/api/request/{id}/patient``. HTTP Basic auth: any user name, the configured password.
+``/fhir/ServiceRequest?patient={id}`` (paged, with ``next`` links), ``/fhir/ServiceRequest/{id}``,
+and ``/fhir/DiagnosticReport/{id}``. HTTP Basic auth: any user name, the configured
+password.
 """
 
 from __future__ import annotations
@@ -75,41 +76,37 @@ class FhirStore:
     def _validated(s: Study) -> str:
         return datetime.combine(s.when + timedelta(days=1), time(12, 0)).isoformat()
 
-    def study_page(self, p: Patient, s: Study) -> dict[str, Any]:
-        reports = []
-        if s.report != "none":
-            reports.append(
+    def diagnostic_report(self, p: Patient, s: Study) -> tuple[int, dict[str, Any]]:
+        # HippoBridge's status: final with result text, preliminary when performed without
+        # text, registered when not performed (no effectiveDateTime); no presentedForm without text
+        status = {"final": "final", "preliminary": "preliminary"}.get(s.report, "registered")
+        body: dict[str, Any] = {
+            "resourceType": "DiagnosticReport",
+            "id": s.request_id,
+            "status": status,
+            "subject": {"reference": f"Patient/{p.key}"},
+            "basedOn": [{"reference": f"ServiceRequest/{s.request_id}"}],
+        }
+        if status != "registered":
+            body["effectiveDateTime"] = f"{s.when:%Y-%m-%d}T10:30:00"
+        if status != "final":
+            return 200, body
+        return 200, body | {
+            "presentedForm": [
                 {
+                    "contentType": "text/markdown",
                     "title": s.description.upper(),
-                    "result": report_text(p, s),
+                    "data": report_text(p, s),
                     "type": KIND[s.modality],
-                    # a preliminary report has text on the study page but is not validated
-                    "validation_date": self._validated(s) if s.report == "final" else None,
-                    "validator": "DR. SINTETIC" if s.report == "final" else "",
+                    "validator": "DR. SINTETIC",
+                    "validation_date": self._validated(s),
                 }
-            )
-        return {
-            "status": "success",
-            "message": "",
-            "patient": {"id": p.key},
-            "request": {"date_time": f"{s.when:%Y-%m-%d}T08:00"},
-            "studies": reports,
+            ],
         }
 
-    def cerere(self, p: Patient, s: Study) -> dict[str, Any]:
-        body: dict[str, Any] = {
-            "status": "success",
-            "message": "",
-            "patient": {"id": p.key},
-            "cancelled": False,
-            "report": (
-                []
-                if s.report == "none"
-                else [{"anl_id": f"9{s.request_id}", "validated": s.report == "final", "text": "…"}]
-            ),
-        }
-        if s.order_done:
-            body["performed_at"] = f"{s.when:%Y-%m-%d} 10:30"
+    def request(self, base: str, p: Patient, s: Study) -> dict[str, Any]:
+        body = self.service_request(base, p, s)
+        body["subject"] = {"identifier": {"system": f"{base}{CNP_PATH}", "value": p.cnp}}
         return body
 
     def handle(self, base: str, path: str, params: dict[str, str]) -> tuple[int, dict[str, Any]]:
@@ -129,12 +126,13 @@ class FhirStore:
             p = self.by_key.get(params.get("patient", ""))
             found = [self.service_request(fhir, p, s) for s in p.studies] if p else []
             return 200, self.bundle(fhir, "ServiceRequest", params, found)
-        if parts[0] == "api" and len(parts) >= 3 and parts[2] in self.by_request:
+        if parts[:2] in (["fhir", "DiagnosticReport"], ["fhir", "ServiceRequest"]) and len(parts) == 3:
+            if parts[2] not in self.by_request:
+                return 404, _outcome("not found")
             p, s = self.by_request[parts[2]]
-            if parts[1] == "study":
-                return 200, self.study_page(p, s)
-            if parts[1] == "request" and parts[3:] == ["patient"]:
-                return 200, self.cerere(p, s)
+            if parts[1] == "DiagnosticReport":
+                return self.diagnostic_report(p, s)
+            return 200, self.request(fhir, p, s)
         return 404, _outcome("not found")
 
     def bundle(

@@ -111,10 +111,9 @@ def _hippo(settings: BridgeSettings, pacs: PacsClient, key: str) -> int:
     exams = client.exams(info)
     for e in exams:
         when = e.performed.isoformat(" ", "minutes") if e.performed else "-"
-        reading = "unreadable" if e.toggles is None else "ok"
         print(
             f"  request {e.request_id} {e.kind:6} ordered {e.ordered} performed {when:16} "
-            f"report {e.report_status:11} completed {'yes' if e.done else 'no':3} cerere {reading}"
+            f"report {e.report_status:11} completed {'yes' if e.done else 'no':3}"
         )
     dated = []
     for h in pacs.find_studies(patient_id=info.pacs_id):

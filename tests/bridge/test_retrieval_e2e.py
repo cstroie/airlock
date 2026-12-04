@@ -218,7 +218,7 @@ def test_report_not_validated_is_retried(
     db_factory: sessionmaker[Session],
 ) -> None:
     worker = Worker(world[0].ctx, heartbeat_seconds=0.05)
-    world[1].exams[0].reports[0].validated_at = None  # not validated yet
+    world[1].exams[0].reports.clear()  # performed, no report text yet: preliminary
     with db_factory.begin() as db:
         patient = Patient(hospital_key=PATIENT_ID, display_name="X", birth_date=date(2016, 4, 11))
         db.add(patient)
