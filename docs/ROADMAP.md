@@ -296,36 +296,40 @@ their own details (SPEC D98, SECURITY § 14).
 ## M16 — Share with the doctor (M)
 
 A parent forwards a request's result to the child's doctor, who needs no account. The access is granted by the parent
-from their account, limited and revocable.
+from their account, limited and revocable. Decisions (2026-12-05): PIN, everything of a study, never longer than the parent's access.
 
-- [ ] Parent picks a ready request (or study), enters the doctor's email, validity (default 7 days) and what is shared (images, preview, report)
-- [ ] The portal emails a link; the doctor opens it with a short code sent by SMS to the parent-given number or shown to the parent to pass on (decision to take, like the PIN of third-party releases)
-- [ ] The grant is a child of the parent's own: it never exceeds it, ends with it, and is re-decided at every file request (restriction, hold, withdrawal)
+- [ ] Parent picks a ready request (or study) and enters the doctor's email; the portal emails the link, no patient data in the message
+- [ ] Proof of access: a PIN shown to the parent, who passes it on (the doctor's phone is not required); PIN attempts limited and locked like the release PIN of third parties
+- [ ] Scope: everything related to the study: images, preview, report and the viewer download
+- [ ] Validity: chosen by the parent but never beyond the parent's own access to that study; the share ends when that access ends (restriction, hold, withdrawal, account closure, the 18th birthday rules of access.policy) and is re-decided at every file request
 - [ ] Parent sees who opened what and when, and can revoke at any time; the doctor sees only the shared studies
-- [ ] Rate limits, audit, no patient data in the email; tests and a GO-LIVE row
+- [ ] Rate limits, audit, tests, GO-LIVE row
 
 ## M17 — Upload deduplication against the PACS (S–M)
 
-After the safety checks pass, the bridge asks the PACS what it already holds and imports only what is new.
+After the safety checks pass, the bridge asks the PACS what it already holds. Decisions (2026-12-05): conflicts are flagged and refused with
+an explanation; a partly present study imports only whole series that are missing.
 
 - [ ] Only real DICOM is considered (anything else in a zip or folder is ignored, as today)
-- [ ] Per study, series and instance: StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID looked up by C-FIND (study level first, then series, then instances for studies that are present)
-- [ ] Nothing is stored for a study whose instances are all present; a partly present study imports only the missing series or instances; same IDs with different content are flagged for staff (never overwritten)
-- [ ] The review page shows per study: new, already in the PACS, partly present; the parent or provider is told what was skipped
-- [ ] Tests with a fake PACS: all present, partly present, none, conflicting content
+- [ ] Per study, series and instance: StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID looked up by C-FIND, study level first
+- [ ] Study absent: imported as before. Study present: only series whose SeriesInstanceUID is absent are imported, as whole series
+- [ ] A series already present is skipped whole, even when the upload has instances the PACS lacks: instances are never added to an existing series
+- [ ] Conflict (same UID, different content: patient, study date, modality, instance count or a differing SOP instance in a present series): the upload of that study is refused, flagged for staff, never overwritten
+- [ ] The refusal and every skip carry an explanation shown to the uploader (parent or provider) and on the staff review page: new, already in the PACS, refused with the reason
+- [ ] Tests with a fake PACS: all present, partly present (whole new series imported, present series skipped), none, conflicting content
 
 ## M18 — Language packs (M)
 
-English is built in and always on. Every other language is a pack that administrators activate or deactivate, and that
-translators can take, complete and hand back. Ukrainian is the first new pack (SPEC D19 grows from RO/EN/HU).
+English is built in and always on. Every other language is a pack that administrators activate or deactivate. Decisions (2026-12-05): English
+becomes the fallback; packs and translations come in through the repository; the first draft of Ukrainian is produced here and reviewed by a native speaker.
 
-- [ ] Pack format: `locale/<code>/messages.po` plus metadata (code, English and native name, completeness); the `.po` keys stay the message ids
-- [ ] English becomes the fallback and the source of keys (today Romanian is); a missing key in a pack shows the English text, never the bare key
-- [ ] Romanian and Hungarian are shipped packs, active by default; Ukrainian ships inactive until the hospital reviews it
-- [ ] *Languages* page for administrators (permission `settings.admin`, fresh password, audited): activate or deactivate, completeness per pack, which language the site offers and the default for new visitors; at least English stays on
-- [ ] Translator support: download the template (all keys, English text as reference, comments with context and the `%(name)s` placeholders) or a pack to continue; upload a pack for validation (every placeholder of the English text present, no unknown keys, size limit, plain text only) and keep it inactive until an administrator activates it
-- [ ] Language switcher, `Accept-Language` negotiation, the staff language setting (M15) and notification templates (SMS, email) use only active packs; deactivating a language moves those who chose it to English
-- [ ] Ukrainian pack: the whole interface and the messages sent to parents; reviewed by a native speaker before it is activated
+- [ ] Pack format: `locale/<code>/messages.po` plus metadata (code, English and native name, direction); the `.po` keys stay the message ids
+- [ ] English is the fallback and the source of keys (today Romanian is): a missing key in a pack shows the English text, never the bare key
+- [ ] Romanian and Hungarian are shipped packs, active by default; Ukrainian ships inactive until the review is done
+- [ ] *Languages* page for administrators (permission `settings.admin`, fresh password, audited): activate or deactivate, completeness per pack, default language for new visitors; at least English stays on
+- [ ] Translators work in the repository: `airlock-admin lang-template` writes the full template (all keys, English reference text, context comments, `%(name)s` placeholders) and `airlock-admin lang-check` validates a pack (every placeholder present, no unknown keys, completeness); CI runs the check on every pack
+- [ ] Language switcher, `Accept-Language` negotiation, the staff language setting (M15) and the SMS and email templates use only active packs; deactivating a language moves those who chose it to English
+- [ ] Ukrainian: draft of the whole interface and of the messages sent to parents; native-speaker review before activation
 - [ ] Right-to-left readiness (a `dir` attribute per pack) without shipping an RTL language yet
 - [ ] Tests: fallback to English, placeholder validation, activate and deactivate, negotiation with inactive packs, completeness count; a11y crawl in Ukrainian
 
