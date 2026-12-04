@@ -27,6 +27,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+MAX_CANDIDATES = 25
 KEY_HEADER = "x-airlock-key"
 TS_HEADER = "x-airlock-timestamp"
 NONCE_HEADER = "x-airlock-nonce"
@@ -99,6 +100,7 @@ class JobType(StrEnum):
     UPLOAD_IMPORT = "upload.import"
     TICKET_RESOLVE = "ticket.resolve"
     EID_MATCH = "eid.match"
+    PATIENT_SEARCH = "patient.search"
 
 
 class _Msg(BaseModel):
@@ -259,3 +261,24 @@ class EidClaim(_Msg):
 
 class EidMatchResult(_Msg):
     hospital_key: str = Field(default="", max_length=64)  # empty: no exact match
+
+
+class PatientQuery(_Msg):
+    """What staff typed to find a patient (Hipocrate id, CNP or name), for the bridge to look
+    up in HippoBridge. Sealed on the portal and erased as soon as the bridge answers."""
+
+    query: str = Field(min_length=3, max_length=100)
+
+
+class PatientCandidate(_Msg):
+    """A HippoBridge patient that fits the query: never the CNP."""
+
+    hospital_key: str = Field(pattern=r"^[A-Za-z0-9]{1,64}$")
+    display_name: str = Field(max_length=200)
+    birth_date: date | None = None
+    sex: Literal["M", "F"] | None = None
+
+
+class PatientSearchResult(_Msg):
+    candidates: list[PatientCandidate] = Field(default_factory=list, max_length=MAX_CANDIDATES)
+    truncated: bool = False  # HippoBridge stops at 20: ask for a narrower query

@@ -62,9 +62,9 @@ def test_other_server_errors_raise(fake: FakeHippo) -> None:
         _client(fake).patient(KEY)
 
 
-def test_report_final_only_when_study_page_and_cerere_agree(fake: FakeHippo) -> None:
+def test_report_final_when_validated_on_the_study_page(fake: FakeHippo) -> None:
     fake.add_exam(KEY, "1", reports=[FakeReport()])
-    fake.add_exam(KEY, "2", reports=[FakeReport(toggle=False)])
+    fake.add_exam(KEY, "2", reports=[FakeReport(toggle=False)])  # cerere.asp toggle is not used
     fake.add_exam(KEY, "3", reports=[FakeReport(validated_at=None)])
     fake.add_exam(KEY, "4", reports=[])
     fake.add_exam(KEY, "5", reports=[FakeReport()], cerere_bounces=True)
@@ -75,17 +75,17 @@ def test_report_final_only_when_study_page_and_cerere_agree(fake: FakeHippo) -> 
     got = {e.request_id: (e.report_status, e.done) for e in c.exams(p)}
     assert got == {
         "1": ("final", True),
-        "2": ("preliminary", True),
+        "2": ("final", True),
         "3": ("preliminary", True),
         "4": ("none", True),
-        "5": ("preliminary", False),  # cerere.asp unreadable: never final, never done
+        "5": ("final", True),  # cerere.asp unreadable: the study page still decides
     }
     assert sum("/request/5/" in u for u in fake.calls) == 2  # retried, then given up
 
 
 def test_final_report_counts_as_done_without_execution_time(fake: FakeHippo) -> None:
     fake.add_exam(KEY, "1", performed=None, reports=[FakeReport()])
-    fake.add_exam(KEY, "2", performed=None, reports=[FakeReport(toggle=False)])
+    fake.add_exam(KEY, "2", performed=None, reports=[FakeReport(validated_at=None)])
     fake.add_exam(KEY, "3", reports=[FakeReport()], cancelled=True)
     c = _client(fake)
     p = c.patient(KEY)
@@ -123,7 +123,7 @@ def test_matching_by_modality_and_day() -> None:
 
 def test_report_pdf_only_when_final(fake: FakeHippo) -> None:
     fake.add_exam(KEY, "1", reports=[FakeReport(text="Fără modificări; țesuturi și oase normale.")])
-    fake.add_exam(KEY, "2", reports=[FakeReport(toggle=False)])
+    fake.add_exam(KEY, "2", reports=[FakeReport(validated_at=None)])
     c = _client(fake)
     p = c.patient(KEY)
     assert p is not None

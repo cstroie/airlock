@@ -3234,3 +3234,48 @@ msgstr "Nincs üzenet az elmúlt 24 órában."
 
 msgid "staff.home.staging_desc"
 msgstr "Szintetikus számokra küldött SMS-kódok"
+
+msgid "staff.search.title"
+msgstr "Beteg keresése"
+
+msgid "staff.search.query"
+msgstr "Hipocrate betegazonosító, személyi szám vagy név"
+
+msgid "staff.search.hint"
+msgstr "Név: először a családnév, ahogy a Hipocrate-ban. Legalább 3 karakter."
+
+msgid "staff.search.too_short"
+msgstr "Írjon be legalább 3 karaktert."
+
+msgid "staff.search.pending"
+msgstr "A kórházi rendszerek lekérdezése folyamatban. Általában néhány másodperc."
+
+msgid "staff.search.check"
+msgstr "Újra ellenőrzés"
+
+msgid "staff.search.failed"
+msgstr "A kórházi rendszerek nem válaszoltak. Próbálja később."
+
+msgid "staff.search.none"
+msgstr "Nincs ilyen beteg a Hipocrate-ban."
+
+msgid "staff.search.truncated"
+msgstr "Csak az első találatok látszanak: adja meg az utónevet is, vagy használja a személyi számot."
+
+msgid "staff.search.name"
+msgstr "Név"
+
+msgid "staff.search.birth"
+msgstr "Született"
+
+msgid "staff.search.key"
+msgstr "Hipocrate azonosító"
+
+msgid "staff.search.action"
+msgstr "Művelet"
+
+msgid "staff.search.open"
+msgstr "Megnyitás"
+
+msgid "staff.search.again"
+msgstr "Új keresés"

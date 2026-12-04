@@ -994,3 +994,27 @@ class RateCounter(Base):
     count: Mapped[int] = mapped_column(Integer, default=0)
     strikes: Mapped[int] = mapped_column(Integer, default=0)
     locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class PatientSearchStatus(StrEnum):
+    PENDING = "pending"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class PatientSearch(Base):
+    """A staff search for a patient in HippoBridge, answered by the bridge (``patient.search``).
+    The query (a CNP or a name) is sealed with the upload key and erased at the answer; the
+    candidates are kept for an hour for the staff member who asked."""
+
+    __tablename__ = "patient_search"
+
+    id: Mapped[uuid.UUID] = _id()
+    staff_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff.id"), index=True)
+    status: Mapped[str] = mapped_column(String(8), default=PatientSearchStatus.PENDING)
+    query_enc: Mapped[bytes | None] = mapped_column(
+        LargeBinary().with_variant(mysql.VARBINARY(512), "mysql", "mariadb")
+    )
+    candidates: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    truncated: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)

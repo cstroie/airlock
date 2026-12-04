@@ -11,9 +11,9 @@ Read-only and narrow. What the bridge uses, as HippoBridge serves it:
 * ``GET /api/request/{id}/patient`` (raw JSON, from cerere.asp): execution time, cancellation,
   and the *validate* toggle of each report.
 
-A report is final only when both agree (SPEC D92): every written report has a validation date
-on the study page *and* its cerere.asp toggle says validated. When cerere.asp cannot be read
-(the Hipocrate account may lack the rights, e.g. for CT), the request is neither done nor final.
+A report is final when every written report has a validation date on the study page
+(SPEC D92). cerere.asp gives the execution time and cancellation; its validate toggle is
+missing on many requests since the Hipocrate upgrades and is not used.
 
 Hipocrate has no accession number shared with the PACS and no report PDF. A PACS study is
 matched to its request by CNP, modality and day (SPEC D91, ``match_exam``); the bridge
@@ -93,7 +93,7 @@ class Exam:
     performed: datetime | None
     cancelled: bool
     reports: tuple[Report, ...]
-    toggles: tuple[bool, ...] | None  # cerere.asp validate toggles; None when it could not be read
+    toggles: tuple[bool, ...] | None  # cerere.asp validate toggles (informative); None: unreadable
 
     @property
     def modalities(self) -> frozenset[str]:
@@ -103,19 +103,19 @@ class Exam:
     def done(self) -> bool:
         """The RIS considers the exam completed: executed, or reported final. Older requests
         carry no execution time after Hipocrate upgrades; a final report settles those."""
-        if self.cancelled or self.toggles is None:
+        if self.cancelled:
             return False
         return self.performed is not None or self.report_status == "final"
 
     @property
     def report_status(self) -> str:
-        """none | preliminary | final (SPEC D92: study page and cerere.asp must agree)."""
+        """none | preliminary | final: final when every written report is validated (SPEC D92)."""
         written = [r for r in self.reports if r.text.strip()]
         if not written:
             return "none"
-        dated = all(r.validated_at is not None for r in written)
-        toggled = bool(self.toggles) and all(self.toggles or ())
-        return "final" if dated and toggled and not self.cancelled else "preliminary"
+        if self.cancelled:
+            return "preliminary"
+        return "final" if all(r.validated_at is not None for r in written) else "preliminary"
 
     def covers(self, day: date) -> bool:
         """A study on ``day`` can belong to this request: between ordering and execution, or,
@@ -294,6 +294,43 @@ class HippoClient:
             return None
         info = self._patient_info(res)
         return info if info.cnp == cnp else None  # q= is a free-text search: insist on the CNP
+
+    def search(self, text: str) -> tuple[list[PatientInfo], bool]:
+        """Patients for staff: by Hipocrate id, CNP or name (SPEC D94). Returns the matches
+        (at most what HippoBridge gives, 20) and whether the list may be cut short."""
+        text = " ".join(text.split())
+        if text.isdigit() and len(text) == 13:
+            found = self.patient_by_cnp(text)
+            return ([found] if found else []), False
+        if text.isascii() and text.isalnum() and any(c.isdigit() for c in text):
+            found = self.patient(text)
+            return ([found] if found else []), False
+        res = self._get("Patient", {"q": text})
+        kind = res.get("resourceType")
+        if kind == "Patient":
+            return [self._patient_info(res)], False
+        if kind != "Bundle":
+            return [], False  # OperationOutcome: nobody
+        out = []
+        for entry in res.get("entry", []):
+            stub = entry.get("resource") or {}
+            if stub.get("resourceType") != "Patient" or not str(stub.get("id", "")).isalnum():
+                continue
+            out.append(self._stub_info(stub))
+        return out, len(out) >= 20 or int(res.get("total") or 0) > len(out)
+
+    @staticmethod
+    def _stub_info(stub: dict[str, Any]) -> PatientInfo:
+        """A name-search hit: id, full name as one text, sex, birth date; no CNP."""
+        name = ((stub.get("name") or [{}])[0].get("text") or "").strip()
+        born = str(stub.get("birthDate") or "")[:10]
+        return PatientInfo(
+            fhir_id=str(stub["id"]),
+            hospital_key=str(stub["id"]),
+            display_name=name.title(),
+            birth_date=date.fromisoformat(born) if born else date.min,
+            sex={"male": "M", "female": "F"}.get(str(stub.get("gender", ""))),
+        )
 
     # -- requests and reports --------------------------------------------------------------------
 

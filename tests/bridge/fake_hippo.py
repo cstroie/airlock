@@ -74,6 +74,11 @@ class FakeHippo:
     def set_cnp(self, key: str, cnp: str) -> None:
         self.patients[key]["identifier"].append({"use": "official", "system": CNP_SYSTEM, "value": cnp})
 
+    @staticmethod
+    def _full_name(p: dict[str, Any]) -> str:
+        n = p["name"][0]
+        return " ".join([n["family"], *n["given"]])
+
     def add_exam(self, key: str, request_id: str, **kw: Any) -> FakeExam:
         exam = FakeExam(request_id=request_id, patient=key, **kw)
         self.exams.append(exam)
@@ -174,10 +179,31 @@ class FakeHippo:
         if parts == ["fhir", "Patient"]:
             q = params.get("q", "")
             hits = [p for p in self.patients.values() if any(i["value"] == q for i in p["identifier"])]
+            if not hits:  # a name: every word in "FAMILY GIVEN"
+                words = q.upper().split()
+                hits = [p for p in self.patients.values() if all(w in self._full_name(p) for w in words)]
             if len(hits) == 1:
                 return httpx.Response(200, json=hits[0])
-            if hits:
-                return self._bundle(request, hits)
+            if hits:  # HippoBridge lists stubs: id, one name text, sex, birth date; at most 20
+                stubs = [
+                    {
+                        "resourceType": "Patient",
+                        "id": p["id"],
+                        "name": [{"use": "official", "text": self._full_name(p)}],
+                        "gender": p["gender"],
+                        "birthDate": p["birthDate"],
+                    }
+                    for p in hits[:20]
+                ]
+                return httpx.Response(
+                    200,
+                    json={
+                        "resourceType": "Bundle",
+                        "type": "searchset",
+                        "total": len(stubs),
+                        "entry": [{"resource": r} for r in stubs],
+                    },
+                )
             return self._outcome(200, "No patients found for the specified search criteria")
         if parts == ["fhir", "ServiceRequest"]:
             key = params.get("patient", "")

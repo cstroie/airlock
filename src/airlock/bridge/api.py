@@ -30,6 +30,7 @@ from airlock.shared.bridge_protocol import (
     Heartbeat,
     JobOut,
     JobType,
+    PatientQuery,
     WithdrawalReason,
     WithdrawalResult,
     Withdrawals,
@@ -237,6 +238,15 @@ class BridgeApi:
         if r.status_code != 200:
             raise BridgeApiError(r.status_code, "/bridge/eid")
         return EidClaim.model_validate_json(r.content)
+
+    def get_patient_query(self, search_id: str) -> PatientQuery | None:
+        """What staff typed to find a patient; None once the search is gone or answered."""
+        r = self.http.get(f"/bridge/searches/{search_id}")
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise BridgeApiError(r.status_code, "/bridge/searches")
+        return PatientQuery.model_validate_json(r.content)
 
     def get_upload_file(self, upload_id: str, file_id: str, dest: Path, *, sha256: str | None) -> None:
         """Stream one scanned upload file to ``dest`` and check its hash."""

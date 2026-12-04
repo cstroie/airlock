@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from airlock.bridge.api import BridgeApi, BridgeApiError
-from airlock.bridge.handlers import catalog, eid, retrieval, uploads
+from airlock.bridge.handlers import catalog, eid, retrieval, search, uploads
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.shared.bridge_protocol import JobOut, JobType
 
@@ -32,6 +32,7 @@ HANDLERS: Mapping[JobType, Handler] = {
     JobType.PACK_BUILD: retrieval.pack_build,
     JobType.UPLOAD_IMPORT: uploads.upload_import,
     JobType.EID_MATCH: eid.eid_match,
+    JobType.PATIENT_SEARCH: search.patient_search,
 }
 
 

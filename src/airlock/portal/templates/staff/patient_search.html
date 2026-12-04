@@ -1,0 +1,43 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('staff.search.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient_lookup') }}">{{ _('staff.lookup.title') }}</a></nav>
+        <h1>{{ _('staff.search.title') }}</h1>
+    </header>
+    {% if search.status == 'pending' %}
+        <div class="confirm" role="status">{{ _('staff.search.pending') }}</div>
+        <p><a class="btn" href="{{ path('staff_patient_search_view', search_id=search.id) }}">{{ _('staff.search.check') }}</a></p>
+    {% elif search.status == 'failed' %}
+        <div class="alert" role="alert">{{ _('staff.search.failed') }}</div>
+    {% elif not search.candidates %}
+        <div class="alert" role="alert">{{ _('staff.search.none') }}</div>
+    {% else %}
+        {% if search.truncated %}<p class="small muted" role="status">{{ _('staff.search.truncated') }}</p>{% endif %}
+        <div class="register-wrap"><table class="register">
+            <caption class="visually-hidden">{{ _('staff.search.title') }}</caption>
+            <thead><tr>
+                <th scope="col">{{ _('staff.search.name') }}</th><th scope="col">{{ _('staff.search.birth') }}</th>
+                <th scope="col">{{ _('staff.search.key') }}</th><th scope="col"><span class="visually-hidden">{{ _('staff.search.action') }}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for c in search.candidates %}
+                <tr>
+                    <td>{{ c.display_name }}{% if c.sex %} <span class="tag">{{ c.sex }}</span>{% endif %}</td>
+                    <td class="mono">{{ c.birth_date or '—' }}</td>
+                    <td class="mono">{{ c.hospital_key }}</td>
+                    <td>{% if c.hospital_key in known %}<a class="btn btn--quiet small" href="{{ path('staff_patient', patient_id=known[c.hospital_key]) }}">{{ _('staff.search.open') }}</a>
+                        {% else %}<form method="post" action="{{ path('staff_patient_fetch') }}" class="inline">
+                            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                            <input type="hidden" name="key" value="{{ c.hospital_key }}">
+                            <button class="btn btn--quiet small" type="submit">{{ _('staff.lookup.fetch') }}</button>
+                        </form>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    {% endif %}
+    <p><a href="{{ path('staff_patient_lookup') }}">{{ _('staff.search.again') }}</a></p>
+</div>
+{% endblock %}

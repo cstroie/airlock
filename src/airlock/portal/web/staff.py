@@ -33,6 +33,7 @@ from airlock.portal.models import (
     AuditLog,
     GrantStatus,
     Patient,
+    PatientSearch,
     Relation,
     Requester,
     Restriction,
@@ -42,7 +43,7 @@ from airlock.portal.models import (
     WebSession,
 )
 from airlock.portal.services import grants as grant_service
-from airlock.portal.services import passkeys, restrictions, staff_accounts
+from airlock.portal.services import passkeys, patient_search, restrictions, staff_accounts
 from airlock.portal.services import tickets as ticket_service
 from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
 from airlock.portal.services.errors import RuleViolation
@@ -562,6 +563,63 @@ def patient_fetch(
     )
     target = request.url_for("staff_patient_lookup").include_query_params(key=key, queued=1)
     return _see_other(str(target))
+
+
+@router.post("/patients/search", name="staff_patient_search")
+def patient_search_start(
+    request: Request,
+    db: DB,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+    query: Annotated[str, Form(max_length=100)],
+) -> Response:
+    """Find a patient by Hipocrate id, CNP or name (SPEC D94). A known hospital key opens the
+    patient; anything else is asked of HippoBridge through the bridge. The query goes in the
+    POST body only, never in a URL or the audit log."""
+    query = patient_search.normalise(query)
+    known = db.scalar(select(Patient).where(Patient.hospital_key == query)) if query else None
+    if known is not None:
+        return _see_other(str(request.url_for("staff_patient", patient_id=known.id)))
+    if len(query) < patient_search.MIN_QUERY:
+        return _page(
+            request,
+            "staff/lookup.html",
+            ctx,
+            status_code=400,
+            key="",
+            queued=False,
+            fetchable=False,
+            too_short=True,
+        )
+    search = patient_search.start(db, request.app.state.settings, ctx.staff.id, query)
+    audit.record(
+        db,
+        actor_type="staff",
+        actor_id=ctx.staff.id,
+        action="patient.search",
+        subject_type="patient_search",
+        subject_id=search.id,
+        ip=client_ip(request),
+    )
+    return _see_other(str(request.url_for("staff_patient_search_view", search_id=search.id)))
+
+
+@router.get("/patients/search/{search_id}", name="staff_patient_search_view", response_class=HTMLResponse)
+def patient_search_view(
+    request: Request,
+    db: DB,
+    search_id: uuid.UUID,
+    ctx: Annotated[StaffContext, Depends(require(Perm.PATIENT_VIEW))],
+) -> HTMLResponse:
+    search = db.get(PatientSearch, search_id)
+    if search is None or search.staff_id != ctx.staff.id:  # one's own searches only
+        raise HTTPException(status_code=404)
+    keys = [str(c.get("hospital_key", "")) for c in search.candidates]
+    known = (
+        {p.hospital_key: p.id for p in db.scalars(select(Patient).where(Patient.hospital_key.in_(keys)))}
+        if keys
+        else {}
+    )
+    return _page(request, "staff/patient_search.html", ctx, search=search, known=known)
 
 
 def _patient_or_404(db: Session, patient_id: uuid.UUID) -> Patient:

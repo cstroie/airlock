@@ -3233,3 +3233,48 @@ msgstr "Niciun mesaj în ultimele 24 de ore."
 
 msgid "staff.home.staging_desc"
 msgstr "Codurile SMS trimise numerelor sintetice"
+
+msgid "staff.search.title"
+msgstr "Căutare pacient"
+
+msgid "staff.search.query"
+msgstr "ID pacient Hipocrate, CNP sau nume"
+
+msgid "staff.search.hint"
+msgstr "Nume: întâi numele de familie, ca în Hipocrate. Cel puțin 3 caractere."
+
+msgid "staff.search.too_short"
+msgstr "Introduceți cel puțin 3 caractere."
+
+msgid "staff.search.pending"
+msgstr "Se interoghează sistemele spitalului. De obicei durează câteva secunde."
+
+msgid "staff.search.check"
+msgstr "Verifică din nou"
+
+msgid "staff.search.failed"
+msgstr "Sistemele spitalului nu au răspuns. Încercați mai târziu."
+
+msgid "staff.search.none"
+msgstr "Niciun pacient găsit în Hipocrate."
+
+msgid "staff.search.truncated"
+msgstr "Sunt afișate doar primele rezultate: adăugați prenumele sau folosiți CNP-ul."
+
+msgid "staff.search.name"
+msgstr "Nume"
+
+msgid "staff.search.birth"
+msgstr "Data nașterii"
+
+msgid "staff.search.key"
+msgstr "ID Hipocrate"
+
+msgid "staff.search.action"
+msgstr "Acțiune"
+
+msgid "staff.search.open"
+msgstr "Deschide"
+
+msgid "staff.search.again"
+msgstr "Căutare nouă"

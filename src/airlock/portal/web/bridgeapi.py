@@ -15,8 +15,8 @@ from sqlalchemy import select
 from airlock.portal import files, metrics, notify
 from airlock.portal.access.deps import bridge
 from airlock.portal.database import DB
-from airlock.portal.models import EidFlow, Study, Upload, UploadFile, UploadStatus
-from airlock.portal.services import catalog, deliveries, eid, otp, retrieval, uploads
+from airlock.portal.models import EidFlow, PatientSearch, Study, Upload, UploadFile, UploadStatus
+from airlock.portal.services import catalog, deliveries, eid, otp, patient_search, retrieval, uploads
 from airlock.shared import jobs
 from airlock.shared.bridge_protocol import (
     Ack,
@@ -32,6 +32,8 @@ from airlock.shared.bridge_protocol import (
     Heartbeat,
     JobOut,
     JobType,
+    PatientQuery,
+    PatientSearchResult,
     Uid,
     WithdrawalResult,
     Withdrawals,
@@ -94,7 +96,19 @@ def complete(job_id: uuid.UUID, body: Complete, request: Request, db: DB, key: B
             eid.record_match(db, flow_id, EidMatchResult.model_validate(body.result).hospital_key)
         except ValidationError:
             eid.match_failed(db, flow_id)
+    if job is not None and job.type == JobType.PATIENT_SEARCH and (search_id := _search_of(job)) is not None:
+        try:
+            patient_search.record_result(db, search_id, PatientSearchResult.model_validate(body.result))
+        except ValidationError:
+            patient_search.failed(db, search_id)
     return Ack(ok=True)
+
+
+def _search_of(job: Job) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(job.payload.get("search_id", "")))
+    except ValueError:
+        return None
 
 
 def _upload_of(job: Job) -> uuid.UUID | None:
@@ -122,6 +136,8 @@ def fail(job_id: uuid.UUID, body: Fail, db: DB, key: Bridge) -> Ack:
             uploads.import_failed(db, upload_id, body.error)
         if job.type == JobType.EID_MATCH and (flow_id := _flow_of(job)) is not None:
             eid.match_failed(db, flow_id)
+        if job.type == JobType.PATIENT_SEARCH and (search_id := _search_of(job)) is not None:
+            patient_search.failed(db, search_id)
     return Ack(ok=True)
 
 
@@ -236,6 +252,16 @@ def eid_claim(request: Request, db: DB, flow_id: uuid.UUID, key: Bridge) -> EidC
     if claim is None:
         raise HTTPException(status_code=404)
     return EidClaim.model_validate(claim)
+
+
+@router.get("/searches/{search_id}", name="bridge_patient_query")
+def patient_query(request: Request, db: DB, search_id: uuid.UUID, key: Bridge) -> PatientQuery:
+    """What staff typed to find a patient, only while the search waits for the bridge."""
+    search = db.get(PatientSearch, search_id)
+    query = patient_search.query_for_bridge(request.app.state.settings, search) if search else None
+    if query is None:
+        raise HTTPException(status_code=404)
+    return PatientQuery(query=query)
 
 
 @router.get("/uploads/{upload_id}/files/{file_id}", name="bridge_upload_file")

@@ -3234,3 +3234,48 @@ msgstr "No messages in the last 24 hours."
 
 msgid "staff.home.staging_desc"
 msgstr "SMS codes sent to synthetic numbers"
+
+msgid "staff.search.title"
+msgstr "Find a patient"
+
+msgid "staff.search.query"
+msgstr "Hipocrate patient ID, CNP or name"
+
+msgid "staff.search.hint"
+msgstr "Name: family name first, as in Hipocrate. At least 3 characters."
+
+msgid "staff.search.too_short"
+msgstr "Type at least 3 characters."
+
+msgid "staff.search.pending"
+msgstr "Asking the hospital systems. This usually takes a few seconds."
+
+msgid "staff.search.check"
+msgstr "Check again"
+
+msgid "staff.search.failed"
+msgstr "The hospital systems did not answer. Try again later."
+
+msgid "staff.search.none"
+msgstr "No patient found in Hipocrate."
+
+msgid "staff.search.truncated"
+msgstr "Only the first matches are shown: add the given name or use the CNP."
+
+msgid "staff.search.name"
+msgstr "Name"
+
+msgid "staff.search.birth"
+msgstr "Born"
+
+msgid "staff.search.key"
+msgstr "Hipocrate ID"
+
+msgid "staff.search.action"
+msgstr "Action"
+
+msgid "staff.search.open"
+msgstr "Open"
+
+msgid "staff.search.again"
+msgstr "New search"
