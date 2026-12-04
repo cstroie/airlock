@@ -48,7 +48,8 @@ SAMPLES = {"CT": ("ct",), "MR": ("mr", "overlay"), "US": ("rgb_color", "palette_
 @dataclass(frozen=True, slots=True)
 class Study:
     uid: str
-    accession: str
+    accession: str  # PACS AccessionNumber: unrelated to Hipocrate, as in the hospital (SPEC D91)
+    request_id: str  # the Hipocrate request the study was made for
     when: date
     modality: str
     description: str
@@ -139,6 +140,7 @@ def roster(count: int = 24, *, seed: int = 1, today: date | None = None) -> list
                 Study(
                     uid=_uid(rng),
                     accession=f"S{when:%y}-{accession:06d}",
+                    request_id=f"{1800000 + accession}",
                     when=when,
                     modality=modality,
                     description=rng.choice(DESCRIPTIONS[modality]),
@@ -163,40 +165,7 @@ def roster(count: int = 24, *, seed: int = 1, today: date | None = None) -> list
     return out
 
 
-def report_pdf(patient: Patient, study: Study) -> bytes:
-    """A one-page PDF saying what it is; enough for the report gate and the download pack."""
-    lines = [
-        "SYNTHETIC REPORT - NOT A MEDICAL DOCUMENT",
-        f"Patient: {_ascii(patient.display)} ({patient.key})",
-        f"Study: {_ascii(study.description)}, {study.when.isoformat()}, accession {study.accession}",
-        "Findings: none. This record exists only on the staging system.",
-    ]
-    text = "BT /F1 11 Tf 56 780 Td 16 TL " + " ".join(f"({_pdf_escape(t)}) Tj T*" for t in lines) + " ET"
-    objects = [
-        b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >>"
-        b" /Contents 5 0 R >>",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(text), text.encode()),
-    ]
-    out = bytearray(b"%PDF-1.4\n")
-    offsets = []
-    for i, body in enumerate(objects, start=1):
-        offsets.append(len(out))
-        out += b"%d 0 obj\n%s\nendobj\n" % (i, body)
-    xref = len(out)
-    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
-    out += b"".join(b"%010d 00000 n \n" % o for o in offsets)
-    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
-    return bytes(out)
-
-
 def _ascii(text: str) -> str:
     import unicodedata
 
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-
-
-def _pdf_escape(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")

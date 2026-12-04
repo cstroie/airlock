@@ -277,7 +277,7 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
 
         if patient is not None:
             expected = Expected(
-                patient_id=key,
+                patient_id=patient.pacs_id,
                 family=patient.family,
                 given=patient.given,
                 birth_date=patient.birth_date.strftime("%Y%m%d"),

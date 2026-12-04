@@ -1,4 +1,10 @@
-"""A minimal HippoBridge (FHIR R4) for tests, served through httpx.MockTransport."""
+"""A minimal HippoBridge for tests, served through httpx.MockTransport.
+
+Same routes and response shapes as the real one (SPEC D90), synthetic data only:
+``Patient/{id}`` (unknown: HTTP 500 OperationOutcome), ``Patient?q={cnp}``,
+``ServiceRequest?patient={id}`` (paged Bundle), ``/api/study/{id}`` and
+``/api/request/{id}/patient`` (raw JSON; a bounced Hipocrate session is HTTP 503).
+"""
 
 from __future__ import annotations
 
@@ -9,61 +15,80 @@ import httpx
 
 from airlock.config import HippoSettings
 
-PATIENT_SYSTEM = "urn:test:patient"
-ACCESSION_SYSTEM = "urn:test:accession"
+BASE = "https://hippo.test"
+CNP_SYSTEM = f"{BASE}/fhir/NamingSystem/patient-cnp"
+BOUNCED = "Hipocrate returned its main page instead of the requested one (session bounced); try again"
+
+
+@dataclass
+class FakeReport:
+    text: str = "Examinare fără modificări patologice."
+    validated_at: str | None = "2026-11-27T12:00:00"  # study page
+    toggle: bool = True  # cerere.asp validate button
+    title: str = "CT CRANIU NATIV"
+    validator: str = "DR. TEST RADIOLOG"
+
+
+@dataclass
+class FakeExam:
+    request_id: str
+    patient: str
+    kind: str = "ct"
+    ordered: str = "2026-11-27T08:00:00"
+    performed: str | None = "2026-11-27 09:30"
+    cancelled: bool = False
+    reports: list[FakeReport] = field(default_factory=list)
+    cerere_bounces: bool = False  # the Hipocrate account cannot open cerere.asp for it
 
 
 @dataclass
 class FakeHippo:
     patients: dict[str, dict[str, Any]] = field(default_factory=dict)  # hospital key -> Patient
-    reports: list[dict[str, Any]] = field(default_factory=list)
-    orders: list[dict[str, Any]] = field(default_factory=list)
+    exams: list[FakeExam] = field(default_factory=list)
     fail_with: int | None = None
     page_size: int = 2  # small, so paging is exercised
     calls: list[str] = field(default_factory=list)
 
     def settings(self) -> HippoSettings:
-        return HippoSettings(
-            base_url="https://hippo.test/fhir",
-            patient_identifier_system=PATIENT_SYSTEM,
-            accession_identifier_system=ACCESSION_SYSTEM,
-        )
+        return HippoSettings(base_url=f"{BASE}/fhir", username="test", password="test", retries=2)
 
     def client(self) -> httpx.Client:
-        return httpx.Client(base_url="https://hippo.test/fhir/", transport=httpx.MockTransport(self._handle))
+        return httpx.Client(base_url=f"{BASE}/fhir/", transport=httpx.MockTransport(self._handle))
 
-    def add_patient(self, key: str, family: str, given: str, birth: str, gender: str = "male") -> str:
-        fhir_id = f"pat-{len(self.patients) + 1}"
+    def add_patient(
+        self, key: str, family: str, given: str, birth: str, gender: str = "male", cnp: str | None = None
+    ) -> str:
         self.patients[key] = {
             "resourceType": "Patient",
-            "id": fhir_id,
+            "id": key,
+            "active": True,
             "birthDate": birth,
             "gender": gender,
-            "identifier": [{"system": PATIENT_SYSTEM, "value": key}],
-            "name": [{"use": "official", "family": family, "given": [given]}],
+            "identifier": [],
+            "name": [{"use": "official", "family": family.upper(), "given": [given.upper()]}],
         }
-        return fhir_id
+        if cnp:
+            self.set_cnp(key, cnp)
+        return key
 
-    def add_report(self, fhir_id: str, accession: str, status: str) -> None:
-        self.reports.append(
-            {
-                "resourceType": "DiagnosticReport",
-                "id": f"dr-{len(self.reports)}",
-                "status": status,
-                "subject": {"reference": f"Patient/{fhir_id}"},
-                "identifier": [{"system": ACCESSION_SYSTEM, "value": accession}],
-            }
-        )
+    def set_cnp(self, key: str, cnp: str) -> None:
+        self.patients[key]["identifier"].append({"use": "official", "system": CNP_SYSTEM, "value": cnp})
 
-    def add_order(self, fhir_id: str, accession: str, status: str = "completed") -> None:
-        self.orders.append(
-            {
-                "resourceType": "ServiceRequest",
-                "id": f"sr-{len(self.orders)}",
-                "status": status,
-                "subject": {"reference": f"Patient/{fhir_id}"},
-                "identifier": [{"system": ACCESSION_SYSTEM, "value": accession}],
-            }
+    def add_exam(self, key: str, request_id: str, **kw: Any) -> FakeExam:
+        exam = FakeExam(request_id=request_id, patient=key, **kw)
+        self.exams.append(exam)
+        return exam
+
+    # -- responses -------------------------------------------------------------------------------
+
+    @staticmethod
+    def _outcome(status: int, text: str) -> httpx.Response:
+        return httpx.Response(
+            status,
+            json={
+                "resourceType": "OperationOutcome",
+                "issue": [{"severity": "error", "details": {"text": text}}],
+            },
         )
 
     def _bundle(self, request: httpx.Request, resources: list[dict[str, Any]]) -> httpx.Response:
@@ -78,27 +103,93 @@ class FakeHippo:
             json={
                 "resourceType": "Bundle",
                 "type": "searchset",
+                "total": len(resources),
                 "link": links,
                 "entry": [{"resource": r} for r in page],
             },
         )
 
+    def _service_request(self, e: FakeExam) -> dict[str, Any]:
+        return {
+            "resourceType": "ServiceRequest",
+            "id": e.request_id,
+            "status": "active",  # HippoBridge says active whatever the state
+            "intent": "order",
+            "subject": {"reference": f"Patient/{e.patient}"},
+            "code": {
+                "coding": [{"system": f"{BASE}/fhir/CodeSystem/analysis-types", "code": e.kind}],
+                "text": e.reports[0].title if e.reports else "EXAMEN",
+            },
+            "authoredOn": e.ordered,
+        }
+
+    def _owner(self, e: FakeExam) -> dict[str, Any]:
+        return {"id": e.patient, "name": "SYNTHETIC"}
+
+    def _study(self, e: FakeExam) -> dict[str, Any]:
+        return {
+            "status": "success",
+            "message": "",
+            "patient": self._owner(e),
+            "request": {"date_time": e.ordered[:16]},
+            "studies": [
+                {
+                    "title": r.title,
+                    "result": r.text,
+                    "type": e.kind,
+                    "validation_date": r.validated_at,
+                    "validator": r.validator if r.validated_at else "",
+                }
+                for r in e.reports
+            ],
+        }
+
+    def _cerere(self, e: FakeExam) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "status": "success",
+            "message": "",
+            "patient": self._owner(e),
+            "cancelled": e.cancelled,
+            "report": [
+                {"anl_id": f"9{e.request_id}{i}", "label": r.title, "validated": r.toggle, "text": r.text}
+                for i, r in enumerate(e.reports)
+            ],
+        }
+        if e.performed:  # absent, not null, when Hipocrate has no execution time
+            body["performed_at"] = e.performed
+        return body
+
     def _handle(self, request: httpx.Request) -> httpx.Response:
-        self.calls.append(request.url.path)
+        path = request.url.path
+        self.calls.append(path)
         if self.fail_with:
             return httpx.Response(self.fail_with)
-        resource = request.url.path.rsplit("/", 1)[-1]
         params = request.url.params
-        if resource == "Patient":
-            system, _, key = params.get("identifier", "").partition("|")
-            found = [
-                p
-                for p in self.patients.values()
-                if any(i.get("system") == system and i.get("value") == key for i in p["identifier"])
-            ]
-            return self._bundle(request, found)
-        subject = params.get("subject", "")
-        pool = {"DiagnosticReport": self.reports, "ServiceRequest": self.orders}.get(resource)
-        if pool is None:
-            return httpx.Response(404)
-        return self._bundle(request, [r for r in pool if r["subject"]["reference"] == subject])
+        parts = path.strip("/").split("/")
+        if parts[:2] == ["fhir", "Patient"] and len(parts) == 3:
+            found = self.patients.get(parts[2])
+            if found is None:
+                return self._outcome(500, "Patient name from navbar is empty, invalid patient id")
+            return httpx.Response(200, json=found)
+        if parts == ["fhir", "Patient"]:
+            q = params.get("q", "")
+            hits = [p for p in self.patients.values() if any(i["value"] == q for i in p["identifier"])]
+            if len(hits) == 1:
+                return httpx.Response(200, json=hits[0])
+            if hits:
+                return self._bundle(request, hits)
+            return self._outcome(200, "No patients found for the specified search criteria")
+        if parts == ["fhir", "ServiceRequest"]:
+            key = params.get("patient", "")
+            return self._bundle(request, [self._service_request(e) for e in self.exams if e.patient == key])
+        if parts[0] == "api" and len(parts) >= 3:
+            exam = next((e for e in self.exams if e.request_id == parts[2]), None)
+            if exam is None:  # what HippoBridge answers for a request that does not exist
+                return httpx.Response(200, json={"status": "success", "message": "", "studies": []})
+            if parts[1] == "study":
+                return httpx.Response(200, json=self._study(exam))
+            if parts[1] == "request" and parts[3:] == ["patient"]:
+                if exam.cerere_bounces:
+                    return httpx.Response(503, json={"status": "error", "message": BOUNCED})
+                return httpx.Response(200, json=self._cerere(exam))
+        return httpx.Response(404)

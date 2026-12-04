@@ -34,9 +34,11 @@ from airlock.portal.models import Patient, Study
 from airlock.shared import jobs
 from airlock.shared.db import utcnow
 from airlock.shared.jobs import Job, JobStatus
-from tests.bridge.fake_hippo import FakeHippo
+from tests.bridge.fake_hippo import FakeExam, FakeHippo, FakeReport
 from tests.bridge.fake_pacs import PATIENT_ID, STUDY_UID, FakePacs
 from tests.conftest import BRIDGE_KEY, BRIDGE_KEY_ID
+
+REQUEST_ID = "1800001"
 
 
 class Clock:
@@ -77,10 +79,10 @@ def world(
 ) -> Iterator[tuple[Worker, FakeHippo, Clock]]:
     pacs_settings = pacs.start()
     hippo = FakeHippo()
-    fhir_id = hippo.add_patient(PATIENT_ID, "Marinescu", "Matei", "2016-04-11")
-    hippo.add_report(fhir_id, "A26-118734", "preliminary")
-    hippo.add_report(fhir_id, "A26-118734", "final")
-    hippo.add_order(fhir_id, "A26-118734")
+    hippo.add_patient(PATIENT_ID, "Marinescu", "Matei", "2016-04-11")
+    # The PACS study (CT/MR, 2026-11-27) belongs to this CT request: same modality and day.
+    hippo.add_exam(PATIENT_ID, REQUEST_ID, reports=[FakeReport()])
+    hippo.add_exam(PATIENT_ID, "1700001", kind="lab")  # lab requests are not imaging: skipped
 
     settings = BridgeSettings(
         worker_name="bridge-test",
@@ -136,6 +138,7 @@ def test_patient_syncs_end_to_end(
         assert db.get(Job, job_id).status == JobStatus.DONE  # type: ignore[union-attr]
     study = _studies(db_factory)[STUDY_UID]
     assert study.report_status == "final" and study.modality in ("CT/MR", "MR/CT")
+    assert study.accession == REQUEST_ID  # the Hipocrate request, not the PACS accession
     assert not study.complete  # SPEC § 5.4: new instances may still arrive
 
     clock.now += timedelta(minutes=31)
@@ -154,7 +157,9 @@ def test_ris_order_not_completed_keeps_study_incomplete(
     world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
 ) -> None:
     worker, hippo, clock = world
-    hippo.orders.clear()
+    exam: FakeExam = hippo.exams[0]
+    exam.performed = None  # not executed in the RIS, report not validated yet
+    exam.reports[0].toggle = False
     _enqueue(db_factory, "catalog.refresh")
     worker.run_once()
     clock.now += timedelta(hours=2)

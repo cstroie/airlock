@@ -47,7 +47,7 @@ def study_instances(patient: Patient, study: Study) -> list[Dataset]:
     series_uid = f"{study.uid}.1"
     for n in range(1, study.instances + 1):
         ds = copy.deepcopy(sample)
-        ds.PatientID = patient.key
+        ds.PatientID = patient.cnp  # the hospital PACS files patients under the CNP (SPEC D90)
         ds.PatientName = f"{_ascii(patient.family).upper()}^{_ascii(patient.given).upper()}"
         ds.PatientBirthDate = f"{patient.birth:%Y%m%d}"
         ds.PatientSex = patient.sex

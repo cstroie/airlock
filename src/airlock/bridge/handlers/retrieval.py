@@ -71,7 +71,8 @@ def _retrieve(ctx: BridgeContext, study_uid: str, dest: Path) -> GetResult:
 
 
 def report_fetch(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
-    """The final radiology report PDF from HippoBridge to the portal (SPEC § 5.1)."""
+    """The validated radiology report, rendered as PDF, to the portal (SPEC § 5.1, D92).
+    ``accession`` is the Hipocrate request id the catalog matched the study to."""
     study_uid = _uid(payload)
     key, accession = str(payload.get("hospital_key", "")), str(payload.get("accession", ""))
     if not KEY_RE.fullmatch(key) or not accession or len(accession) > 64:
@@ -81,7 +82,7 @@ def report_fetch(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         raise PermanentError("patient unknown to HippoBridge")
     pdf = ctx.hippo.report_pdf(info, accession)
     if pdf is None:
-        raise RuntimeError("final report has no PDF yet")  # retried with back-off
+        raise RuntimeError("report not validated yet")  # retried with back-off
     ctx.api.put_report(study_uid, pdf)
     return {"size": len(pdf)}
 

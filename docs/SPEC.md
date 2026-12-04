@@ -38,7 +38,7 @@ radiology department. First-line support: the radiology department.
 |---|---|
 | Portal | The public web application in the DMZ (patients, providers, staff back-office). |
 | Bridge | The internal worker. Only the bridge talks to PACS and HippoBridge. |
-| HippoBridge | The hospital's internal FHIR gateway to the HIS/RIS. Functional for radiology; not yet for orthopedics. |
+| HippoBridge | The hospital's internal FHIR front of the Hipocrate HIS/RIS (D90). Functional for radiology; not yet for orthopedics. |
 | Requester | A person with a portal account who asks for access to a patient's studies. |
 | Legal representative | Parent with parental authority, guardian, or the institution holding legal representation of a child in care. |
 | Grant | A record that a requester may access a patient's studies, with scope, legal basis and validity. |
@@ -47,7 +47,8 @@ radiology department. First-line support: the radiology department.
 | Report gate | The rule that a study is released only with its final report (§ 5). |
 | Pack | The downloadable ZIP for one request. |
 | Preview | A mobile-friendly online view of rendered images. **Not for diagnosis.** |
-| Hospital patient ID | The PACS / HIS patient identifier. The only reliable key for newborns and foreign patients. |
+| Hospital patient ID | The Hipocrate patient id: the portal's *hospital key*. The PACS files patients under the CNP, or under this id when there is no CNP (D90). The only reliable key for newborns and foreign patients. |
+| Accession | On the portal: the **Hipocrate request** a study was made for (D91). PACS accession numbers are not used: they do not match the HIS. |
 | CNP | Romanian personal numeric code. |
 | Provenance mark | The tags that identify an imported external study and its source (§ 10.5). |
 
@@ -156,7 +157,7 @@ Grant(requester, patient, scope = visit:{accessions} | window,
 ### 4.5 Patients without a CNP
 
 Newborns and foreign patients are identified by the **hospital patient ID**
-from PACS/HIS. Tickets work unchanged (they reference accessions). eID
+from PACS/HIS. Tickets work unchanged (they reference Hipocrate requests, D91). eID
 matching does not apply. Upload matching requires the hospital patient ID;
 otherwise the upload goes to review. The UI calls it "hospital patient
 number" and explains where it is printed.
@@ -167,7 +168,8 @@ number" and explains where it is printed.
 
 A study is released **only together with its final report**:
 
-- the **radiology report** (HippoBridge `DiagnosticReport`, status final), or
+- the **radiology report**: the report text validated in Hipocrate, released as a PDF the
+  bridge renders from it (D92), or
 - for X-rays performed directly for orthopedics, the **orthopedic report**.
 
 Orthopedic reports are not available in HippoBridge. **Interim:** orthopedics
@@ -197,7 +199,9 @@ external grants until the hold is lifted; holds need a reason and are audited.
 ### 5.4 Completeness
 
 A study is released only when complete (RIS status completed and no new
-instances for a configurable time, default 30 min).
+instances for a configurable time, default 30 min). The RIS status is completed
+when the Hipocrate request has an execution time, or its report is final: after
+Hipocrate upgrades older requests carry no execution time (D92).
 
 ### 5.5 Window
 
@@ -392,7 +396,7 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | # | Question | Owner | Blocks |
 |---|---|---|---|
 | Q1 | Orthopedic reports: long-term source (HippoBridge extension?) and how to recognise orthopedic-direct X-rays | Radiology + HippoBridge | M4 |
-| Q2 | HippoBridge coverage: Patient / RelatedPerson for all patients? ImagingStudy for orthopedics? | HippoBridge | M2 |
+| Q2 | HippoBridge coverage: RelatedPerson (parents) for all patients? Orthopedic studies? A dedicated Hipocrate service account for the bridge (D90; a radiology account meanwhile); `cerere.asp` validate toggles read differently per account | HippoBridge | M2 |
 | Q3 | ROeID: relying party for the hospital; minors 16–17 | IT | M8 |
 | Q4 | Provider uploads for patients unknown to the hospital | Radiology | M7 |
 | Q5 | Retention: audit log, ticket records, third-party release documents | DPO | M1 |
@@ -494,3 +498,6 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D87 | Staff may register security keys (up to 10) from *My security keys*; with a key registered, sign-in asks for it after the password, with the TOTP app as fallback under the same attempt limit; resetting the second factor removes the keys too | 2026-12-03 |
 | D88 | Requesters may add passkeys and an authenticator app from *Account → Sign-in security*; sign-in then asks for the passkey (else the app) after the password instead of sending an SMS, and the SMS code is always offered instead; all second factors share one attempt limit. The app secret is sealed with the upload key (the public site has no data key) | 2026-12-03 |
 | D89 | Account recovery at the desk or from home, and account closure, remove every passkey and the app: the lost phone may hold them | 2026-12-03 |
+| D90 | HippoBridge as it is: HTTP Basic with a Hipocrate account (radiologist read rights: with fewer, `cerere.asp` bounces for CT); the hospital key is the Hipocrate patient id (`Patient/{id}`), the CNP is found with `Patient?q=`; requests from `ServiceRequest?patient=`, their reports and state from `/api/study/{id}` and `/api/request/{id}/patient`. The PACS files patients under the CNP: C-FIND and imports use it, the portal never sees it | 2026-12-04 |
+| D91 | Hipocrate and the PACS share no accession number. A PACS study belongs to the imaging request of the same patient (CNP), modality family and day (from ordering to execution, or to the report's validation when there is no execution time); a request with an execution time is preferred; none or several: no request, no report, not complete. All of a patient's studies are matched together: a request that two studies would claim goes to neither (two CTs on one day never share a report). The request id is the study's accession on the portal: tickets and visit grants name requests | 2026-12-04 |
+| D92 | A report is final only when Hipocrate's study page shows a validation date for every written report **and** the `cerere.asp` validate toggle says validated; if `cerere.asp` cannot be read, the request is neither final nor completed. Hipocrate keeps no PDF: the bridge renders the validated text (fpdf2, Unicode TTF) with patient, exam, request, validator and a note that it is a copy of the HIS report. A final report also counts as a completed request | 2026-12-04 |

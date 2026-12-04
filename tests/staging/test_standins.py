@@ -27,14 +27,7 @@ from airlock.portal.models import Patient, Study
 from airlock.portal.services.uploads import cnp_valid
 from airlock.shared import jobs
 from airlock.staging import __main__ as staging_cli
-from airlock.staging.fhir import (
-    ACCESSION_SYSTEM,
-    CNP_SYSTEM,
-    PATIENT_SYSTEM,
-    FhirStore,
-    make_server,
-    serve_in_thread,
-)
+from airlock.staging.fhir import FhirStore, make_server, serve_in_thread
 from airlock.staging.pacs import PacsStandIn
 from airlock.staging.synthetic import roster
 from tests.bridge.test_sync_e2e import Clock, nginx
@@ -70,15 +63,13 @@ def test_roster_cli(capsys: pytest.CaptureFixture[str]) -> None:
 @pytest.fixture
 def hippo() -> Iterator[HippoSettings]:
     store = FhirStore(PEOPLE, page_size=2)  # small pages: paging is exercised
-    server = make_server(store, port=0, token="staging-token")
+    server = make_server(store, port=0, password="staging-secret")
     serve_in_thread(server)
     port = server.server_address[1]
     yield HippoSettings(
         base_url=f"http://127.0.0.1:{port}/fhir",
-        token=SecretStr("staging-token"),
-        patient_identifier_system=PATIENT_SYSTEM,
-        accession_identifier_system=ACCESSION_SYSTEM,
-        cnp_identifier_system=CNP_SYSTEM,
+        username="staging",
+        password=SecretStr("staging-secret"),
     )
     server.shutdown()
     server.server_close()
@@ -94,36 +85,37 @@ def test_fhir_stand_in(hippo: HippoSettings) -> None:
     by_cnp = client.patient_by_cnp(person.cnp)
     assert by_cnp is not None and by_cnp.hospital_key == person.key
 
-    statuses = client.report_status(info)
-    assert statuses == {s.accession: s.report for s in person.studies if s.report != "none"}
-    assert client.orders_completed(info) == {s.accession for s in person.studies if s.order_done}
+    exams = {e.request_id: e for e in client.exams(info)}
+    assert set(exams) == {s.request_id for s in person.studies}
     for s in person.studies:
-        pdf = client.report_pdf(info, s.accession)
+        e = exams[s.request_id]
+        assert e.report_status == s.report
+        assert e.done == (s.order_done or s.report == "final")
+        pdf = client.report_pdf(info, s.request_id)
         if s.report == "final":
-            assert pdf is not None and pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
-            assert person.key.encode() in pdf
+            assert pdf is not None and pdf.startswith(b"%PDF-")
         else:
             assert pdf is None
 
-    wrong = hippo.model_copy(update={"token": SecretStr("nope")})
+    wrong = hippo.model_copy(update={"password": SecretStr("nope")})
     with pytest.raises(HippoError, match="401"):
         HippoClient(http_client(wrong), wrong).patient(person.key)
 
 
 def test_next_link_must_stay_on_the_gateway() -> None:
-    settings = HippoSettings(base_url="https://hippo.test/fhir", patient_identifier_system="s")
+    settings = HippoSettings(base_url="https://hippo.test/fhir")
 
     def handler(request: httpx.Request) -> httpx.Response:
         bundle = {
             "resourceType": "Bundle",
             "entry": [],
-            "link": [{"relation": "next", "url": "https://elsewhere.test/fhir/Patient?page=2"}],
+            "link": [{"relation": "next", "url": "https://elsewhere.test/fhir/ServiceRequest?page=2"}],
         }
         return httpx.Response(200, json=bundle)
 
     http = httpx.Client(base_url="https://hippo.test/fhir/", transport=httpx.MockTransport(handler))
     with pytest.raises(HippoError, match="leaves the gateway"):
-        HippoClient(http, settings).patient("X")
+        list(HippoClient(http, settings)._search("ServiceRequest", {"patient": "X"}))
 
 
 @pytest.fixture
@@ -150,7 +142,7 @@ def test_pacs_stand_in(pacs: tuple[PacsStandIn, PacsSettings], tmp_path: Path) -
     client = PacsClient(settings)
     client.echo()
     person = PEOPLE[0]
-    hits = {h.study_uid: h for h in client.find_studies(patient_id=person.key)}
+    hits = {h.study_uid: h for h in client.find_studies(patient_id=person.cnp)}
     assert set(hits) == {s.uid for s in person.studies}
     study = person.studies[-1]
     assert hits[study.uid].accession == study.accession
@@ -162,7 +154,7 @@ def test_pacs_stand_in(pacs: tuple[PacsStandIn, PacsSettings], tmp_path: Path) -
     result = client.get_study(study.uid, tmp_path / "get")
     assert result.complete and len(result.files) == study.instances
     first = dcmread(result.files[0])
-    assert (first.PatientID, first.InstitutionName) == (person.key, "SYNTHETIC")
+    assert (first.PatientID, first.InstitutionName) == (person.cnp, "SYNTHETIC")
 
     # an import lands in the PACS and on disk
     copy_ = dcmread(result.files[0])
@@ -173,7 +165,7 @@ def test_pacs_stand_in(pacs: tuple[PacsStandIn, PacsSettings], tmp_path: Path) -
     assert client.store([path]).sent == 1
     assert len(stand_in.instances) == before + 1
     assert (tmp_path / "stored" / f"{study.uid}.9.1.dcm").exists()
-    assert client.find_studies(patient_id=person.key)[0].study_uid in hits
+    assert client.find_studies(patient_id=person.cnp)[0].study_uid in hits
 
 
 def test_catalogue_refresh_against_the_stand_ins(
@@ -223,4 +215,4 @@ def test_catalogue_refresh_against_the_stand_ins(
     assert set(studies) == {s.uid for s in person.studies}
     for s in person.studies:
         assert studies[s.uid].report_status == s.report
-        assert studies[s.uid].accession == s.accession
+        assert studies[s.uid].accession == s.request_id  # matched by modality and day

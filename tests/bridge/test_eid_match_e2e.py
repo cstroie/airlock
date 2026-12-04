@@ -33,7 +33,7 @@ def settings(settings: PortalSettings) -> PortalSettings:
 def worker(world: tuple[Worker, Any, Clock]) -> Iterator[Worker]:
     catalog_worker, hippo, _clock = world
     hippo.add_patient("P0077001", "Popescu", "Ion-Andrei", "1980-01-01")
-    hippo.patients["P0077001"]["identifier"].append({"system": "urn:ro:cnp", "value": _cnp()})
+    hippo.set_cnp("P0077001", _cnp())
     yield Worker(catalog_worker.ctx, heartbeat_seconds=0.05)
 
 

@@ -322,8 +322,9 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   matches against HippoBridge and either imports (C-STORE, then C-FIND verification) or sets
   the upload to *review*. A study already in the PACS is never sent again. The bridge journal
   (`state.sqlite`, table `import_journal`) lets a retried job continue after a partial import.
-  Set `AIRLOCK_BRIDGE_ISSUER_OF_PATIENT_ID` to the issuer the PACS uses for hospital IDs and
-  `AIRLOCK_HIPPO_CNP_IDENTIFIER_SYSTEM` to the CNP system in HippoBridge.
+  Imported studies are filed under the patient's CNP (the hospital key when there is none),
+  as the PACS files its own (SPEC D90). Set `AIRLOCK_BRIDGE_ISSUER_OF_PATIENT_ID` to the
+  issuer the PACS uses.
 - **Review.** Radiology works the queue at *External images to review* (staff home). Approval
   re-queues `upload.import` with the chosen studies; discarding needs a reason and deletes
   the staged files. Uploads waiting in review keep their files until decided or purged.

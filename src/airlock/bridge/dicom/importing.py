@@ -46,7 +46,7 @@ def reconcile(ds: Dataset, patient: PatientInfo, issuer: str) -> None:
     kept in OtherPatientIDsSequence. Institution and everything else stay as they were."""
     old_id = str(ds.get("PatientID", "") or "").strip()
     old_issuer = str(ds.get("IssuerOfPatientID", "") or "").strip()
-    if old_id and (old_id, old_issuer) != (patient.hospital_key, issuer):
+    if old_id and (old_id, old_issuer) != (patient.pacs_id, issuer):
         items = list(ds.get("OtherPatientIDsSequence", []) or [])
         if not any(
             str(i.get("PatientID", "")) == old_id and str(i.get("IssuerOfPatientID", "")) == old_issuer
@@ -58,7 +58,7 @@ def reconcile(ds: Dataset, patient: PatientInfo, issuer: str) -> None:
             item.TypeOfPatientID = "TEXT"
             items.append(item)
         ds.OtherPatientIDsSequence = DicomSequence(items)
-    ds.PatientID = patient.hospital_key
+    ds.PatientID = patient.pacs_id
     ds.IssuerOfPatientID = issuer[:64]
     ds.PatientName = dicom_name(patient)
     ds.PatientBirthDate = patient.birth_date.strftime("%Y%m%d")
@@ -86,7 +86,7 @@ def _base(
     ds.StudyID = "EXT"
     ds.AccessionNumber = ""
     ds.ReferringPhysicianName = ""
-    ds.PatientID = patient.hospital_key
+    ds.PatientID = patient.pacs_id
     ds.PatientName = dicom_name(patient)
     ds.PatientBirthDate = patient.birth_date.strftime("%Y%m%d")
     ds.PatientSex = patient.sex or ""

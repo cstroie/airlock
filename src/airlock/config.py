@@ -179,18 +179,24 @@ class PacsSettings(BaseSettings):
 
 
 class HippoSettings(BaseSettings):
-    """HippoBridge, the hospital's FHIR R4 gateway (SPEC D21). Identifier systems are
-    configuration because the gateway's profile is still open (SPEC Q2)."""
+    """HippoBridge, the FHIR R4 front of the Hipocrate HIS (SPEC D21, D90). The hospital
+    key is the Hipocrate patient id; HippoBridge logs in to Hipocrate with the account
+    given here (HTTP Basic), so that account's rights bound what the bridge can read."""
 
     model_config = SettingsConfigDict(env_prefix="AIRLOCK_HIPPO_", extra="ignore")
 
     base_url: str = "https://hippobridge.internal/fhir"
-    token: SecretStr = SecretStr("")
+    username: str = ""
+    password: SecretStr = SecretStr("")
+    token: SecretStr = SecretStr("")  # bearer token instead of a Hipocrate account, if a gateway wants one
     ca_file: Path | None = None
-    timeout: float = 20
-    patient_identifier_system: str = "urn:hospital:patient-id"
-    accession_identifier_system: str = "urn:hospital:accession"
-    cnp_identifier_system: str = "urn:ro:cnp"  # national ID (SPEC Q2); empty: not offered
+    timeout: float = 30  # every call scrapes Hipocrate
+    # HippoBridge writes its own origin into identifier systems, so they are matched by suffix.
+    cnp_identifier_system: str = "/NamingSystem/patient-cnp"
+    retries: int = 3  # Hipocrate sometimes bounces a session to its main page: retry those
+    # The released report is the validated Hipocrate text rendered as PDF (SPEC D92).
+    report_header: str = ""  # hospital name on the rendered report
+    report_font: Path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 
 
 class BridgeSettings(BaseSettings):

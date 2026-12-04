@@ -1,29 +1,39 @@
-"""A HippoBridge stand-in: FHIR R4 searches over the synthetic roster, over HTTP.
+"""A HippoBridge stand-in over the synthetic roster, over HTTP.
 
-Serves exactly what the bridge asks (bridge/hippo.py): ``Patient?identifier=``,
-``DiagnosticReport?subject=`` with the report PDF inline, ``ServiceRequest?subject=``,
-paged with ``next`` links. A bearer token is required when one is configured.
+Serves what the bridge asks (bridge/hippo.py), in HippoBridge's own shapes (SPEC D90):
+``/fhir/Patient/{id}`` (unknown: HTTP 500 OperationOutcome), ``/fhir/Patient?q={cnp}``,
+``/fhir/ServiceRequest?patient={id}`` (paged, with ``next`` links), ``/api/study/{id}`` and
+``/api/request/{id}/patient``. HTTP Basic auth: any user name, the configured password.
 """
 
 from __future__ import annotations
 
 import base64
+import binascii
 import hmac
 import json
 import logging
 import threading
 from dataclasses import dataclass
+from datetime import datetime, time, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from airlock.staging.synthetic import Patient, report_pdf
+from airlock.staging.synthetic import Patient, Study
 
 log = logging.getLogger("airlock.staging.fhir")
 
-PATIENT_SYSTEM = "urn:hospital:patient-id"
-ACCESSION_SYSTEM = "urn:hospital:accession"
-CNP_SYSTEM = "urn:ro:cnp"
+CNP_PATH = "/NamingSystem/patient-cnp"
+KIND = {"CT": "ct", "MR": "irm", "US": "eco"}
+
+
+def report_text(patient: Patient, study: Study) -> str:
+    return (
+        "RAPORT SINTETIC - NU ESTE UN DOCUMENT MEDICAL\n"
+        f"{study.description}, {study.when:%d.%m.%Y}, cerere {study.request_id}.\n"
+        "Fără modificări patologice decelabile. Înregistrare existentă doar pe sistemul de staging."
+    )
 
 
 @dataclass
@@ -32,80 +42,109 @@ class FhirStore:
     page_size: int = 20
 
     def __post_init__(self) -> None:
-        self.by_ref = {f"Patient/{self._id(p)}": p for p in self.patients}
+        self.by_key = {p.key: p for p in self.patients}
+        self.by_request = {s.request_id: (p, s) for p in self.patients for s in p.studies}
 
-    @staticmethod
-    def _id(p: Patient) -> str:
-        return p.key.lower()
-
-    def patient(self, p: Patient) -> dict[str, Any]:
+    def patient(self, base: str, p: Patient) -> dict[str, Any]:
         return {
             "resourceType": "Patient",
-            "id": self._id(p),
-            "identifier": [
-                {"system": PATIENT_SYSTEM, "value": p.key},
-                {"system": CNP_SYSTEM, "value": p.cnp},
-            ],
-            "name": [{"use": "official", "family": p.family, "given": p.given.split()}],
+            "id": p.key,
+            "active": True,
+            "identifier": [{"use": "official", "system": f"{base}{CNP_PATH}", "value": p.cnp}],
+            "name": [{"use": "official", "family": p.family.upper(), "given": [p.given.upper()]}],
             "gender": {"M": "male", "F": "female"}[p.sex],
             "birthDate": p.birth.isoformat(),
         }
 
-    def reports(self, p: Patient) -> list[dict[str, Any]]:
-        out = []
-        for s in p.studies:
-            if s.report == "none":
-                continue
-            res: dict[str, Any] = {
-                "resourceType": "DiagnosticReport",
-                "id": f"dr-{s.accession.lower()}",
-                "status": s.report,
-                "subject": {"reference": f"Patient/{self._id(p)}"},
-                "identifier": [{"system": ACCESSION_SYSTEM, "value": s.accession}],
-                "effectiveDateTime": s.when.isoformat(),
-            }
-            if s.report == "final":
-                pdf = base64.b64encode(report_pdf(p, s)).decode()
-                res["presentedForm"] = [{"contentType": "application/pdf", "data": pdf}]
-            out.append(res)
-        return out
+    @staticmethod
+    def service_request(base: str, p: Patient, s: Study) -> dict[str, Any]:
+        return {
+            "resourceType": "ServiceRequest",
+            "id": s.request_id,
+            "status": "active",  # HippoBridge says active whatever the state
+            "intent": "order",
+            "subject": {"reference": f"Patient/{p.key}"},
+            "code": {
+                "coding": [{"system": f"{base}/CodeSystem/analysis-types", "code": KIND[s.modality]}],
+                "text": s.description.upper(),
+            },
+            "authoredOn": datetime.combine(s.when, time(8, 0)).isoformat(),
+        }
 
-    def orders(self, p: Patient) -> list[dict[str, Any]]:
-        return [
-            {
-                "resourceType": "ServiceRequest",
-                "id": f"sr-{s.accession.lower()}",
-                "status": "completed" if s.order_done else "active",
-                "subject": {"reference": f"Patient/{self._id(p)}"},
-                "identifier": [{"system": ACCESSION_SYSTEM, "value": s.accession}],
-            }
-            for s in p.studies
-        ]
+    @staticmethod
+    def _validated(s: Study) -> str:
+        return datetime.combine(s.when + timedelta(days=1), time(12, 0)).isoformat()
 
-    def search(self, resource: str, params: dict[str, str]) -> list[dict[str, Any]] | None:
-        """Matching resources, or None for an unknown resource type."""
-        if resource == "Patient":
-            system, _, value = params.get("identifier", "").partition("|")
-            return [
-                self.patient(p)
-                for p in self.patients
-                if (system, value) in ((PATIENT_SYSTEM, p.key), (CNP_SYSTEM, p.cnp))
-            ]
-        build = {"DiagnosticReport": self.reports, "ServiceRequest": self.orders}.get(resource)
-        if build is None:
-            return None
-        p = self.by_ref.get(params.get("subject", ""))
-        return build(p) if p else []
+    def study_page(self, p: Patient, s: Study) -> dict[str, Any]:
+        reports = []
+        if s.report != "none":
+            reports.append(
+                {
+                    "title": s.description.upper(),
+                    "result": report_text(p, s),
+                    "type": KIND[s.modality],
+                    # a preliminary report has text on the study page but is not validated
+                    "validation_date": self._validated(s) if s.report == "final" else None,
+                    "validator": "DR. SINTETIC" if s.report == "final" else "",
+                }
+            )
+        return {
+            "status": "success",
+            "message": "",
+            "patient": {"id": p.key},
+            "request": {"date_time": f"{s.when:%Y-%m-%d}T08:00"},
+            "studies": reports,
+        }
 
-    def bundle(self, base: str, resource: str, params: dict[str, str]) -> dict[str, Any] | None:
-        found = self.search(resource, params)
-        if found is None:
-            return None
+    def cerere(self, p: Patient, s: Study) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "status": "success",
+            "message": "",
+            "patient": {"id": p.key},
+            "cancelled": False,
+            "report": (
+                []
+                if s.report == "none"
+                else [{"anl_id": f"9{s.request_id}", "validated": s.report == "final", "text": "…"}]
+            ),
+        }
+        if s.order_done:
+            body["performed_at"] = f"{s.when:%Y-%m-%d} 10:30"
+        return body
+
+    def handle(self, base: str, path: str, params: dict[str, str]) -> tuple[int, dict[str, Any]]:
+        parts = path.strip("/").split("/")
+        fhir = f"{base}/fhir"
+        if parts[:2] == ["fhir", "Patient"] and len(parts) == 3:
+            p = self.by_key.get(parts[2])
+            if p is None:
+                return 500, _outcome("Patient name from navbar is empty, invalid patient id")
+            return 200, self.patient(fhir, p)
+        if parts == ["fhir", "Patient"]:
+            hits = [p for p in self.patients if p.cnp == params.get("q")]
+            if hits:
+                return 200, self.patient(fhir, hits[0])
+            return 200, _outcome("No patients found for the specified search criteria")
+        if parts == ["fhir", "ServiceRequest"]:
+            p = self.by_key.get(params.get("patient", ""))
+            found = [self.service_request(fhir, p, s) for s in p.studies] if p else []
+            return 200, self.bundle(fhir, "ServiceRequest", params, found)
+        if parts[0] == "api" and len(parts) >= 3 and parts[2] in self.by_request:
+            p, s = self.by_request[parts[2]]
+            if parts[1] == "study":
+                return 200, self.study_page(p, s)
+            if parts[1] == "request" and parts[3:] == ["patient"]:
+                return 200, self.cerere(p, s)
+        return 404, _outcome("not found")
+
+    def bundle(
+        self, base: str, resource: str, params: dict[str, str], found: list[dict[str, Any]]
+    ) -> dict[str, Any]:
         try:
             offset = max(0, int(params.get("_offset", "0")))
-            count = min(self.page_size, max(1, int(params.get("_count", str(self.page_size)))))
         except ValueError:
-            offset, count = 0, self.page_size
+            offset = 0
+        count = self.page_size
         links = [{"relation": "self", "url": f"{base}/{resource}?{urlencode(params)}"}]
         if offset + count < len(found):
             nxt = params | {"_offset": str(offset + count)}
@@ -119,8 +158,22 @@ class FhirStore:
         }
 
 
+def _outcome(text: str) -> dict[str, Any]:
+    return {"resourceType": "OperationOutcome", "issue": [{"severity": "error", "details": {"text": text}}]}
+
+
+def _password(header: str) -> str:
+    scheme, _, value = header.partition(" ")
+    if scheme != "Basic":
+        return ""
+    try:
+        return base64.b64decode(value, validate=True).decode().partition(":")[2]
+    except (binascii.Error, UnicodeDecodeError):
+        return ""
+
+
 def make_server(
-    store: FhirStore, *, host: str = "127.0.0.1", port: int = 8090, token: str = "", prefix: str = "/fhir"
+    store: FhirStore, *, host: str = "127.0.0.1", port: int = 8090, password: str = ""
 ) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         server_version = "fake-hippobridge"
@@ -132,29 +185,23 @@ def make_server(
         def _send(self, status: int, body: dict[str, Any]) -> None:
             data = json.dumps(body).encode()
             self.send_response(status)
-            self.send_header("content-type", "application/fhir+json")
+            self.send_header("content-type", "application/json")
             self.send_header("content-length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
         def do_GET(self) -> None:
-            if token and not hmac.compare_digest(
-                self.headers.get("authorization", "").encode(), f"Bearer {token}".encode()
-            ):
-                self._send(401, {"resourceType": "OperationOutcome", "issue": [{"code": "login"}]})
+            given = _password(self.headers.get("authorization", ""))
+            if password and not hmac.compare_digest(given.encode(), password.encode()):
+                self.send_response(401)
+                self.send_header("www-authenticate", 'Basic realm="HippoBridge"')
+                self.send_header("content-length", "0")
+                self.end_headers()
                 return
             url = urlsplit(self.path)
-            if not url.path.startswith(prefix + "/"):
-                self._send(404, {"resourceType": "OperationOutcome", "issue": [{"code": "not-found"}]})
-                return
-            resource = url.path[len(prefix) + 1 :]
             params = {k: v[0] for k, v in parse_qs(url.query).items()}
-            host_header = self.headers.get("host", f"{host}:{port}")
-            body = store.bundle(f"http://{host_header}{prefix}", resource, params)
-            if body is None:
-                self._send(404, {"resourceType": "OperationOutcome", "issue": [{"code": "not-supported"}]})
-            else:
-                self._send(200, body)
+            base = f"http://{self.headers.get('host', f'{host}:{port}')}"
+            self._send(*store.handle(base, url.path, params))
 
     return ThreadingHTTPServer((host, port), Handler)
 

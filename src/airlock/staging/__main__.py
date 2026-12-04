@@ -47,6 +47,7 @@ def cmd_roster(args: argparse.Namespace) -> int:
             "relation",
             "parent_phone",
             "accession",
+            "request_id",
             "study_date",
             "modality",
             "description",
@@ -69,6 +70,7 @@ def cmd_roster(args: argparse.Namespace) -> int:
                     parent.relation if parent else "",
                     parent.phone if parent else "",
                     s.accession,
+                    s.request_id,
                     s.when.isoformat(),
                     s.modality,
                     s.description,
@@ -82,15 +84,15 @@ def cmd_roster(args: argparse.Namespace) -> int:
 def cmd_hippo(args: argparse.Namespace) -> int:
     from airlock.staging.fhir import FhirStore, make_server
 
-    token = os.environ.get("AIRLOCK_STAGING_HIPPO_TOKEN", "")
+    password = os.environ.get("AIRLOCK_STAGING_HIPPO_PASSWORD", "")
     store = FhirStore(roster(args.count, seed=args.seed, today=args.today))
-    server = make_server(store, host=args.host, port=args.port, token=token)
+    server = make_server(store, host=args.host, port=args.port, password=password)
     logging.getLogger("airlock").info(
-        "HippoBridge stand-in on http://%s:%d/fhir, %d patients, token %s",
+        "HippoBridge stand-in on http://%s:%d/fhir, %d patients, password %s",
         args.host,
         args.port,
         len(store.patients),
-        "required" if token else "not required",
+        "required" if password else "not required",
     )
     with contextlib.suppress(KeyboardInterrupt):
         server.serve_forever()

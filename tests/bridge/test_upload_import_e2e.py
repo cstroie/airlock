@@ -49,7 +49,7 @@ def _drain(worker: Worker) -> None:
 @pytest.fixture
 def synced(world: tuple[Worker, object, Clock], db_factory: sessionmaker[Session]) -> Iterator[Worker]:
     catalog_worker, hippo, _clock = world
-    hippo.patients[PATIENT_ID]["identifier"].append({"system": "urn:ro:cnp", "value": CNP})  # type: ignore[attr-defined]
+    hippo.set_cnp(PATIENT_ID, CNP)  # type: ignore[attr-defined]
     with db_factory.begin() as db:
         jobs.enqueue(db, "catalog.refresh", {"hospital_key": PATIENT_ID})
     _drain(catalog_worker)
@@ -145,7 +145,7 @@ def test_provider_link_imports_automatically(
     assert done.files_deleted_at is not None
     assert len(pacs.stored) == 2
     for ds in pacs.stored:
-        assert ds.PatientID == PATIENT_ID
+        assert ds.PatientID == CNP  # the hospital PACS files patients under the CNP (SPEC D90)
         assert ds.PatientName == "MARINESCU^MATEI"
         assert ds.InstitutionName == "Spitalul Extern"  # untouched
         assert ds.StudyInstanceUID == uid  # kept: re-uploads are recognised
@@ -222,7 +222,7 @@ def test_approved_review_imports_documents(
     assert len(r.imported_study_uids) == 2
     assert len(pacs.stored) == 3
     pdf = [ds for ds in pacs.stored if ds.SOPClassUID == "1.2.840.10008.5.1.4.1.1.104.1"]
-    assert len(pdf) == 1 and pdf[0].PatientID == PATIENT_ID
+    assert len(pdf) == 1 and pdf[0].PatientID == CNP
     assert bytes(pdf[0].EncapsulatedDocument).rstrip(b"\0") == PDF
 
 
@@ -313,7 +313,7 @@ def test_provider_account_declared_identity(
     assert r.status == UploadStatus.IMPORTED, r.match_result
     assert r.hospital_key == PATIENT_ID and r.patient_id is not None and r.declared_enc is None
     assert CNP not in str(r.match_result)
-    assert all(ds.PatientID == PATIENT_ID for ds in pacs.stored)
+    assert all(ds.PatientID == CNP for ds in pacs.stored)
 
     # the CNP is valid but belongs to nobody here: review, no patient, cannot be approved
     nobody = matei | {"id": "6160411400550"}

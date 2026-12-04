@@ -1,7 +1,9 @@
 """``catalog.refresh`` and ``catalog.reconcile`` (ARCHITECTURE § 4, SPEC § 5.4, § 11).
 
-Studies come from the PACS (C-FIND, authoritative, covers orthopedics); demographics,
-report status and RIS order status from HippoBridge. The result is a complete snapshot:
+Studies come from the PACS (C-FIND by the CNP, authoritative, covers orthopedics);
+demographics, report status and request status from HippoBridge. A study is tied to its
+Hipocrate request by modality and day (SPEC D91); the request id is what the portal keeps
+as the study's ``accession`` and sends back with ``report.fetch``. The result is a complete snapshot:
 the portal withdraws whatever it lists for this patient and the PACS no longer has.
 A failed C-FIND or FHIR call raises, so no partial snapshot is ever sent.
 """
@@ -13,7 +15,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
-from airlock.bridge.hippo import PatientInfo
+from airlock.bridge.hippo import Exam, PatientInfo, match_studies
 from airlock.shared.bridge_protocol import CatalogPatient, CatalogStudy, CatalogUpdate
 
 KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
@@ -43,7 +45,8 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     now: datetime = ctx.clock()
 
     info: PatientInfo | None = ctx.hippo.patient(key)
-    hits = [h for h in ctx.pacs.find_studies(patient_id=key) if h.patient_id == key]
+    pacs_id = info.pacs_id if info is not None else key
+    hits = [h for h in ctx.pacs.find_studies(patient_id=pacs_id) if h.patient_id == pacs_id]
     if info is None and not hits:
         return {"found": False}
 
@@ -54,8 +57,7 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
             birth_date=info.birth_date,
             sex=_sex(info.sex),
         )
-        reports = ctx.hippo.report_status(info)
-        orders_done = ctx.hippo.orders_completed(info) if ctx.settings.require_ris_completed else set()
+        exams: list[Exam] = ctx.hippo.exams(info)
     else:
         # Known to the PACS only (e.g. orthopedics, SPEC Q2): demographics from DICOM.
         first = hits[0]
@@ -69,21 +71,27 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
             birth_date=born,
             sex=_sex(sex),
         )
-        reports, orders_done = {}, set()
+        exams = []
 
     quiet = timedelta(minutes=ctx.settings.completeness_quiet_minutes)
-    studies = []
+    dates = {}
     for h in hits:
         study_date = _dicom_date(h.study_date)
         if study_date is None:
             raise PermanentError(f"study without a valid date: {h.study_uid}")
+        dates[h.study_uid] = study_date
+    matched = match_studies(exams, [(h.study_uid, dates[h.study_uid], h.modalities) for h in hits])
+    studies = []
+    for h in hits:
+        study_date = dates[h.study_uid]
         stable_since = ctx.state.observe(h.study_uid, h.instances, now)
-        ris_ok = (h.accession in orders_done) if (ctx.settings.require_ris_completed and info) else True
-        report = reports.get(h.accession, "none") if h.accession else "none"
+        exam = matched.get(h.study_uid)
+        ris_ok = (exam is not None and exam.done) if (ctx.settings.require_ris_completed and info) else True
+        report = exam.report_status if exam is not None else "none"
         studies.append(
             CatalogStudy(
                 study_uid=h.study_uid,
-                accession=h.accession or None,
+                accession=exam.request_id if exam is not None else None,
                 study_date=study_date,
                 modality="/".join(h.modalities)[:32] or "OT",
                 description=h.description[:200],

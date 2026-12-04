@@ -76,7 +76,7 @@ Bounded contexts (modules under `airlock.portal`, `airlock.bridge`, `airlock.sha
 | `Notification` | Email and SMS, templates in RO/EN/HU | portal |
 | `Audit` | Append-only, hash-chained audit log | portal |
 | `BridgeApi` | Portal side of the bridge channel (mTLS controllers) | portal |
-| `Bridge` | Job polling, HippoBridge (FHIR) client, PACS client (pynetdicom), pack builder (pydicom), preview renderer, upload importer, reconciler | bridge |
+| `Bridge` | Job polling, HippoBridge client (FHIR and raw JSON, HTTP Basic), PACS client (pynetdicom), pack builder (pydicom), preview renderer, upload importer, reconciler | bridge |
 | `Shared` | Value objects, clock, crypto helpers, job contracts | both |
 
 ## 3. Bridge channel
@@ -128,11 +128,11 @@ queued ──claim──▶ running ──complete──▶ done
 
 | Job type | Created by | Bridge work |
 |---|---|---|
-| `catalog.refresh` | login, ticket redemption, refresh | Studies from **PACS C-FIND** (authoritative, covers orthopedics); demographics, contacts and report status from **HippoBridge** → `POST /bridge/catalog`; detects moved / deleted studies → `POST /bridge/withdrawals` |
+| `catalog.refresh` | login, ticket redemption, refresh | Studies from **PACS C-FIND** by CNP (authoritative, covers orthopedics); demographics, requests and report status from **HippoBridge**; each study tied to its Hipocrate request by modality and day (SPEC D90–D92) → `POST /bridge/catalog`; detects moved / deleted studies → `POST /bridge/withdrawals` |
 | `catalog.reconcile` | nightly, for every patient with an open grant | Same comparison as above, without a user trigger |
 | `preview.render` | approved request with preview | C-GET into the job directory → frames per series, down-sampled, default window (pydicom + Pillow) → WebP stack → upload; job directory deleted |
 | `pack.build` | approved request | C-GET from PACS (instances of other studies refused) → optional JPEG 2000 lossless → DICOMDIR file set (pydicom `FileSet`) → reports, README, manifest → upload; job directory deleted |
-| `report.fetch` | report status became final | FHIR DiagnosticReport → PDF → upload |
+| `report.fetch` | report status became final | Validated report text from HippoBridge → PDF rendered on the bridge (fpdf2) → upload (SPEC D92) |
 | `upload.import` | upload scanned, or desk CD ingest | download → validate → convert → match → (automatic only for provider channels) → reconcile → provenance mark → C-STORE → verify |
 | `ticket.resolve` | — (not needed since M3) | The desk loads the patient with `catalog.refresh` before issuing, so tickets name studies already in the catalogue |
 

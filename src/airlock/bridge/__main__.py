@@ -4,9 +4,12 @@
     python -m airlock.bridge echo             C-ECHO the PACS
     python -m airlock.bridge find --patient-id P0048213
     python -m airlock.bridge get 1.2.840… --dest /tmp/study
+    python -m airlock.bridge hippo --patient 421000000000001
 
 ``echo``, ``find`` and ``get`` are diagnostics for the PACS registration (ROADMAP O3).
-They print identifiers to the terminal: use them on test patients.
+They print identifiers to the terminal: use them on test patients. ``hippo`` checks the
+HippoBridge link and the study-to-request matching (SPEC D90-D92) for one patient; it prints
+no name or CNP, only dates, modalities, request ids and statuses.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import sys
 import threading
 from pathlib import Path
 
+from airlock.bridge import hippo
 from airlock.bridge.dicom.pacs import PacsClient, PacsError
 from airlock.bridge.handlers.context import BridgeContext
 from airlock.config import BridgeSettings, bridge_settings
@@ -44,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     get = sub.add_parser("get", help="C-GET one study into a directory")
     get.add_argument("study_uid")
     get.add_argument("--dest", type=Path, required=True)
+
+    hippo_cmd = sub.add_parser("hippo", help="HippoBridge requests and PACS matching for one patient")
+    hippo_cmd.add_argument("--patient", required=True, help="Hipocrate patient id (hospital key)")
 
     args = parser.parse_args(argv)
     logging.basicConfig(
@@ -79,16 +86,53 @@ def main(argv: list[str] | None = None) -> int:
                     f"warning {result.warning}, refused {result.refused}; complete={result.complete}"
                 )
                 return 0 if result.complete else 2
+            case "hippo":
+                return _hippo(settings, pacs, args.patient)
             case "run":
                 return _run(settings, pacs, once=args.once)
-    except (PacsError, ValueError) as exc:
+    except (PacsError, hippo.HippoError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0
 
 
+def _hippo(settings: BridgeSettings, pacs: PacsClient, key: str) -> int:
+    from datetime import date
+
+    client = hippo.HippoClient(hippo.http_client(settings.hippo), settings.hippo)
+    info = client.patient(key)
+    if info is None:
+        print("patient not found in HippoBridge")
+        return 1
+    print(
+        f"patient found; CNP {'known' if info.cnp else 'unknown'}; PACS files it under the "
+        f"{'CNP' if info.cnp else 'hospital key'}"
+    )
+    exams = client.exams(info)
+    for e in exams:
+        when = e.performed.isoformat(" ", "minutes") if e.performed else "-"
+        reading = "unreadable" if e.toggles is None else "ok"
+        print(
+            f"  request {e.request_id} {e.kind:6} ordered {e.ordered} performed {when:16} "
+            f"report {e.report_status:11} completed {'yes' if e.done else 'no':3} cerere {reading}"
+        )
+    dated = []
+    for h in pacs.find_studies(patient_id=info.pacs_id):
+        day = h.study_date
+        try:
+            dated.append((h, date(int(day[:4]), int(day[4:6]), int(day[6:8]))))
+        except ValueError:
+            print(f"  study {day or '?'}: no valid date")
+    matched = hippo.match_studies(exams, [(h.study_uid, d, h.modalities) for h, d in dated])
+    for h, study_date in dated:
+        m = matched.get(h.study_uid)
+        target = f"request {m.request_id}, report {m.report_status}" if m else "no request"
+        print(f"  study {study_date} {'/'.join(h.modalities):8} -> {target}")
+    return 0
+
+
 def build_context(settings: BridgeSettings, pacs: PacsClient) -> BridgeContext:
-    from airlock.bridge import api, hippo
+    from airlock.bridge import api
     from airlock.bridge.state import BridgeState
 
     return BridgeContext(

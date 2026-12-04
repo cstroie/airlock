@@ -2,18 +2,31 @@ from __future__ import annotations
 
 import base64
 import os
+import sqlite3
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from airlock.config import Env, PortalSettings, Vhost
 from airlock.portal import models  # noqa: F401  (registers tables)
 from airlock.portal.app import create_app
 from airlock.shared.db import Base, make_engine, make_sessionmaker
+
+
+@event.listens_for(Engine, "connect")
+def _sqlite_no_fsync(dbapi_conn: Any, _record: Any) -> None:
+    """Test databases are throwaway: no fsync per statement. On a spinning disk creating the
+    schema otherwise takes ~5 s per test (39 tables), and the suite runs for over half an hour."""
+    if isinstance(dbapi_conn, sqlite3.Connection):
+        dbapi_conn.execute("PRAGMA synchronous=OFF")
+
 
 TEST_KEY = base64.b64encode(bytes(range(32))).decode()
 BRIDGE_KEY_ID = "k-test"

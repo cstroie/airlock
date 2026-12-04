@@ -38,6 +38,7 @@ bridge = [
     "pylibjpeg-openjpeg>=2.4",
     "pylibjpeg-libjpeg>=2.3",
     "pycdlib>=1.14",
+    "fpdf2>=2.8",  # report text from Hipocrate rendered as PDF (SPEC D88)
     "sqlalchemy>=2.0.36",  # local bookkeeping in SQLite (bridge/state.py, ADR 0017)
 ]
 

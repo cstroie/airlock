@@ -15,7 +15,7 @@ in `deploy/`; host names are examples.
 | Firewall: Internet → portal 443; staff network → portal 443; bridge → portal 8443; backup server → portal 22 | IT | — |
 | Bridge → PACS (DICOM port), bridge → HippoBridge (HTTPS) | IT, PACS vendor | bridge |
 | PACS: an AE title for Airlock with C-FIND, C-GET (and C-STORE for imports) | PACS vendor | bridge |
-| HippoBridge FHIR token and identifier systems (patient, accession, CNP) | HIS team | bridge |
+| HippoBridge URL and a Hipocrate account for the bridge, with radiologist read rights (SPEC D90) | HIS team | bridge |
 | SMS gateway account, SMTP relay | IT, contracts | notification sender |
 | age key pair for backups (private part offline, two custodians) | IT security | backup |
 | ROeID relying-party registration (optional, M8) | IT, O6 | public site |
@@ -155,7 +155,7 @@ The one-time password and the TOTP enrolment happen at the first sign-in on the 
 ## 3. Bridge host (internal)
 
 ```sh
-apt install python3.13 python3.13-venv
+apt install python3.13 python3.13-venv fonts-dejavu-core   # the font renders report PDFs
 useradd --system --home /nonexistent --shell /usr/sbin/nologin airlock-bridge
 python3.13 -m venv /opt/airlock/venv
 /opt/airlock/venv/bin/pip install --require-hashes -r requirements-bridge.txt
@@ -185,6 +185,7 @@ portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
 | Staff site from the Internet | from outside the hospital | refused (firewall) |
 | Bridge channel without certificate | `curl -k https://<portal>:8443/bridge/jobs` | TLS handshake refused |
 | Bridge running | `journalctl -u airlock-bridge`; metrics textfile | jobs claimed, `airlock_bridge_last_cycle_timestamp_seconds` recent |
+| HippoBridge | `python -m airlock.bridge hippo --patient <Hipocrate id>` | patient found; each PACS study shows its request and report status (dates and request ids only: no name or CNP) |
 | Catalogue | `airlock-admin schedule-reconcile` on a test patient | studies on the staff patient page |
 | Backup | `systemctl start airlock-backup`, then restore test (OPERATIONS § 5) | audit chain intact |
 | Audit | `airlock-admin audit-verify` | chain intact |
