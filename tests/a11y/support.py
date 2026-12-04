@@ -57,7 +57,12 @@ SKIP = (
 
 
 def building_request(
-    factory: sessionmaker[Session], patient_id: uuid.UUID, study_id: uuid.UUID, requester_id: uuid.UUID
+    factory: sessionmaker[Session],
+    patient_id: uuid.UUID,
+    study_id: uuid.UUID,
+    requester_id: uuid.UUID,
+    *,
+    wants_preview: bool = False,
 ) -> tuple[uuid.UUID, uuid.UUID]:
     """An approved request whose pack job is running on the bridge (M13): the page that waits."""
     now = utcnow()
@@ -67,6 +72,7 @@ def building_request(
             requester_id=requester_id,
             patient_id=patient_id,
             wants_pack=True,
+            wants_preview=wants_preview,
             status=RequestStatus.APPROVED,
             received_at=now,
             due_at=now + timedelta(days=30),

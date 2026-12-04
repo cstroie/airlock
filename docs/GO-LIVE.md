@@ -67,6 +67,10 @@ With stand-ins first; the lines marked † again with the hospital's test system
 | M12 † | `python -m airlock.bridge hippo --patient <Hipocrate id>` and `catalog.refresh` of test patients | each study shows its request and report state; studies with ambiguous requests are listed without a report | ☐ |
 | M12 † | Staff *Find a patient* by name and by CNP; same person under two Hipocrate ids | candidates without CNP; one patient after the next refresh (audit `patient.merge`) | ☐ |
 | M12 | `AIRLOCK_BRIDGE_CNP_HASH_KEY` set on the bridge host only, offline copy kept (INSTALL § 2.4) | preflight OK; key never changed | ☐ |
+| M13 | Request a pack for a test CT; keep the page open on a phone | stage and instance count move; the page switches to the downloads when ready; the SMS still arrives | ☐ |
+| M13 | Staff *Find a patient* by name | the page fills in by itself; no Check click | ☐ |
+| M13 | Close the browser mid-build; reopen the request | the current stage is shown at once | ☐ |
+| M14 † | On a lighttpd host: INSTALL § 2.7 checks, a pack download with a resumed Range, the bridge from its host | all pass; `airlock-admin preflight --role bridgeapi` shows the name pin (`AIRLOCK_BRIDGE_CLIENT_CNS`) | ☐ |
 | M10 | Load test (STAGING § 6): 20 clients, 120 s, public pages | p95 < 500 ms, no 5xx; signed-in pages < 1 s | ☐ |
 
 ## 4. Security (ORG, STG)

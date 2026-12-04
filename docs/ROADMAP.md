@@ -248,15 +248,15 @@ page stays open and the server pushes what is happening, how far it is and the s
 (Server-Sent Events, SPEC D96). The notification (email, SMS) stays the reliable signal; the
 page falls back to the manual refresh when the stream is not available.
 
-- [ ] Job progress: `job.progress` (stage, done, total), `POST /bridge/jobs/{id}/progress`,
+- [x] Job progress: `job.progress` (stage, done, total, part), `POST /bridge/jobs/{id}/progress`,
   bridge handlers report (`pack.build`: retrieving n of m instances, JPEG 2000, DICOMDIR,
   uploading; `preview.render`; `upload.import`; `patient.search`; `catalog.refresh`); migration 0017
-- [ ] Stream endpoints: request page (public) and patient search (staff); same access rules as the
+- [x] Stream endpoints: request page (public) and patient search (staff); same access rules as the
   page, no patient data in events, bounded lifetime, per-process cap
-- [ ] Client: `js/live-status.js` (EventSource, reload on a final state, polite live region),
+- [x] Client: `js/live-status.js` (EventSource, reload on a final state, polite live region),
   no-JS fallback unchanged
-- [ ] Web server: streaming settings for nginx; per-IP connection limit does not starve streams
-- [ ] Tests: events, ownership, expiry, progress reporting, route matrix; axe checks on the new pages
+- [x] Web server: streaming settings for nginx (two `events` locations) and lighttpd; the per-IP connection limit counts open streams (SECURITY § 3.1)
+- [x] Tests: events, ownership, cap, progress reporting, route matrix; a real browser follows a building request and reloads when it is ready (`tests/a11y/test_live.py`); axe and keyboard checks cover the new box
 
 Exit: on staging, a requested pack shows its stages and instance counts on the open page and the
 page switches to the download when ready; a staff search shows its candidates without a click.
@@ -267,13 +267,13 @@ nginx stays the reference. lighttpd 1.4.74+ (Debian 13: 1.4.76) is supported for
 standardise on it. The application stays neutral: the file-sending header and the client
 certificate headers are configuration (SPEC D97).
 
-- [ ] `AIRLOCK_FILE_SEND` = `accel` (nginx `X-Accel-Redirect`) | `sendfile` (lighttpd `X-Sendfile`) | `app`;
-  `AIRLOCK_ACCEL_REDIRECT` stays as an alias
-- [ ] `deploy/lighttpd/`: the three vhosts (public, staff, bridge mTLS), static files, protected files, streaming
-- [ ] Bridge mTLS without nginx variables: verified-client header and pinning (INSTALL, SECURITY § 7)
-- [ ] Differences documented: no `limit_req`/`limit_conn` (nftables and application limits), bandwidth shaping
-- [ ] Tested on a running lighttpd: files with Range, SSE, mTLS accept and refuse, Unix-socket upstreams
-- [ ] INSTALL, OPERATIONS, SECURITY and HARDWARE name both servers
+- [x] `AIRLOCK_WEB_SERVER` = `nginx` (`X-Accel-Redirect`) | `lighttpd` (`X-Sendfile`); `AIRLOCK_ACCEL_REDIRECT=false` still means the application sends files
+- [x] `deploy/lighttpd/`: the three vhosts (public, staff, bridge mTLS), static files, protected files, streaming
+- [x] Bridge mTLS without nginx variables: verified-client header and pinning by certificate name, `AIRLOCK_BRIDGE_CLIENT_CNS` (INSTALL, SECURITY § 7)
+- [x] Differences documented: no `limit_req`/`limit_conn` (nftables rules and application limits), bandwidth shaping per connection from the first byte
+- [x] Tested on a running lighttpd (CI: `tests/deploy/test_lighttpd.py`): files with Range, SSE as it happens, mTLS accept and refuse, Unix-socket upstreams, forged headers, hosts and networks
+- [x] INSTALL, OPERATIONS, SECURITY and HARDWARE name both servers
+- [ ] The INSTALL smoke checks on a staging host with lighttpd (needs the staging host, O4)
 
 Exit: the INSTALL smoke checks pass on a host with lighttpd instead of nginx.
 

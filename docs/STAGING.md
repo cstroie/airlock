@@ -94,7 +94,7 @@ only. In production neither setting is present and the table stays empty.
 ## 6. Load test
 
 `deploy/scripts/load-test.py` (needs only httpx) from a machine outside the DMZ, through
-nginx, so TLS and the proxy are part of the measurement:
+the web server (nginx or lighttpd), so TLS and the proxy are part of the measurement:
 
 ```sh
 deploy/scripts/load-test.py https://<staging-public> --workers 20 --seconds 120 --max-p95 0.5 --max-errors 0

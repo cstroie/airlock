@@ -1,4 +1,4 @@
-"""Server-Sent Events for pages that wait for the bridge (SPEC D96, ARCHITECTURE § 10).
+"""Server-Sent Events for pages that wait for the bridge (SPEC D96, ARCHITECTURE § 12).
 
 A stream is a read-only view of a state the page could also show: the route decides access
 exactly as the page does, then ``stream`` re-reads the state every ``sse_interval`` seconds in

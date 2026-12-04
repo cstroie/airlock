@@ -29,7 +29,7 @@ management and access control.
 ## 2. Architecture controls (summary)
 
 - DMZ portal with **no route inward**; internal bridge pulls (ADR 0002).
-- Separate nginx virtual hosts **and separate uvicorn processes with separate
+- Separate web server virtual hosts (nginx or lighttpd) **and separate uvicorn processes with separate
   system users and MariaDB accounts**: `airlock-public`, `airlock-staff`,
   `airlock-bridgeapi`. The public process cannot read staff-only secrets (e.g.
   the document-decryption key is available only to the staff process), and
@@ -38,7 +38,7 @@ management and access control.
 - The DMZ host has no DICOM libraries installed (`airlock[portal]` only).
 - Bridge API: mutual TLS + HMAC-signed requests + IP allow-list.
 - No DICOM parsing in the DMZ; parsing only on the bridge, sandboxed.
-- Files outside the web root, random names, served with `X-Accel-Redirect`.
+- Files outside the web root, random names, handed to the web server with `X-Accel-Redirect` (nginx) or `X-Sendfile` (lighttpd).
 
 ## 3. Abuse, flood and denial-of-service protection
 
@@ -50,8 +50,8 @@ Defence in layers, outermost first.
 |---|---|
 | Upstream / ISP DDoS mitigation | Hospital ISP service **[hospital to check]** |
 | Firewall: only 443 public | ICMP rate-limited; no other ports |
-| nginx `limit_conn` per IP | 20 concurrent |
-| nginx `limit_req` per IP | general 10 r/s burst 40; auth endpoints 1 r/s burst 5; upload chunk endpoint 5 r/s |
+| nginx `limit_conn` per IP | 20 concurrent (each open live-status stream counts; with lighttpd: nftables `ct count`, INSTALL § 2.7) |
+| nginx `limit_req` per IP (lighttpd: none; nftables `limit rate` on new connections, and the application limits of § 3.2) | general 10 r/s burst 40; auth endpoints 1 r/s burst 5; upload chunk endpoint 5 r/s |
 | Body size | 64 MB per tus chunk; 1 MB for forms |
 | Timeouts | `client_header_timeout`/`client_body_timeout` 15 s (slowloris) |
 | fail2ban on nginx logs | Ban IPs with repeated 401/403/429 for 1 h; escalating |
@@ -188,11 +188,14 @@ Generation, storage, backup and rotation: OPERATIONS § 8 and
 Bridge channel checks, in order (any failure is a bare 401 or a TLS error,
 never a reason):
 
-1. nginx: TLS 1.3 only, client certificate signed by the bridge CA
-   (`ssl_verify_client on`, depth 1). nginx overwrites `X-Client-Verify` and
-   `X-Client-Fingerprint`; a client cannot supply them.
-2. Portal: `X-Client-Verify: SUCCESS` and, if configured, the fingerprint is
-   in the pinned list.
+1. Web server: TLS 1.3 only, client certificate signed by the bridge CA, depth 1
+   (nginx `ssl_verify_client on`; lighttpd `ssl.verifyclient.enforce`). It overwrites
+   `X-Client-Verify` and removes `X-Client-Fingerprint` and `Forwarded`; a client cannot supply them.
+2. Portal: `X-Client-Verify: SUCCESS` and, if configured, the certificate is pinned: its SHA-1
+   fingerprint is in the list (nginx), or its common name (`Forwarded: remote_user`, set by lighttpd,
+   which reports no fingerprint) is in `AIRLOCK_BRIDGE_CLIENT_CNS`. A name pins less than a
+   fingerprint: it admits any certificate the bridge CA issues under that name, so the CA issues
+   nothing else and its key stays offline.
 3. HMAC-SHA256 over method, path and query, timestamp (±60 s), nonce and the
    body hash, with a key id from the configured set.
 4. The nonce is stored (single use) in its own transaction; a replay fails.
@@ -249,3 +252,15 @@ would strip its client certificate.
   significant incidents to DNSC (early warning 24 h, notification 72 h, final
   report 1 month) — see compliance/REGULATORY.md.
 - `security.txt` on the public host with a contact for vulnerability reports.
+
+## 13. Live status streams (M13)
+
+Server-Sent Events (SPEC D96) open a long-lived, read-only response, so:
+
+- the route decides access exactly as the page does and answers 404 otherwise; the stream re-reads
+  state, it never trusts one it was handed;
+- events carry stage codes and counts only: no name, identifier, study description or search query;
+- a stream lasts 120 s and the browser reconnects, so a session that ended or a grant that was
+  withdrawn stops being served within that time; downloads still re-authenticate (§ 4);
+- open streams are capped per process (503), count against the per-IP connection limit, and the
+  progress endpoint is a bridge route like any other (§ 7 checks, strict schema, closed list of stages).

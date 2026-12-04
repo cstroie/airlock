@@ -104,6 +104,17 @@ def test_keys_in_the_wrong_process(files: Path) -> None:
     assert fails == ["eID endpoints are https", "AIRLOCK_EID_KEY missing"]
 
 
+def test_lighttpd_pins_the_certificate_name_not_the_fingerprint(files: Path) -> None:
+    s = _prod(files, web_server="lighttpd", bridge_client_fingerprints=["aa"])
+    findings = preflight.run("bridgeapi", settings=s, database=False)
+    text = "\n".join(str(f) for f in findings)
+    assert "AIRLOCK_BRIDGE_CLIENT_CNS empty" in text and "reports no fingerprint" in text
+    pinned = _prod(files, web_server="lighttpd", bridge_client_cns=["airlock-bridge"])
+    assert "bridge client certificates pinned" in "\n".join(
+        str(f) for f in preflight.run("bridgeapi", settings=pinned, database=False)
+    )
+
+
 def test_insecure_flags_and_files(files: Path) -> None:
     s = _prod(
         files,
@@ -127,7 +138,9 @@ def test_insecure_flags_and_files(files: Path) -> None:
     findings = preflight.run("staff", settings=_prod(files), database=False)
     assert any("open to others" in f for f in _fails(findings))
     assert (
-        _levels(findings)["files directory has no setgid bit: new files may not be readable by nginx"]
+        _levels(findings)[
+            "files directory has no setgid bit: new files may not be readable by the web server"
+        ]
         == "WARN"
     )
     missing = _prod(files / "nope")

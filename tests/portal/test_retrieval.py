@@ -677,6 +677,29 @@ def test_add_months(start: datetime, months: int, expected: datetime) -> None:
     assert retrieval.add_months(start, months) == expected
 
 
+def test_lighttpd_sends_the_file_in_production(world: World, settings: PortalSettings) -> None:
+    """X-Sendfile with the file's absolute path, under lighttpd's x-sendfile-docroot (SPEC D97)."""
+    w = world
+    _request(w, "DX")
+    req = _only_request(w.factory)
+    _deliver_all(w, req)
+    w.public.app.state.settings = settings.model_copy(  # type: ignore[attr-defined]
+        update={"accel_redirect": True, "web_server": "lighttpd"}
+    )
+    r = w.public.get(f"/requests/{req.id}/preview/{w.studies['DX']}/1/1.webp")
+    assert r.status_code == 200 and r.content == b"" and "x-accel-redirect" not in r.headers
+    sent = Path(r.headers["x-sendfile"])
+    assert (
+        sent.is_absolute()
+        and sent.is_relative_to(settings.files_dir)
+        and sent.read_bytes().startswith(b"RIFF")
+    )
+    assert (
+        r.headers["content-disposition"].startswith("inline")
+        or "attachment" in r.headers["content-disposition"]
+    )
+
+
 def test_nginx_sends_the_file_in_production(world: World, settings: PortalSettings) -> None:
     w = world
     _request(w, "DX")

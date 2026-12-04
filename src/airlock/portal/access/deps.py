@@ -7,7 +7,8 @@ so no state-changing route can forget it.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Coroutine, Iterable, Iterator
+import re
+from collections.abc import Callable, Coroutine, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -260,6 +261,15 @@ def provider() -> Callable[..., Coroutine[Any, Any, ProviderContext]]:
 
 MTLS_VERIFY_HEADER = "x-client-verify"  # set by nginx from $ssl_client_verify, never by clients
 MTLS_FINGERPRINT_HEADER = "x-client-fingerprint"
+_REMOTE_USER = re.compile(r'(?:^|[;,\s])remote_user="((?:[^"\\]|\\.)*)"', re.IGNORECASE)
+
+
+def verified_client_cn(headers: Mapping[str, str]) -> str:
+    """Common name of the client certificate lighttpd verified: ``Forwarded: remote_user="..."``.
+    The web server removes any ``Forwarded`` header the client sent and adds its own, so the
+    last element is the web server's (deploy/lighttpd/airlock-portal.conf)."""
+    found = _REMOTE_USER.findall(headers.get("forwarded", ""))
+    return found[-1].replace('\\"', '"').replace("\\\\", "\\") if found else ""
 
 
 def _bridge_keys(request: Request) -> dict[str, bytes]:
@@ -294,6 +304,11 @@ def bridge() -> Callable[..., Coroutine[Any, Any, str]]:
                 presented = request.headers.get(MTLS_FINGERPRINT_HEADER, "").lower().replace(":", "")
                 if pins and presented not in pins:
                     raise SignatureError("client certificate not pinned")
+                if (
+                    settings.bridge_client_cns
+                    and verified_client_cn(request.headers) not in settings.bridge_client_cns
+                ):
+                    raise SignatureError("client certificate name not accepted")
                 key_id, nonce = verify(request.headers, request.method, path, body, _bridge_keys(request))
                 _use_nonce(request, nonce)
             except SignatureError as exc:

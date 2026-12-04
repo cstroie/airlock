@@ -17,7 +17,7 @@ from urllib.parse import quote
 
 from starlette.responses import FileResponse, Response
 
-from airlock.config import PortalSettings
+from airlock.config import PortalSettings, WebServer
 
 KINDS = ("packs", "previews", "reports", "staging", "uploads")
 _SAFE = re.compile(r"[A-Za-z0-9._-]{1,80}")
@@ -69,14 +69,17 @@ def send(
     media_type: str = "application/octet-stream",
     inline: bool = False,
 ) -> Response:
-    """Hand the file to nginx (production) or stream it (development and tests)."""
+    """Hand the file to the web server (production) or stream it (development and tests)."""
     file = path(settings, kind, *parts)
     disposition = "inline" if inline else "attachment"
     headers = {"cache-control": "private, no-store", "content-disposition": disposition}
     if download_name:
         headers["content-disposition"] = f"{disposition}; filename*=UTF-8''{quote(download_name)}"
     if settings.accel_redirect:
-        headers["x-accel-redirect"] = "/_protected/" + "/".join((kind, *parts))
+        if settings.web_server == WebServer.LIGHTTPD:
+            headers["x-sendfile"] = str(file)  # lighttpd checks it lies under its x-sendfile-docroot
+        else:
+            headers["x-accel-redirect"] = "/_protected/" + "/".join((kind, *parts))
         return Response(status_code=200, media_type=media_type, headers=headers)
     if not file.is_file():
         return Response(status_code=404)

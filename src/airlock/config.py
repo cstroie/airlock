@@ -32,6 +32,14 @@ LOCALES = ("ro", "en", "hu")
 DEFAULT_LOCALE = "ro"
 
 
+class WebServer(StrEnum):
+    """The web server in front of the portal (SPEC D97). nginx is the reference; lighttpd is
+    supported. It decides how files are handed over and how the bridge certificate is pinned."""
+
+    NGINX = "nginx"
+    LIGHTTPD = "lighttpd"
+
+
 class PortalSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AIRLOCK_", env_file=None, extra="ignore")
 
@@ -42,7 +50,9 @@ class PortalSettings(BaseSettings):
     data_key: SecretStr = SecretStr("")
     public_origin: str = "https://imagistica.example.ro"
     staff_origin: str = "https://airlock-staff.internal"
-    # Static files are served by nginx in production; the app serves them only in dev/test.
+    # nginx (reference) or lighttpd; see deploy/nginx and deploy/lighttpd.
+    web_server: WebServer = WebServer.NGINX
+    # Static files are served by the web server in production; the app serves them only in dev/test.
     serve_static: bool = False
     staging: bool = False  # staging host only: the SMS outbox page (STAGING § 3)
     cookie_secure: bool = True
@@ -76,7 +86,8 @@ class PortalSettings(BaseSettings):
     sms_daily_budget: int = 500
 
     # Retrieval (SPEC § 6, ARCHITECTURE § 9). Files live on the encrypted data volume and
-    # are sent by nginx (X-Accel-Redirect to /_protected/); the app serves them only in dev/test.
+    # are sent by the web server (nginx: X-Accel-Redirect to /_protected/; lighttpd: X-Sendfile with
+    # the file's path); the app serves them only in dev/test.
     files_dir: Path = Path("/var/lib/airlock/files")
     accel_redirect: bool = True
     pack_days: int = 7
@@ -136,6 +147,9 @@ class PortalSettings(BaseSettings):
     # SHA-1 fingerprints of accepted bridge client certificates, as nginx reports them
     # ($ssl_client_fingerprint). Empty: any certificate signed by the bridge CA.
     bridge_client_fingerprints: list[str] = []
+    # lighttpd cannot report a fingerprint; it reports the verified certificate's common name
+    # (Forwarded: remote_user). Accepted names; empty: any certificate signed by the bridge CA.
+    bridge_client_cns: list[str] = []
 
     @property
     def debug(self) -> bool:

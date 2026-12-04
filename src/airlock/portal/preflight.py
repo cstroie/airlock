@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import SecretStr
 
-from airlock.config import Env, NotifySettings, PortalSettings
+from airlock.config import Env, NotifySettings, PortalSettings, WebServer
 
 ROLES = ("public", "staff", "bridgeapi", "admin", "notify")
 
@@ -129,12 +129,18 @@ def _keys(r: _Report, s: PortalSettings, role: str) -> None:
             r.fail("AIRLOCK_BRIDGE_HMAC_KEYS empty")
         for kid, key in keys.items():
             r.check(_key32(key.get_secret_value()), f"bridge HMAC key {kid!r} well formed")
+        lighttpd = s.web_server == WebServer.LIGHTTPD
         r.check(
-            bool(s.bridge_client_fingerprints),
+            bool(s.bridge_client_cns if lighttpd else s.bridge_client_fingerprints),
             "bridge client certificates pinned",
-            bad="AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS empty: any certificate from the bridge CA is accepted",
+            bad=(
+                "AIRLOCK_BRIDGE_CLIENT_CNS empty" if lighttpd else "AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS empty"
+            )
+            + ": any certificate from the bridge CA is accepted",
             soft=True,
         )
+        if lighttpd and s.bridge_client_fingerprints:
+            r.warn("AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS is set, but lighttpd reports no fingerprint: use _CNS")
     elif s.bridge_hmac_keys:
         r.fail("AIRLOCK_BRIDGE_HMAC_KEYS is set but only the bridge API may hold it")
 
@@ -150,8 +156,10 @@ def _production(r: _Report, s: PortalSettings, role: str) -> None:
         "public and staff sites on different hosts",
     )
     r.check(s.cookie_secure, "secure cookies", bad="AIRLOCK_COOKIE_SECURE is off")
-    r.check(not s.serve_static, "static files left to nginx", bad="AIRLOCK_SERVE_STATIC is on", soft=True)
-    r.check(s.accel_redirect, "files sent by nginx", bad="AIRLOCK_ACCEL_REDIRECT is off")
+    r.check(
+        not s.serve_static, "static files left to the web server", bad="AIRLOCK_SERVE_STATIC is on", soft=True
+    )
+    r.check(s.accel_redirect, "files sent by the web server", bad="AIRLOCK_ACCEL_REDIRECT is off")
     r.check(s.pow_bits >= 16, "proof of work on", bad=f"AIRLOCK_POW_BITS={s.pow_bits}", soft=True)
     r.check(
         s.database_url.get_secret_value().startswith("mariadb"),
@@ -189,7 +197,7 @@ def _files(r: _Report, s: PortalSettings, role: str) -> None:
     r.check(
         bool(mode & stat.S_ISGID),
         "files directory keeps its group (setgid)",
-        bad="files directory has no setgid bit: new files may not be readable by nginx",
+        bad="files directory has no setgid bit: new files may not be readable by the web server",
         soft=True,
     )
     usage = shutil.disk_usage(path)

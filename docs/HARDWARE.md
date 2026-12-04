@@ -47,7 +47,7 @@ Where the figures come from:
 
 | Item | Portal | Bridge |
 |---|---|---|
-| CPU | nginx TLS, 3 uvicorn processes, MariaDB, ClamAV scans | Preview rendering, optional JPEG 2000 transcoding (CPU-bound, ≈ 1 core-minute per 100 CT slices **[measure]**) |
+| CPU | nginx or lighttpd TLS, 3 uvicorn processes, MariaDB, ClamAV scans | Preview rendering, optional JPEG 2000 transcoding (CPU-bound, ≈ 1 core-minute per 100 CT slices **[measure]**) |
 | RAM | ClamAV daemon ≈ 1.5 GB; MariaDB 1 GB; app processes ≈ 0.5 GB; page cache | Python workers stream one instance at a time; page cache for studies being packed |
 | Data | Packs (7 days) + previews + upload staging + database (< 5 GB for years) | C-GET working copies and pack assembly; transient |
 
@@ -164,7 +164,7 @@ parents wait longer for "ready". Measured by KPI K6 (time to ready) in the pilot
 
 ## 9. Software (no licence cost)
 
-Debian 13, nginx, Python 3.13 (Debian package) with the application in a
+Debian 13, nginx or lighttpd, Python 3.13 (Debian package) with the application in a
 virtual environment, MariaDB 11.8 (Debian package), ClamAV, fail2ban, KVM or
 Proxmox VE for option B, Weasis (portable distribution, offered as a separate
 download). Paid items: SMS gateway (per message), public TLS certificate if

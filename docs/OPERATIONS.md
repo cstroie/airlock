@@ -124,7 +124,7 @@ deploy/scripts/bridge-pki.sh hmac                                # or: airlock-a
 
 | File | Goes to |
 |---|---|
-| `ca.crt`, `server.crt`, `server.key` | Portal host, nginx bridge vhost (`ssl_client_certificate` is `ca.crt`) |
+| `ca.crt`, `server.crt`, `server.key` | Portal host, web server bridge vhost (nginx `ssl_client_certificate`, lighttpd `ssl.verifyclient.ca-file`: `ca.crt`) |
 | `ca.crt`, `bridge-1.crt`, `bridge-1.key` | Bridge host, `/etc/airlock/bridge/`, mode 0640 root:airlock-bridge |
 | HMAC key | Both: `AIRLOCK_BRIDGE_HMAC_KEYS` (portal), `AIRLOCK_BRIDGE_HMAC_KEY` (bridge) |
 | Client fingerprint | Portal: `AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS` |
@@ -214,9 +214,9 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
   `airlock-public`, `airlock-staff`, `airlock-bridgeapi`, `airlock-admin` and
   `www-data` are members (`SupplementaryGroups=` in the units; the portal runs
   with `UMask=0007`). Sub-folders: `packs/`, `previews/`, `reports/`,
-  `staging/` (partial uploads). nginx serves them only through
-  `X-Accel-Redirect` to the internal `/_protected/` location, after the
-  application has decided access.
+  `staging/` (partial uploads). The web server sends them only after the
+  application has decided access: nginx through `X-Accel-Redirect` to the internal
+  `/_protected/` location, lighttpd through `X-Sendfile` (a path under `x-sendfile-docroot`).
   ```sh
   groupadd --system airlock-files
   for u in airlock-public airlock-staff airlock-bridgeapi airlock-admin www-data; do usermod -aG airlock-files "$u"; done
@@ -266,7 +266,7 @@ monitoring alerts 30 days ahead (ARCHITECTURE § 11).
 - **Lost phone.** The same queue shows "Lost phone" requests with the old and
   new numbers. Approval sends a recovery code by SMS to the new number,
   which the sender confirmed before sending.
-- **Limits.** 4 files of 10 MB (JPEG, PNG, PDF, checked by content); nginx
+- **Limits.** 4 files of 10 MB (JPEG, PNG, PDF, checked by content); the web server
   accepts 48 MB on `/access` and `/recover/documents` only.
 
 ## 13. Third-party releases
@@ -380,7 +380,7 @@ rotation is finished, restart the services that read it. What each rotation cost
 | `AIRLOCK_DOCUMENT_*` | yearly | Wait until the verifier queue is empty (§ 12): pending documents cannot be opened with the new key |
 | `AIRLOCK_EID_KEY` | any time | Sign-ins being matched at that moment fail; the person signs in again (§ 16) |
 | ROeID client secret | per provider policy | Update `AIRLOCK_EID_CLIENT_SECRET`, restart the public site |
-| TLS certificates | automatic / yearly | `nginx -t && systemctl reload nginx` |
+| TLS certificates | automatic / yearly | `nginx -t && systemctl reload nginx` (lighttpd: `lighttpd -tt -f /etc/lighttpd/lighttpd.conf && systemctl restart lighttpd`) |
 
 Record each rotation (date, key, who) in the security log.
 
@@ -393,7 +393,7 @@ Follow SECURITY § 12. First moves, in order of how much they stop:
 | Suspected abuse of one requester account | Staff site: revoke its grants or close the account (SPEC § 4.2); audit `requester` actions |
 | Suspected staff account compromise | `airlock-admin staff-roles <user>` to remove all roles; reset TOTP; review the account's audit trail |
 | Bridge host or channel compromised | Stop `airlock-portal@bridgeapi` (the portal then gets no new data and sends nothing in); remove the client fingerprint and HMAC key id; reissue (§ 8) |
-| Public site under attack or leaking | Stop `airlock-portal@public`; nginx answers 502 to everyone; staff site keeps working |
+| Public site under attack or leaking | Stop `airlock-portal@public`; the web server answers 502 or 503 to everyone; staff site keeps working |
 | Malware found in an upload | It never left staging (scanned before the bridge can fetch it); check the AV hit in the audit log, nothing else to do |
 | Key leaked | Rotate it (§ 18), then judge which data it exposed (SECURITY § 7) |
 

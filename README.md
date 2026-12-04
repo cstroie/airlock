@@ -38,7 +38,7 @@ claims jobs from it, does the DICOM and HIS work, and pushes back results.
 ## Stack
 
 Python 3.13; portal: FastAPI, Jinja2, SQLAlchemy, MariaDB; bridge:
-pynetdicom, pydicom, numpy, Pillow; nginx, ClamAV, Debian 13, systemd.
+pynetdicom, pydicom, numpy, Pillow; nginx or lighttpd, ClamAV, Debian 13, systemd.
 Decisions: ADR 0015 (Python/FastAPI), 0016 (native DICOM, C-GET), 0017 (MariaDB).
 
 ## Development
@@ -95,7 +95,7 @@ Database tests use SQLite unless `AIRLOCK_TEST_DATABASE_URL` points to MariaDB
 | `tests/` | pytest; `tests/bridge/fake_pacs.py` is an in-process PACS, `fake_hippo.py` a fake HippoBridge |
 | `src/airlock/portal/access/` | Permissions per role, policy rules (ages, grants, release), route guards |
 | `src/airlock/portal/migrations/` | Alembic schema migrations |
-| `deploy/` | nginx, systemd units and timers, MariaDB accounts, environment samples, backup, restore and bridge PKI scripts |
+| `deploy/` | nginx and lighttpd configurations, systemd units and timers, MariaDB accounts, environment samples, backup, restore and bridge PKI scripts |
 | `docs/` | Specification, architecture, ADRs, compliance drafts |
 
 ## License

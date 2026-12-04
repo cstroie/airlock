@@ -10,8 +10,8 @@ in `deploy/`; host names are examples.
 
 | Need | From | Used by |
 |---|---|---|
-| Public DNS name and TLS certificate (ACME or the hospital's CA) | IT | nginx, public site |
-| Internal DNS name and certificate for the staff site | IT | nginx, staff site |
+| Public DNS name and TLS certificate (ACME or the hospital's CA) | IT | web server, public site |
+| Internal DNS name and certificate for the staff site | IT | web server, staff site |
 | Firewall: Internet → portal 443; staff network → portal 443; bridge → portal 8443; backup server → portal 22 | IT | — |
 | Bridge → PACS (DICOM port), bridge → HippoBridge (HTTPS) | IT, PACS vendor | bridge |
 | PACS: an AE title for Airlock with C-FIND, C-GET (and C-STORE for imports) | PACS vendor | bridge |
@@ -26,6 +26,7 @@ in `deploy/`; host names are examples.
 
 ```sh
 apt install nginx mariadb-server clamav-daemon age zstd python3.13 python3.13-venv
+# lighttpd instead of nginx (§ 2.7): apt install lighttpd lighttpd-mod-openssl nftables
 for u in public staff bridgeapi admin migrate backup notify; do
     useradd --system --home /nonexistent --shell /usr/sbin/nologin airlock-$u
 done
@@ -66,6 +67,11 @@ cp alembic.ini /opt/airlock/alembic.ini
 3. Restart the portal services, then the bridge. Existing patients get their hash at the next
    `catalog.refresh` (the nightly reconcile does it for every patient with an active grant);
    two records of the same person are then merged automatically (audit `patient.merge`).
+
+**Upgrading to live status (migration `0017`, SPEC D96).** Portal host first: `alembic upgrade head`
+(§ 2.3; it adds `job.progress`), restart the three portal services, then restart the bridge. A bridge
+that is ahead of the portal only gets refusals from the new route, which it ignores. With nginx, load the
+new `deploy/nginx/airlock-portal.conf` (two `events` locations) and `nginx -t && systemctl reload nginx`.
 
 ### 2.3 Database
 
@@ -122,12 +128,54 @@ Copy `ca.crt`, `server.crt`, `server.key` to `/etc/ssl/airlock/` as `bridge-ca.c
 `bridge-server.crt`, `bridge-server.key`; put the printed fingerprint in
 `AIRLOCK_BRIDGE_CLIENT_FINGERPRINTS`. The CA key stays offline.
 
-### 2.7 nginx, ClamAV, services
+### 2.7 Web server (nginx or lighttpd), ClamAV, services
+
+Either server (SPEC D97); install one. nginx is the reference.
+
+**nginx**
 
 ```sh
 cp deploy/nginx/airlock-portal.conf /etc/nginx/sites-available/airlock
 ln -s ../sites-available/airlock /etc/nginx/sites-enabled/   # edit server_name and certificates
 nginx -t && systemctl reload nginx
+```
+
+**lighttpd** (1.4.74 or later; Debian 13 has 1.4.76). `AIRLOCK_WEB_SERVER=lighttpd` in every
+portal environment file, and on the bridge API `AIRLOCK_BRIDGE_CLIENT_CNS` instead of the
+fingerprints (lighttpd reports the certificate's common name, not a fingerprint):
+
+```sh
+install -d /etc/lighttpd
+cp deploy/lighttpd/airlock-portal.conf /etc/lighttpd/lighttpd.conf    # edit the var.* lines only
+cp deploy/lighttpd/airlock-static.conf /etc/lighttpd/
+usermod -aG airlock-files www-data                                    # it reads the files directory
+lighttpd -tt -f /etc/lighttpd/lighttpd.conf && systemctl restart lighttpd
+```
+
+lighttpd has no request or connection limiter. Add these to `/etc/nftables.conf` (the public
+interface is `eth0`; adjust) so the edge limits of SECURITY § 3.1 hold (20 new connections a second and 40 open ones per
+address; nginx's `limit_req` has no counterpart for requests, the application's own limits and fail2ban,
+on `/var/log/lighttpd/airlock-access.log`, stay as they are):
+
+```
+table inet airlock {
+    set flood { type ipv4_addr; flags dynamic; timeout 10m; size 65535; }
+    set conns { type ipv4_addr; flags dynamic; size 65535; }
+    chain input {
+        type filter hook input priority 0; policy accept;
+        iifname "eth0" tcp dport 443 ct state new add @flood { ip saddr limit rate over 20/second } drop
+        iifname "eth0" tcp dport 443 ct state new add @conns { ip saddr ct count over 40 } reject with tcp reset
+    }
+}
+```
+
+The second rule counts open connections per address, live-status streams included. Check the file
+with `nft -c -f /etc/nftables.conf`; add the same two rules with `ip6 saddr` and `ipv6_addr` sets if the
+site is reachable over IPv6.
+
+**Both**
+
+```sh
 systemctl enable --now clamav-daemon clamav-freshclam
 cp deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload
 systemctl enable --now airlock-portal@public airlock-portal@staff airlock-portal@bridgeapi \
@@ -153,8 +201,8 @@ sudo -u airlock-notify env $(cat /etc/airlock/notify.env | xargs) \
 ```
 
 It checks: which keys the process holds (missing, misplaced, malformed, reused; the document
-key pair), production flags (https origins on different hosts, secure cookies, nginx file
-sending, proof of work, MariaDB), the time zone, the files directory (permissions, setgid,
+key pair), production flags (https origins on different hosts, secure cookies, file
+sending by the web server, proof of work, MariaDB), the time zone, the files directory (permissions, setgid,
 disk use), clamd (admin), the SMS and email backends (notify), and that the database
 answers at the schema revision the code expects. Repeat after every upgrade and key rotation.
 

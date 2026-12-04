@@ -9,7 +9,7 @@ Security detail: [SECURITY.md](SECURITY.md).
               Internet                          │   DMZ                                  │   Hospital internal network
                                                 │                                        │
  ┌──────────────┐  HTTPS  ┌─────────────────────┴──────────┐                             │
- │ Patients     │────────▶│ nginx ─ uvicorn  (Portal)       │                             │
+ │ Patients     │────────▶│ nginx|lighttpd ─ uvicorn (Portal)│                             │
  │ Parents      │         │   public vhost:  /              │◀── HTTPS (mTLS) ────────────┤── Bridge (Python, systemd)
  │ Providers    │         │   bridge vhost:  /bridge/*      │    jobs, catalog, packs,    │     │                │
  └──────────────┘         │   staff vhost:   /backoffice/*  │◀── uploads, results         │     │ HTTPS (FHIR)   │ DIMSE: C-ECHO, C-FIND,
@@ -82,13 +82,14 @@ Bounded contexts (modules under `airlock.portal`, `airlock.bridge`, `airlock.sha
 ## 3. Bridge channel
 
 The bridge is the only client of `/bridge/*`. Authentication is mutual TLS
-(client certificate pinned in nginx) plus a signed request header (HMAC
+(client certificate pinned in the web server: nginx or lighttpd, SPEC D97) plus a signed request header (HMAC
 with a shared key), so that a stolen certificate alone is not enough.
 
 | Call | Purpose |
 |---|---|
 | `POST /bridge/jobs/claim` | Claim up to N jobs (lease with a time limit) |
 | `POST /bridge/jobs/{id}/heartbeat` | Extend the lease, report progress |
+| `POST /bridge/jobs/{id}/progress` | What the running job does now: stage, done, total, part (SPEC D96); the lease rules of a heartbeat |
 | `POST /bridge/jobs/{id}/complete` / `fail` | Final state with result or error code |
 | `PUT  /bridge/packs/{id}` | Upload a pack in chunks (Content-Range), SHA-256 checked |
 | `PUT  /bridge/reports/{id}` | Upload a report PDF |
@@ -186,7 +187,7 @@ web_session(id = sha256(token), kind, subject_id, auth_level, csrf_token, create
             ip, pending_ticket_id, otp_challenge_id, pow_seq)
 rate_counter(key, window_start, count, strikes, locked_until)
 identity_check(id, requester_id, patient_id, method, decision, doc_type, doc_last4, decided_by, decided_at)
-job(id, type, payload, status, attempts, lease_until, last_error, created_at)
+job(id, type, payload, status, attempts, lease_until, last_error, progress, created_at)
 audit_log(id, ts, actor_type, actor_id, action, subject_type, subject_id, ip, ua_hash, details, prev_hash, hash)
 audit_head(id = 1, last_id, last_hash)                      -- chain tip, row-locked while appending
 ```
@@ -221,7 +222,7 @@ audit_head(id = 1, last_id, last_hash)                      -- chain tip, row-lo
 
 | Host | Packages | Services |
 |---|---|---|
-| `airlock-portal` (DMZ) | nginx, python3 (3.13), mariadb-server (11.8), clamav-daemon, fail2ban; application in `/opt/airlock/venv` with `airlock[portal]` | `airlock-portal@{public,staff,bridgeapi}.service`, portal worker, timers: cleanup, expiry, deadlines, audit seal, backups |
+| `airlock-portal` (DMZ) | nginx or lighttpd (SPEC D97), python3 (3.13), mariadb-server (11.8), clamav-daemon, fail2ban; application in `/opt/airlock/venv` with `airlock[portal]` | `airlock-portal@{public,staff,bridgeapi}.service`, portal worker, timers: cleanup, expiry, deadlines, audit seal, backups |
 | `airlock-bridge` (internal) | python3 (3.13); application in `/opt/airlock/venv` with `airlock[bridge]`; Weasis portable (vendored, for the separate download) | `airlock-bridge.service` (concurrency per job type in configuration) |
 
 The bridge keeps **no study cache**: each job retrieves into its own work
@@ -279,8 +280,8 @@ Controls:
   (configurable).
 - PACS protection: max 2 concurrent C-GET; studies older than the online tier
   retrieved only in an **archive window** (e.g. 19:00–07:00).
-- Download bandwidth shaping per connection in nginx (`limit_rate` after the
-  first 50 MB) so one download cannot fill the uplink.
+- Download bandwidth shaping per connection in the web server (nginx `limit_rate` after the
+  first 50 MB; lighttpd `connection.kbytes-per-second`) so one download cannot fill the uplink.
 - Disk watermarks: 80 % → queue new builds; 90 % → refuse new uploads; alerts.
 
 ## 10. Backups and recovery (from M1)
@@ -313,3 +314,32 @@ backup → restore → audit-verify cycle on every push.
   bridge: `airlock_bridge_jobs_total{outcome}`, `airlock_bridge_last_cycle_timestamp_seconds`.
 - Alerts: job failure rate, queue age, disk watermarks, certificate expiry,
   audit chain mismatch, SMS budget, overdue requests.
+
+## 12. Live status (M13)
+
+A page that waits for the bridge is told what happens, in real time (SPEC D96).
+
+```
+Bridge handler ── progress.report(stage, done, total) ──▶ Reporter (1 report/s) ──▶ POST /bridge/jobs/{id}/progress
+                                                                                         │ job.progress (JSON)
+Browser ◀── text/event-stream ── public|staff process ◀── reads job + request state every 1.5 s ◀┘
+```
+
+- **State lives in MariaDB.** The three vhost processes share no memory, so a stream polls the
+  database in a short session and sends only changes (`id`, `event: state`, `data: {...}`), with a
+  comment every 15 s so proxies keep the connection. Any process and any worker can serve any stream.
+- **Streams:** `GET /requests/{id}/events` (public: the request is the requester's) and
+  `GET /patients/search/{id}/events` (staff: the search is one's own). They answer 404 like the page
+  does. The state is `{status, live, bridge, stage, done, total, part, parts}`; `live` is false once
+  nothing more will change, and the stream ends.
+- **Bounds:** 120 s per stream (`AIRLOCK_SSE_LIFETIME`; the browser reconnects and is authorised again),
+  200 open streams per process (`AIRLOCK_SSE_MAX_STREAMS`, 503 beyond), none while the page is hidden.
+- **Bridge side:** `airlock.bridge.progress` gives handlers `report(Stage, done, total, part, parts)`
+  without knowing the job or the portal; reports are best effort and never fail a job. `pack.build`
+  reports retrieving (instances, from the PACS' own counts), compressing, building, uploading;
+  `preview.render` rendering (series); `upload.import` matching and importing; `patient.search` and
+  `catalog.refresh` searching.
+- **Client:** `static/js/live-status.js` fills the text (announced once per stage change), the count and
+  a `<progress>` bar, and reloads when the page's state is over. Without JavaScript the page is unchanged.
+- **Web servers:** the application sends `X-Accel-Buffering: no`; nginx needs a longer read timeout
+  for the two locations and lighttpd `server.stream-response-body = 2` (both in `deploy/`).

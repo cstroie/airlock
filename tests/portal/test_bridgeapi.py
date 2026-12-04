@@ -95,6 +95,44 @@ def test_pinned_fingerprint(make_client: Callable[..., TestClient], settings: ob
     assert c.get("/bridge/metrics", headers={"x-client-fingerprint": "aabbcc"}).status_code == 200
 
 
+def test_pinned_certificate_name_for_lighttpd(
+    make_client: Callable[..., TestClient], settings: object
+) -> None:
+    """lighttpd reports the verified certificate's common name as ``Forwarded: remote_user``."""
+    from airlock.portal.app import create_app
+
+    pinned = settings.model_copy(  # type: ignore[attr-defined]
+        update={"web_server": "lighttpd", "bridge_client_cns": ["airlock-bridge"]}
+    )
+    db = make_client(vhost=Vhost.BRIDGEAPI).app.state.db  # type: ignore[attr-defined]
+    c = BridgeClient(TestClient(create_app(Vhost.BRIDGEAPI, pinned, db=db)))
+    assert c.get("/bridge/metrics").status_code == 401  # no name
+    other = 'for=10.20.0.15;proto=https;remote_user="somebody-else"'
+    assert c.get("/bridge/metrics", headers={"forwarded": other}).status_code == 401
+    ok = 'for=10.20.0.15;proto=https;host="portal.internal:8443";remote_user="airlock-bridge"'
+    assert c.get("/bridge/metrics", headers={"forwarded": ok}).status_code == 200
+    # The web server removes what the client sent; were one left, the last element, the web server's, counts.
+    spoofed = 'remote_user="airlock-bridge", ' + other
+    assert c.get("/bridge/metrics", headers={"forwarded": spoofed}).status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("header", "name"),
+    [
+        ('for=1.2.3.4;remote_user="airlock-bridge"', "airlock-bridge"),
+        ('remote_user="a", for=1.2.3.4;remote_user="b"', "b"),
+        ('remote_user="with \\"quote\\""', 'with "quote"'),
+        ("for=1.2.3.4", ""),
+        ('xremote_user="sneaky"', ""),
+        ("", ""),
+    ],
+)
+def test_verified_client_name(header: str, name: str) -> None:
+    from airlock.portal.access.deps import verified_client_cn
+
+    assert verified_client_cn({"forwarded": header} if header else {}) == name
+
+
 def test_job_lifecycle(api: BridgeClient, db_factory: sessionmaker[Session]) -> None:
     with db_factory.begin() as db:
         job_id = jobs.enqueue(db, "catalog.refresh", {"hospital_key": "P1"}).id
