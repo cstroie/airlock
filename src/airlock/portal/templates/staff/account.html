@@ -48,12 +48,12 @@
             </div>
             <div class="field">
                 <label for="last4">{{ _('staff.ticket.last4') }}</label>
-                <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}">
+                <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}" placeholder="1234" aria-describedby="last4-hint"><small class="hint" id="last4-hint">{{ _('hint.min', n=4) }}</small>
             </div>
             <div class="field">
                 <label for="tel">{{ _('staff.recovery.phone') }}</label>
-                <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}">
-                <span class="hint">{{ _('staff.recovery.phone_hint') }}</span>
+                <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}" placeholder="+40 7xx xxx xxx">
+                <small class="hint">{{ _('staff.recovery.phone_hint') }}</small>
             </div>
             <div class="field">
                 <label for="loc">{{ _('staff.ticket.language') }}</label>

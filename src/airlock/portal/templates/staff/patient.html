@@ -52,7 +52,7 @@
                                     <form method="post" action="{{ path('staff_restriction_lift_request', restriction_id=r.id) }}">
                                         <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                                         <label class="label" for="lr-{{ r.id }}">{{ _('staff.restriction.lift_reason') }}</label>
-                                        <textarea class="textarea" id="lr-{{ r.id }}" name="reason" maxlength="2000" required></textarea>
+                                        <textarea class="textarea" id="lr-{{ r.id }}" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea>
                                         <button class="btn btn--ghost" type="submit">{{ _('staff.restriction.request_lift') }}</button>
                                     </form>
                                 </details>
@@ -80,13 +80,13 @@
                         <option value="">{{ _('staff.restriction.account_none') }}</option>
                         {% for rid, rname in requesters|dictsort(by='value') %}<option value="{{ rid }}">{{ rname }}</option>{% endfor %}
                     </select>
-                    <span class="hint">{{ _('staff.restriction.account_hint') }}</span>
+                    <small class="hint">{{ _('staff.restriction.account_hint') }}</small>
                 </div>
                 {% endif %}
-                <div class="field"><label for="pn">{{ _('staff.restriction.person') }}</label><input class="input" id="pn" name="person_name" maxlength="200" required></div>
-                <div class="field"><label for="pr">{{ _('staff.restriction.relation') }}</label><input class="input" id="pr" name="person_relation" maxlength="40" required></div>
-                <div class="field"><label for="dr">{{ _('staff.restriction.document') }}</label><input class="input" id="dr" name="document_ref" maxlength="200" required><span class="hint">{{ _('staff.restriction.document_hint') }}</span></div>
-                <div class="field"><label for="rs">{{ _('staff.restriction.reason') }}</label><textarea class="textarea" id="rs" name="reason" maxlength="2000" required></textarea></div>
+                <div class="field"><label for="pn">{{ _('staff.restriction.person') }}</label><input class="input" id="pn" name="person_name" maxlength="200" required placeholder="{{ _('ph.name') }}"></div>
+                <div class="field"><label for="pr">{{ _('staff.restriction.relation') }}</label><input class="input" id="pr" name="person_relation" maxlength="40" required placeholder="{{ _('ph.relation') }}"></div>
+                <div class="field"><label for="dr">{{ _('staff.restriction.document') }}</label><input class="input" id="dr" name="document_ref" maxlength="200" required placeholder="{{ _('ph.document_ref') }}"><small class="hint">{{ _('staff.restriction.document_hint') }}</small></div>
+                <div class="field"><label for="rs">{{ _('staff.restriction.reason') }}</label><textarea class="textarea" id="rs" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea></div>
                 <button class="btn" type="submit">{{ _('staff.restriction.place_submit') }}</button>
             </form>
         </details>

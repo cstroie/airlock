@@ -18,10 +18,10 @@
                 <label class="check"><input type="radio" name="id_kind" value="cnp" checked> {{ _('provider.upload.cnp') }}</label>
                 <label class="check"><input type="radio" name="id_kind" value="hospital"> {{ _('provider.upload.hospital_id') }}</label>
             </fieldset>
-            <div class="field"><label for="pi">{{ _('provider.upload.id') }}</label><input class="input mono" id="pi" name="id_value" maxlength="64" autocomplete="off" required></div>
-            <div class="field"><label for="pf">{{ _('provider.upload.family') }}</label><input class="input" id="pf" name="family" maxlength="64" autocomplete="off" required></div>
-            <div class="field"><label for="pg">{{ _('provider.upload.given') }}</label><input class="input" id="pg" name="given" maxlength="64" autocomplete="off" required></div>
-            <div class="field"><label for="pb">{{ _('provider.upload.birth') }}</label><input class="input" id="pb" name="birth" type="date" min="1900-01-01" max="{{ today }}" required></div>
+            <div class="field"><label for="pi">{{ _('provider.upload.id') }}</label><input class="input mono" id="pi" name="id_value" maxlength="64" autocomplete="off" required placeholder="{{ _('ph.patient_id') }}" aria-describedby="pi-hint"><small class="hint" id="pi-hint">{{ _('hint.patient_id') }}</small></div>
+            <div class="field"><label for="pf">{{ _('provider.upload.family') }}</label><input class="input" id="pf" name="family" maxlength="64" autocomplete="off" required placeholder="{{ _('ph.family') }}"></div>
+            <div class="field"><label for="pg">{{ _('provider.upload.given') }}</label><input class="input" id="pg" name="given" maxlength="64" autocomplete="off" required placeholder="{{ _('ph.given') }}"></div>
+            <div class="field"><label for="pb">{{ _('provider.upload.birth') }}</label><input class="input" id="pb" name="birth" type="date" min="1900-01-01" max="{{ today }}" required aria-describedby="pb-hint"><small class="hint" id="pb-hint">{{ _('hint.birth') }}</small></div>
             <button class="btn" type="submit">{{ _('provider.upload.start') }} <span class="arrow" aria-hidden="true">→</span></button>
         </form>
     </section>

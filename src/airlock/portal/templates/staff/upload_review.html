@@ -57,7 +57,7 @@
     <section class="section form-narrow" aria-labelledby="h-dec">
         <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
         <p class="lede">{{ _('staff.upload_review.decide_lede') }}</p>
-        <div class="field"><label for="an">{{ _('staff.upload_review.note') }}</label><input class="input" id="an" name="note" maxlength="1000"></div>
+        <div class="field"><label for="an">{{ _('staff.upload_review.note') }}</label><input class="input" id="an" name="note" maxlength="1000" placeholder="{{ _('ph.note') }}"></div>
         <button class="btn" type="submit">{{ _('staff.upload_review.approve') }}</button>
     </section>
     {% endif %}
@@ -65,7 +65,7 @@
     {% if can_decide %}
     <form class="form-narrow" method="post" action="{{ path('staff_upload_reject', upload_id=upload.id) }}">
         <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-        <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="note" maxlength="1000" minlength="3" rows="2" required></textarea></div>
+        <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="note" maxlength="1000" minlength="3" rows="2" required placeholder="{{ _('ph.note') }}" aria-describedby="rr-hint"></textarea><small class="hint" id="rr-hint">{{ _('hint.min', n=3) }}</small></div>
         <button class="btn btn--ghost" type="submit">{{ _('staff.upload_review.discard') }}</button>
     </form>
     {% endif %}

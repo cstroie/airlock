@@ -6,18 +6,7 @@
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.lookup.title') }}</nav>
         <h1>{{ _('staff.lookup.title') }}</h1>
     </header>
-    <form class="form-narrow" method="post" action="{{ path('staff_patient_search') }}">
-        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-        {% if queued %}<div class="confirm" role="status">{{ _('staff.lookup.queued') }}</div>
-        {% elif too_short %}<div class="alert" role="alert" id="query-error">{{ _('staff.search.too_short') }}</div>
-        {% elif key %}<div class="alert" role="alert">{{ _('staff.lookup.not_found') }}</div>{% endif %}
-        <div class="field">
-            <label for="query">{{ _('staff.search.query') }}</label>
-            <input class="input" id="query" name="query" value="{{ key }}" maxlength="100" minlength="3" autocomplete="off" spellcheck="false" required{% if too_short %} aria-invalid="true" aria-describedby="query-error query-hint"{% else %} aria-describedby="query-hint"{% endif %}>
-            <span class="hint" id="query-hint">{{ _('staff.search.hint') }}</span>
-        </div>
-        <button class="btn" type="submit">{{ _('staff.lookup.submit') }}</button>
-    </form>
+    <section class="deskfind deskfind--page">{% include 'staff/_search_form.html' %}</section>
     {% if key and fetchable %}
     <form class="form-narrow" method="post" action="{{ path('staff_patient_fetch') }}">
         <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">

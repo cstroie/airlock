@@ -51,14 +51,14 @@
         <h2 class="eyebrow" id="h-dec"><span class="mono">02</span><span>{{ _('staff.requests.decide') }}</span></h2>
         <form class="form-narrow" method="post" action="{{ path('staff_request_approve', request_id=req.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="an">{{ _('request.note') }}</label><textarea class="textarea" id="an" name="note" maxlength="2000"></textarea></div>
+            <div class="field"><label for="an">{{ _('request.note') }}</label><textarea class="textarea" id="an" name="note" maxlength="2000" placeholder="{{ _('ph.note') }}"></textarea></div>
             <button class="btn" type="submit">{{ _('staff.requests.approve') }}</button>
         </form>
         <details class="disclose">
             <summary>{{ _('staff.requests.reject') }}</summary>
             <form class="form-narrow" method="post" action="{{ path('staff_request_reject', request_id=req.id) }}">
                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-                <div class="field"><label for="rn">{{ _('staff.requests.reject_note') }}</label><textarea class="textarea" id="rn" name="note" maxlength="2000" required></textarea></div>
+                <div class="field"><label for="rn">{{ _('staff.requests.reject_note') }}</label><textarea class="textarea" id="rn" name="note" maxlength="2000" required placeholder="{{ _('ph.note') }}"></textarea></div>
                 <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
             </form>
         </details>
@@ -77,8 +77,8 @@
         <h2 class="eyebrow" id="h-ext"><span class="mono">03</span><span>{{ _('staff.requests.extend') }}</span></h2>
         <form class="form-narrow" method="post" action="{{ path('staff_request_extend', request_id=req.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="eu">{{ _('staff.requests.extend_until') }}</label><input class="input mono" id="eu" type="date" name="until" max="{{ latest_extension }}" required><span class="hint">{{ _('staff.requests.extend_hint') }}</span></div>
-            <div class="field"><label for="er">{{ _('staff.requests.extend_reason') }}</label><textarea class="textarea" id="er" name="reason" maxlength="2000" required></textarea></div>
+            <div class="field"><label for="eu">{{ _('staff.requests.extend_until') }}</label><input class="input mono" id="eu" type="date" name="until" max="{{ latest_extension }}" required><small class="hint">{{ _('staff.requests.extend_hint') }}</small></div>
+            <div class="field"><label for="er">{{ _('staff.requests.extend_reason') }}</label><textarea class="textarea" id="er" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea></div>
             <button class="btn btn--ghost" type="submit">{{ _('staff.requests.extend') }}</button>
         </form>
     </section>

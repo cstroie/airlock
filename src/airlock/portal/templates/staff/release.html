@@ -44,12 +44,12 @@
         <p class="lede">{{ _('staff.release.dual_lede') }}</p>
         <form class="form-narrow" method="post" action="{{ path('staff_release_approve', release_id=rel.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="ac">{{ _('staff.release.totp') }}</label><input class="input mono" id="ac" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></div>
+            <div class="field"><label for="ac">{{ _('staff.release.totp') }}</label><input class="input mono" id="ac" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required placeholder="123456" aria-describedby="ac-hint"><small class="hint" id="ac-hint">{{ _('hint.totp') }}</small></div>
             <button class="btn" type="submit">{{ _('staff.release.approve') }}</button>
         </form>
         <form class="form-narrow" method="post" action="{{ path('staff_release_reject', release_id=rel.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="reason" maxlength="2000" minlength="5" rows="2" required></textarea></div>
+            <div class="field"><label for="rr">{{ _('staff.verify.reason') }}</label><textarea class="textarea" id="rr" name="reason" maxlength="2000" minlength="5" rows="2" required placeholder="{{ _('ph.reason') }}" aria-describedby="rr-hint"></textarea><small class="hint" id="rr-hint">{{ _('hint.min', n=5) }}</small></div>
             <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
         </form>
     </section>

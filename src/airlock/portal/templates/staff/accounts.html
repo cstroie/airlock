@@ -11,7 +11,7 @@
         {% include 'staff/_error.html' %}
         <div class="field">
             <label for="ph">{{ _('staff.accounts.phone') }}</label>
-            <input class="input mono" id="ph" name="phone" type="tel" value="{{ phone }}" maxlength="32" autocomplete="off" required>
+            <input class="input mono" id="ph" name="phone" type="tel" value="{{ phone }}" maxlength="32" autocomplete="off" required placeholder="+40 7xx xxx xxx">
         </div>
         <button class="btn" type="submit">{{ _('staff.accounts.find') }}</button>
     </form>

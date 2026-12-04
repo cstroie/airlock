@@ -16,8 +16,8 @@
         {% include 'partials/error.html' %}
         <div class="field">
             <label for="phone">{{ _('register.phone.' ~ goal) }}</label>
-            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}">
-            <span class="hint">{{ _('register.phone_hint') }}</span>
+            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}" placeholder="+40 7xx xxx xxx">
+            <small class="hint">{{ _('register.phone_hint') }}</small>
         </div>
         <p class="small faint" data-pow-status hidden>{{ _('ticket.checking') }}</p>
         <button class="btn btn--wide" type="submit">{{ _('register.submit') }} <span class="arrow" aria-hidden="true">→</span></button>

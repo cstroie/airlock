@@ -36,7 +36,7 @@
                             <form method="post" enctype="multipart/form-data" action="{{ path('staff_report_attach', study_id=s.id) }}">
                                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                                 <input class="input" type="file" name="report" accept="application/pdf" required>
-                                <span class="hint">{{ _('staff.studies.attach_hint') }}</span>
+                                <small class="hint">{{ _('staff.studies.attach_hint') }}</small>
                                 <button class="btn btn--ghost" type="submit">{{ _('staff.studies.attach_submit') }}</button>
                             </form>
                         </details>
@@ -60,7 +60,7 @@
                                 <form method="post" action="{{ path('staff_hold_place', study_id=s.id) }}">
                                     <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                                     <label class="label" for="hr-{{ s.id }}">{{ _('staff.studies.hold_reason') }}</label>
-                                    <textarea class="textarea" id="hr-{{ s.id }}" name="reason" maxlength="2000" required></textarea>
+                                    <textarea class="textarea" id="hr-{{ s.id }}" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea>
                                     <button class="btn btn--ghost" type="submit">{{ _('staff.studies.hold') }}</button>
                                 </form>
                             </details>
@@ -73,9 +73,9 @@
                                     <label class="label" for="ec-{{ s.id }}">{{ _('staff.studies.category') }}</label>
                                     <select class="select" id="ec-{{ s.id }}" name="category">{% for c in categories %}<option value="{{ c }}">{{ _('exception.' ~ c) }}</option>{% endfor %}</select>
                                     <label class="label" for="em-{{ s.id }}">{{ _('staff.studies.motivation') }}</label>
-                                    <textarea class="textarea" id="em-{{ s.id }}" name="motivation" maxlength="4000" required></textarea>
+                                    <textarea class="textarea" id="em-{{ s.id }}" name="motivation" maxlength="4000" required placeholder="{{ _('ph.motivation') }}"></textarea>
                                     <label class="label" for="ed-{{ s.id }}">{{ _('staff.restriction.document') }}</label>
-                                    <input class="input" id="ed-{{ s.id }}" name="document_ref" maxlength="200">
+                                    <input class="input" id="ed-{{ s.id }}" name="document_ref" maxlength="200" placeholder="{{ _('ph.document_ref') }}">
                                     <button class="btn btn--ghost" type="submit">{{ _('staff.studies.release_early') }}</button>
                                 </form>
                             </details>
@@ -102,7 +102,7 @@
                 <li><label class="check"><input type="checkbox" name="study[]" value="{{ s.id }}"> <span><span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }}</span></label></li>
             {% endfor %}
             </ul>
-            <div class="field"><label for="dn">{{ _('staff.desk.recipient') }}</label><input class="input" id="dn" name="recipient_name" maxlength="200" required><span class="hint">{{ _('staff.desk.recipient_hint') }}</span></div>
+            <div class="field"><label for="dn">{{ _('staff.desk.recipient') }}</label><input class="input" id="dn" name="recipient_name" maxlength="200" required placeholder="{{ _('ph.name') }}"><small class="hint">{{ _('staff.desk.recipient_hint') }}</small></div>
             <div class="choice" role="group" aria-label="{{ _('staff.desk.media') }}">
                 <label><input type="radio" name="media" value="cd" checked> {{ _('staff.desk.cd') }}</label>
                 <label><input type="radio" name="media" value="usb"> {{ _('staff.desk.usb') }}</label>
@@ -124,19 +124,19 @@
                 <li><label class="check"><input type="checkbox" name="study[]" value="{{ s.id }}"> <span><span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }}</span></label></li>
             {% endfor %}
             </ul>
-            <div class="field"><label for="tk">{{ _('staff.release.kind') }}</label><select class="select" id="tk" name="recipient_kind">{% for k in recipient_kinds %}<option value="{{ k }}">{{ _('recipient_kind.' ~ k) }}</option>{% endfor %}</select><span class="hint">{{ _('staff.release.kind_hint') }}</span></div>
-            <div class="field"><label for="ti">{{ _('staff.release.institution') }}</label><input class="input" id="ti" name="institution" maxlength="200" required></div>
-            <div class="field"><label for="tpn">{{ _('staff.release.person') }}</label><input class="input" id="tpn" name="person" maxlength="200"></div>
+            <div class="field"><label for="tk">{{ _('staff.release.kind') }}</label><select class="select" id="tk" name="recipient_kind">{% for k in recipient_kinds %}<option value="{{ k }}">{{ _('recipient_kind.' ~ k) }}</option>{% endfor %}</select><small class="hint">{{ _('staff.release.kind_hint') }}</small></div>
+            <div class="field"><label for="ti">{{ _('staff.release.institution') }}</label><input class="input" id="ti" name="institution" maxlength="200" required placeholder="{{ _('ph.institution') }}"></div>
+            <div class="field"><label for="tpn">{{ _('staff.release.person') }}</label><input class="input" id="tpn" name="person" maxlength="200" placeholder="{{ _('ph.name') }}"></div>
             <div class="field"><label for="tb">{{ _('staff.release.basis') }}</label><select class="select" id="tb" name="legal_basis">{% for b in legal_bases %}<option value="{{ b }}">{{ _('legal_basis.' ~ b) }}</option>{% endfor %}</select></div>
-            <div class="field"><label for="tm">{{ _('staff.release.motivation') }}</label><textarea class="textarea" id="tm" name="motivation" maxlength="4000" minlength="20" required></textarea></div>
-            <div class="field"><label for="td">{{ _('staff.release.document') }}</label><input class="input" id="td" type="file" name="document" accept="application/pdf,image/jpeg,image/png" required><span class="hint">{{ _('staff.release.document_hint') }}</span></div>
+            <div class="field"><label for="tm">{{ _('staff.release.motivation') }}</label><textarea class="textarea" id="tm" name="motivation" maxlength="4000" minlength="20" required placeholder="{{ _('ph.motivation') }}" aria-describedby="tm-hint"></textarea><small class="hint" id="tm-hint">{{ _('hint.min', n=20) }}</small></div>
+            <div class="field"><label for="td">{{ _('staff.release.document') }}</label><input class="input" id="td" type="file" name="document" accept="application/pdf,image/jpeg,image/png" required><small class="hint">{{ _('staff.release.document_hint') }}</small></div>
             <div class="choice" role="group" aria-label="{{ _('staff.release.delivery') }}">
                 <label><input type="radio" name="delivery" value="link" checked> {{ _('delivery.link') }}</label>
                 <label><input type="radio" name="delivery" value="cd"> {{ _('delivery.cd') }}</label>
                 <label><input type="radio" name="delivery" value="usb"> {{ _('delivery.usb') }}</label>
             </div>
-            <div class="field"><label for="te">{{ _('staff.release.email') }}</label><input class="input" id="te" type="email" name="email" maxlength="254"><span class="hint">{{ _('staff.release.email_hint') }}</span></div>
-            <div class="field"><label for="tph">{{ _('staff.release.phone') }}</label><input class="input" id="tph" type="tel" name="phone" maxlength="32"><span class="hint">{{ _('staff.release.phone_hint') }}</span></div>
+            <div class="field"><label for="te">{{ _('staff.release.email') }}</label><input class="input" id="te" type="email" name="email" maxlength="254" placeholder="name@example.com"><small class="hint">{{ _('staff.release.email_hint') }}</small></div>
+            <div class="field"><label for="tph">{{ _('staff.release.phone') }}</label><input class="input" id="tph" type="tel" name="phone" maxlength="32" placeholder="+40 7xx xxx xxx"><small class="hint">{{ _('staff.release.phone_hint') }}</small></div>
             <div class="field"><label for="tv">{{ _('visits.variant') }}</label><select class="select" id="tv" name="variant"><option value="original">{{ _('variant.original') }}</option><option value="j2k">{{ _('variant.j2k') }}</option></select></div>
             <label class="check"><input type="checkbox" name="confidential" value="1"> <span>{{ _('staff.release.confidential') }}</span></label>
             <button class="btn" type="submit">{{ _('staff.release.submit') }}</button>
@@ -171,8 +171,8 @@
         {% if ctx.can(Perm.UPLOAD_LINK) %}
         <form class="form-narrow" method="post" action="{{ path('staff_upload_link_create', patient_id=patient.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="lp">{{ _('staff.upload_link.provider') }}</label><input class="input" id="lp" name="provider_name" maxlength="200" required minlength="3"></div>
-            <div class="field"><label for="ln">{{ _('staff.upload_link.note') }}</label><input class="input" id="ln" name="note" maxlength="500"></div>
+            <div class="field"><label for="lp">{{ _('staff.upload_link.provider') }}</label><input class="input" id="lp" name="provider_name" maxlength="200" required minlength="3" placeholder="{{ _('ph.institution') }}" aria-describedby="lp-hint"><small class="hint" id="lp-hint">{{ _('hint.min', n=3) }}</small></div>
+            <div class="field"><label for="ln">{{ _('staff.upload_link.note') }}</label><input class="input" id="ln" name="note" maxlength="500" placeholder="{{ _('ph.note') }}"></div>
             <div class="field"><label for="ld">{{ _('staff.upload_link.days') }}</label><input class="input mono" id="ld" name="days" type="number" min="1" max="14" value="7"></div>
             <button class="btn btn--ghost" type="submit">{{ _('staff.upload_link.create') }}</button>
         </form>

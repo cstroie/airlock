@@ -3318,3 +3318,70 @@ msgstr "A páciens azonosságának ellenőrzése"
 
 msgid "live.stage.importing"
 msgstr "Képek importálása az archívumba"
+
+msgid "ph.name"
+msgstr "Családnév, utónév"
+
+msgid "ph.family"
+msgstr "Családnév"
+
+msgid "ph.given"
+msgstr "Utónév"
+
+msgid "ph.password"
+msgstr "Jelszava"
+
+msgid "ph.password_new"
+msgstr "Legalább 12 karakter"
+
+msgid "ph.password_confirm"
+msgstr "Ismételje meg a jelszót"
+
+msgid "ph.note"
+msgstr "Megjegyzés (nem kötelező)"
+
+msgid "ph.reason"
+msgstr "Miért? Néhány szó elég."
+
+msgid "ph.motivation"
+msgstr "Írja le az indokot néhány mondatban."
+
+msgid "ph.institution"
+msgstr "A kórház vagy klinika neve"
+
+msgid "ph.relation"
+msgstr "pl. anya, gondviselő"
+
+msgid "ph.document_ref"
+msgstr "pl. 123/2026. sz. határozat"
+
+msgid "ph.patient_id"
+msgstr "Személyi szám vagy kórházi azonosító"
+
+msgid "ph.search"
+msgstr "Előbb a családnév, vagy személyi szám"
+
+msgid "hint.phone_login"
+msgstr "A regisztrációkor megadott szám."
+
+msgid "hint.totp"
+msgstr "A hitelesítő alkalmazás 6 jegyű kódja."
+
+msgid "hint.confirm"
+msgstr "Írja be újra ugyanazt a jelszót."
+
+msgid "hint.birth"
+msgstr "Születési dátum, mint a személyi igazolványban."
+
+msgid "hint.min"
+msgstr "Legalább {n} karakter."
+
+msgid "hint.username_staff"
+msgstr "Személyzeti felhasználóneve."
+
+msgid "hint.username_email"
+msgstr "Fiókja e-mail-címe."
+
+msgid "hint.patient_id"
+msgstr "A fenti választástól függ."
+

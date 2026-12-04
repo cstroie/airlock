@@ -11,7 +11,7 @@
         {% include 'partials/error.html' %}
         <div class="field">
             <label for="code">{{ _('staff.totp.code') }}</label>
-            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus placeholder="123456" aria-describedby="code-hint"><small class="hint" id="code-hint">{{ _('hint.totp') }}</small>
         </div>
         <button class="btn btn--wide" type="submit">{{ _('staff.totp.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

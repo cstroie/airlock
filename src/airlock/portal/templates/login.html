@@ -11,11 +11,11 @@
         {% include 'partials/error.html' %}
         <div class="field">
             <label for="phone">{{ _('login.phone') }}</label>
-            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}">
+            <input class="input mono" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" required value="{{ phone }}" placeholder="+40 7xx xxx xxx" aria-describedby="phone-hint"><small class="hint" id="phone-hint">{{ _('hint.phone_login') }}</small>
         </div>
         <div class="field">
             <label for="password">{{ _('login.password') }}</label>
-            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required placeholder="{{ _('ph.password') }}">
         </div>
         <button class="btn btn--wide" type="submit">{{ _('login.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

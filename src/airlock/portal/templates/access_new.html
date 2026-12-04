@@ -38,25 +38,25 @@
             <select class="select" id="rel" name="relation">
                 {% for r in relations %}<option value="{{ r }}"{% if r == form.relation %} selected{% endif %}>{{ _('relation.' ~ r) }}</option>{% endfor %}
             </select>
-            <span class="hint">{{ _('remote.access.relation_hint') }}</span>
+            <small class="hint">{{ _('remote.access.relation_hint') }}</small>
         </div>
         <div class="field">
             <label for="pk">{{ _('remote.access.patient_key') }}</label>
-            <input class="input mono" id="pk" name="patient_key" maxlength="64" required value="{{ form.patient_key }}">
-            <span class="hint">{{ _('remote.access.patient_key_hint') }}</span>
+            <input class="input mono" id="pk" name="patient_key" maxlength="64" required value="{{ form.patient_key }}" placeholder="{{ _('ph.patient_id') }}">
+            <small class="hint">{{ _('remote.access.patient_key_hint') }}</small>
         </div>
         <div class="field">
             <label for="pn">{{ _('remote.access.patient_name') }}</label>
-            <input class="input" id="pn" name="patient_name" maxlength="200" required value="{{ form.patient_name }}">
+            <input class="input" id="pn" name="patient_name" maxlength="200" required value="{{ form.patient_name }}" placeholder="{{ _('ph.name') }}">
         </div>
         <div class="field">
             <label for="bd">{{ _('remote.access.birth_date') }}</label>
-            <input class="input mono" id="bd" name="birth_date" type="date" required value="{{ form.birth_date }}">
+            <input class="input mono" id="bd" name="birth_date" type="date" required value="{{ form.birth_date }}" aria-describedby="bd-hint"><small class="hint" id="bd-hint">{{ _('hint.birth') }}</small>
         </div>
         <div class="field">
             <label for="dr">{{ _('staff.ticket.decision_ref') }}</label>
-            <input class="input" id="dr" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}">
-            <span class="hint">{{ _('staff.ticket.decision_hint') }}</span>
+            <input class="input" id="dr" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}" placeholder="{{ _('ph.document_ref') }}">
+            <small class="hint">{{ _('staff.ticket.decision_hint') }}</small>
         </div>
         <div class="field">
             <label for="du">{{ _('staff.ticket.valid_until') }}</label>
@@ -71,11 +71,11 @@
         <div class="field">
             <label for="prf">{{ _('remote.doc.proof') }}</label>
             <input class="input" id="prf" name="proof" type="file" accept="image/jpeg,image/png,application/pdf" multiple>
-            <span class="hint">{{ _('remote.doc.proof_hint') }} {{ _('remote.file_hint', mb=max_mb) }}</span>
+            <small class="hint">{{ _('remote.doc.proof_hint') }} {{ _('remote.file_hint', mb=max_mb) }}</small>
         </div>
         <div class="field">
             <label for="nt">{{ _('remote.access.note') }}</label>
-            <textarea class="input" id="nt" name="note" maxlength="2000" rows="3"></textarea>
+            <textarea class="input" id="nt" name="note" maxlength="2000" rows="3" placeholder="{{ _('ph.note') }}"></textarea>
         </div>
         <button class="btn btn--wide" type="submit">{{ _('remote.send') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

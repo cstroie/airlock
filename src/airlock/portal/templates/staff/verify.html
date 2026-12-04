@@ -61,8 +61,8 @@
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <div class="field">
                 <label for="rr">{{ _('staff.verify.reason') }}</label>
-                <textarea class="input" id="rr" name="reason" maxlength="2000" rows="2" required minlength="5"></textarea>
-                <span class="hint">{{ _('staff.verify.reason_hint') }}</span>
+                <textarea class="input" id="rr" name="reason" maxlength="2000" rows="2" required minlength="5" placeholder="{{ _('ph.reason') }}"></textarea>
+                <small class="hint">{{ _('staff.verify.reason_hint') }}</small>
             </div>
             <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
         </form>

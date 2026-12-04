@@ -49,8 +49,8 @@
         {% if inst.active %}
         <form class="form-narrow" method="post" action="{{ path('staff_provider_user_create', institution_id=inst.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <div class="field"><label for="ue">{{ _('provider.login.username') }}</label><input class="input" id="ue" name="username" type="email" maxlength="254" required></div>
-            <div class="field"><label for="un">{{ _('staff.providers.person') }}</label><input class="input" id="un" name="display_name" maxlength="120" minlength="3" required></div>
+            <div class="field"><label for="ue">{{ _('provider.login.username') }}</label><input class="input" id="ue" name="username" type="email" maxlength="254" required placeholder="name@example.com"></div>
+            <div class="field"><label for="un">{{ _('staff.providers.person') }}</label><input class="input" id="un" name="display_name" maxlength="120" minlength="3" required placeholder="{{ _('ph.name') }}" aria-describedby="un-hint"><small class="hint" id="un-hint">{{ _('hint.min', n=3) }}</small></div>
             <button class="btn" type="submit">{{ _('staff.providers.add_user') }}</button>
         </form>
         {% endif %}

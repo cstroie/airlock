@@ -28,7 +28,7 @@
                         <form method="post" action="{{ path('staff_restriction_lift_approve', restriction_id=r.id) }}">
                             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                             <label class="label" for="c-{{ r.id }}">{{ _('staff.queue.code') }}</label>
-                            <input class="input mono" id="c-{{ r.id }}" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+                            <input class="input mono" id="c-{{ r.id }}" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="123456" aria-describedby="c-{{ r.id }}-hint"><small class="hint" id="c-{{ r.id }}-hint">{{ _('hint.totp') }}</small>
                             <button class="btn" type="submit">{{ _('staff.queue.approve') }}</button>
                         </form>
                         {% endif %}

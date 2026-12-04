@@ -3317,3 +3317,70 @@ msgstr "Se verifică identitatea pacientului"
 
 msgid "live.stage.importing"
 msgstr "Se importă imaginile în arhivă"
+
+msgid "ph.name"
+msgstr "Nume, prenume"
+
+msgid "ph.family"
+msgstr "Nume de familie"
+
+msgid "ph.given"
+msgstr "Prenume"
+
+msgid "ph.password"
+msgstr "Parola dvs."
+
+msgid "ph.password_new"
+msgstr "Cel puțin 12 caractere"
+
+msgid "ph.password_confirm"
+msgstr "Repetați parola"
+
+msgid "ph.note"
+msgstr "Notă (opțional)"
+
+msgid "ph.reason"
+msgstr "De ce? Câteva cuvinte sunt suficiente."
+
+msgid "ph.motivation"
+msgstr "Indicați temeiul în câteva propoziții."
+
+msgid "ph.institution"
+msgstr "Denumirea spitalului sau a clinicii"
+
+msgid "ph.relation"
+msgstr "ex. mamă, tutore legal"
+
+msgid "ph.document_ref"
+msgstr "ex. hotărâre nr. 123/2026"
+
+msgid "ph.patient_id"
+msgstr "CNP sau ID spital"
+
+msgid "ph.search"
+msgstr "Întâi numele de familie, sau un CNP"
+
+msgid "hint.phone_login"
+msgstr "Numărul cu care v-ați înregistrat."
+
+msgid "hint.totp"
+msgstr "Codul de 6 cifre din aplicația de autentificare."
+
+msgid "hint.confirm"
+msgstr "Introduceți din nou aceeași parolă."
+
+msgid "hint.birth"
+msgstr "Data nașterii, ca în actul de identitate."
+
+msgid "hint.min"
+msgstr "Cel puțin {n} caractere."
+
+msgid "hint.username_staff"
+msgstr "Numele dvs. de utilizator din personal."
+
+msgid "hint.username_email"
+msgstr "Adresa de e-mail a contului dvs."
+
+msgid "hint.patient_id"
+msgstr "Depinde de alegerea de mai sus."
+

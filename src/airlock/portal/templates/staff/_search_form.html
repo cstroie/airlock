@@ -1,0 +1,15 @@
+{# Patient search form: the desk's first action. Shared by the staff home and the lookup page. #}
+<form class="deskfind__form" method="post" action="{{ path('staff_patient_search') }}">
+    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+    {% if queued|default(false) %}<div class="confirm" role="status">{{ _('staff.lookup.queued') }}</div>
+    {% elif too_short|default(false) %}<div class="alert" role="alert" id="query-error">{{ _('staff.search.too_short') }}</div>
+    {% elif key|default('') %}<div class="alert" role="alert">{{ _('staff.lookup.not_found') }}</div>{% endif %}
+    <div class="field">
+        <label for="query">{{ _('staff.search.query') }}</label>
+        <div class="deskfind__row">
+            <input class="input" id="query" name="query" value="{{ key|default('') }}" maxlength="100" minlength="3" autocomplete="off" spellcheck="false" required placeholder="{{ _('ph.search') }}"{% if too_short|default(false) %} aria-invalid="true" aria-describedby="query-error query-hint"{% else %} aria-describedby="query-hint"{% endif %}>
+            <button class="btn" type="submit">{{ _('staff.lookup.submit') }}</button>
+        </div>
+        <small class="hint" id="query-hint">{{ _('staff.search.hint') }}</small>
+    </div>
+</form>

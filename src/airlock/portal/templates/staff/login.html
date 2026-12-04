@@ -11,11 +11,11 @@
         {% include 'staff/_error.html' %}
         <div class="field">
             <label for="username">{{ _('staff.login.username') }}</label>
-            <input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required value="{{ username|default('') }}">
+            <input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required value="{{ username|default('') }}" placeholder="username" aria-describedby="username-hint"><small class="hint" id="username-hint">{{ _('hint.username_staff') }}</small>
         </div>
         <div class="field">
             <label for="password">{{ _('staff.login.password') }}</label>
-            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+            <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required placeholder="{{ _('ph.password') }}">
         </div>
         <button class="btn btn--wide" type="submit">{{ _('staff.login.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

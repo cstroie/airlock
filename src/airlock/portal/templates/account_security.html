@@ -46,7 +46,7 @@
                         <input type="hidden" name="sealed" value="{{ sealed }}">
                         <div class="field">
                             <label for="code">{{ _('staff.totp.code') }}</label>
-                            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+                            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required placeholder="123456" aria-describedby="code-hint"><small class="hint" id="code-hint">{{ _('hint.totp') }}</small>
                         </div>
                         <button class="btn" type="submit">{{ _('staff.enrol.submit') }}</button>
                     </form>

@@ -3318,3 +3318,70 @@ msgstr "Checking the patient identity"
 
 msgid "live.stage.importing"
 msgstr "Importing the images into the archive"
+
+msgid "ph.name"
+msgstr "Family name, given name"
+
+msgid "ph.family"
+msgstr "Family name"
+
+msgid "ph.given"
+msgstr "Given name"
+
+msgid "ph.password"
+msgstr "Your password"
+
+msgid "ph.password_new"
+msgstr "At least 12 characters"
+
+msgid "ph.password_confirm"
+msgstr "Repeat the password"
+
+msgid "ph.note"
+msgstr "Optional note"
+
+msgid "ph.reason"
+msgstr "Why? A few words are enough."
+
+msgid "ph.motivation"
+msgstr "State the grounds in a few sentences."
+
+msgid "ph.institution"
+msgstr "Name of the hospital or clinic"
+
+msgid "ph.relation"
+msgstr "e.g. mother, legal guardian"
+
+msgid "ph.document_ref"
+msgstr "e.g. court order no. 123/2026"
+
+msgid "ph.patient_id"
+msgstr "CNP or hospital ID"
+
+msgid "ph.search"
+msgstr "Family name first, or a CNP"
+
+msgid "hint.phone_login"
+msgstr "The number you registered with."
+
+msgid "hint.totp"
+msgstr "The 6-digit code from your authenticator app."
+
+msgid "hint.confirm"
+msgstr "Type the same password again."
+
+msgid "hint.birth"
+msgstr "Date of birth, as on the identity document."
+
+msgid "hint.min"
+msgstr "At least {n} characters."
+
+msgid "hint.username_staff"
+msgstr "Your staff username."
+
+msgid "hint.username_email"
+msgstr "The e-mail address of your account."
+
+msgid "hint.patient_id"
+msgstr "Depends on the choice above."
+

@@ -40,7 +40,7 @@
         <h2 class="eyebrow"><span class="mono">02</span><span>{{ _('staff.ticket.who') }}</span></h2>
         <div class="field">
             <label for="rcv">{{ _('staff.ticket.receiver') }}</label>
-            <input class="input" id="rcv" name="receiver_name" maxlength="200" required value="{{ form.receiver_name }}">
+            <input class="input" id="rcv" name="receiver_name" maxlength="200" required value="{{ form.receiver_name }}" placeholder="{{ _('ph.name') }}">
         </div>
         <div class="field">
             <label for="rel">{{ _('staff.ticket.relation') }}</label>
@@ -51,8 +51,8 @@
         {% if ctx.can(Perm.IDENTITY_DESK) %}
         <div class="field">
             <label for="dref">{{ _('staff.ticket.decision_ref') }}</label>
-            <input class="input" id="dref" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}">
-            <span class="hint">{{ _('staff.ticket.decision_hint') }}</span>
+            <input class="input" id="dref" name="decision_ref" maxlength="200" value="{{ form.decision_ref }}" placeholder="{{ _('ph.document_ref') }}">
+            <small class="hint">{{ _('staff.ticket.decision_hint') }}</small>
         </div>
         <div class="field">
             <label for="vu">{{ _('staff.ticket.valid_until') }}</label>
@@ -67,13 +67,13 @@
         </div>
         <div class="field">
             <label for="last4">{{ _('staff.ticket.last4') }}</label>
-            <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}">
-            <span class="hint">{{ _('staff.ticket.last4_hint') }}</span>
+            <input class="input mono" id="last4" name="id_last4" maxlength="4" minlength="4" required autocomplete="off" value="{{ form.id_last4 }}" placeholder="1234">
+            <small class="hint">{{ _('staff.ticket.last4_hint') }}</small>
         </div>
         <div class="field">
             <label for="tel">{{ _('staff.ticket.phone') }}</label>
-            <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}">
-            <span class="hint">{{ _('staff.ticket.phone_hint') }}</span>
+            <input class="input mono" id="tel" name="phone" type="tel" maxlength="32" required autocomplete="off" value="{{ form.phone }}" placeholder="+40 7xx xxx xxx">
+            <small class="hint">{{ _('staff.ticket.phone_hint') }}</small>
         </div>
         <div class="field">
             <label for="loc">{{ _('staff.ticket.language') }}</label>

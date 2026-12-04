@@ -12,16 +12,16 @@
         {% include 'partials/error.html' %}
         <div class="field">
             <label for="name">{{ _('remote.recovery.name') }}</label>
-            <input class="input" id="name" name="name" autocomplete="name" maxlength="200" required value="{{ form.name }}">
+            <input class="input" id="name" name="name" autocomplete="name" maxlength="200" required value="{{ form.name }}" placeholder="{{ _('ph.name') }}">
         </div>
         <div class="field">
             <label for="old">{{ _('remote.recovery.old_phone') }}</label>
-            <input class="input mono" id="old" name="old_phone" type="tel" maxlength="32" required value="{{ form.old_phone }}">
+            <input class="input mono" id="old" name="old_phone" type="tel" maxlength="32" required value="{{ form.old_phone }}" placeholder="+40 7xx xxx xxx">
         </div>
         <div class="field">
             <label for="doc">{{ _('remote.doc.id_card') }}</label>
             <input class="input" id="doc" name="document" type="file" accept="image/jpeg,image/png,application/pdf" required>
-            <span class="hint">{{ _('remote.file_hint', mb=max_mb) }}</span>
+            <small class="hint">{{ _('remote.file_hint', mb=max_mb) }}</small>
         </div>
         <button class="btn btn--wide" type="submit">{{ _('remote.send') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

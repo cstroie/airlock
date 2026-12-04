@@ -13,12 +13,12 @@
         {% with name='code', label_id='lbl-sms', groups=2, size=3, inputmode='numeric', autocomplete='one-time-code' %}{% include 'partials/code_input.html' %}{% endwith %}
         <div class="field">
             <label for="password">{{ _('account.password') }}</label>
-            <input class="input" id="password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required>
-            <span class="hint">{{ _('account.password_hint') }}</span>
+            <input class="input" id="password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required placeholder="{{ _('ph.password_new') }}">
+            <small class="hint">{{ _('account.password_hint') }}</small>
         </div>
         <div class="field">
             <label for="confirm">{{ _('account.confirm') }}</label>
-            <input class="input" id="confirm" type="password" name="confirm" autocomplete="new-password" maxlength="256" required>
+            <input class="input" id="confirm" type="password" name="confirm" autocomplete="new-password" maxlength="256" required placeholder="{{ _('ph.password_confirm') }}" aria-describedby="confirm-hint"><small class="hint" id="confirm-hint">{{ _('hint.confirm') }}</small>
         </div>
         <button class="btn btn--wide" type="submit">{{ _('recover.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
     </form>

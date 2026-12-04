@@ -10,7 +10,7 @@
     <div class="field">
         <label for="up-folder">{{ _('upload.pick_folder') }}</label>
         <input class="input" id="up-folder" type="file" webkitdirectory>
-        <span class="hint">{{ _('upload.pick_hint', gb=(max_bytes / 1073741824)|round(1)) }}</span>
+        <small class="hint">{{ _('upload.pick_hint', gb=(max_bytes / 1073741824)|round(1)) }}</small>
     </div>
     <div data-summary aria-live="polite"></div>
     <progress max="1000" value="0" hidden></progress>
@@ -21,5 +21,5 @@
 <form id="{{ form_id }}" method="post" action="{{ submit_url }}">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="summary" value="{}">
-    <div class="field"><label for="up-note">{{ _('upload.note') }}</label><textarea class="textarea" id="up-note" name="note" maxlength="1000" rows="2"></textarea></div>
+    <div class="field"><label for="up-note">{{ _('upload.note') }}</label><textarea class="textarea" id="up-note" name="note" maxlength="1000" rows="2" placeholder="{{ _('ph.note') }}"></textarea></div>
 </form>
