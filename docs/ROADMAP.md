@@ -18,6 +18,7 @@ M0 Foundations ─▶ M1 Core, access, audit, backups ─▶ M2 Bridge, keys, me
    ─▶ M6 Uploads + CD ingest ══▶ PILOT 2
    ─▶ M7 Provider accounts ─▶ M8 ROeID (when approved) ─▶ M9 Hardening & go-live
    ─▶ M10 Staging readiness ─▶ M11 Accessibility ─▶ M12 Real HippoBridge and PACS
+   ─▶ M13 Live status (SSE) ─▶ M14 lighttpd as a second web server
    ─▶ Phase 2: communication campaign, inpatient and ER ticket desks
 Track O (hospital, starts now, parallel)
 ```
@@ -239,6 +240,42 @@ HippoBridge and PACS, tried on the hospital LAN with a radiology account. Decisi
 Exit: on staging against the hospital's test PACS and HippoBridge, a test patient's studies
 are listed with the right requests and report state, a report PDF is produced, staff find the
 patient by name and by CNP, and two records of one person merge.
+
+## M13 — Live status over SSE (S–M)
+
+While a parent waits for a pack or a preview, and while staff wait for a patient search, the
+page stays open and the server pushes what is happening, how far it is and the state
+(Server-Sent Events, SPEC D96). The notification (email, SMS) stays the reliable signal; the
+page falls back to the manual refresh when the stream is not available.
+
+- [ ] Job progress: `job.progress` (stage, done, total), `POST /bridge/jobs/{id}/progress`,
+  bridge handlers report (`pack.build`: retrieving n of m instances, JPEG 2000, DICOMDIR,
+  uploading; `preview.render`; `upload.import`; `patient.search`; `catalog.refresh`); migration 0017
+- [ ] Stream endpoints: request page (public) and patient search (staff); same access rules as the
+  page, no patient data in events, bounded lifetime, per-process cap
+- [ ] Client: `js/live-status.js` (EventSource, reload on a final state, polite live region),
+  no-JS fallback unchanged
+- [ ] Web server: streaming settings for nginx; per-IP connection limit does not starve streams
+- [ ] Tests: events, ownership, expiry, progress reporting, route matrix; axe checks on the new pages
+
+Exit: on staging, a requested pack shows its stages and instance counts on the open page and the
+page switches to the download when ready; a staff search shows its candidates without a click.
+
+## M14 — Second web server: lighttpd (S–M)
+
+nginx stays the reference. lighttpd 1.4.74+ (Debian 13: 1.4.76) is supported for hospitals that
+standardise on it. The application stays neutral: the file-sending header and the client
+certificate headers are configuration (SPEC D97).
+
+- [ ] `AIRLOCK_FILE_SEND` = `accel` (nginx `X-Accel-Redirect`) | `sendfile` (lighttpd `X-Sendfile`) | `app`;
+  `AIRLOCK_ACCEL_REDIRECT` stays as an alias
+- [ ] `deploy/lighttpd/`: the three vhosts (public, staff, bridge mTLS), static files, protected files, streaming
+- [ ] Bridge mTLS without nginx variables: verified-client header and pinning (INSTALL, SECURITY § 7)
+- [ ] Differences documented: no `limit_req`/`limit_conn` (nftables and application limits), bandwidth shaping
+- [ ] Tested on a running lighttpd: files with Range, SSE, mTLS accept and refuse, Unix-socket upstreams
+- [ ] INSTALL, OPERATIONS, SECURITY and HARDWARE name both servers
+
+Exit: the INSTALL smoke checks pass on a host with lighttpd instead of nginx.
 
 ## Phase 2 (after go-live)
 
