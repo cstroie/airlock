@@ -34,7 +34,6 @@ from airlock.portal.models import (
     EidIdentity,
     GrantScope,
     GrantStatus,
-    Patient,
     Relation,
     Requester,
 )
@@ -42,6 +41,7 @@ from airlock.portal.oidc import pkce
 from airlock.portal.services import grants
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
+from airlock.portal.services.patients import patient_by_key
 from airlock.portal.services.uploads import cnp_valid
 from airlock.shared.bridge_protocol import JobType
 from airlock.shared.db import utcnow
@@ -222,7 +222,7 @@ def settle(db: Session, settings: PortalSettings, flow: EidFlow) -> str:
     """After a match, the own-records grant (once). Returns the outcome shown to the person."""
     if flow.result != "matched" or flow.requester_id is None or not flow.hospital_key:
         return flow.result or "pending"
-    patient = db.scalar(select(Patient).where(Patient.hospital_key == flow.hospital_key))
+    patient = patient_by_key(db, flow.hospital_key)
     if patient is None:
         flow.result = "no_patient"
         return flow.result

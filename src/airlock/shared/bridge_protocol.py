@@ -154,6 +154,7 @@ class Ack(_Msg):
 
 class CatalogPatient(_Msg):
     hospital_key: HospitalKey
+    cnp_hash: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")] | None = None  # HMAC of the CNP
     display_name: ShortText = Field(min_length=1)
     birth_date: date
     sex: Literal["M", "F"] | None = None

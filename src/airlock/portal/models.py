@@ -25,8 +25,11 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    event,
+    insert,
 )
 from sqlalchemy.dialects import mysql
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from airlock.shared.db import Base, UTCDateTime, utcnow
@@ -126,16 +129,35 @@ class Requester(Base):
 
 
 class Patient(Base):
-    """Stub published by the bridge. No CNP on the portal (ARCHITECTURE § 5)."""
+    """Stub published by the bridge. No CNP on the portal (ARCHITECTURE § 5): the person is
+    identified by ``cnp_hash``, an HMAC of the CNP made on the bridge; ``hospital_key`` is the
+    first Hipocrate id seen, and ``PatientKey`` lists every one."""
 
     __tablename__ = "patient"
 
     id: Mapped[uuid.UUID] = _id()
     hospital_key: Mapped[str] = mapped_column(String(64), unique=True)
+    cnp_hash: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
     display_name: Mapped[str] = mapped_column(String(200))
     birth_date: Mapped[date] = mapped_column(Date)
     sex: Mapped[str | None] = mapped_column(String(1))
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class PatientKey(Base):
+    """A Hipocrate patient id known for a patient (several when the HIS registered the same
+    person twice: the CNP is what ties them)."""
+
+    __tablename__ = "patient_key"
+
+    hospital_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"), index=True)
+
+
+@event.listens_for(Patient, "after_insert")
+def _first_patient_key(_mapper: object, connection: Connection, target: Patient) -> None:
+    """Every patient is reachable by the Hipocrate id they were created with."""
+    connection.execute(insert(PatientKey).values(hospital_key=target.hospital_key, patient_id=target.id))
 
 
 class ReportStatus(StrEnum):
@@ -157,6 +179,8 @@ class Study(Base):
     complete: Mapped[bool] = mapped_column(Boolean, default=False)
     report_status: Mapped[str] = mapped_column(String(16), default=ReportStatus.NONE)
     report_source: Mapped[str | None] = mapped_column(String(16))  # radiology | orthopedic
+    # The Hipocrate id whose request this study was matched to (None: the patient's first id).
+    source_key: Mapped[str | None] = mapped_column(String(64))
     withdrawn_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     withdraw_reason: Mapped[str | None] = mapped_column(String(16))  # missing | moved | merged | corrected
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

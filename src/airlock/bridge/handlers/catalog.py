@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.bridge.hippo import Exam, PatientInfo, match_studies
+from airlock.bridge.identity import cnp_hash
 from airlock.shared.bridge_protocol import CatalogPatient, CatalogStudy, CatalogUpdate
 
 KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
@@ -53,6 +54,7 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     if info is not None:
         patient = CatalogPatient(
             hospital_key=key,
+            cnp_hash=cnp_hash(ctx.settings, info.cnp),
             display_name=info.display_name or key,
             birth_date=info.birth_date,
             sex=_sex(info.sex),

@@ -13,14 +13,21 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterable
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from airlock.portal import audit
-from airlock.portal.models import Patient, ReportFile, Study
+from airlock.portal.models import Patient, PatientKey, ReportFile, Study
 from airlock.portal.services import uploads
-from airlock.shared.bridge_protocol import CatalogResult, CatalogUpdate, WithdrawalReason, WithdrawalResult
-from airlock.shared.db import utcnow
+from airlock.portal.services.patients import patient_by_key
+from airlock.shared.bridge_protocol import (
+    CatalogPatient,
+    CatalogResult,
+    CatalogUpdate,
+    WithdrawalReason,
+    WithdrawalResult,
+)
+from airlock.shared.db import Base, utcnow
 
 
 def _withdraw(db: Session, study: Study, reason: WithdrawalReason, actor: str) -> None:
@@ -41,18 +48,84 @@ def _withdraw(db: Session, study: Study, reason: WithdrawalReason, actor: str) -
     cancel_for_study(db, study.id, f"withdrawn:{reason.value}")
 
 
-def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogResult:
-    p = update.patient
-    patient = db.scalar(select(Patient).where(Patient.hospital_key == p.hospital_key).with_for_update())
+def merge_patients(db: Session, keep: Patient, drop: Patient, *, actor: str) -> None:
+    """The same person registered twice in the HIS (SPEC D95): everything of ``drop`` moves to
+    ``keep``, whose studies keep the Hipocrate id their requests belong to."""
+    db.execute(
+        update(Study)
+        .where(Study.patient_id == drop.id, Study.source_key.is_(None))
+        .values(source_key=drop.hospital_key)
+    )
+    target = Patient.__table__.c.id
+    for table in Base.metadata.sorted_tables:
+        for fk in table.foreign_keys:
+            if fk.column is target:
+                db.execute(update(table).where(fk.parent == drop.id).values({fk.parent.name: keep.id}))
+    db.flush()
+    audit.record(
+        db,
+        actor_type="bridge",
+        actor_id=actor,
+        action="patient.merge",
+        subject_type="patient",
+        subject_id=keep.id,
+        details={"merged": str(drop.id), "key": drop.hospital_key},
+    )
+    db.expire(keep)
+    db.delete(drop)
+    db.flush()
+
+
+def resolve_patient(db: Session, p: CatalogPatient, *, actor: str) -> Patient:
+    """The portal patient for a catalogue update: by the CNP hash, else by Hipocrate id. A new
+    Hipocrate id of a known person is added to them; a patient first seen without a CNP gets
+    their hash when it appears; two patients that turn out to be one are merged (SPEC D95)."""
+    by_hash = (
+        db.scalar(select(Patient).where(Patient.cnp_hash == p.cnp_hash).with_for_update())
+        if p.cnp_hash
+        else None
+    )
+    by_key = patient_by_key(db, p.hospital_key, lock=True)
+    if by_hash is not None and by_key is not None and by_hash.id != by_key.id:
+        merge_patients(db, by_hash, by_key, actor=actor)
+        by_key = by_hash
+    patient = by_hash or by_key
     if patient is None:
         patient = Patient(
-            hospital_key=p.hospital_key, display_name=p.display_name, birth_date=p.birth_date, sex=p.sex
+            hospital_key=p.hospital_key,
+            cnp_hash=p.cnp_hash,
+            display_name=p.display_name,
+            birth_date=p.birth_date,
+            sex=p.sex,
         )
         db.add(patient)
-        db.flush()
+        db.flush()  # the first Hipocrate id is recorded with the patient (models.py)
         uploads.attach_waiting(db, patient)  # provider uploads verified before the patient existed here
-    else:
-        patient.display_name, patient.birth_date, patient.sex = p.display_name, p.birth_date, p.sex
+        return patient
+    if by_key is None:  # a further Hipocrate id of a known person
+        db.add(PatientKey(hospital_key=p.hospital_key, patient_id=patient.id))
+        db.flush()
+        uploads.attach_waiting(db, patient)
+    if p.cnp_hash and patient.cnp_hash is None:
+        patient.cnp_hash = p.cnp_hash
+    elif p.cnp_hash and patient.cnp_hash != p.cnp_hash:  # this id now carries another CNP
+        audit.record(
+            db,
+            actor_type="bridge",
+            actor_id=actor,
+            action="patient.cnp_changed",
+            subject_type="patient",
+            subject_id=patient.id,
+            details={"key": p.hospital_key},
+        )
+    patient.display_name, patient.birth_date, patient.sex = p.display_name, p.birth_date, p.sex
+    return patient
+
+
+def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogResult:
+    p = update.patient
+    patient = resolve_patient(db, p, actor=actor)
+    key = p.hospital_key
 
     incoming = {s.study_uid: s for s in update.studies}
     existing = (
@@ -79,6 +152,7 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
                     complete=s.complete,
                     report_status=s.report_status,
                     report_source=s.report_source,
+                    source_key=key,
                 )
             )
             added += 1
@@ -99,8 +173,14 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
                 details={"from": str(previous), "to": str(patient.id)},
             )
             moved += 1
-        study.accession, study.study_date, study.modality = s.accession, s.study_date, s.modality
-        study.description, study.complete = s.description, s.complete
+        study.study_date, study.modality, study.description = s.study_date, s.modality, s.description
+        if s.accession is None and study.source_key not in (None, key):
+            # another Hipocrate id of this person owns the request of this study: its word stands
+            updated += 1
+            continue
+        study.accession, study.complete = s.accession, s.complete
+        if s.accession is not None or study.source_key is None:
+            study.source_key = key
         if study.report_source != "orthopedic" or study.report_status != "final":
             # An orthopedic report attached by staff stays: HippoBridge does not know it (SPEC § 5.1).
             study.report_status, study.report_source = s.report_status, s.report_source
@@ -112,6 +192,7 @@ def apply_update(db: Session, update: CatalogUpdate, *, actor: str) -> CatalogRe
             .where(
                 Study.patient_id == patient.id,
                 Study.withdrawn_at.is_(None),
+                or_(Study.source_key.is_(None), Study.source_key == key),
                 Study.study_uid.not_in(incoming) if incoming else Study.id.is_not(None),
             )
             .with_for_update()
@@ -150,7 +231,7 @@ def _fetch_reports(db: Session, uids: list[str]) -> None:
     from airlock.shared.bridge_protocol import JobType
 
     stmt = (
-        select(Study.study_uid, Study.accession, Patient.hospital_key)
+        select(Study.study_uid, Study.accession, func.coalesce(Study.source_key, Patient.hospital_key))
         .join(Patient, Patient.id == Study.patient_id)
         .outerjoin(ReportFile, ReportFile.study_id == Study.id)
         .where(
@@ -182,14 +263,14 @@ def patient_keys_with_open_grants(db: Session) -> list[str]:
     from airlock.portal.models import AccessGrant, GrantStatus
 
     stmt = (
-        select(Patient.hospital_key)
-        .join(AccessGrant, AccessGrant.patient_id == Patient.id)
+        select(PatientKey.hospital_key)
+        .join(AccessGrant, AccessGrant.patient_id == PatientKey.patient_id)
         .where(AccessGrant.status == GrantStatus.ACTIVE)
         .distinct()
-        .order_by(Patient.hospital_key)
+        .order_by(PatientKey.hospital_key)
     )
     return list(db.scalars(stmt))
 
 
 def patient_id_for(db: Session, hospital_key: str) -> uuid.UUID | None:
-    return db.scalar(select(Patient.id).where(Patient.hospital_key == hospital_key))
+    return db.scalar(select(PatientKey.patient_id).where(PatientKey.hospital_key == hospital_key))

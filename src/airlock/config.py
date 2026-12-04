@@ -215,6 +215,8 @@ class BridgeSettings(BaseSettings):
     portal_ca: Path | None = None
     hmac_key_id: str = "k1"
     hmac_key: SecretStr = SecretStr("")  # base64 of 32 bytes
+    # Key of the HMAC that turns a CNP into the portal's patient identity (never leaves the bridge).
+    cnp_hash_key: SecretStr = SecretStr("")
     # Prometheus textfile for node_exporter: metrics leave the bridge host by being
     # scraped there; nothing on the DMZ is scraped from inside (ADR 0002).
     metrics_textfile: Path | None = None

@@ -88,6 +88,7 @@ def world(
         worker_name="bridge-test",
         hmac_key_id=BRIDGE_KEY_ID,
         hmac_key=SecretStr(base64.b64encode(BRIDGE_KEY).decode()),
+        cnp_hash_key=SecretStr(base64.b64encode(b"c" * 32).decode()),
         metrics_textfile=tmp_path / "airlock.prom",
         work_dir=tmp_path / "work",
         pacs=pacs_settings,
@@ -201,6 +202,19 @@ def test_study_moved_in_pacs_disappears_within_one_cycle(
         moved = db.scalars(select(Study).where(Study.study_uid == second_uid)).one()
         other = db.scalars(select(Patient).where(Patient.hospital_key == "P0099999")).one()
         assert moved.patient_id == other.id and moved.withdrawn_at is not None
+
+
+def test_patient_with_cnp_is_published_by_hash_only(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    worker, hippo, _clock = world
+    hippo.add_patient("P0088888", "Pop", "Ana", "2012-01-05", "female", cnp="6120105400011")
+    _enqueue(db_factory, "catalog.refresh", "P0088888")
+    worker.run_once()
+    with db_factory() as db:
+        patient = db.scalars(select(Patient).where(Patient.hospital_key == "P0088888")).one()
+        assert patient.cnp_hash is not None and len(patient.cnp_hash) == 64
+        assert "6120105400011" not in patient.cnp_hash
 
 
 def test_killed_bridge_releases_its_jobs(

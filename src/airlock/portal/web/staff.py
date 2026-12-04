@@ -48,6 +48,7 @@ from airlock.portal.services import tickets as ticket_service
 from airlock.portal.services.codes import format_code, normalise_phone, ticket_key
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
+from airlock.portal.services.patients import known_keys, patient_by_key
 from airlock.portal.services.requesters import short_name
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.portal.templating import render
@@ -522,7 +523,7 @@ def patient_lookup(
     queued: bool = False,
 ) -> Response:
     key = key.strip()[:64]
-    patient = db.scalar(select(Patient).where(Patient.hospital_key == key)) if key else None
+    patient = patient_by_key(db, key) if key else None
     if patient is not None:
         return _see_other(str(request.url_for("staff_patient", patient_id=patient.id)))
     return _page(
@@ -576,7 +577,7 @@ def patient_search_start(
     patient; anything else is asked of HippoBridge through the bridge. The query goes in the
     POST body only, never in a URL or the audit log."""
     query = patient_search.normalise(query)
-    known = db.scalar(select(Patient).where(Patient.hospital_key == query)) if query else None
+    known = patient_by_key(db, query) if query else None
     if known is not None:
         return _see_other(str(request.url_for("staff_patient", patient_id=known.id)))
     if len(query) < patient_search.MIN_QUERY:
@@ -614,11 +615,7 @@ def patient_search_view(
     if search is None or search.staff_id != ctx.staff.id:  # one's own searches only
         raise HTTPException(status_code=404)
     keys = [str(c.get("hospital_key", "")) for c in search.candidates]
-    known = (
-        {p.hospital_key: p.id for p in db.scalars(select(Patient).where(Patient.hospital_key.in_(keys)))}
-        if keys
-        else {}
-    )
+    known = known_keys(db, keys)
     return _page(request, "staff/patient_search.html", ctx, search=search, known=known)
 
 

@@ -38,6 +38,7 @@ from airlock.portal.models import (
 from airlock.portal.services import grants, recovery
 from airlock.portal.services.codes import format_code, mask_phone
 from airlock.portal.services.errors import RuleViolation
+from airlock.portal.services.patients import patient_by_key
 from airlock.shared.db import utcnow
 
 DOCUMENT_KINDS = ("id_card", "birth_certificate", "decision", "other")
@@ -240,7 +241,7 @@ def document(sub: IdentitySubmission, doc: IdentityDocument, settings: PortalSet
 def matching_patient(db: Session, sub: IdentitySubmission) -> Patient | None:
     if not sub.patient_key:
         return None
-    return db.scalar(select(Patient).where(Patient.hospital_key == sub.patient_key))
+    return patient_by_key(db, sub.patient_key)
 
 
 def _decided(

@@ -34,6 +34,7 @@ from airlock.portal.crypto import SecretBox, new_token, token_hash
 from airlock.portal.models import (
     OPEN_UPLOAD,
     Patient,
+    PatientKey,
     ProviderUser,
     Upload,
     UploadChannel,
@@ -43,6 +44,7 @@ from airlock.portal.models import (
 )
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
+from airlock.portal.services.patients import patient_by_key
 from airlock.shared.bridge_protocol import JobType, UploadImportResult
 from airlock.shared.db import utcnow
 
@@ -944,7 +946,7 @@ def _attach(db: Session, upload: Upload, key: str) -> None:
     """The bridge verified the declared patient: link the upload to the portal's patient,
     or ask the bridge to publish that patient first (the catalog update links it then)."""
     upload.hospital_key = key[:64]
-    patient = db.scalar(select(Patient).where(Patient.hospital_key == key))
+    patient = patient_by_key(db, key)
     if patient is not None:
         upload.patient_id = patient.id
     else:
@@ -955,7 +957,12 @@ def attach_waiting(db: Session, patient: Patient) -> int:
     """Called when the catalog creates a patient: uploads verified for that hospital key."""
     waiting = list(
         db.scalars(
-            select(Upload).where(Upload.patient_id.is_(None), Upload.hospital_key == patient.hospital_key)
+            select(Upload).where(
+                Upload.patient_id.is_(None),
+                Upload.hospital_key.in_(
+                    select(PatientKey.hospital_key).where(PatientKey.patient_id == patient.id)
+                ),
+            )
         )
     )
     for upload in waiting:
