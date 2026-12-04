@@ -201,7 +201,10 @@ external grants until the hold is lifted; holds need a reason and are audited.
 A study is released only when complete (RIS status completed and no new
 instances for a configurable time, default 30 min). The RIS status is completed
 when the Hipocrate request has an execution time, or its report is final: after
-Hipocrate upgrades older requests carry no execution time (D92).
+Hipocrate upgrades older requests carry no execution time (D92). A study with
+no Hipocrate request (orthopedics room, emergencies, older studies) is complete
+after the quiet period alone; it has no report, so it is released only through
+§ 5.2 or with an attached orthopedic report (D93).
 
 ### 5.5 Window
 
@@ -501,3 +504,4 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | D90 | HippoBridge as it is: HTTP Basic with a Hipocrate account (radiologist read rights: with fewer, `cerere.asp` bounces for CT); the hospital key is the Hipocrate patient id (`Patient/{id}`), the CNP is found with `Patient?q=`; requests from `ServiceRequest?patient=`, their reports and state from `/api/study/{id}` and `/api/request/{id}/patient`. The PACS files patients under the CNP: C-FIND and imports use it, the portal never sees it | 2026-12-04 |
 | D91 | Hipocrate and the PACS share no accession number. A PACS study belongs to the imaging request of the same patient (CNP), modality family and day (from ordering to execution, or to the report's validation when there is no execution time); a request with an execution time is preferred; none or several: no request, no report, not complete. All of a patient's studies are matched together: a request that two studies would claim goes to neither (two CTs on one day never share a report). The request id is the study's accession on the portal: tickets and visit grants name requests | 2026-12-04 |
 | D92 | A report is final only when Hipocrate's study page shows a validation date for every written report **and** the `cerere.asp` validate toggle says validated; if `cerere.asp` cannot be read, the request is neither final nor completed. Hipocrate keeps no PDF: the bridge renders the validated text (fpdf2, Unicode TTF) with patient, exam, request, validator and a note that it is a copy of the HIS report. A final report also counts as a completed request | 2026-12-04 |
+| D93 | Studies without a Hipocrate request are complete once no new instances arrive for the quiet period, so they can be released without report (§ 5.2: emergencies) or with the orthopedic report attached at the desk until the orthopedic HIS integration exists (Q1). The Hipocrate request id is the portal's accession number, in tickets and visit grants alike | 2026-12-04 |

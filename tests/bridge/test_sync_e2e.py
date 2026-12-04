@@ -272,3 +272,22 @@ def test_lost_lease_discards_result(
     worker.handlers = {t: slow_handler for t in original}
     worker.run_once()
     assert worker.counts["lost"] == 1
+
+
+def test_study_without_request_is_complete_but_has_no_report(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    """Orthopedics room or emergency: no Hipocrate request. Complete after the quiet period,
+    report none, so it is released only without report (§ 5.2) or with an attached
+    orthopedic report (SPEC D93)."""
+    worker, hippo, clock = world
+    hippo.exams.clear()
+    _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    study = _studies(db_factory)[STUDY_UID]
+    assert study.accession is None and study.report_status == "none" and not study.complete
+    clock.now += timedelta(minutes=31)
+    _enqueue(db_factory, "catalog.reconcile")
+    worker.run_once()
+    study = _studies(db_factory)[STUDY_UID]
+    assert study.complete and study.report_status == "none"

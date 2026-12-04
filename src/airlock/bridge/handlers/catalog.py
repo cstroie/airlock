@@ -86,7 +86,11 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         study_date = dates[h.study_uid]
         stable_since = ctx.state.observe(h.study_uid, h.instances, now)
         exam = matched.get(h.study_uid)
-        ris_ok = (exam is not None and exam.done) if (ctx.settings.require_ris_completed and info) else True
+        # With a request, the RIS must say done. Without one (orthopedics room, emergencies,
+        # older studies, ambiguous days) only the quiet period counts: the report gate still
+        # holds the study until radiology releases it without report or a report is attached
+        # (SPEC D93).
+        ris_ok = exam.done if (exam is not None and ctx.settings.require_ris_completed) else True
         report = exam.report_status if exam is not None else "none"
         studies.append(
             CatalogStudy(
