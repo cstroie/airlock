@@ -37,6 +37,18 @@ HANDLERS: Mapping[JobType, Handler] = {
 }
 
 
+# Request builds process what the PACS returned, locally. A data error there (an element pydicom
+# cannot take, a missing key) fails the same way on every attempt: fail at once, so the request
+# reaches "failed" and staff and parent hear of it, instead of retrying for a quarter of an hour.
+# Network and upstream errors (PacsError, HippoBridge, OSError) are not in this class: they retry.
+LOCAL_BUILDS = frozenset({JobType.PREVIEW_RENDER, JobType.PACK_BUILD})
+DATA_ERRORS = (ValueError, KeyError, TypeError, AttributeError)
+
+
+def retryable(job_type: JobType, exc: Exception) -> bool:
+    return not (job_type in LOCAL_BUILDS and isinstance(exc, DATA_ERRORS))
+
+
 class Worker:
     def __init__(
         self,
@@ -100,8 +112,9 @@ class Worker:
             self._finish(job, lost, lambda: self.api.fail(job.id, message, retryable=False), "failed")
         except Exception as exc:
             log.warning("job %s (%s) failed: %s", job.id, job.type, exc)
-            message = f"{type(exc).__name__}: {exc}"
-            self._finish(job, lost, lambda: self.api.fail(job.id, message), "failed")
+            again = retryable(job.type, exc)
+            message = f"{type(exc).__name__}: {exc}" if again else f"permanent: {type(exc).__name__}: {exc}"
+            self._finish(job, lost, lambda: self.api.fail(job.id, message, retryable=again), "failed")
         else:
             self._finish(job, lost, lambda: self.api.complete(job.id, result), "done")
         finally:

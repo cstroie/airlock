@@ -136,6 +136,18 @@ def test_a_retry_starts_without_the_old_progress(world: World) -> None:
         assert db.get(Job, job_id).progress is None  # type: ignore[union-attr]
 
 
+def test_request_stream_says_when_an_earlier_attempt_failed(world: World) -> None:
+    w = world
+    _request(w, "DX")
+    req = _only_request(w.factory)
+    job_id = _claim(w.factory, JobType.PACK_BUILD)
+    with w.factory.begin() as db:
+        assert jobs.fail(db, job_id, "w1", "ValueError: secret detail")
+    _status, _h, states, raw = _events(w.public, f"/requests/{req.id}/events")
+    assert states[0]["delayed"] is True and states[0]["status"] == "approved"
+    assert "secret detail" not in raw and "ValueError" not in raw  # the cause is for staff only
+
+
 # -- the request stream ----------------------------------------------------------------------------
 
 

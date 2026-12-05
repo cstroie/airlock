@@ -1435,6 +1435,15 @@ msgstr "A %(number)s kérés határideje meghosszabbítva — Airlock"
 msgid "notify.email.extended.body"
 msgstr "Jó napot!\n\nA %(number)s kérés határidejét meghosszabbították. Az új határidő és az indoklás a fiókjában látható:\n%(site)s%(path)s"
 
+msgid "notify.sms.failed.body"
+msgstr "Airlock: a %(number)s keres technikai hiba miatt keses. Ertesitjuk, ha elkeszult. Reszletek: %(site)s"
+
+msgid "notify.email.failed.subject"
+msgstr "A %(number)s kérés késik — Airlock"
+
+msgid "notify.email.failed.body"
+msgstr "Jó napot!\n\nA %(number)s kérés technikai hiba miatt késik. A kórház munkatársait értesítettük, újra megpróbálják; üzenünk, ha a felvételek elkészültek. Itt követheti:\n%(site)s%(path)s"
+
 msgid "request.recipient_required"
 msgstr "Az adathordozót átvevő személy neve kötelező."
 
@@ -3285,6 +3294,9 @@ msgstr "A kérésre vár a kórházi rendszer feldolgozása…"
 
 msgid "live.working"
 msgstr "A kérés feldolgozása folyamatban…"
+
+msgid "live.delayed"
+msgstr "A szokásosnál tovább tart. Továbbra is dolgozunk rajta…"
 
 msgid "live.reconnecting"
 msgstr "A kapcsolat megszakadt, újrapróbálkozás…"

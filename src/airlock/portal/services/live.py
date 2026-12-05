@@ -23,6 +23,9 @@ def _activity(jobs: list[Job]) -> dict[str, Any]:
     the jobs are waiting for the bridge."""
     running = [j for j in jobs if j.status == JobStatus.RUNNING]
     with_progress = [j for j in running if j.progress]
+    # A job that has failed before is waiting for another try: say it takes longer than usual,
+    # never why (the error text stays with staff).
+    delayed: dict[str, Any] = {"delayed": True} if any(j.last_error for j in jobs) else {}
     if with_progress:
         p = with_progress[0].progress or {}
         return {
@@ -32,11 +35,12 @@ def _activity(jobs: list[Job]) -> dict[str, Any]:
             "total": p.get("total"),
             "part": p.get("part"),
             "parts": p.get("parts"),
+            **delayed,
         }
     if running:
-        return {"bridge": "working"}
+        return {"bridge": "working", **delayed}
     if jobs:
-        return {"bridge": "queued", "queued": len(jobs)}
+        return {"bridge": "queued", "queued": len(jobs), **delayed}
     return {"bridge": "idle"}
 
 

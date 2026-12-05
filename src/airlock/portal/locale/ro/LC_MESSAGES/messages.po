@@ -1434,6 +1434,15 @@ msgstr "Termenul cererii %(number)s a fost prelungit — Airlock"
 msgid "notify.email.extended.body"
 msgstr "Bună ziua,\n\nTermenul cererii %(number)s a fost prelungit. Noul termen și motivul sunt afișate în cont:\n%(site)s%(path)s"
 
+msgid "notify.sms.failed.body"
+msgstr "Airlock: cererea %(number)s este intarziata din cauza unei probleme tehnice. Va anuntam cand este gata. Detalii pe %(site)s"
+
+msgid "notify.email.failed.subject"
+msgstr "Cererea %(number)s este întârziată — Airlock"
+
+msgid "notify.email.failed.body"
+msgstr "Bună ziua,\n\nCererea %(number)s este întârziată din cauza unei probleme tehnice. Personalul spitalului a fost înștiințat și va reîncerca; vă anunțăm când studiile sunt gata. O puteți urmări aici:\n%(site)s%(path)s"
+
 msgid "request.recipient_required"
 msgstr "Numele persoanei care primește suportul este obligatoriu."
 
@@ -3284,6 +3293,9 @@ msgstr "Cererea așteaptă să fie preluată de sistemul spitalului…"
 
 msgid "live.working"
 msgstr "Se lucrează la cerere…"
+
+msgid "live.delayed"
+msgstr "Durează mai mult decât de obicei. Încă lucrăm la cerere…"
 
 msgid "live.reconnecting"
 msgstr "Conexiunea s-a întrerupt; se reîncearcă…"

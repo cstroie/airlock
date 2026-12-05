@@ -23,6 +23,7 @@ from airlock.portal.models import (
     AccessGrant,
     Basis,
     GrantScope,
+    Notification,
     Pack,
     Patient,
     Preview,
@@ -240,6 +241,46 @@ def test_foreign_instance_fails_the_build_and_nothing_is_uploaded(
         assert job.status == JobStatus.QUEUED and "incomplete" in (job.last_error or "")  # retried later
         assert db.scalars(select(Pack)).all() == []
         assert db.get(RetrievalRequest, req.id).status == RequestStatus.APPROVED  # type: ignore[union-attr]
+
+
+def test_data_error_in_the_build_fails_the_request_at_once_and_tells_the_parent(
+    released: tuple[Worker, Requester],
+    db_factory: sessionmaker[Session],
+    settings: PortalSettings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A ValueError while building cannot succeed on retry: one attempt, request failed, the
+    parent told (reference number only) and the staff dashboard shows it."""
+
+    def broken(*_args: object, **_kwargs: object) -> None:
+        raise ValueError("The instance's (0020,0010) 'Study ID' element cannot be empty")
+
+    monkeypatch.setattr("airlock.bridge.handlers.retrieval.build_fileset", broken)
+    worker, requester = released
+    req = _create(db_factory, settings, requester, preview=False)
+    worker.run_once()
+    with db_factory() as db:
+        job = db.scalars(select(Job).where(Job.type == "pack.build")).one()
+        assert job.status == JobStatus.FAILED and job.attempts == 1
+        assert (job.last_error or "").startswith("permanent: ValueError")
+        stored = db.get(RetrievalRequest, req.id)
+        assert stored is not None and stored.status == RequestStatus.FAILED
+        sent = [(n.channel, n.template) for n in db.scalars(select(Notification))]
+        assert ("sms", "sms.failed") in sent
+        texts = [n.params for n in db.scalars(select(Notification)) if n.template == "sms.failed"]
+        assert texts == [{"number": stored.number}]  # no error text, no clinical content
+
+
+def test_upstream_errors_are_still_retried() -> None:
+    from airlock.bridge.dicom.pacs import PacsError
+    from airlock.bridge.worker import retryable
+    from airlock.shared.bridge_protocol import JobType
+
+    assert not retryable(JobType.PACK_BUILD, ValueError("bad element"))
+    assert not retryable(JobType.PREVIEW_RENDER, KeyError("Rows"))
+    assert retryable(JobType.PACK_BUILD, PacsError("association lost"))
+    assert retryable(JobType.PACK_BUILD, OSError("disk"))
+    assert retryable(JobType.CATALOG_REFRESH, ValueError("flaky upstream"))  # only request builds
 
 
 def test_report_not_validated_is_retried(

@@ -23,6 +23,7 @@
             line = t['t' + state.stage[0].toUpperCase() + state.stage.slice(1)];
             if (state.parts > 1 && state.part) line += ` (${fill(t.tPart, state)})`;
         }
+        if (state.delayed && t.tDelayed) line = t.tDelayed; // an earlier attempt failed: say it takes longer
         if (text.textContent !== line) text.textContent = line; // announced once per change
         const known = Number.isFinite(state.done) && Number.isFinite(state.total) && state.total > 0;
         count.hidden = bar.hidden = !known;

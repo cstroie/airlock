@@ -501,6 +501,7 @@ def job_failed(db: Session, job: Job) -> None:
         subject_id=req.patient_id,
         details={"request": str(req.id), "job": str(job.id), "type": job.type},
     )
+    _tell(db, req, "failed")  # reference number only; the cause stays with staff
 
 
 def retry(db: Session, req: RetrievalRequest, *, staff_id: uuid.UUID, settings: PortalSettings) -> None:

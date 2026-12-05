@@ -1435,6 +1435,15 @@ msgstr "The deadline of request %(number)s was extended — Airlock"
 msgid "notify.email.extended.body"
 msgstr "Hello,\n\nThe deadline of request %(number)s was extended. The new deadline and the reason are shown in your account:\n%(site)s%(path)s"
 
+msgid "notify.sms.failed.body"
+msgstr "Airlock: request %(number)s is delayed by a technical problem. We will tell you when it is ready. Details at %(site)s"
+
+msgid "notify.email.failed.subject"
+msgstr "Request %(number)s is delayed — Airlock"
+
+msgid "notify.email.failed.body"
+msgstr "Hello,\n\nRequest %(number)s is delayed by a technical problem. Hospital staff have been alerted and will retry; we will write to you when the studies are ready. You can follow it here:\n%(site)s%(path)s"
+
 msgid "request.recipient_required"
 msgstr "The name of the person receiving the media is required."
 
@@ -3285,6 +3294,9 @@ msgstr "The request is waiting for the hospital system to pick it up…"
 
 msgid "live.working"
 msgstr "Working on the request…"
+
+msgid "live.delayed"
+msgstr "This is taking longer than usual. We are still working on it…"
 
 msgid "live.reconnecting"
 msgstr "The connection was interrupted; trying again…"
