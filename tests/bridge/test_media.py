@@ -21,6 +21,31 @@ def test_fileset_with_dicomdir(tmp_path: Path) -> None:
     assert all(len(n) <= 8 and n == n.upper() for n in names)
 
 
+def test_fileset_accepts_empty_type_2_elements(tmp_path: Path) -> None:
+    """Real PACS data often has an empty Study ID (or Series Number): the pack must still build,
+    and the instance files are written untouched."""
+    study = synthetic_study()
+    for ds in study:
+        ds.StudyID = ""
+        ds.StudyTime = ""
+        ds.SeriesNumber = None
+        ds.InstanceNumber = None
+    dicomdir = media.build_fileset(study, tmp_path / "pack")
+    ds = dcmread(dicomdir)
+    records = {r.DirectoryRecordType: r for r in ds.DirectoryRecordSequence}
+    assert records["STUDY"].StudyID == "" and records["SERIES"].Modality
+    copies = [p for p in (tmp_path / "pack").rglob("*") if p.is_file() and p.name != "DICOMDIR"]
+    assert len(copies) == 2 and all(dcmread(p).StudyID == "" for p in copies)
+
+
+def test_strict_record_creators_are_restored(tmp_path: Path) -> None:
+    from pydicom import fileset
+
+    before = dict(fileset.DIRECTORY_RECORDERS)
+    media.build_fileset(synthetic_study(), tmp_path / "pack")
+    assert before == fileset.DIRECTORY_RECORDERS
+
+
 def test_jpeg2000_lossless_is_lossless() -> None:
     ds = copy.deepcopy(examples.ct)
     assert media.compress_lossless(ds)
