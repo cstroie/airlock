@@ -10,11 +10,6 @@
             <dt>{{ _('staff.patient.born') }}</dt><dd><span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }}</dd>
             <dt>{{ _('staff.patient.updated') }}</dt><dd class="mono">{{ patient.updated_at|local }}</dd>
         </dl>
-        <form method="post" action="{{ path('staff_patient_fetch') }}">
-            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <input type="hidden" name="key" value="{{ patient.hospital_key }}">
-            <button class="btn btn--quiet" type="submit">{{ _('staff.patient.refresh') }}</button>
-        </form>
         <p><a class="btn" href="{{ path('staff_studies', patient_id=patient.id) }}">{{ _('staff.studies.title') }} <span class="arrow" aria-hidden="true">→</span></a></p>
     </header>
 

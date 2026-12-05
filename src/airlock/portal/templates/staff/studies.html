@@ -6,6 +6,11 @@
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
         <h1>{{ _('staff.studies.title') }}</h1>
         <p class="lede">{{ _('staff.studies.lede') }}</p>
+        <form method="post" action="{{ path('staff_patient_fetch') }}">
+            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+            <input type="hidden" name="key" value="{{ patient.hospital_key }}">
+            <button class="btn btn--quiet" type="submit">{{ _('staff.patient.refresh') }}</button>
+        </form>
     </header>
 
     {% include 'staff/_error.html' %}
