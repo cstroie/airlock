@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from airlock.bridge import progress
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
@@ -32,6 +33,16 @@ def _dicom_date(value: str) -> date | None:
         return date(int(value[:4]), int(value[4:6]), int(value[6:8])) if len(value) >= 8 else None
     except ValueError:
         return None
+
+
+def _started_at(date_: date, time_: str, tz: ZoneInfo) -> datetime:
+    """DICOM StudyDate/StudyTime (hospital local time) as an aware datetime; no time = end of day."""
+    digits = re.sub(r"\D", "", time_)[:6].ljust(6, "0") if time_ else ""
+    hh, mm, ss = (int(digits[i : i + 2]) for i in (0, 2, 4)) if digits else (23, 59, 59)
+    try:
+        return datetime(date_.year, date_.month, date_.day, hh, mm, ss, tzinfo=tz)
+    except ValueError:
+        return datetime(date_.year, date_.month, date_.day, 23, 59, 59, tzinfo=tz)
 
 
 def _dicom_name(value: str) -> str:
@@ -78,6 +89,9 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         exams = []
 
     quiet = timedelta(minutes=ctx.settings.completeness_quiet_minutes)
+    # An exam that started long ago cannot still be receiving images, whenever we first look at it.
+    margin = timedelta(hours=ctx.settings.completeness_study_age_hours)
+    tz = ZoneInfo(ctx.settings.timezone)
     dates = {}
     for h in hits:
         study_date = _dicom_date(h.study_date)
@@ -88,7 +102,12 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     studies = []
     for h in hits:
         study_date = dates[h.study_uid]
-        stable_since = ctx.state.observe(h.study_uid, h.instances, now)
+        stable_since = ctx.state.observe(
+            h.study_uid,
+            h.instances,
+            now,
+            not_after=_started_at(study_date, h.study_time, tz) + margin,
+        )
         exam = matched.get(h.study_uid)
         # With a request, the RIS must say done. Without one (orthopedics room, emergencies,
         # older studies, ambiguous days) only the quiet period counts: the report gate still

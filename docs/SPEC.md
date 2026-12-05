@@ -199,7 +199,9 @@ external grants until the hold is lifted; holds need a reason and are audited.
 ### 5.4 Completeness
 
 A study is released only when complete (RIS status completed and no new
-instances for a configurable time, default 30 min). The RIS status is completed
+instances for a configurable time, default 30 min; an exam whose DICOM start is more than
+2 h old counts as quiet at first sight, so old studies are not held back by the bridge's own
+first look). The RIS status is completed
 when the Hipocrate request has an execution time, or its report is final: after
 Hipocrate upgrades older requests carry no execution time (D92). A study with
 no Hipocrate request (orthopedics room, emergencies, older studies) is complete

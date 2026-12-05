@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import copy
 from collections.abc import Callable, Iterator
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -47,6 +47,11 @@ class Clock:
 
     def __call__(self) -> datetime:
         return self.now
+
+
+def fresh(clock: Clock) -> None:
+    """The fake PACS study started 2026-11-27 12:00 (Bucharest, UTC+2): look at it 5 minutes later."""
+    clock.now = datetime(2026, 11, 27, 10, 5, tzinfo=UTC)
 
 
 def nginx(portal: TestClient) -> httpx.MockTransport:
@@ -127,6 +132,7 @@ def test_patient_syncs_end_to_end(
     world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session], tmp_path: Path
 ) -> None:
     worker, _hippo, clock = world
+    fresh(clock)
     job_id = _enqueue(db_factory, "catalog.refresh")
     assert worker.run_once() == 1
     with db_factory() as db:
@@ -296,6 +302,7 @@ def test_study_without_request_is_complete_but_has_no_report(
     orthopedic report (SPEC D93)."""
     worker, hippo, clock = world
     hippo.exams.clear()
+    fresh(clock)
     _enqueue(db_factory, "catalog.refresh")
     worker.run_once()
     study = _studies(db_factory)[STUDY_UID]
@@ -305,3 +312,33 @@ def test_study_without_request_is_complete_but_has_no_report(
     worker.run_once()
     study = _studies(db_factory)[STUDY_UID]
     assert study.complete and study.report_status == "none"
+
+
+def test_old_study_is_complete_when_first_seen(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    """The quiet period is about images still arriving, not about when we first looked: a study
+    the PACS has held for days is complete on the first pass (the clock is real time, the study
+    is from 2026-11-27)."""
+    worker, hippo, _clock = world
+    hippo.exams.clear()  # no RIS request: only the quiet period counts
+    _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    assert _studies(db_factory)[STUDY_UID].complete
+
+
+def test_study_seen_as_new_becomes_complete_once_its_age_is_known(
+    world: tuple[Worker, FakeHippo, Clock], db_factory: sessionmaker[Session]
+) -> None:
+    """A row recorded as 'new' by an earlier pass is corrected when the instance count has not
+    moved and the PACS says the study is old."""
+    worker, hippo, clock = world
+    hippo.exams.clear()
+    fresh(clock)
+    _enqueue(db_factory, "catalog.refresh")
+    worker.run_once()
+    assert not _studies(db_factory)[STUDY_UID].complete
+    clock.now += timedelta(hours=3)  # past the 2 h margin
+    _enqueue(db_factory, "catalog.reconcile")
+    worker.run_once()
+    assert _studies(db_factory)[STUDY_UID].complete

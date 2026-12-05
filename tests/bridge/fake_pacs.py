@@ -34,7 +34,8 @@ def synthetic_study() -> list[Dataset]:
         ds.PatientBirthDate = "20160411"
         ds.StudyInstanceUID = STUDY_UID
         ds.AccessionNumber = "A26-118734"
-        ds.StudyDate = "20261127"
+        ds.StudyDate, ds.StudyTime = "20261127", "235959"
+        ds.StudyTime = "120000"
         ds.StudyDescription = "Test study"
         ds.SeriesInstanceUID = f"{STUDY_UID}.{i}"
         instances.append(ds)

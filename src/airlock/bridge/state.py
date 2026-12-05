@@ -51,16 +51,32 @@ class BridgeState:
         StateBase.metadata.create_all(engine)
         return cls(make_sessionmaker(engine))
 
-    def observe(self, study_uid: str, instances: int | None, now: datetime) -> datetime:
-        """Record the current instance count; return when it last changed."""
+    def observe(
+        self,
+        study_uid: str,
+        instances: int | None,
+        now: datetime,
+        *,
+        not_after: datetime | None = None,
+    ) -> datetime:
+        """Record the current instance count; return when it last changed.
+
+        ``not_after`` is the latest moment the study can have last received an instance, known
+        from the PACS itself (its DICOM date and time plus a margin). A study the bridge meets
+        for the first time, or whose count has not changed since, is therefore not "new" just
+        because we only now looked at it. A count that changes is always dated ``now``.
+        """
         count = instances if instances is not None else -1
+        floor = min(now, not_after) if not_after is not None else now
         with self.sessions.begin() as db:
             row = db.get(StudySeen, study_uid)
             if row is None:
-                db.add(StudySeen(study_uid=study_uid, instances=count, changed_at=now, seen_at=now))
-                return now
+                db.add(StudySeen(study_uid=study_uid, instances=count, changed_at=floor, seen_at=now))
+                return floor
             if row.instances != count:
                 row.instances, row.changed_at = count, now
+            elif floor < row.changed_at:
+                row.changed_at = floor
             row.seen_at = now
             return row.changed_at
 

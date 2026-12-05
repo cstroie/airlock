@@ -245,6 +245,9 @@ class BridgeSettings(BaseSettings):
     metrics_textfile: Path | None = None
     # SPEC § 5.4: complete when the RIS says so and no new instances for this long.
     completeness_quiet_minutes: int = 30
+    # A study that started this long ago counts as quiet on first sight (SPEC § 5.4).
+    completeness_study_age_hours: int = 2
+    timezone: str = "Europe/Bucharest"  # DICOM study times are hospital local time
     # Portable viewer copied into packs on request (SPEC § 7.1); offered separately as well.
     viewer_dir: Path | None = None
     # Imports of external studies (SPEC § 10.4-10.5).
