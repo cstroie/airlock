@@ -274,3 +274,12 @@ portal's bridge address: the bridge ignores proxy variables (SECURITY § 7).
 | Upload scan | upload the EICAR test file on staging | rejected, AV hit audited |
 
 Record the results in the go-live checklist (docs/GO-LIVE.md § 6).
+
+## Language packs (M18)
+
+Packs live in `src/airlock/portal/locale/<code>/` (`messages.po`, `pack.json`); no migration. Activate or deactivate
+them on the staff site under *Administration → Languages* (the default language must be active; English is always on).
+Translators: `python -m airlock.portal.cli lang-template <code>` writes the template (English reference text and context
+per key); `lang-check [code]` validates placeholders, keys and completeness (CI runs it for every pack). Only the public
+portal needs a full translation; the staff interface exists in Romanian and English. Ukrainian ships inactive until a
+native speaker has reviewed it.

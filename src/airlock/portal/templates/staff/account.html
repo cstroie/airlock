@@ -58,7 +58,7 @@
             <div class="field">
                 <label for="loc">{{ _('staff.ticket.language') }}</label>
                 <select class="select" id="loc" name="locale">
-                    {% for l in locales %}<option value="{{ l }}"{% if l == account.locale %} selected{% endif %}>{{ _('language.' ~ l) }}</option>{% endfor %}
+                    {% for l in staff_locales %}<option value="{{ l }}"{% if l == account.locale %} selected{% endif %}>{{ lang_name(l) }}</option>{% endfor %}
                 </select>
             </div>
             <div class="field">

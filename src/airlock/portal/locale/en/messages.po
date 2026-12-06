@@ -4014,3 +4014,45 @@ msgstr "other images in a series already there"
 
 msgid "import_reason.conflict"
 msgstr "Same study identifier as one in the archive, but other content"
+
+msgid "languages.title"
+msgstr "Languages"
+
+msgid "languages.lede"
+msgstr "English is built in and always on. Turn the other languages on or off; the default language is used for visitors whose browser gives no usable language."
+
+msgid "languages.saved"
+msgstr "Languages saved."
+
+msgid "languages.on"
+msgstr "On"
+
+msgid "languages.language"
+msgstr "Language"
+
+msgid "languages.status"
+msgstr "Review"
+
+msgid "languages.status.draft"
+msgstr "Draft: not reviewed by a native speaker"
+
+msgid "languages.status.reviewed"
+msgstr "Reviewed"
+
+msgid "languages.complete"
+msgstr "Translated"
+
+msgid "languages.default"
+msgstr "Default"
+
+msgid "languages.always_on"
+msgstr "Always on"
+
+msgid "languages.hint"
+msgstr "A missing translation shows the English text. Turning a language off moves the people who chose it to English. Activate a draft only after a native speaker has reviewed it."
+
+msgid "languages.default_inactive"
+msgstr "The default language must be switched on."
+
+msgid "settings.invalid.language"
+msgstr "Unknown language."

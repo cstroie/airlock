@@ -27,6 +27,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from airlock.config import Env, NotifySettings
+from airlock.portal import languages
 from airlock.portal.i18n import current_locale, gettext
 from airlock.portal.models import Notification, NotificationStatus, StagingMessage
 from airlock.shared.db import make_engine, make_sessionmaker, utcnow
@@ -51,6 +52,8 @@ def queue(
     params: dict[str, Any] | None = None,
     ttl: timedelta | None = None,
 ) -> Notification:
+    if languages.active_languages.get() is not None:
+        locale = languages.resolve(locale)  # a deactivated pack falls back to English
     now = utcnow()
     n = Notification(
         channel=channel,

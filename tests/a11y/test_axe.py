@@ -3,7 +3,7 @@
 The real apps run under uvicorn; Chromium (Playwright) signs in as nobody, a requester, a
 staff member holding every role and a provider user, follows same-origin links from each
 home page, and runs axe (vendored, ``tests/a11y/axe.min.js``) on each page in light and
-dark colour schemes. ``AIRLOCK_A11Y_LOCALES`` (default ``ro``; CI: ``ro,en,hu``) repeats
+dark colour schemes. ``AIRLOCK_A11Y_LOCALES`` (default ``ro``; CI: ``ro,en,hu,uk``) repeats
 the pages per language. Skipped when Playwright or its browser is missing.
 
 axe finds what a machine can (contrast, names, labels, landmarks, ARIA); keyboard use and

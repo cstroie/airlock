@@ -311,10 +311,10 @@ def test_my_account_page_and_profile(me: tuple[Desk, str], db_factory: sessionma
     desk, _secret = me
     page = desk.client.get("/me?lang=en")
     assert page.status_code == 200 and "mara" in page.text and 'name="display_name"' in page.text
-    r = desk.post("/me/profile", {"display_name": "Mara  Ionescu", "locale": "hu"})
-    assert r.status_code == 303 and "lang=hu" in r.headers["set-cookie"]  # type: ignore[attr-defined]
+    r = desk.post("/me/profile", {"display_name": "Mara  Ionescu", "locale": "en"})
+    assert r.status_code == 303 and "lang=en" in r.headers["set-cookie"]  # type: ignore[attr-defined]
     staff = _members(db_factory)["mara"]
-    assert (staff.display_name, staff.locale) == ("Mara Ionescu", "hu")
+    assert (staff.display_name, staff.locale) == ("Mara Ionescu", "en")
     for bad in ({"display_name": "M", "locale": "ro"}, {"display_name": "Mara Ionescu", "locale": "xx"}):
         assert desk.post("/me/profile", bad).status_code == 400  # type: ignore[attr-defined]
     assert "Mara Ionescu" in desk.client.get("/").text  # the header shows the new name

@@ -163,7 +163,7 @@ def create_app(
 
     # Order: the last added runs first. Security headers wrap everything, errors included.
     app.add_middleware(SettingsRefresh, fastapi=app)
-    app.add_middleware(LocaleMiddleware, secure_cookie=settings.cookie_secure)
+    app.add_middleware(LocaleMiddleware, secure_cookie=settings.cookie_secure, fastapi=app)
     app.add_middleware(SecurityHeadersMiddleware)
     return app
 

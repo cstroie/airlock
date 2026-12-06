@@ -10,8 +10,7 @@ import pyotp
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from airlock.config import LOCALES
-from airlock.portal import audit
+from airlock.portal import audit, languages
 from airlock.portal.crypto import SecretBox, hash_password, password_problems
 from airlock.portal.models import Role, Staff, StaffRole
 from airlock.portal.services.errors import RuleViolation
@@ -230,7 +229,7 @@ def set_profile(db: Session, staff: Staff, *, display_name: str, locale: str) ->
     name = " ".join(display_name.split())
     if not 3 <= len(name) <= 120:
         raise RuleViolation("account.name_invalid")
-    if locale not in LOCALES:
+    if locale not in languages.staff_selectable():
         raise RuleViolation("account.locale_invalid")
     if (name, locale) == (staff.display_name, staff.locale):
         return False

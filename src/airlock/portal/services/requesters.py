@@ -12,8 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from airlock.config import LOCALES
-from airlock.portal import audit, notify
+from airlock.portal import audit, languages, notify
 from airlock.portal.access.policy import StudyAccess, grant_effective, local_date, study_access
 from airlock.portal.crypto import SecretBox, hash_password, new_token, password_problems, token_hash
 from airlock.portal.models import (
@@ -62,7 +61,7 @@ def create(
         phone_e164=phone,
         phone_verified_at=now,
         password_hash=hash_password(password),
-        locale=locale if locale in LOCALES else "ro",
+        locale=languages.resolve(locale),
         active=True,
         created_at=now,
     )

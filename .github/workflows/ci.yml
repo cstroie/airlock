@@ -36,6 +36,7 @@ jobs:
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
       - run: uv run mypy
+      - run: uv run python -m airlock.portal.cli lang-check  # every language pack (M18)
       - run: uv run pytest
       - run: uv run --with pip-audit pip-audit --skip-editable
 
@@ -117,7 +118,7 @@ jobs:
       - run: uv run playwright install --with-deps chromium
       - run: uv run pytest tests/a11y -rs
         env:
-          AIRLOCK_A11Y_LOCALES: ro,en,hu
+          AIRLOCK_A11Y_LOCALES: ro,en,hu,uk
           AIRLOCK_A11Y_REQUIRED: '1'
 
   release:

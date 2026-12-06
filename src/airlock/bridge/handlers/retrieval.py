@@ -168,6 +168,12 @@ README = {
         "This pack contains DICOM images (IHE PDI) and the reports. Open it with a DICOM viewer; "
         "your doctor can import it directly. MANIFEST.txt lists every file with its SHA-256 checksum.",
     ),
+    "uk": (
+        "Результати візуалізаційних досліджень",
+        "Цей пакет містить зображення DICOM (IHE PDI) та висновки. Відкрийте його програмою для "
+        "перегляду DICOM; ваш лікар може імпортувати його безпосередньо. MANIFEST.txt перелічує "
+        "кожен файл із контрольною сумою SHA-256.",
+    ),
     "hu": (
         "Képalkotó vizsgálatok",
         "A csomag DICOM-képeket (IHE PDI) és a leleteket tartalmazza. Nyissa meg DICOM-megjelenítővel; "
@@ -177,7 +183,7 @@ README = {
 
 
 def _readme(number: str, locale: str, studies: list[dict[str, str]]) -> str:
-    order = [locale] + [lang for lang in ("ro", "en", "hu") if lang != locale]
+    order = [locale] + [lang for lang in ("ro", "en", "hu", "uk") if lang != locale]
     rows = "".join(
         f"<tr><td>{html.escape(s['date'])}</td><td>{html.escape(s['modality'])}</td>"
         f"<td>{html.escape(s['description'])}</td><td>{html.escape(s['report'])}</td></tr>"
@@ -250,7 +256,7 @@ def pack_build(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     variant = payload.get("variant", "original")
     if variant not in ("original", "j2k"):
         raise PermanentError("invalid variant")
-    locale = payload.get("locale") if payload.get("locale") in README else "ro"
+    locale = payload.get("locale") if payload.get("locale") in README else "en"
     want_zip, want_iso = bool(payload.get("zip", True)), bool(payload.get("iso", False))
 
     with _workdir(ctx, "pack") as work:

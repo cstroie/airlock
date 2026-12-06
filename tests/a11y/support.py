@@ -128,6 +128,7 @@ def serve_sites(settings: PortalSettings, db_factory: sessionmaker[Session]) -> 
             "public_origin": f"http://127.0.0.1:{pub_port}",
             "staff_origin": f"http://localhost:{staff_port}",  # another host name: own cookie jar
             "staging": True,  # the staging outbox page is checked too
+            "languages_active": list(LOCALES),  # packs under test must be negotiable (M18)
         }
     )
     public_app, staff_app = (

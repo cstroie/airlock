@@ -28,10 +28,6 @@ class Vhost(StrEnum):
     BRIDGEAPI = "bridgeapi"
 
 
-LOCALES = ("ro", "en", "hu")
-DEFAULT_LOCALE = "ro"
-
-
 class WebServer(StrEnum):
     """The web server in front of the portal (SPEC D97). nginx is the reference; lighttpd is
     supported. It decides how files are handed over and how the bridge certificate is pinned."""
@@ -58,6 +54,10 @@ class PortalSettings(BaseSettings):
     cookie_secure: bool = True
 
     # Per-language overrides of the site.institution texts; empty = the catalog's wording (SPEC D98).
+    # Language packs (M18): the optional packs that are on (English always is) and the language
+    # for visitors whose browser says nothing usable. Changed on the Languages page.
+    languages_active: list[str] = ["ro", "hu"]
+    language_default: str = "ro"
     institution_name: dict[str, str] = {}
     institution_short: dict[str, str] = {}
     timezone: str = "Europe/Bucharest"  # ages, birthdays and deadlines are local dates

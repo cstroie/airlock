@@ -20,8 +20,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from airlock.config import LOCALES
-from airlock.portal import audit, ratelimit, sse
+from airlock.portal import audit, languages, ratelimit, sse
 from airlock.portal.access.deps import StaffContext, client_ip, public, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.access.policy import age_on, local_date
@@ -785,7 +784,6 @@ def _ticket_form_page(
         relations=[str(r) for r in ticket_service.TICKET_RELATIONS],
         documents=ticket_service.ID_DOCUMENTS,
         desks=ticket_service.DESKS,
-        locales=LOCALES,
         form=form,
         error=error,
         Perm=Perm,
@@ -852,7 +850,7 @@ def ticket_issue(
         "id_document": id_document,
         "id_last4": id_last4,
         "phone": phone,
-        "locale": locale if locale in LOCALES else "ro",
+        "locale": languages.resolve(locale),
         "desk": desk,
         "paper": paper if paper in ("80mm", "a5") else "80mm",
         "scope": scope,

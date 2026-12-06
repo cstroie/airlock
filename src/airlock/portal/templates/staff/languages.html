@@ -1,0 +1,36 @@
+{% extends 'staff/_base.html' %}
+{% block title %}{{ _('languages.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('languages.title') }}</nav>
+        <h1>{{ _('languages.title') }}</h1>
+        <p class="lede">{{ _('languages.lede') }}</p>
+    </header>
+    {% if saved %}<div class="confirm" role="status">{{ _('languages.saved') }}</div>{% endif %}
+    <form method="post" action="{{ path('staff_languages_save') }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        {% if error %}<div class="alert" role="alert" id="form-error" tabindex="-1">{{ _(error) }}</div>{% endif %}
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('languages.on') }}</th><th>{{ _('languages.language') }}</th><th>{{ _('languages.status') }}</th><th>{{ _('languages.complete') }}</th><th>{{ _('languages.default') }}</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+                {% set p = r.pack %}
+                <tr>
+                    <td>
+                        {% if p.code == 'en' %}<input type="checkbox" checked disabled aria-label="{{ p.name_native }}">
+                        {% else %}<input type="checkbox" name="active" value="{{ p.code }}" id="a-{{ p.code }}"{% if r.on %} checked{% endif %} aria-label="{{ p.name_native }}">{% endif %}
+                    </td>
+                    <td><span lang="{{ p.code }}">{{ p.name_native }}</span> <span class="muted">· {{ p.name_en }} · <span class="mono">{{ p.code }}</span></span>{% if p.dir == 'rtl' %} <span class="tag">RTL</span>{% endif %}</td>
+                    <td><span class="status status--{{ 'ok' if p.status == 'reviewed' else 'wait' }}">{{ _('languages.status.' ~ p.status) }}</span>{% if p.code == 'en' %} <span class="muted">{{ _('languages.always_on') }}</span>{% endif %}</td>
+                    <td class="mono">{{ r.percent }}% <span class="muted">({{ r.translated }}/{{ r.total }})</span></td>
+                    <td><input type="radio" name="default" value="{{ p.code }}" aria-label="{{ _('languages.default') }}: {{ p.name_native }}"{% if p.code == default %} checked{% endif %}></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="small faint">{{ _('languages.hint') }}</p>
+        <button class="btn" type="submit">{{ _('settings.save') }}</button>
+    </form>
+</div>
+{% endblock %}

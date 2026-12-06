@@ -24,6 +24,7 @@
             <li><a href="{{ path('staff_me') }}">{{ _('me.title') }}</a></li>
             {% if ctx.can(Perm.STAFF_ADMIN) %}<li><a href="{{ path('staff_admin') }}">{{ _('staff.home.staff') }}</a></li>{% endif %}
             {% if ctx.can(Perm.SETTINGS_ADMIN) %}<li><a href="{{ path('staff_settings') }}">{{ _('settings.title') }}</a></li>{% endif %}
+            {% if ctx.can(Perm.SETTINGS_ADMIN) %}<li><a href="{{ path('staff_languages') }}">{{ _('languages.title') }}</a></li>{% endif %}
             {% if ctx.can(Perm.AUDIT_READ) %}<li><a href="{{ path('staff_audit') }}">{{ _('staff.home.audit') }}</a></li>{% endif %}
         </ul>
     </nav>

@@ -23,7 +23,7 @@
             <div class="field">
                 <label for="locale">{{ _('me.locale') }}</label>
                 <select class="select" id="locale" name="locale" aria-describedby="locale-hint">
-                    {% for code in locales %}<option value="{{ code }}"{% if code == ctx.staff.locale %} selected{% endif %}>{{ _('lang.' ~ code) }}</option>{% endfor %}
+                    {% for code in staff_locales %}<option value="{{ code }}"{% if code == ctx.staff.locale %} selected{% endif %}>{{ lang_name(code) }}</option>{% endfor %}
                 </select>
                 <small class="hint" id="locale-hint">{{ _('me.locale_hint') }}</small>
             </div>

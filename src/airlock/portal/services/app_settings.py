@@ -20,8 +20,8 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from airlock.config import LOCALES, PortalSettings
-from airlock.portal import audit
+from airlock.config import PortalSettings
+from airlock.portal import audit, languages
 from airlock.portal.models import Setting
 from airlock.portal.services.errors import RuleViolation
 from airlock.shared.db import utcnow
@@ -33,6 +33,8 @@ class Kind(StrEnum):
     INT = "int"
     TEXT = "text"
     LIST = "list"  # one value per line or comma-separated
+    LANGS = "langs"  # codes of optional language packs (M18)
+    CODE = "code"  # one language code (M18)
     URL = "url"
 
 
@@ -48,6 +50,7 @@ class Spec:
 
 
 GROUPS = ("institution", "retention", "limits", "sessions", "notices")
+LANGUAGES_GROUP = "languages"  # its own page, not one of the parameter groups
 
 SPECS: tuple[Spec, ...] = (
     Spec("institution_name", "institution", Kind.TEXT, 0, 120, localized=True),
@@ -76,6 +79,8 @@ SPECS: tuple[Spec, ...] = (
     Spec("digest_recipients", "notices", Kind.LIST, 0, 20),
     Spec("escalation_recipients", "notices", Kind.LIST, 0, 20),
     Spec("sms_allowed_prefixes", "notices", Kind.LIST, 1, 10),
+    Spec("languages_active", LANGUAGES_GROUP, Kind.LANGS),
+    Spec("language_default", LANGUAGES_GROUP, Kind.CODE),
 )
 BY_KEY = {s.key: s for s in SPECS}
 
@@ -85,7 +90,7 @@ _PREFIX = re.compile(r"^\+[0-9]{1,6}$")
 
 def field_names(spec: Spec) -> list[str]:
     """Form field names of a parameter: one per language for the localized ones."""
-    return [f"{spec.key}.{loc}" for loc in LOCALES] if spec.localized else [spec.key]
+    return [f"{spec.key}.{loc}" for loc in languages.packs()] if spec.localized else [spec.key]
 
 
 def parse(spec: Spec, raw: str) -> Any:
@@ -101,6 +106,15 @@ def parse(spec: Spec, raw: str) -> Any:
     if spec.kind is Kind.URL:
         if text and not re.fullmatch(rf"https://[^\s<>\"']{{3,{spec.high}}}", text):
             raise RuleViolation("settings.invalid.url")
+        return text
+    if spec.kind is Kind.LANGS:
+        items = [i.strip() for i in re.split(r"[\n,;\s]+", text) if i.strip()]
+        if any(i not in languages.packs() for i in items):
+            raise RuleViolation("settings.invalid.language")
+        return languages.normalise(items)
+    if spec.kind is Kind.CODE:
+        if text not in languages.packs():
+            raise RuleViolation("settings.invalid.language")
         return text
     if spec.kind is Kind.LIST:
         items = [i.strip() for i in re.split(r"[\n,;]+", text) if i.strip()]
@@ -124,7 +138,7 @@ def default_of(base: PortalSettings, spec: Spec) -> Any:
 
 def display(spec: Spec, value: Any) -> str:
     """A value as the form shows it."""
-    if spec.kind is Kind.LIST:
+    if spec.kind in (Kind.LIST, Kind.LANGS):
         return "\n".join(value)
     return "" if value is None else str(value)
 
@@ -151,8 +165,8 @@ def _typed(spec: Spec, value: Any) -> Any:
     if spec.localized:
         if not isinstance(value, dict):
             raise ValueError(spec.key)
-        return {loc: parse(spec, str(value.get(loc, ""))) for loc in LOCALES if value.get(loc)}
-    if spec.kind is Kind.LIST:
+        return {loc: parse(spec, str(value.get(loc, ""))) for loc in languages.packs() if value.get(loc)}
+    if spec.kind in (Kind.LIST, Kind.LANGS):
         return parse(spec, "\n".join(value))
     return parse(spec, str(value))
 
@@ -168,7 +182,9 @@ def save(db: Session, base: PortalSettings, form: dict[str, str], group: str, *,
     for spec in (s for s in SPECS if s.group == group):
         try:
             if spec.localized:
-                value: Any = {loc: parse(spec, form.get(f"{spec.key}.{loc}", "")) for loc in LOCALES}
+                value: Any = {
+                    loc: parse(spec, form.get(f"{spec.key}.{loc}", "")) for loc in languages.packs()
+                }
             else:
                 value = parse(spec, form.get(spec.key, ""))
         except RuleViolation as exc:

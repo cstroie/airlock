@@ -54,7 +54,7 @@ def _key(request: Request) -> bytes:
 
 
 def _locale(request: Request) -> str:
-    locale: str = request.scope.get("state", {}).get("locale", "ro")
+    locale: str = request.scope.get("state", {}).get("locale", "en")
     return locale
 
 

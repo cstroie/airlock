@@ -13,7 +13,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from airlock.config import LOCALES, PortalSettings
+from airlock.config import PortalSettings
+from airlock.portal import langtools, languages
 from airlock.portal.access.deps import StaffContext, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.database import DB
@@ -45,7 +46,7 @@ def _rows(db: Session, request: Request) -> list[dict[str, object]]:
             if spec.localized:
                 fields = [
                     (f"{spec.key}.{loc}", loc, (value or {}).get(loc, ""), (default or {}).get(loc, ""))
-                    for loc in LOCALES
+                    for loc in languages.packs()
                 ]
             else:
                 fields = [
@@ -112,6 +113,82 @@ async def settings_save(request: Request, db: DB, ctx: SettingsAdmin, group: str
     db.commit()
     refresh(request.app, force=True)  # this process follows at once; the others within seconds
     return _see_other(str(request.url_for("staff_settings")) + f"?saved={group}")
+
+
+# -- languages (M18) -------------------------------------------------------------------------------
+
+
+def _languages_page(
+    request: Request,
+    ctx: StaffContext,
+    *,
+    status_code: int = 200,
+    error: str | None = None,
+    saved: bool = False,
+    chosen: tuple[list[str], str] | None = None,
+) -> HTMLResponse:
+    settings: PortalSettings = request.app.state.settings
+    active = set(languages.active_of(settings.languages_active))
+    rows = []
+    for code, pack in languages.packs().items():
+        done, total = langtools.completeness(code)
+        rows.append(
+            {
+                "pack": pack,
+                "on": code in active if chosen is None else code in {*chosen[0], languages.SOURCE},
+                "translated": done,
+                "total": total,
+                "percent": round(100 * done / total) if total else 0,
+            }
+        )
+    return _page(
+        request,
+        "staff/languages.html",
+        ctx,
+        status_code=status_code,
+        rows=rows,
+        default=chosen[1] if chosen else settings.language_default,
+        error=error,
+        saved=saved,
+    )
+
+
+@router.get("/admin/languages", name="staff_languages", response_class=HTMLResponse)
+def languages_view(request: Request, ctx: SettingsAdmin, saved: str = "") -> HTMLResponse:
+    return _languages_page(request, ctx, saved=bool(saved))
+
+
+@router.post("/admin/languages", name="staff_languages_save")
+async def languages_save(request: Request, db: DB, ctx: SettingsAdmin) -> Response:
+    if (redirect := need_fresh(request, ctx, "/admin/languages")) is not None:
+        return redirect
+    form = await request.form()
+    active = [str(v) for v in form.getlist("active")]
+    default = str(form.get("default", ""))
+    base: PortalSettings = request.app.state.base_settings
+
+    def work() -> str:
+        try:
+            if default != languages.SOURCE and default not in active:
+                raise RuleViolation("languages.default_inactive")
+            app_settings.save(
+                db,
+                base,
+                {"languages_active": ",".join(active), "language_default": default},
+                app_settings.LANGUAGES_GROUP,
+                actor=ctx.staff.username,
+            )
+        except RuleViolation as exc:
+            db.rollback()
+            return exc.code
+        return ""
+
+    error = await run_in_threadpool(work)
+    if error:
+        return _languages_page(request, ctx, status_code=400, error=error, chosen=(active, default))
+    db.commit()
+    refresh(request.app, force=True)
+    return _see_other(str(request.url_for("staff_languages")) + "?saved=1")
 
 
 # -- staff accounts -------------------------------------------------------------------------------

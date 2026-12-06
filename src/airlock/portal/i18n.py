@@ -1,8 +1,9 @@
 """Translations and locale selection.
 
-Catalogs are gettext ``.po`` files under ``locale/<lang>/LC_MESSAGES``; message ids are
-keys (``home.title``), so a missing translation is visible instead of silently English.
-The ``.po`` files are read directly: no compile step to forget on deployment.
+Catalogs are gettext ``.po`` files, ``locale/<lang>/messages.po``; message ids are keys
+(``home.title``). English is the source of the keys and the fallback: a key a pack lacks shows
+the English text, never the bare key (M18). The ``.po`` files are read directly: no compile
+step to forget on deployment.
 """
 
 from __future__ import annotations
@@ -10,49 +11,56 @@ from __future__ import annotations
 from collections.abc import Mapping
 from contextvars import ContextVar
 from functools import lru_cache
-from pathlib import Path
 
 from babel.messages.pofile import read_po
 
-from airlock.config import DEFAULT_LOCALE, LOCALES
+from airlock.portal import languages
+from airlock.portal.languages import LOCALE_DIR, SOURCE
 
-LOCALE_DIR = Path(__file__).resolve().parent / "locale"
 LOCALE_COOKIE = "lang"
 
-current_locale: ContextVar[str] = ContextVar("current_locale", default=DEFAULT_LOCALE)
+current_locale: ContextVar[str] = ContextVar("current_locale", default=SOURCE)
 # Wording an administrator changed in the portal (institution names), by message key.
 overrides: ContextVar[Mapping[str, str] | None] = ContextVar("overrides", default=None)
 
 
 @lru_cache
 def catalog(locale: str) -> Mapping[str, str]:
-    path = LOCALE_DIR / locale / "LC_MESSAGES" / "messages.po"
+    path = LOCALE_DIR / locale / "messages.po"
     with path.open("rb") as f:
         cat = read_po(f, locale=locale)
     return {str(m.id): str(m.string) for m in cat if m.id and m.string}
 
 
 def gettext(key: str, **params: object) -> str:
-    """Translate ``key`` in the current locale; Romanian is the fallback, then the key itself."""
+    """Translate ``key`` in the current locale; English is the fallback, then the key itself."""
     text = (
         (overrides.get() or {}).get(key)
         or catalog(current_locale.get()).get(key)
-        or catalog(DEFAULT_LOCALE).get(key)
+        or catalog(SOURCE).get(key)
         or key
     )
     return text % params if params else text
 
 
-def negotiate(query_lang: str | None, cookie_lang: str | None, accept_language: str | None) -> str:
-    """``?lang=`` (then remembered in a cookie) → cookie → ``Accept-Language`` → Romanian."""
+def negotiate(
+    query_lang: str | None,
+    cookie_lang: str | None,
+    accept_language: str | None,
+    active: tuple[str, ...] | None = None,
+    default: str = SOURCE,
+) -> str:
+    """``?lang=`` (then remembered in a cookie) → cookie → ``Accept-Language`` → the default
+    language. Only active packs count; without an active list every pack on disk does."""
+    allowed = active if active is not None else tuple(languages.packs())
     for candidate in (query_lang, cookie_lang):
-        if candidate in LOCALES:
-            return candidate
+        if candidate in allowed:
+            return str(candidate)
     for lang, _q in _parse_accept_language(accept_language or ""):
         primary = lang.split("-", 1)[0].lower()
-        if primary in LOCALES:
+        if primary in allowed:
             return primary
-    return DEFAULT_LOCALE
+    return default if default in allowed else SOURCE
 
 
 def _parse_accept_language(header: str) -> list[tuple[str, float]]:

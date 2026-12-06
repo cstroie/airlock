@@ -11,6 +11,7 @@ import argparse
 import getpass
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -223,6 +224,33 @@ def cmd_scan_uploads(db: Session, _args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_lang_template(_db: Session | None, args: argparse.Namespace) -> int:
+    from airlock.portal import langtools
+
+    text = langtools.template(args.lang)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_lang_check(_db: Session | None, args: argparse.Namespace) -> int:
+    from airlock.portal import langtools
+
+    reports = [langtools.check(c) for c in args.code] if args.code else langtools.check_all()
+    failed = 0
+    for r in reports:
+        print(
+            f"{r.code}: {r.translated}/{r.total} ({r.percent}%)"
+            + ("" if r.ok else f", {len(r.errors)} problem(s)")
+        )
+        for e in r.errors[:50]:
+            print(f"  - {e}")
+        failed += not r.ok
+    return 2 if failed else 0
+
+
 def cmd_deadline_digest(db: Session, _args: argparse.Namespace) -> int:
     """Daily counts of open, due-soon and overdue requests to radiology; overdue to the head."""
     from airlock.portal.services.housekeeping import queue_digest
@@ -273,6 +301,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("deadline-digest", help="queue the daily request-deadline digest (timer)").set_defaults(
         func=cmd_deadline_digest
     )
+    p = sub.add_parser("lang-template", help="write the translation template (all keys, English reference)")
+    p.add_argument("--lang", help="keep this pack's existing translations (two-letter code)")
+    p.add_argument("--out", help="file to write (default: standard output)")
+    p.set_defaults(func=cmd_lang_template, nodb=True)
+    p = sub.add_parser("lang-check", help="validate language packs; exit 2 on a problem (CI)")
+    p.add_argument("code", nargs="*", help="pack codes (default: every pack)")
+    p.set_defaults(func=cmd_lang_check, nodb=True)
+
     p = sub.add_parser("indicators", help="monthly management indicators as CSV (KPI.md)")
     p.add_argument("--month", help="YYYY-MM; default: the previous month")
     p.set_defaults(func=cmd_indicators)
@@ -307,6 +343,9 @@ def main(argv: Sequence[str] | None = None, *, database_url: str | None = None) 
             return 0
         print(generate_data_key())  # 32 random bytes, base64: same format for both keys
         return 0
+    if getattr(args, "nodb", False):  # translator tools need no database
+        rc: int = args.func(None, args)
+        return rc
     url = database_url or portal_settings().database_url.get_secret_value()
     engine = make_engine(url)
     try:

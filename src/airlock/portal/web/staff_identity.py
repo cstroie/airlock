@@ -11,8 +11,7 @@ from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from airlock.config import LOCALES
-from airlock.portal import audit
+from airlock.portal import audit, languages
 from airlock.portal.access.deps import StaffContext, client_ip, require
 from airlock.portal.access.permissions import Perm
 from airlock.portal.access.policy import local_date
@@ -55,7 +54,6 @@ def _account_page(
         grants=rows,
         recoveries=recovery.for_requester(db, account.id),
         documents=ID_DOCUMENTS,
-        locales=LOCALES,
         form=form or {"phone": "", "id_document": "id_card", "id_last4": "", "paper": "80mm"},
         error=error,
     )
@@ -154,7 +152,7 @@ def recovery_issue(
         )
     except RuleViolation as exc:
         return again(exc.code)
-    lang = locale if locale in LOCALES else account.locale
+    lang = locale if locale in languages.selectable() else languages.resolve(account.locale)
 
     def t(key: str, **params: object) -> str:
         token = current_locale.set(lang)

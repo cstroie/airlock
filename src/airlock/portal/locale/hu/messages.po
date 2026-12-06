@@ -4014,3 +4014,45 @@ msgstr "más képek egy már meglévő sorozatban"
 
 msgid "import_reason.conflict"
 msgstr "Az archívumban lévővel azonos vizsgálatazonosító, de eltérő tartalom"
+
+msgid "languages.title"
+msgstr "Nyelvek"
+
+msgid "languages.lede"
+msgstr "Az angol beépített és mindig be van kapcsolva. A többi nyelvet be- vagy kikapcsolhatja; az alapértelmezett nyelv azoknak szól, akiknek a böngészője nem jelez használható nyelvet."
+
+msgid "languages.saved"
+msgstr "A nyelvek mentve."
+
+msgid "languages.on"
+msgstr "Be"
+
+msgid "languages.language"
+msgstr "Nyelv"
+
+msgid "languages.status"
+msgstr "Ellenőrzés"
+
+msgid "languages.status.draft"
+msgstr "Tervezet: anyanyelvi még nem ellenőrizte"
+
+msgid "languages.status.reviewed"
+msgstr "Ellenőrzött"
+
+msgid "languages.complete"
+msgstr "Lefordítva"
+
+msgid "languages.default"
+msgstr "Alapértelmezett"
+
+msgid "languages.always_on"
+msgstr "Mindig be"
+
+msgid "languages.hint"
+msgstr "A hiányzó fordítás helyén az angol szöveg jelenik meg. Egy nyelv kikapcsolása után az azt választók angolra váltanak. Tervezetet csak anyanyelvi ellenőrzés után kapcsoljon be."
+
+msgid "languages.default_inactive"
+msgstr "Az alapértelmezett nyelvnek bekapcsoltnak kell lennie."
+
+msgid "settings.invalid.language"
+msgstr "Ismeretlen nyelv."

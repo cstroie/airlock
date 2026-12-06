@@ -14,10 +14,10 @@ from jinja2.runtime import Context
 from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
-from airlock.config import LOCALES
 from airlock.portal.access.permissions import Perm
 from airlock.portal.form_errors import error_field
 from airlock.portal.i18n import current_locale, gettext, overrides
+from airlock.portal.languages import ActiveLocales, StaffLocales, direction_of, name_of
 
 PORTAL_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PORTAL_DIR / "templates"
@@ -58,7 +58,15 @@ def _environment() -> Environment:
         lstrip_blocks=True,
         auto_reload=False,
     )
-    env.globals.update(_=gettext, asset=asset, locales=LOCALES, Perm=Perm, error_field=error_field)
+    env.globals.update(
+        _=gettext,
+        asset=asset,
+        locales=ActiveLocales(),
+        staff_locales=StaffLocales(),
+        lang_name=name_of,
+        Perm=Perm,
+        error_field=error_field,
+    )
     env.filters["local"] = local_time
     return env
 
@@ -67,7 +75,7 @@ ENV = _environment()
 
 
 def render(request: Request, template: str, status_code: int = 200, **context: Any) -> HTMLResponse:
-    locale: str = request.scope.get("state", {}).get("locale", "ro")
+    locale: str = request.scope.get("state", {}).get("locale", "en")
     token = current_locale.set(locale)
     names = getattr(request.app.state, "settings", None)
     wording = {
@@ -83,6 +91,7 @@ def render(request: Request, template: str, status_code: int = 200, **context: A
         html = ENV.get_template(template).render(
             request=request,
             locale=locale,
+            dir=direction_of(locale),
             tz=getattr(getattr(request.app.state, "settings", None), "timezone", "Europe/Bucharest"),
             path=lambda name, **params: str(request.app.url_path_for(name, **params)),
             **context,

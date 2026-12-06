@@ -325,15 +325,16 @@ an explanation; a partly present study imports only whole series that are missin
 English is built in and always on. Every other language is a pack that administrators activate or deactivate. Decisions (2026-12-05): English
 becomes the fallback; packs and translations come in through the repository; the first draft of Ukrainian is produced here and reviewed by a native speaker.
 
-- [ ] Pack format: `locale/<code>/messages.po` plus metadata (code, English and native name, direction); the `.po` keys stay the message ids
-- [ ] English is the fallback and the source of keys (today Romanian is): a missing key in a pack shows the English text, never the bare key
-- [ ] Romanian and Hungarian are shipped packs, active by default; Ukrainian ships inactive until the review is done
-- [ ] *Languages* page for administrators (permission `settings.admin`, fresh password, audited): activate or deactivate, completeness per pack, default language for new visitors; at least English stays on
-- [ ] Translators work in the repository: `airlock-admin lang-template` writes the full template (all keys, English reference text, context comments, `%(name)s` placeholders) and `airlock-admin lang-check` validates a pack (every placeholder present, no unknown keys, completeness); CI runs the check on every pack
-- [ ] Language switcher, `Accept-Language` negotiation, the staff language setting (M15) and the SMS and email templates use only active packs; deactivating a language moves those who chose it to English
-- [ ] Ukrainian: draft of the whole interface and of the messages sent to parents; native-speaker review before activation
-- [ ] Right-to-left readiness (a `dir` attribute per pack) without shipping an RTL language yet
-- [ ] Tests: fallback to English, placeholder validation, activate and deactivate, negotiation with inactive packs, completeness count; a11y crawl in Ukrainian
+- [x] Pack format: `locale/<code>/messages.po` plus metadata (code, English and native name, direction); the `.po` keys stay the message ids (`pack.json`: code, names, `dir`, `status`, `default_active`, `staff`)
+- [x] English is the fallback and the source of keys (today Romanian is): a missing key in a pack shows the English text, never the bare key
+- [x] Romanian and Hungarian are shipped packs, active by default; Ukrainian ships inactive until the review is done
+- [x] *Languages* page for administrators (permission `settings.admin`, fresh password, audited): activate or deactivate, completeness per pack, default language for new visitors; at least English stays on
+- [x] Translators work in the repository: `airlock-admin lang-template` writes the full template (all keys, English reference text, context comments, `%(name)s` placeholders) and `airlock-admin lang-check` validates a pack (every placeholder present, no unknown keys, completeness); CI runs the check on every pack
+- [x] Language switcher, `Accept-Language` negotiation, the staff language setting (M15) and the SMS and email templates use only active packs; deactivating a language moves those who chose it to English
+- [ ] Ukrainian: draft of the whole interface and of the messages sent to parents; native-speaker review before activation — done for the public interface and the messages to parents; the staff interface stays English by decision (2026-12-06); **native-speaker review before activation is open**
+- [x] Right-to-left readiness (a `dir` attribute per pack) without shipping an RTL language yet
+- [x] Tests: fallback to English, placeholder validation, activate and deactivate, negotiation with inactive packs, completeness count; a11y crawl in Ukrainian
+- Scope decision (2026-12-06): only the public portal is translated into every pack; the staff interface exists in Romanian and English, other packs fall back to English there (`staff` flag in `pack.json` decides which languages staff may choose).
 
 ## Phase 2 (after go-live)
 

@@ -4013,3 +4013,45 @@ msgstr "alte imagini într-o serie deja existentă"
 
 msgid "import_reason.conflict"
 msgstr "Același identificator de investigație ca una din arhivă, dar conținut diferit"
+
+msgid "languages.title"
+msgstr "Limbi"
+
+msgid "languages.lede"
+msgstr "Engleza este inclusă și mereu activă. Activați sau dezactivați celelalte limbi; limba implicită se folosește pentru vizitatorii al căror browser nu indică o limbă utilizabilă."
+
+msgid "languages.saved"
+msgstr "Limbile au fost salvate."
+
+msgid "languages.on"
+msgstr "Activă"
+
+msgid "languages.language"
+msgstr "Limba"
+
+msgid "languages.status"
+msgstr "Verificare"
+
+msgid "languages.status.draft"
+msgstr "Ciornă: neverificată de un vorbitor nativ"
+
+msgid "languages.status.reviewed"
+msgstr "Verificată"
+
+msgid "languages.complete"
+msgstr "Tradus"
+
+msgid "languages.default"
+msgstr "Implicită"
+
+msgid "languages.always_on"
+msgstr "Mereu activă"
+
+msgid "languages.hint"
+msgstr "O traducere lipsă afișează textul în engleză. Dezactivarea unei limbi îi mută pe cei care au ales-o la engleză. Activați o limbă în lucru doar după verificarea de către un vorbitor nativ."
+
+msgid "languages.default_inactive"
+msgstr "Limba implicită trebuie să fie activă."
+
+msgid "settings.invalid.language"
+msgstr "Limbă necunoscută."
