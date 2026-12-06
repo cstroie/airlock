@@ -3803,3 +3803,177 @@ msgstr "Se afișează doar acum. Predați-o personal; nu este stocată în clar.
 
 msgid "staff.issued.back"
 msgstr "Înapoi la cont"
+
+msgid "share.link"
+msgstr "Trimite medicului"
+
+msgid "share.title"
+msgstr "Trimite medicului"
+
+msgid "share.lede"
+msgstr "Medicul nu are nevoie de cont. Alegeți investigațiile; medicul primește un link pe email, iar PIN-ul i-l transmiteți dumneavoastră. Puteți retrage accesul oricând."
+
+msgid "share.new"
+msgstr "Distribuire nouă"
+
+msgid "share.studies"
+msgstr "Investigații de trimis"
+
+msgid "share.email"
+msgstr "Emailul medicului"
+
+msgid "share.email_hint"
+msgstr "Linkul se trimite la această adresă; mesajul nu conține date despre pacient."
+
+msgid "share.days"
+msgstr "Valabil (zile)"
+
+msgid "share.days_hint"
+msgstr "Cel mult %(max)s zile și niciodată peste propriul dumneavoastră acces la aceste investigații."
+
+msgid "share.submit"
+msgstr "Creează distribuirea"
+
+msgid "share.unavailable"
+msgstr "Din această cerere nu se poate trimite nimic acum."
+
+msgid "share.existing"
+msgstr "Distribuirile acestei cereri"
+
+msgid "share.doctor"
+msgstr "Medic"
+
+msgid "share.state"
+msgstr "Stare"
+
+msgid "share.state.active"
+msgstr "Activă"
+
+msgid "share.state.revoked"
+msgstr "Retrasă"
+
+msgid "share.state.expired"
+msgstr "Expirată"
+
+msgid "share.state.locked"
+msgstr "Blocată după PIN-uri greșite"
+
+msgid "share.until"
+msgstr "Valabilă până la"
+
+msgid "share.activity"
+msgstr "Ce a deschis medicul"
+
+msgid "share.event.open"
+msgstr "A deschis linkul cu PIN-ul"
+
+msgid "share.event.preview"
+msgstr "A vizualizat o previzualizare"
+
+msgid "share.event.report"
+msgstr "A deschis un raport"
+
+msgid "share.event.pack"
+msgstr "A descărcat pachetul de imagini"
+
+msgid "share.not_opened"
+msgstr "Încă nedeschisă."
+
+msgid "share.new_pin"
+msgstr "PIN nou"
+
+msgid "share.revoke"
+msgstr "Retrage accesul"
+
+msgid "share.none"
+msgstr "Nu ați trimis această cerere nimănui."
+
+msgid "share.pin_title"
+msgstr "PIN pentru medic"
+
+msgid "share.pin_lede"
+msgstr "Linkul a fost trimis la %(email)s. Transmiteți dumneavoastră medicului acest PIN (personal, telefonic sau prin mesaj)."
+
+msgid "share.pin_once"
+msgstr "Se afișează doar acum. Distribuirea este valabilă până la %(until)s. Dacă PIN-ul se pierde, emiteți unul nou din lista distribuirilor."
+
+msgid "share.back"
+msgstr "Înapoi la distribuiri"
+
+msgid "share.doctor_title"
+msgstr "Imagini trimise dumneavoastră"
+
+msgid "share.doctor_lede"
+msgstr "Un părinte v-a trimis rezultatele investigațiilor copilului. Introduceți PIN-ul primit de la părinte."
+
+msgid "share.doctor_pin_hint"
+msgstr "Șase cifre. După cinci încercări greșite linkul se blochează."
+
+msgid "share.doctor_notice"
+msgstr "Accesul este limitat în timp și părintele îl poate retrage oricând. Fiecare deschidere este înregistrată."
+
+msgid "share.files_lede"
+msgstr "Trimis de un părinte al pacientului %(name)s."
+
+msgid "share.gone.title"
+msgstr "Link indisponibil"
+
+msgid "share.gone.text"
+msgstr "Linkul este greșit, a expirat sau a fost retras."
+
+msgid "share.bad_pin"
+msgstr "PIN-ul nu este corect."
+
+msgid "share.locked"
+msgstr "Prea multe încercări greșite. Cereți părintelui un PIN nou."
+
+msgid "share.rate_limited"
+msgstr "Prea multe distribuiri azi. Încercați mâine."
+
+msgid "share.not_ready"
+msgstr "Această cerere nu poate fi trimisă acum."
+
+msgid "share.bad_days"
+msgstr "Valabilitatea este în afara intervalului permis."
+
+msgid "share.no_studies"
+msgstr "Alegeți cel puțin o investigație."
+
+msgid "share.study_unavailable"
+msgstr "Una dintre investigațiile alese nu poate fi trimisă acum."
+
+msgid "share.too_many"
+msgstr "Cererea are deja numărul maxim de distribuiri. Retrageți una mai întâi."
+
+msgid "share.ended"
+msgstr "Distribuirea s-a încheiat."
+
+msgid "notify.email.share_link.subject"
+msgstr "Imagini medicale trimise dumneavoastră — Airlock"
+
+msgid "notify.email.share_link.body"
+msgstr "Bună ziua,\n\nUn părinte v-a trimis, prin Airlock, rezultatele imagistice ale copilului:\n%(site)s%(path)s\n\nAveți nevoie de PIN, pe care îl primiți de la părinte. Accesul este valabil până la %(until)s și poate fi retras oricând."
+
+msgid "history.action.share.create"
+msgstr "Trimis unui medic"
+
+msgid "history.action.share.revoke"
+msgstr "Distribuire retrasă"
+
+msgid "history.action.share.open"
+msgstr "Medicul a deschis distribuirea"
+
+msgid "history.action.share.preview"
+msgstr "Medicul a vizualizat o previzualizare"
+
+msgid "history.action.share.report"
+msgstr "Medicul a deschis un raport"
+
+msgid "history.action.share.pack"
+msgstr "Medicul a descărcat pachetul"
+
+msgid "history.who.doctor"
+msgstr "Un medic (la cererea unui părinte)"
+
+msgid "settings.share_max_days"
+msgstr "Cea mai lungă distribuire către medic"

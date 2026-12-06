@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('share.doctor_title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('share.doctor_title') }}</h1>
+        <p class="lede">{{ _('share.doctor_lede') }}</p>
+    </header>
+    <form class="form-narrow" method="post" action="{{ path('share_pin', token=token) }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% include 'partials/error.html' %}
+        <div class="field">
+            <label for="pin">{{ _('release.pin') }}</label>
+            <input class="input mono" id="pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required placeholder="PIN">
+            <small class="hint">{{ _('share.doctor_pin_hint') }}</small>
+        </div>
+        <button class="btn btn--wide" type="submit">{{ _('release.open') }} <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="notice">{{ _('share.doctor_notice') }}</p>
+</div>
+{% endblock %}

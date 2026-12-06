@@ -40,6 +40,7 @@ from airlock.portal.web import (
     release_public,
     remote_public,
     requests_public,
+    shares_public,
     staff,
     staff_admin,
     staff_identity,
@@ -103,6 +104,7 @@ def create_app(
             app.include_router(requests_public.router)
             app.include_router(remote_public.router)
             app.include_router(release_public.router)
+            app.include_router(shares_public.router)
             app.include_router(uploads_public.router)
             if settings.env in (Env.DEV, Env.TEST):
                 app.include_router(design.router)

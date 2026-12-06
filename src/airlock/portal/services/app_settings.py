@@ -56,6 +56,7 @@ SPECS: tuple[Spec, ...] = (
     Spec("window_years", "retention", Kind.INT, 1, 10, "unit.years"),
     Spec("pack_days", "retention", Kind.INT, 1, 30, "unit.days"),
     Spec("pack_max_downloads", "retention", Kind.INT, 1, 20, "unit.times"),
+    Spec("share_max_days", "retention", Kind.INT, 1, 90, "unit.days"),
     Spec("preview_days", "retention", Kind.INT, 1, 30, "unit.days"),
     Spec("ticket_valid_days", "retention", Kind.INT, 1, 90, "unit.days"),
     Spec("upload_keep_days", "retention", Kind.INT, 1, 30, "unit.days"),

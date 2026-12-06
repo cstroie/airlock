@@ -176,6 +176,12 @@ HISTORY_ACTIONS = (
     "release.create",
     "release.approve",
     "release.download",
+    "share.create",
+    "share.revoke",
+    "share.open",
+    "share.preview",
+    "share.report",
+    "share.pack",
     "preview.view",
     "report.view",
     "patient.view",
@@ -236,6 +242,8 @@ def access_history(
                 who, name = "account", names[row.actor_id]
         elif row.actor_type == "staff":
             who, name = "staff", None
+        elif row.action.startswith("share."):
+            who, name = "doctor", None
         else:
             who, name = "system", None
         out.append(HistoryLine(row.ts, row.action, who, name))

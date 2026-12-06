@@ -279,3 +279,17 @@ Server-Sent Events (SPEC D96) open a long-lived, read-only response, so:
   but the database no longer prevents it. Accept for the hospital's size or keep roles on the CLI by revoking
   `INSERT, DELETE` on `staff_role` and `INSERT` on `staff` from `airlock-staff` (the pages then answer with an error).
 - A new one-time password is shown once, with `Cache-Control: no-store`, and stored only as a hash.
+
+## 15. Share with the doctor (M16)
+
+- The link carries a 256-bit token stored as a hash; it alone gives nothing. The six-digit PIN is shown once to the parent, stored as a
+  SHA-256 hash bound to the share, never emailed or texted by the portal; five wrong tries lock the link (audited), 20 PIN
+  attempts per client address and hour, and a new PIN needs the parent's fresh password. As with the third-party PIN, a leaked database
+  would allow guessing a six-digit PIN offline; the token (also hashed) is still needed.
+- A browser is bound to a share only by `web_session.share_id` after the PIN. Every file request reloads the share and decides again
+  with the parent's own access (`access.policy`): revocation, expiry, hold, withdrawal, restriction, closed account and the
+  18th birthday take effect at once. The frame cache keeps only the policy part for 15 s, never revocation or expiry.
+- Limits: five live shares per request, ten new shares a day per account, validity at most `share_max_days` and never beyond the
+  parent's access. Opening a share is audited (`share.open`, `share.preview`, `share.report`, `share.pack`) without the browser's
+  data; the parent's list holds the kind, the study and the time only.
+- Database: only the public account writes the three share tables (accounts.sql); staff and the bridge cannot read them.

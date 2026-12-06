@@ -48,6 +48,9 @@
                 <li><a href="{{ viewer_url }}" rel="noopener"><span class="index__title">{{ _('request.viewer') }}</span><span class="index__desc">{{ _('request.viewer_desc') }}</span><span class="arrow" aria-hidden="true">↓</span></a></li>
             {% endif %}
             </ul>
+            {% if req.status == 'ready' and (allowed.values()|select|list) %}
+            <p><a href="{{ path('share_manage', request_id=req.id) }}">{{ _('share.link') }} →</a></p>
+            {% endif %}
         </aside>
     </div>
 

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('share.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('visits') }}">{{ _('visits.title') }}</a> / <a class="mono" href="{{ path('share_manage', request_id=req.id) }}">{{ req.number }}</a></nav>
+        <h1>{{ _('share.pin_title') }}</h1>
+        <p class="lede">{{ _('share.pin_lede', email=share.doctor_email) }}</p>
+    </header>
+    <div class="notice" role="status"><p class="pt-code">{{ pin }}</p></div>
+    <p class="hint">{{ _('share.pin_once', until=share.valid_until|local) }}</p>
+    <p><a class="btn" href="{{ path('share_manage', request_id=req.id) }}">{{ _('share.back') }}</a></p>
+</div>
+{% endblock %}

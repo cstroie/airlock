@@ -660,6 +660,57 @@ class ThirdPartyRelease(Base):
     opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
+class DoctorShare(Base):
+    """SPEC D99: a parent shares the result of a ready request with a doctor, who needs no
+    account. The link goes to the doctor by email, the PIN is shown to the parent. The share
+    never outlives the parent's own access: it is decided again at every file request."""
+
+    __tablename__ = "doctor_share"
+
+    id: Mapped[uuid.UUID] = _id()
+    request_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("retrieval_request.id"), index=True)
+    requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("requester.id"), index=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patient.id"))
+    doctor_email: Mapped[str] = mapped_column(String(254))
+    locale: Mapped[str] = mapped_column(String(2), default="ro")
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    pin_hash: Mapped[str | None] = mapped_column(String(64))
+    pin_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    locked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    valid_until: Mapped[datetime] = mapped_column(UTCDateTime)
+    opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    studies: Mapped[list[DoctorShareStudy]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="DoctorShareStudy.study_id"
+    )
+
+    @property
+    def study_ids(self) -> frozenset[uuid.UUID]:
+        return frozenset(s.study_id for s in self.studies)
+
+
+class DoctorShareStudy(Base):
+    __tablename__ = "doctor_share_study"
+
+    share_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("doctor_share.id", ondelete="CASCADE"), primary_key=True
+    )
+    study_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("study.id"), primary_key=True)
+
+
+class DoctorShareEvent(Base):
+    """What the doctor opened and when, shown to the parent. No address, no browser data."""
+
+    __tablename__ = "doctor_share_event"
+
+    id: Mapped[int] = mapped_column(BigId, primary_key=True, autoincrement=True)
+    share_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("doctor_share.id", ondelete="CASCADE"), index=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    kind: Mapped[str] = mapped_column(String(16))  # open | preview | report | pack
+    study_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("study.id"))
+
+
 class RequestStudy(Base):
     __tablename__ = "request_study"
 
@@ -1004,6 +1055,7 @@ class WebSession(Base):
     pending_recovery_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pending_phone: Mapped[str | None] = mapped_column(String(16))  # confirmed by SMS, not yet used
     release_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # third-party link opened with its PIN
+    share_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # doctor share opened with its PIN
     upload_link_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # provider link opened with its PIN
     otp_challenge_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     pow_seq: Mapped[int] = mapped_column(Integer, default=0)

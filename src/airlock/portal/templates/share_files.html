@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('share.doctor_title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <h1>{{ _('share.doctor_title') }}</h1>
+        <p class="lede">{{ _('share.files_lede', name=patient_name) }}</p>
+    </header>
+    <dl class="sheet">
+        <dt>{{ _('request.number') }}</dt><dd class="mono">{{ number }}</dd>
+        <dt>{{ _('share.until') }}</dt><dd>{{ share.valid_until|local }}</dd>
+        {% if pack %}<dt>{{ _('request.downloads_left') }}</dt><dd class="mono">{{ pack.max_downloads - pack.downloads }}</dd>{% endif %}
+    </dl>
+    <ul class="index">
+    {% if pack and pack.downloads < pack.max_downloads %}
+        <li><a href="{{ path('share_pack', token=token) }}"><span class="index__title">{{ _('request.pack') }}</span><span class="index__desc">{{ _('request.pack_desc', size=(pack.size / 1048576)|round(1), left=pack.max_downloads - pack.downloads, until=pack.expires_at|local) }}</span><span class="arrow" aria-hidden="true">↓</span></a></li>
+    {% endif %}
+    {% if viewer_url %}
+        <li><a href="{{ viewer_url }}" rel="noopener"><span class="index__title">{{ _('request.viewer') }}</span><span class="index__desc">{{ _('request.viewer_desc') }}</span><span class="arrow" aria-hidden="true">↓</span></a></li>
+    {% endif %}
+    </ul>
+    <section class="section" aria-labelledby="h-st">
+        <h2 class="eyebrow" id="h-st"><span class="mono">01</span><span>{{ _('request.studies') }}</span></h2>
+        <div class="register-wrap"><table class="register">
+            <thead><tr><th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th><th><span class="visually-hidden">{{ _('request.files') }}</span></th></tr></thead>
+            <tbody>
+            {% for s in studies %}
+                <tr>
+                    <td class="mono">{{ s.study_date.isoformat() }}</td>
+                    <td><span class="tag">{{ s.modality }}</span> {{ s.description }}</td>
+                    <td>
+                        {% if previews.get(s.id) %}<a href="{{ path('share_preview', token=token, study_id=s.id) }}">{{ _('request.preview') }}</a>{% endif %}
+                        {% if reports.get(s.id) %} · <a href="{{ path('share_report', token=token, study_id=s.id) }}">{{ _('request.report') }}</a>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="small faint">{{ _('preview.not_for_diagnosis') }}</p>
+    </section>
+</div>
+{% endblock %}

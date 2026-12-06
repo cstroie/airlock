@@ -8,12 +8,12 @@
 <div class="lb" data-viewer data-source="url" data-frames-url="{{ frames_url }}">
     <div class="lb__band" role="note">{{ _('preview.not_for_diagnosis') }}</div>
     <div class="lb__bar">
-        <a href="{{ path('request_view', request_id=req.id) }}" class="lb__back" aria-label="{{ _('preview.back') }}"><span aria-hidden="true">←</span><span class="lb__wide"> {{ _('preview.back') }}</span></a>
+        <a href="{{ back_url or path('request_view', request_id=req.id) }}" class="lb__back" aria-label="{{ _('preview.back') }}"><span aria-hidden="true">←</span><span class="lb__wide"> {{ _('preview.back') }}</span></a>
         <div class="lb__heading">
             <div class="lb__title">{{ study.modality }} {{ study.description }}</div>
             <div class="lb__meta">{{ patient_name }} · {{ study.study_date.isoformat() }}</div>
         </div>
-        {% if has_report %}<a href="{{ path('request_report', request_id=req.id, study_id=study.id) }}" class="lb__report">{{ _('request.report') }}<span class="lb__wide"> (PDF)</span></a>{% endif %}
+        {% if has_report %}<a href="{{ report_url or path('request_report', request_id=req.id, study_id=study.id) }}" class="lb__report">{{ _('request.report') }}<span class="lb__wide"> (PDF)</span></a>{% endif %}
     </div>
     <div class="lb__stage" data-stage aria-label="{{ _('preview.stage') }}">
         <canvas data-canvas width="768" height="768"></canvas>

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('share.title') }} · airlock{% endblock %}
+{% block body %}
+<div class="wrap">
+    <header class="pagehead">
+        <nav class="crumbs"><a href="{{ path('visits') }}">{{ _('visits.title') }}</a> / <a class="mono" href="{{ path('request_view', request_id=req.id) }}">{{ req.number }}</a></nav>
+        <h1>{{ _('share.title') }}</h1>
+        <p class="lede">{{ _('share.lede') }}</p>
+        {% include 'partials/error.html' %}
+    </header>
+
+    {% if can_share %}
+    <section aria-labelledby="h-new">
+        <h2 class="eyebrow" id="h-new"><span class="mono">01</span><span>{{ _('share.new') }}</span></h2>
+        <form class="form-narrow" method="post" action="{{ path('share_create', request_id=req.id) }}" autocomplete="off">
+            <input type="hidden" name="csrf" value="{{ who.csrf }}">
+            <fieldset class="choice">
+                <legend>{{ _('share.studies') }}</legend>
+                {% for s in studies %}
+                <label><input type="checkbox" name="study[]" value="{{ s.id }}" checked> <span class="mono">{{ s.study_date.isoformat() }}</span> <span class="tag">{{ s.modality }}</span> {{ s.description }}</label>
+                {% endfor %}
+            </fieldset>
+            <div class="field">
+                <label for="doctor-email">{{ _('share.email') }}</label>
+                <input class="input" id="doctor-email" name="email" type="email" maxlength="254" required autocomplete="off">
+                <small class="hint">{{ _('share.email_hint') }}</small>
+            </div>
+            <div class="field">
+                <label for="share-days">{{ _('share.days') }}</label>
+                <input class="input mono" id="share-days" name="days" type="number" min="1" max="{{ max_days }}" value="{{ default_days }}" required>
+                <small class="hint">{{ _('share.days_hint', max=max_days) }}</small>
+            </div>
+            <button class="btn btn--wide" type="submit">{{ _('share.submit') }} <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+    </section>
+    {% else %}
+        <p class="notice">{{ _('share.unavailable') }}</p>
+    {% endif %}
+
+    <section class="section" aria-labelledby="h-list">
+        <h2 class="eyebrow" id="h-list"><span class="mono">02</span><span>{{ _('share.existing') }}</span></h2>
+        {% if rows %}
+        {% for row in rows %}
+        {% set sh = row.share %}
+        <div class="register-wrap">
+            <dl class="sheet">
+                <dt>{{ _('share.doctor') }}</dt><dd class="mono">{{ sh.doctor_email }}</dd>
+                <dt>{{ _('share.state') }}</dt><dd>{% if sh.revoked_at %}{{ _('share.state.revoked') }}{% elif not row.active %}{{ _('share.state.expired') }}{% elif sh.locked_at %}{{ _('share.state.locked') }}{% else %}{{ _('share.state.active') }}{% endif %}</dd>
+                <dt>{{ _('share.until') }}</dt><dd>{{ sh.valid_until|local }}</dd>
+                <dt>{{ _('request.studies') }}</dt><dd>{% for s in row.studies %}{% if s %}<span class="mono">{{ s.study_date.isoformat() }}</span> {{ s.modality }}{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</dd>
+            </dl>
+            {% if row.events %}
+            <table class="register">
+                <caption class="visually-hidden">{{ _('share.activity') }}</caption>
+                <thead><tr><th>{{ _('history.when') }}</th><th>{{ _('history.what') }}</th></tr></thead>
+                <tbody>
+                {% for e in row.events %}
+                    <tr><td class="when">{{ e.at|local }}</td><td>{{ _('share.event.' ~ e.kind) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="muted">{{ _('share.not_opened') }}</p>
+            {% endif %}
+            {% if row.active %}
+            <form method="post" action="{{ path('share_new_pin', request_id=req.id, share_id=sh.id) }}" class="inline">
+                <input type="hidden" name="csrf" value="{{ who.csrf }}">
+                <button class="btn btn--ghost" type="submit">{{ _('share.new_pin') }}</button>
+            </form>
+            <form method="post" action="{{ path('share_revoke', request_id=req.id, share_id=sh.id) }}" class="inline">
+                <input type="hidden" name="csrf" value="{{ who.csrf }}">
+                <button class="btn btn--ghost" type="submit">{{ _('share.revoke') }}</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+            <p class="muted">{{ _('share.none') }}</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

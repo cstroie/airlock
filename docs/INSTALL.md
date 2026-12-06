@@ -73,6 +73,10 @@ cp alembic.ini /opt/airlock/alembic.ini
 that is ahead of the portal only gets refusals from the new route, which it ignores. With nginx, load the
 new `deploy/nginx/airlock-portal.conf` (two `events` locations) and `nginx -t && systemctl reload nginx`.
 
+**Upgrading to share with the doctor (migration `0019`, SPEC D99).** Portal host: `alembic upgrade head` (adds `doctor_share*`
+and `web_session.share_id`), re-apply `deploy/mariadb/accounts.sql` as `airlock-migrate` (grants for `airlock-public`), restart the
+three portal services. The email to the doctor uses the sending domain of O9; the new parameter *Longest share with a doctor* is on the retention page.
+
 **Upgrading to settings in the database (migration `0018`, SPEC D98).** Portal host: `alembic upgrade head`
 (adds `setting` and `staff.locale`), then re-apply `deploy/mariadb/accounts.sql` as `airlock-migrate` (grants on `setting`
 and the staff account's write access to `staff` and `staff_role`; SECURITY § 14 explains the trade-off), then restart the

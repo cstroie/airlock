@@ -298,12 +298,13 @@ their own details (SPEC D98, SECURITY § 14).
 A parent forwards a request's result to the child's doctor, who needs no account. The access is granted by the parent
 from their account, limited and revocable. Decisions (2026-12-05): PIN, everything of a study, never longer than the parent's access.
 
-- [ ] Parent picks a ready request (or study) and enters the doctor's email; the portal emails the link, no patient data in the message
-- [ ] Proof of access: a PIN shown to the parent, who passes it on (the doctor's phone is not required); PIN attempts limited and locked like the release PIN of third parties
-- [ ] Scope: everything related to the study: images, preview, report and the viewer download
-- [ ] Validity: chosen by the parent but never beyond the parent's own access to that study; the share ends when that access ends (restriction, hold, withdrawal, account closure, the 18th birthday rules of access.policy) and is re-decided at every file request
-- [ ] Parent sees who opened what and when, and can revoke at any time; the doctor sees only the shared studies
-- [ ] Rate limits, audit, tests, GO-LIVE row
+- [x] Parent picks a ready request (or study) and enters the doctor's email; the portal emails the link, no patient data in the message
+- [x] Proof of access: a PIN shown to the parent, who passes it on (the doctor's phone is not required); PIN attempts limited and locked like the release PIN of third parties
+- [x] Scope: everything related to the study: images, preview, report and the viewer download
+- [x] Validity: chosen by the parent but never beyond the parent's own access to that study; the share ends when that access ends (restriction, hold, withdrawal, account closure, the 18th birthday rules of access.policy) and is re-decided at every file request
+- [x] Parent sees who opened what and when, and can revoke at any time; the doctor sees only the shared studies
+- [x] Rate limits, audit, tests, GO-LIVE rows
+- [ ] Staging check of the GO-LIVE rows (needs the staging host, O4)
 
 ## M17 — Upload deduplication against the PACS (S–M)
 

@@ -80,6 +80,7 @@ def _retention(change: dict[str, str]) -> dict[str, str]:
         "window_years": "5",
         "pack_days": "7",
         "pack_max_downloads": "3",
+        "share_max_days": "30",
         "preview_days": "7",
         "ticket_valid_days": "30",
         "upload_keep_days": "7",

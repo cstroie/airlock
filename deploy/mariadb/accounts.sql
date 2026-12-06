@@ -212,3 +212,11 @@ GRANT SELECT ON airlock.staging_message                 TO 'airlock-staff'@'loca
 -- M15: operational parameters kept in the database (SPEC D98). Staff writes them; every process reads them.
 GRANT SELECT, INSERT, UPDATE, DELETE ON airlock.setting TO 'airlock-staff'@'localhost';
 GRANT SELECT ON airlock.setting TO 'airlock-public'@'localhost', 'airlock-bridgeapi'@'localhost', 'airlock-admin'@'localhost';
+
+-- M16: share with the doctor (SPEC D99). The public site creates, opens and revokes shares; staff and the
+-- bridge never touch them (the audit log is the staff's view). The notify account reads nothing: the email
+-- carries the link, queued by the public site.
+GRANT SELECT, INSERT, UPDATE ON airlock.doctor_share        TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT         ON airlock.doctor_share_study  TO 'airlock-public'@'localhost';
+GRANT SELECT, INSERT         ON airlock.doctor_share_event  TO 'airlock-public'@'localhost';
+GRANT SELECT ON airlock.doctor_share, airlock.doctor_share_study, airlock.doctor_share_event TO 'airlock-admin'@'localhost';

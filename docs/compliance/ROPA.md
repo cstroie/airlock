@@ -104,3 +104,14 @@ Common to all entries:
 | Legal basis | Art. 6(1)(c) (Art. 12(3), 5(2)) |
 | Data | Request metadata; indicators are aggregated and contain no personal data |
 | Retention | Request metadata as the audit log; aggregates indefinitely |
+
+## A10. Share with the doctor
+
+| Field | Content |
+|---|---|
+| Purpose | A parent forwards a request's result to the child's doctor |
+| Legal basis | Art. 6(1)(a) and 9(2)(a): the parent's choice for each share; the share stays inside the parent's own access |
+| Data subjects | Patients (children); parents; the doctor (email address) |
+| Data | Chosen studies, previews and reports; the doctor's email; opening events (kind, study, time) |
+| Recipients | The doctor chosen by the parent |
+| Retention | Share record and events as the request; the doctor's address is kept with the share |

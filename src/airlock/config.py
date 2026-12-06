@@ -94,6 +94,7 @@ class PortalSettings(BaseSettings):
     files_dir: Path = Path("/var/lib/airlock/files")
     accel_redirect: bool = True
     pack_days: int = 7
+    share_max_days: int = 30  # longest a parent may share a result with a doctor (M16)
     pack_max_downloads: int = 3
     preview_days: int = 7
     reauth_minutes: int = 10  # SECURITY § 4: re-authentication before download

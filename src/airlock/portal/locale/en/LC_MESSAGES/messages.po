@@ -3804,3 +3804,177 @@ msgstr "Shown only now. Hand it over in person; it is not stored in clear."
 
 msgid "staff.issued.back"
 msgstr "Back to the account"
+
+msgid "share.link"
+msgstr "Share with the doctor"
+
+msgid "share.title"
+msgstr "Share with the doctor"
+
+msgid "share.lede"
+msgstr "The doctor needs no account. You choose the studies, the doctor receives a link by email and you pass on a PIN yourself. You can revoke the share at any time."
+
+msgid "share.new"
+msgstr "New share"
+
+msgid "share.studies"
+msgstr "Studies to share"
+
+msgid "share.email"
+msgstr "Doctor's email"
+
+msgid "share.email_hint"
+msgstr "The link goes to this address; the message contains no patient data."
+
+msgid "share.days"
+msgstr "Valid for (days)"
+
+msgid "share.days_hint"
+msgstr "At most %(max)s days, and never beyond your own access to these studies."
+
+msgid "share.submit"
+msgstr "Create the share"
+
+msgid "share.unavailable"
+msgstr "Nothing can be shared from this request now."
+
+msgid "share.existing"
+msgstr "Shares of this request"
+
+msgid "share.doctor"
+msgstr "Doctor"
+
+msgid "share.state"
+msgstr "State"
+
+msgid "share.state.active"
+msgstr "Active"
+
+msgid "share.state.revoked"
+msgstr "Revoked"
+
+msgid "share.state.expired"
+msgstr "Expired"
+
+msgid "share.state.locked"
+msgstr "Locked after wrong PINs"
+
+msgid "share.until"
+msgstr "Valid until"
+
+msgid "share.activity"
+msgstr "What the doctor opened"
+
+msgid "share.event.open"
+msgstr "Opened the link with the PIN"
+
+msgid "share.event.preview"
+msgstr "Viewed a preview"
+
+msgid "share.event.report"
+msgstr "Opened a report"
+
+msgid "share.event.pack"
+msgstr "Downloaded the image pack"
+
+msgid "share.not_opened"
+msgstr "Not opened yet."
+
+msgid "share.new_pin"
+msgstr "New PIN"
+
+msgid "share.revoke"
+msgstr "Revoke"
+
+msgid "share.none"
+msgstr "You have not shared this request."
+
+msgid "share.pin_title"
+msgstr "PIN for the doctor"
+
+msgid "share.pin_lede"
+msgstr "The link was sent to %(email)s. Give the doctor this PIN yourself (in person, by phone or by message)."
+
+msgid "share.pin_once"
+msgstr "Shown only now. The share is valid until %(until)s. If the PIN is lost, issue a new one from the list of shares."
+
+msgid "share.back"
+msgstr "Back to the shares"
+
+msgid "share.doctor_title"
+msgstr "Images shared with you"
+
+msgid "share.doctor_lede"
+msgstr "A parent has shared a child's examination results with you. Enter the PIN you received from the parent."
+
+msgid "share.doctor_pin_hint"
+msgstr "Six digits. After five wrong attempts the link is locked."
+
+msgid "share.doctor_notice"
+msgstr "The access is limited in time and the parent can withdraw it at any time. Every opening is recorded."
+
+msgid "share.files_lede"
+msgstr "Shared by a parent of %(name)s."
+
+msgid "share.gone.title"
+msgstr "Link not available"
+
+msgid "share.gone.text"
+msgstr "The link is wrong, has expired or was withdrawn."
+
+msgid "share.bad_pin"
+msgstr "The PIN is not correct."
+
+msgid "share.locked"
+msgstr "Too many wrong attempts. Ask the parent for a new PIN."
+
+msgid "share.rate_limited"
+msgstr "Too many shares today. Try again tomorrow."
+
+msgid "share.not_ready"
+msgstr "This request cannot be shared now."
+
+msgid "share.bad_days"
+msgstr "The validity is outside the allowed range."
+
+msgid "share.no_studies"
+msgstr "Choose at least one study."
+
+msgid "share.study_unavailable"
+msgstr "One of the chosen studies cannot be shared now."
+
+msgid "share.too_many"
+msgstr "This request already has the most shares allowed. Revoke one first."
+
+msgid "share.ended"
+msgstr "The share has ended."
+
+msgid "notify.email.share_link.subject"
+msgstr "Medical images shared with you — Airlock"
+
+msgid "notify.email.share_link.body"
+msgstr "Hello,\n\nA parent has shared a child's imaging results with you through Airlock:\n%(site)s%(path)s\n\nYou need the PIN, which you receive from the parent. The access is valid until %(until)s and can be withdrawn at any time."
+
+msgid "history.action.share.create"
+msgstr "Shared with a doctor"
+
+msgid "history.action.share.revoke"
+msgstr "Share withdrawn"
+
+msgid "history.action.share.open"
+msgstr "Doctor opened the share"
+
+msgid "history.action.share.preview"
+msgstr "Doctor viewed a preview"
+
+msgid "history.action.share.report"
+msgstr "Doctor opened a report"
+
+msgid "history.action.share.pack"
+msgstr "Doctor downloaded the pack"
+
+msgid "history.who.doctor"
+msgstr "A doctor (shared by a parent)"
+
+msgid "settings.share_max_days"
+msgstr "Longest share with a doctor"

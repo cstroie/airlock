@@ -3804,3 +3804,177 @@ msgstr "Csak most látható. Személyesen adja át; nem tároljuk olvasható for
 
 msgid "staff.issued.back"
 msgstr "Vissza a fiókhoz"
+
+msgid "share.link"
+msgstr "Megosztás az orvossal"
+
+msgid "share.title"
+msgstr "Megosztás az orvossal"
+
+msgid "share.lede"
+msgstr "Az orvosnak nincs szüksége fiókra. Ön választja ki a vizsgálatokat, az orvos e-mailben kap egy hivatkozást, a PIN-kódot pedig Ön adja át. A megosztást bármikor visszavonhatja."
+
+msgid "share.new"
+msgstr "Új megosztás"
+
+msgid "share.studies"
+msgstr "Megosztandó vizsgálatok"
+
+msgid "share.email"
+msgstr "Az orvos e-mail-címe"
+
+msgid "share.email_hint"
+msgstr "A hivatkozás erre a címre érkezik; az üzenet nem tartalmaz betegadatot."
+
+msgid "share.days"
+msgstr "Érvényes (nap)"
+
+msgid "share.days_hint"
+msgstr "Legfeljebb %(max)s nap, és soha nem tovább, mint a saját hozzáférése ezekhez a vizsgálatokhoz."
+
+msgid "share.submit"
+msgstr "Megosztás létrehozása"
+
+msgid "share.unavailable"
+msgstr "Ebből a kérésből jelenleg nem osztható meg semmi."
+
+msgid "share.existing"
+msgstr "A kérés megosztásai"
+
+msgid "share.doctor"
+msgstr "Orvos"
+
+msgid "share.state"
+msgstr "Állapot"
+
+msgid "share.state.active"
+msgstr "Aktív"
+
+msgid "share.state.revoked"
+msgstr "Visszavonva"
+
+msgid "share.state.expired"
+msgstr "Lejárt"
+
+msgid "share.state.locked"
+msgstr "Zárolva hibás PIN-ek után"
+
+msgid "share.until"
+msgstr "Érvényes eddig"
+
+msgid "share.activity"
+msgstr "Mit nyitott meg az orvos"
+
+msgid "share.event.open"
+msgstr "Megnyitotta a hivatkozást a PIN-nel"
+
+msgid "share.event.preview"
+msgstr "Megtekintett egy előnézetet"
+
+msgid "share.event.report"
+msgstr "Megnyitott egy leletet"
+
+msgid "share.event.pack"
+msgstr "Letöltötte a képcsomagot"
+
+msgid "share.not_opened"
+msgstr "Még nem nyitották meg."
+
+msgid "share.new_pin"
+msgstr "Új PIN"
+
+msgid "share.revoke"
+msgstr "Visszavonás"
+
+msgid "share.none"
+msgstr "Ezt a kérést még nem osztotta meg senkivel."
+
+msgid "share.pin_title"
+msgstr "PIN-kód az orvosnak"
+
+msgid "share.pin_lede"
+msgstr "A hivatkozást a(z) %(email)s címre küldtük. Ezt a PIN-kódot Ön adja át az orvosnak (személyesen, telefonon vagy üzenetben)."
+
+msgid "share.pin_once"
+msgstr "Csak most látható. A megosztás eddig érvényes: %(until)s. Ha a PIN elvész, adjon ki újat a megosztások listájából."
+
+msgid "share.back"
+msgstr "Vissza a megosztásokhoz"
+
+msgid "share.doctor_title"
+msgstr "Önnel megosztott képek"
+
+msgid "share.doctor_lede"
+msgstr "Egy szülő megosztotta Önnel gyermeke vizsgálati eredményeit. Adja meg a szülőtől kapott PIN-kódot."
+
+msgid "share.doctor_pin_hint"
+msgstr "Hat számjegy. Öt hibás próba után a hivatkozás zárolódik."
+
+msgid "share.doctor_notice"
+msgstr "A hozzáférés időben korlátozott, a szülő bármikor visszavonhatja. Minden megnyitást naplózunk."
+
+msgid "share.files_lede"
+msgstr "%(name)s egyik szülője osztotta meg."
+
+msgid "share.gone.title"
+msgstr "A hivatkozás nem érhető el"
+
+msgid "share.gone.text"
+msgstr "A hivatkozás hibás, lejárt vagy visszavonták."
+
+msgid "share.bad_pin"
+msgstr "A PIN-kód nem helyes."
+
+msgid "share.locked"
+msgstr "Túl sok hibás próba. Kérjen új PIN-kódot a szülőtől."
+
+msgid "share.rate_limited"
+msgstr "Ma túl sok megosztás történt. Próbálja holnap."
+
+msgid "share.not_ready"
+msgstr "Ez a kérés jelenleg nem osztható meg."
+
+msgid "share.bad_days"
+msgstr "Az érvényesség kívül esik a megengedett tartományon."
+
+msgid "share.no_studies"
+msgstr "Válasszon legalább egy vizsgálatot."
+
+msgid "share.study_unavailable"
+msgstr "A kiválasztott vizsgálatok egyike jelenleg nem osztható meg."
+
+msgid "share.too_many"
+msgstr "A kérésnek már megvan a megengedett legtöbb megosztása. Előbb vonjon vissza egyet."
+
+msgid "share.ended"
+msgstr "A megosztás véget ért."
+
+msgid "notify.email.share_link.subject"
+msgstr "Önnel megosztott orvosi képek — Airlock"
+
+msgid "notify.email.share_link.body"
+msgstr "Üdvözöljük,\n\nEgy szülő az Airlockon keresztül megosztotta Önnel gyermeke képalkotó vizsgálati eredményeit:\n%(site)s%(path)s\n\nSzüksége lesz a PIN-kódra, amelyet a szülőtől kap. A hozzáférés eddig érvényes: %(until)s, és bármikor visszavonható."
+
+msgid "history.action.share.create"
+msgstr "Orvossal megosztva"
+
+msgid "history.action.share.revoke"
+msgstr "Megosztás visszavonva"
+
+msgid "history.action.share.open"
+msgstr "Az orvos megnyitotta a megosztást"
+
+msgid "history.action.share.preview"
+msgstr "Az orvos megtekintett egy előnézetet"
+
+msgid "history.action.share.report"
+msgstr "Az orvos megnyitott egy leletet"
+
+msgid "history.action.share.pack"
+msgstr "Az orvos letöltötte a csomagot"
+
+msgid "history.who.doctor"
+msgstr "Egy orvos (szülő megosztásából)"
+
+msgid "settings.share_max_days"
+msgstr "Orvossal megosztás leghosszabb ideje"
