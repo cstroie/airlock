@@ -3978,3 +3978,39 @@ msgstr "A doctor (shared by a parent)"
 
 msgid "settings.share_max_days"
 msgstr "Longest share with a doctor"
+
+msgid "upload.results"
+msgstr "What became of the studies"
+
+msgid "upload.result"
+msgstr "Result"
+
+msgid "import_status.new"
+msgstr "New: added to the hospital archive"
+
+msgid "import_status.partial"
+msgstr "Partly new: only the series the archive lacks were added"
+
+msgid "import_status.present"
+msgstr "Already in the hospital archive: not added again"
+
+msgid "import_status.conflict"
+msgstr "Refused: it clashes with a study already in the archive"
+
+msgid "import_status.series"
+msgstr "%(new)s new series, %(skipped)s already there"
+
+msgid "import_conflict.patient"
+msgstr "another patient"
+
+msgid "import_conflict.study_date"
+msgstr "another study date"
+
+msgid "import_conflict.modality"
+msgstr "another modality"
+
+msgid "import_conflict.instance"
+msgstr "other images in a series already there"
+
+msgid "import_reason.conflict"
+msgstr "Same study identifier as one in the archive, but other content"

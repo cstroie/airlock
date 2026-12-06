@@ -420,3 +420,49 @@ def test_review_queue_approve_and_discard(
             gone is not None and gone.status == UploadStatus.DISCARDED and gone.files_deleted_at is not None
         )
     assert not files.path(settings, "uploads", up2.id.hex).exists()
+
+
+def test_the_uploader_is_told_what_became_of_each_study(
+    world: World, settings: PortalSettings, db_factory: sessionmaker[Session]
+) -> None:
+    """M17: new, partly new, already there and refused studies each carry an explanation."""
+    w = world
+    csrf = _csrf(w.public, f"/patients/{w.patient_id}/uploads")
+    r = w.public.post(f"/patients/{w.patient_id}/uploads", data={"csrf": csrf}, follow_redirects=False)
+    page = r.headers["location"]
+    upload_id = uuid.UUID(page.rsplit("/", 1)[1])
+    _send(w.public, f"/uploads/{upload_id}/files", csrf, "CD/DICOM/IM0001", DICOM)
+    w.public.post(f"/uploads/{upload_id}/submit", data={"csrf": csrf}, follow_redirects=False)
+    _scan(db_factory, settings, None)
+
+    def study(uid: str, status: str, **more: object) -> dict[str, object]:
+        return {
+            "study_uid": uid,
+            "study_date": "20261101",
+            "modality": "CT",
+            "instances": 3,
+            "status": status,
+            "exists": status in ("present", "conflict"),
+            **more,
+        }
+
+    with db_factory.begin() as db:
+        uploads.record_result(
+            db,
+            settings,
+            upload_id,
+            {
+                "outcome": "review",
+                "reason": "conflict",
+                "studies": [
+                    study("1.2.3.1", "new", imported=True),
+                    study("1.2.3.2", "partial", series_new=1, series_skipped=2),
+                    study("1.2.3.3", "present", series_skipped=2),
+                    study("1.2.3.4", "conflict", conflicts=["study_date", "instance"]),
+                ],
+            },
+        )
+    text = w.public.get(page).text
+    for label in ("Nouă", "Parțial nouă", "Deja în arhiva", "Refuzată", "altă dată a investigației"):
+        assert label in text, label
+    assert "1 serii noi, 2 deja existente" in text

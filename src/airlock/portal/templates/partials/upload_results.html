@@ -1,0 +1,22 @@
+{# What became of each study of an upload, in the uploader's words (M17): upload. #}
+{% set studies = upload.match_result.get('studies', []) if upload.match_result else [] %}
+{% if studies and upload.status in ('imported', 'review') %}
+<section class="section" aria-labelledby="h-results">
+    <h2 class="eyebrow" id="h-results"><span>{{ _('upload.results') }}</span></h2>
+    <div class="register-wrap"><table class="register">
+        <thead><tr><th>{{ _('visits.date') }}</th><th>{{ _('visits.study') }}</th><th>{{ _('upload.result') }}</th></tr></thead>
+        <tbody>
+        {% for s in studies %}
+            <tr>
+                <td class="mono">{{ s.study_date or '—' }}</td>
+                <td><span class="tag">{{ s.modality or '—' }}</span> {{ s.description }}</td>
+                <td>{{ _('import_status.' ~ (s.status or 'new')) }}
+                    {% if s.status == 'partial' %}<span class="sub">{{ _('import_status.series', new=s.series_new, skipped=s.series_skipped) }}</span>{% endif %}
+                    {% if s.status == 'conflict' %}<span class="sub">{% for c in s.conflicts %}{{ _('import_conflict.' ~ c) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endif %}

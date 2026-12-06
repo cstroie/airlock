@@ -39,7 +39,8 @@
                     </tbody>
                 </table>
                 {% if s.differences %}<p class="small">{{ _('staff.upload_review.differences') }}: {% for d in s.differences %}<span class="status status--bad">{{ _('match_diff.' ~ d) }}</span> {% endfor %}</p>{% endif %}
-                {% if s.exists %}<p class="small"><span class="status">{{ _('staff.upload_review.exists') }}</span></p>
+                <p class="small"><span class="status{% if s.status == 'conflict' %} status--bad{% elif s.status == 'new' %} status--ok{% endif %}">{{ _('import_status.' ~ (s.status or 'new')) }}</span>{% if s.status in ('partial', 'present') %} <span class="muted">{{ _('import_status.series', new=s.series_new, skipped=s.series_skipped) }}</span>{% endif %}{% if s.status == 'conflict' %} {% for c in s.conflicts %}<span class="status status--bad">{{ _('import_conflict.' ~ c) }}</span> {% endfor %}{% endif %}</p>
+                {% if s.exists %}
                 {% elif s.imported %}<p class="small"><span class="status status--ok">{{ _('upload_status.imported') }}</span></p>
                 {% elif can_import and s.study_uid in importable and not (exact_only and s.differences) %}
                     <label class="check"><input type="checkbox" name="study" value="{{ s.study_uid }}"{% if not s.differences %} checked{% endif %}> {{ _('staff.upload_review.import_this') }}</label>

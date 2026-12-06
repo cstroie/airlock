@@ -3978,3 +3978,39 @@ msgstr "Egy orvos (szülő megosztásából)"
 
 msgid "settings.share_max_days"
 msgstr "Orvossal megosztás leghosszabb ideje"
+
+msgid "upload.results"
+msgstr "Mi lett a vizsgálatokkal"
+
+msgid "upload.result"
+msgstr "Eredmény"
+
+msgid "import_status.new"
+msgstr "Új: felvéve a kórház archívumába"
+
+msgid "import_status.partial"
+msgstr "Részben új: csak az archívumból hiányzó sorozatok kerültek fel"
+
+msgid "import_status.present"
+msgstr "Már az archívumban van: nem került fel újra"
+
+msgid "import_status.conflict"
+msgstr "Elutasítva: ütközik egy már az archívumban lévő vizsgálattal"
+
+msgid "import_status.series"
+msgstr "%(new)s új sorozat, %(skipped)s már megvan"
+
+msgid "import_conflict.patient"
+msgstr "másik beteg"
+
+msgid "import_conflict.study_date"
+msgstr "más vizsgálati dátum"
+
+msgid "import_conflict.modality"
+msgstr "más modalitás"
+
+msgid "import_conflict.instance"
+msgstr "más képek egy már meglévő sorozatban"
+
+msgid "import_reason.conflict"
+msgstr "Az archívumban lévővel azonos vizsgálatazonosító, de eltérő tartalom"

@@ -246,7 +246,14 @@ class ImportedStudy(_Msg):
     source_patient_id: str = Field(default="", max_length=64)
     differences: list[str] = Field(default_factory=list, max_length=10)
     id_equal: bool = False
-    exists: bool = False  # already in the PACS: never imported twice
+    exists: bool = False  # nothing of it can be imported: already in the PACS, or refused (conflict)
+    # M17: what the PACS already holds of this study. new: absent; partial: some whole series are
+    # new; present: every series is there; conflict: same UID, different content (refused).
+    status: str = Field(default="new", pattern=r"^(new|partial|present|conflict)$")
+    series_new: int = Field(default=0, ge=0)
+    series_skipped: int = Field(default=0, ge=0)
+    instances_new: int = Field(default=0, ge=0)  # instances of the series that would be imported
+    conflicts: list[str] = Field(default_factory=list, max_length=10)
     imported: bool = False
     thumbnail: str = Field(default="", max_length=24000)  # base64 WebP of one image, for review
 

@@ -77,6 +77,8 @@ With stand-ins first; the lines marked † again with the hospital's test system
 | M16 | As a parent open a ready request, *Share with the doctor*: choose the studies, a test mailbox, 3 days | the email has a link and no patient data; the PIN is shown once on screen | ☐ |
 | M16 | As the doctor open the link, enter the PIN, open a preview, a report and download the pack | only the shared studies appear; the parent's page lists each opening | ☐ |
 | M16 | Place a hold on a shared study; then lift it; then revoke the share | the doctor is refused at once while held; the revoked link answers "not available" | ☐ |
+| M17 | Upload by a provider link a study the PACS already holds, then the same study plus one new series | the first is skipped as already there, the second imports only the new series; the uploader's page says so | ☐ |
+| M17 | Upload a study with the PACS's UID but another date | refused and flagged for staff; nothing stored; the review page names the reason | ☐ |
 | M10 | Load test (STAGING § 6): 20 clients, 120 s, public pages | p95 < 500 ms, no 5xx; signed-in pages < 1 s | ☐ |
 
 ## 4. Security (ORG, STG)

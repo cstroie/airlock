@@ -195,7 +195,10 @@ def test_desk_and_mismatches_go_to_review(
     )
     _drain(synced)
     r = _reload(db_factory, up.id)
-    assert (r.status, r.match_result["reason"]) == (UploadStatus.REVIEW, "already_in_pacs")
+    # (other date, other patient ID: the same UID with other content is a conflict, M17)
+    assert (r.status, r.match_result["reason"]) == (UploadStatus.REVIEW, "conflict")
+    assert r.match_result["studies"][0]["status"] == "conflict"
+    assert {"study_date", "modality"} & set(r.match_result["studies"][0]["conflicts"])
     assert pacs.stored == []
 
 
@@ -367,3 +370,119 @@ def test_provider_account_declared_identity(
     with db_factory() as db:
         patient = db.get(Patient, r.patient_id)
         assert patient is not None and patient.hospital_key == "P0099001"
+
+
+# -- M17: deduplication against the PACS (SPEC D100) ----------------------------------------------
+
+
+def _file(ds: object) -> bytes:
+    buf = io.BytesIO()
+    ds.save_as(buf, enforce_file_format=True)  # type: ignore[attr-defined]
+    return buf.getvalue()
+
+
+def _from_pacs(pacs: FakePacs, *, series: int, sop: str | None = None, **over: str) -> bytes:
+    """An instance of the PACS's own series (re-sent by the provider), optionally changed."""
+    src = pacs.instances[series - 1]
+    ds = copy.deepcopy(src)
+    ds.PatientSex = "M"
+    for key, value in over.items():
+        setattr(ds, key, value)
+    if sop:
+        ds.SOPInstanceUID = sop
+        ds.file_meta.MediaStorageSOPInstanceUID = sop
+    return _file(ds)
+
+
+def _new_series(pacs: FakePacs, *, number: int = 3) -> bytes:
+    ds = copy.deepcopy(pacs.instances[0])
+    ds.PatientSex = "M"
+    ds.SeriesInstanceUID = f"{STUDY_UID}.{number}"
+    ds.SOPInstanceUID = generate_uid()
+    ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+    return _file(ds)
+
+
+def _run(
+    synced: Worker, factory: sessionmaker[Session], settings: PortalSettings, items: list[bytes]
+) -> Upload:
+    up = _stage(factory, settings, [(f"IM{n}", d) for n, d in enumerate(items)], link=True)
+    _drain(synced)
+    return _reload(factory, up.id)
+
+
+def test_study_already_there_is_skipped_with_an_explanation(
+    synced: Worker, pacs: FakePacs, db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    before = len(pacs.instances)
+    items = [_from_pacs(pacs, series=1), _from_pacs(pacs, series=2)]
+    done = _run(synced, db_factory, settings, items)
+    assert done.status == UploadStatus.IMPORTED, done.match_result
+    study = done.match_result["studies"][0]
+    assert (study["status"], study["series_new"], study["series_skipped"]) == ("present", 0, 2)
+    assert study["exists"] and not study["imported"] and done.imported_study_uids == []
+    assert pacs.stored == [] and len(pacs.instances) == before
+
+
+def test_partly_present_study_imports_only_the_new_whole_series(
+    synced: Worker, pacs: FakePacs, db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    items = [_from_pacs(pacs, series=1), _new_series(pacs, number=3), _new_series(pacs, number=3)]
+    done = _run(synced, db_factory, settings, items)
+    assert done.status == UploadStatus.IMPORTED, done.match_result
+    study = done.match_result["studies"][0]
+    assert (study["status"], study["series_new"], study["series_skipped"]) == ("partial", 1, 1)
+    assert study["instances_new"] == 2 and study["imported"]
+    assert len(pacs.stored) == 2
+    assert {str(d.SeriesInstanceUID) for d in pacs.stored} == {f"{STUDY_UID}.3"}
+    assert all(str(d.PatientID) == CNP for d in pacs.stored)
+
+
+def test_a_present_series_is_never_extended(
+    synced: Worker, pacs: FakePacs, db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    # the upload has an instance of series 1 that the PACS lacks: the series is skipped whole
+    items = [_from_pacs(pacs, series=1), _from_pacs(pacs, series=1, sop=generate_uid())]
+    done = _run(synced, db_factory, settings, items)
+    assert done.status == UploadStatus.IMPORTED, done.match_result
+    assert done.match_result["studies"][0]["status"] == "present"
+    assert pacs.stored == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"StudyDate": "20200101"}, "study_date"),
+        ({"Modality": "US"}, "modality"),
+        ({"sop": "1.2.3.4.5.6"}, "instance"),  # same count, another instance in a present series
+    ],
+)
+def test_conflicting_content_is_refused_and_flagged(
+    synced: Worker,
+    pacs: FakePacs,
+    db_factory: sessionmaker[Session],
+    settings: PortalSettings,
+    change: dict[str, str],
+    expected: str,
+) -> None:
+    sop = change.pop("sop", None)
+    items = [_from_pacs(pacs, series=1, sop=sop, **change), _new_series(pacs)]
+    done = _run(synced, db_factory, settings, items)
+    assert done.status == UploadStatus.REVIEW, done.match_result
+    assert done.match_result["reason"] == "conflict"
+    study = done.match_result["studies"][0]
+    assert study["status"] == "conflict" and expected in study["conflicts"] and study["exists"]
+    assert pacs.stored == []  # the new series of a conflicting study is not imported either
+    # a reviewer cannot force it: the study is not importable
+    assert uploads.importable(done) == []
+
+
+def test_a_conflict_in_another_patient_is_refused(
+    synced: Worker, pacs: FakePacs, db_factory: sessionmaker[Session], settings: PortalSettings
+) -> None:
+    for ds in pacs.instances:
+        ds.PatientID = "SOMEONE-ELSE"
+    done = _run(synced, db_factory, settings, [_from_pacs(pacs, series=1, PatientID=PATIENT_ID)])
+    assert done.status == UploadStatus.REVIEW
+    assert done.match_result["studies"][0]["conflicts"] == ["patient"]
+    assert pacs.stored == []

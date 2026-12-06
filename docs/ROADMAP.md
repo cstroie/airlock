@@ -311,13 +311,14 @@ from their account, limited and revocable. Decisions (2026-12-05): PIN, everythi
 After the safety checks pass, the bridge asks the PACS what it already holds. Decisions (2026-12-05): conflicts are flagged and refused with
 an explanation; a partly present study imports only whole series that are missing.
 
-- [ ] Only real DICOM is considered (anything else in a zip or folder is ignored, as today)
-- [ ] Per study, series and instance: StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID looked up by C-FIND, study level first
-- [ ] Study absent: imported as before. Study present: only series whose SeriesInstanceUID is absent are imported, as whole series
-- [ ] A series already present is skipped whole, even when the upload has instances the PACS lacks: instances are never added to an existing series
-- [ ] Conflict (same UID, different content: patient, study date, modality, instance count or a differing SOP instance in a present series): the upload of that study is refused, flagged for staff, never overwritten
-- [ ] The refusal and every skip carry an explanation shown to the uploader (parent or provider) and on the staff review page: new, already in the PACS, refused with the reason
-- [ ] Tests with a fake PACS: all present, partly present (whole new series imported, present series skipped), none, conflicting content
+- [x] Only real DICOM is considered (anything else in a zip or folder is ignored, as today)
+- [x] Per study, series and instance: StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID looked up by C-FIND, study level first
+- [x] Study absent: imported as before. Study present: only series whose SeriesInstanceUID is absent are imported, as whole series
+- [x] A series already present is skipped whole, even when the upload has instances the PACS lacks: instances are never added to an existing series
+- [x] Conflict (same UID, different content: patient, study date, modality, or the same instance count with differing SOP instances in a present series; a different count alone is a skip, see D100): the upload of that study is refused, flagged for staff, never overwritten
+- [x] The refusal and every skip carry an explanation shown to the uploader (parent or provider) and on the staff review page: new, already in the PACS, refused with the reason
+- [x] Tests with a fake PACS: all present, partly present (whole new series imported, present series skipped), none, conflicting content
+- [ ] Staging check against the hospital's test PACS: series- and image-level C-FIND are supported (needs the staging host, O4)
 
 ## M18 — Language packs (M)
 

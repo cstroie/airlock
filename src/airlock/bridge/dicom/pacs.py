@@ -29,6 +29,7 @@ log = logging.getLogger(__name__)
 UID_RE = re.compile(r"^[0-9]+(\.[0-9]+)*$")
 # C-FIND matching keys come from our own records, never from users; still, a "*" or "?"
 # in a key would turn an exact lookup into a wildcard search across patients.
+MAX_SERIES_INSTANCES = 50_000  # image-level C-FIND of one series (a long CT can exceed max_find_results)
 WILDCARD_RE = re.compile(r"[*?\\]")
 
 # Status codes this SCP returns for refused instances.
@@ -58,6 +59,13 @@ class StudyHit:
     birth_date: str
     sex: str
     series: int | None
+    instances: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class SeriesHit:
+    series_uid: str
+    modality: str
     instances: int | None
 
 
@@ -170,6 +178,62 @@ class PacsClient:
             if assoc.is_established:
                 assoc.release()
         return hits
+
+    def _find_below(
+        self, level: str, study_uid: str, series_uid: str | None, keys: tuple[str, ...], limit: int = 0
+    ) -> list[Dataset]:
+        """SERIES or IMAGE level C-FIND inside one study (M17: deduplication against the PACS)."""
+        if not valid_uid(study_uid) or (series_uid and not valid_uid(series_uid)):
+            raise ValueError("invalid UID")
+        q = Dataset()
+        q.QueryRetrieveLevel = level
+        q.StudyInstanceUID = study_uid
+        if series_uid is not None:
+            q.SeriesInstanceUID = series_uid
+        for key in keys:
+            setattr(q, key, "")
+        ae = self._ae()
+        ae.add_requested_context(FIND_MODEL)
+        assoc = self._associate(ae)
+        found: list[Dataset] = []
+        cap = limit or self.s.max_find_results
+        try:
+            for status, ident in assoc.send_c_find(q, FIND_MODEL):
+                if not status:
+                    raise PacsError("C-FIND: connection timed out, aborted or invalid response")
+                if status.Status in (0xFF00, 0xFF01) and ident is not None:
+                    found.append(ident)
+                    if len(found) > cap:
+                        assoc.abort()
+                        raise PacsError(
+                            f"C-FIND returned more than {limit or self.s.max_find_results} results"
+                        )
+                elif status.Status != STATUS_SUCCESS:
+                    raise PacsError(f"C-FIND failed with status 0x{status.Status:04X}")
+        finally:
+            if assoc.is_established:
+                assoc.release()
+        return found
+
+    def find_series(self, study_uid: str) -> list[SeriesHit]:
+        keys = ("Modality", "NumberOfSeriesRelatedInstances")
+        out = []
+        for ds in self._find_below("SERIES", study_uid, "", keys):
+            count = ds.get("NumberOfSeriesRelatedInstances")
+            out.append(
+                SeriesHit(
+                    series_uid=str(ds.get("SeriesInstanceUID", "") or ""),
+                    modality=str(ds.get("Modality", "") or ""),
+                    instances=int(count) if count not in (None, "") else None,
+                )
+            )
+        return out
+
+    def find_instances(self, study_uid: str, series_uid: str) -> set[str]:
+        found = self._find_below(
+            "IMAGE", study_uid, series_uid, ("SOPInstanceUID",), limit=MAX_SERIES_INSTANCES
+        )
+        return {str(ds.get("SOPInstanceUID", "") or "") for ds in found} - {""}
 
     # -- C-GET ---------------------------------------------------------------------------
 

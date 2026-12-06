@@ -10,6 +10,12 @@ against the one target patient from HippoBridge, and decide:
   documents if accepted;
 - otherwise **review**: nothing is stored; the portal shows the differences.
 
+Deduplication against the PACS (M17, SPEC D100): a study the PACS does not hold is imported as
+before. For one it holds, only the series whose SeriesInstanceUID is absent are imported, as
+whole series; a series already there is skipped whole and never extended. Same UID with other
+content (patient, study date, modality, or the same number of instances but different ones) is
+a conflict: that study is refused and flagged, never overwritten.
+
 Imports are reconciled to the hospital patient, marked with their provenance, sent with
 C-STORE and verified with C-FIND. Study UIDs are kept, so re-uploads are recognised.
 """
@@ -59,6 +65,63 @@ def _sniff(path: Path) -> str:
     if head.startswith(b"PK\x03\x04"):
         return "zip"
     return "other"
+
+
+@dataclass(slots=True)
+class Series:
+    modality: str
+    paths: list[Path]
+    sops: set[str]
+
+
+@dataclass(frozen=True, slots=True)
+class Dedup:
+    status: str  # new | partial | present | conflict
+    new: tuple[str, ...]  # series to import, whole
+    skipped: int
+    conflicts: tuple[str, ...]
+
+
+def dedup(
+    ctx: BridgeContext,
+    study_uid: str,
+    ds: Dataset,
+    series: dict[str, Series],
+    patient_ids: set[str],
+    birth_date: str,
+) -> Dedup:
+    """Compare one uploaded study with what the PACS holds, by C-FIND at study, then series,
+    then (equal counts only) instance level."""
+    hits = ctx.pacs.find_studies(study_uid=study_uid)
+    if not hits:
+        return Dedup("new", tuple(series), 0, ())
+    hit = hits[0]
+    conflicts: list[str] = []
+    if (patient_ids and hit.patient_id and hit.patient_id not in patient_ids) or (
+        birth_date and hit.birth_date and hit.birth_date != birth_date
+    ):
+        conflicts.append("patient")
+    upload_date = str(ds.get("StudyDate", "") or "")[:8]
+    if upload_date and hit.study_date and hit.study_date[:8] != upload_date:
+        conflicts.append("study_date")
+    held = {s.series_uid: s for s in ctx.pacs.find_series(study_uid)}
+    new: list[str] = []
+    skipped = 0
+    for uid, up in series.items():
+        there = held.get(uid)
+        if there is None:
+            new.append(uid)
+            continue
+        skipped += 1
+        if there.modality and up.modality and there.modality != up.modality:
+            conflicts.append("modality")
+        elif there.instances == len(up.sops) and ctx.pacs.find_instances(study_uid, uid) != up.sops:
+            conflicts.append("instance")
+    if conflicts:
+        return Dedup("conflict", (), skipped, tuple(dict.fromkeys(conflicts)))
+    if not new:
+        return Dedup("present", (), skipped, ())
+    return Dedup("partial" if skipped else "new", tuple(new), skipped, ())
 
 
 @dataclass(frozen=True, slots=True)
@@ -259,6 +322,7 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
         # -- read and group ---------------------------------------------------------------------------
         progress.report(Stage.MATCHING)
         by_study: dict[str, list[Path]] = defaultdict(list)
+        by_series: dict[str, dict[str, Series]] = defaultdict(dict)
         headers: dict[str, Any] = {}
         variants: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
         invalid = 0
@@ -274,6 +338,11 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 invalid += 1
                 continue
             by_study[header.uids[0]].append(path)
+            one = by_series[header.uids[0]].setdefault(
+                header.uids[1], Series(str(header.ds.get("Modality", "") or "")[:16], [], set())
+            )
+            one.paths.append(path)
+            one.sops.add(header.uids[2])
             headers.setdefault(header.uids[0], header.ds)
             variants[header.uids[0]].add(header.identity)
 
@@ -291,13 +360,26 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
             expected, ours = declared_expected, set()
         journal = ctx.state.imported(upload_id)
         studies: list[ImportedStudy] = []
+        plan: dict[str, Dedup] = {}
         for uid, paths in sorted(by_study.items()):
             ds = headers[uid]
             found_match = match(ds, expected)
             differences = list(found_match.differences)
             if len(variants[uid]) > 1:
                 differences.append("inconsistent")
-            exists = uid not in journal and bool(ctx.pacs.find_studies(study_uid=uid))
+            if uid in journal:  # a retry of this very upload: its own instances are not "already there"
+                found_dedup = Dedup("new", tuple(by_series[uid]), 0, ())
+            else:
+                found_dedup = dedup(
+                    ctx,
+                    uid,
+                    ds,
+                    by_series[uid],
+                    ours | ({patient.pacs_id} if patient is not None else set()),
+                    expected.birth_date or "",
+                )
+            plan[uid] = found_dedup
+            instances_new = sum(len(by_series[uid][u].paths) for u in found_dedup.new)
             studies.append(
                 ImportedStudy(
                     study_uid=uid,
@@ -310,7 +392,12 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                     source_patient_id=_mask(str(ds.get("PatientID", "") or "")),
                     differences=differences[:10],
                     id_equal=bool(importing.source_ids(ds) & ours),
-                    exists=exists,
+                    exists=found_dedup.status in ("present", "conflict"),
+                    status=found_dedup.status,
+                    series_new=len(found_dedup.new),
+                    series_skipped=found_dedup.skipped,
+                    instances_new=instances_new,
+                    conflicts=list(found_dedup.conflicts),
                 )
             )
 
@@ -332,13 +419,13 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
                 reason = "invalid_files"
             elif not studies:
                 reason = "no_studies"
+            elif any(s.status == "conflict" for s in studies):
+                reason = "conflict"
             elif not all(s.id_equal for s in studies):
                 reason = "id_mismatch"
             elif any(s.differences for s in studies):
                 reason = "demographics"
-            elif any(s.exists for s in studies):
-                reason = "already_in_pacs"
-            else:
+            else:  # new, partly new, or entirely there (nothing to store: reported as skipped)
                 chosen = {s.study_uid for s in studies}
         if reason:
             studies = [s.model_copy(update={"thumbnail": _thumbnail(by_study[s.study_uid])}) for s in studies]
@@ -360,11 +447,12 @@ def upload_import(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]
         for s in studies:
             if s.study_uid not in chosen or s.exists:
                 continue
-            for path in by_study[s.study_uid]:
-                ds = dcmread(path)
-                importing.reconcile(ds, patient, ctx.settings.issuer_of_patient_id)
-                mark(ds, source, upload_id, now)
-                stored[s.study_uid].append(importing.save(ds, out / f"{uuid.uuid4().hex}.dcm"))
+            for series_uid in plan[s.study_uid].new:  # whole series only
+                for path in by_series[s.study_uid][series_uid].paths:
+                    ds = dcmread(path)
+                    importing.reconcile(ds, patient, ctx.settings.issuer_of_patient_id)
+                    mark(ds, source, upload_id, now)
+                    stored[s.study_uid].append(importing.save(ds, out / f"{uuid.uuid4().hex}.dcm"))
         doc_study = ""
         if take_docs and documents:
             doc_study, series = generate_uid(), generate_uid()

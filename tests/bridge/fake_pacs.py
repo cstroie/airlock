@@ -89,6 +89,35 @@ class FakePacs:
 
     def _find(self, event: evt.Event) -> Iterator[tuple[int, Dataset | None]]:
         query = event.identifier
+        instances = list(self.instances)
+        level = str(query.get("QueryRetrieveLevel", "STUDY"))
+        if level in ("SERIES", "IMAGE"):
+            study_uid = str(query.get("StudyInstanceUID", "") or "")
+            wanted = str(query.get("SeriesInstanceUID", "") or "")
+            below = [
+                d
+                for d in instances
+                if str(d.StudyInstanceUID) == study_uid and (not wanted or str(d.SeriesInstanceUID) == wanted)
+            ]
+            seen_series: set[str] = set()
+            for ds in below:
+                r = Dataset()
+                r.QueryRetrieveLevel = level
+                r.StudyInstanceUID = study_uid
+                r.SeriesInstanceUID = ds.SeriesInstanceUID
+                if level == "IMAGE":
+                    r.SOPInstanceUID = ds.SOPInstanceUID
+                elif str(ds.SeriesInstanceUID) in seen_series:
+                    continue
+                else:
+                    seen_series.add(str(ds.SeriesInstanceUID))
+                    r.Modality = ds.get("Modality", "")
+                    r.NumberOfSeriesRelatedInstances = len(
+                        [d for d in below if d.SeriesInstanceUID == ds.SeriesInstanceUID]
+                    )
+                yield 0xFF00, r
+            yield 0x0000, None
+            return
         seen: set[str] = set()
         for ds in self.instances:
             if not self._matches(query, ds) or ds.StudyInstanceUID in seen:

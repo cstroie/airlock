@@ -5,3 +5,4 @@
     {% if upload.submitted_at %}<dt>{{ _('upload.submitted') }}</dt><dd>{{ upload.submitted_at|local }}</dd>{% endif %}
     <dt>{{ _('upload.js.files') }}</dt><dd class="mono">{{ upload.file_count }} · {{ (upload.total_bytes / 1048576)|round(1) }} MB</dd>
 </dl>
+{% include 'partials/upload_results.html' %}
