@@ -1,6 +1,6 @@
 # Termeni de utilizare — Airlock
 
-> **PROIECT** v0.1, 2026-12-03 — de revizuit de consilierul juridic.
+> **PROIECT** v0.2, 2026-12-08 — de revizuit de consilierul juridic.
 
 ## 1. Scopul serviciului
 
@@ -17,8 +17,8 @@ medicală, medicul folosește fișierele DICOM din pachetul descărcat.
 
 - pacientul major;
 - pacientul de 16–17 ani, cu cont propriu creat la ghișeu;
-- părintele care exercită autoritatea părintească, tutorele, reprezentantul
-  instituției care are în grijă copilul;
+- pentru un pacient minor: părintele care exercită autoritatea părintească,
+  tutorele sau reprezentantul instituției care are în grijă pacientul;
 - unitățile medicale înregistrate și persoanele care au primit un link de
   încărcare de la spital.
 
@@ -28,7 +28,7 @@ medicală, medicul folosește fișierele DICOM din pachetul descărcat.
   legal;
 - să păstreze confidențiale parola, codurile primite prin SMS și tichetul;
 - să anunțe spitalul dacă pierde telefonul sau dacă se modifică situația
-  juridică (de exemplu, o hotărâre judecătorească privind copilul);
+  juridică (de exemplu, o hotărâre judecătorească privind reprezentarea pacientului);
 - să trimită doar investigații autentice, nemodificate, ale pacientului
   respectiv.
 

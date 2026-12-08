@@ -1,6 +1,6 @@
 # Notă de informare privind prelucrarea datelor personale — Airlock
 
-> **PROIECT** v0.1, 2026-12-03 — de revizuit de responsabilul cu protecția
+> **PROIECT** v0.2, 2026-12-08 — de revizuit de responsabilul cu protecția
 > datelor (DPO) și de consilierul juridic. Câmpurile `[…]` se completează de
 > spital. Traducerile în engleză și maghiară se fac după aprobarea textului
 > românesc.
@@ -15,14 +15,15 @@ Responsabil cu protecția datelor: [nume], [e-mail], [telefon].
 
 Airlock este serviciul online al spitalului prin care:
 
-- pacienții și reprezentanții legali ai copiilor primesc imaginile
-  investigațiilor imagistice (radiografii, ecografii, CT, RMN etc.) împreună
-  cu rezultatul (buletinul de interpretare);
-- pacienții, părinții și alte unități medicale trimit spitalului investigații
-  efectuate în altă parte.
+- pacienții (iar pentru pacienții minori, reprezentanții lor legali) primesc
+  imaginile investigațiilor imagistice (radiografii, ecografii, CT, RMN etc.)
+  împreună cu rezultatul (buletinul de interpretare);
+- pacienții, reprezentanții lor legali și alte unități medicale trimit
+  spitalului investigații efectuate în altă parte.
 
 Folosirea serviciului este opțională. Puteți obține aceleași documente și la
-ghișeul [secției de radiologie].
+ghișeul [secției de radiologie]. Medicul poate amâna temporar accesul la o
+investigație, când există un motiv medical.
 
 ## 3. Ce date prelucrăm
 
@@ -31,8 +32,8 @@ ghișeul [secției de radiologie].
 | Date de identificare | nume, prenume, data nașterii, CNP (numai în sistemele interne ale spitalului) |
 | Date de contact | număr de telefon mobil, adresă de e-mail |
 | Date privind sănătatea | imagini medicale, buletine de interpretare, descrierea investigațiilor |
-| Date despre reprezentare | calitatea de părinte, tutore sau reprezentant al instituției; restricții dispuse de instanță |
-| Documente de identitate | copii ale actelor de identitate și ale certificatelor de naștere, **numai** dacă alegeți verificarea la distanță — șterse imediat după verificare |
+| Date despre reprezentare | pentru pacienții minori: calitatea de părinte, tutore sau reprezentant al instituției; restricții dispuse de instanță |
+| Documente de identitate | copii ale actelor de identitate și, pentru reprezentanți, ale documentelor care dovedesc reprezentarea (certificat de naștere, hotărâre de tutelă sau de plasament), **numai** dacă alegeți verificarea la distanță — șterse imediat după verificare |
 | Date tehnice | adresa IP, data și ora accesărilor, jurnalul acțiunilor |
 
 ## 4. De ce și pe ce temei
@@ -67,14 +68,15 @@ Nu transferăm date în afara Spațiului Economic European.
 | Jurnalul de acces | [de stabilit de DPO] |
 | Investigațiile importate | conform regulilor de păstrare a documentelor medicale |
 
-## 7. Copiii
+## 7. Pacienții minori
 
-- Părinții au acces la investigațiile copilului până la vârsta de 18 ani,
-  cu excepția cazurilor în care o instanță a dispus altfel.
-- De la 16 ani, pacientul poate avea propriul cont, în paralel cu părinții.
-- La 18 ani, accesul părinților încetează.
-- Medicul poate amâna temporar accesul la o investigație, când există un
-  motiv medical.
+- Pentru un pacient minor, părinții sau tutorele au acces la investigațiile
+  acestuia până la vârsta de 18 ani, cu excepția cazurilor în care o instanță
+  a dispus altfel.
+- De la 16 ani, pacientul poate avea propriul cont, în paralel cu
+  reprezentanții legali.
+- La 18 ani, accesul reprezentanților legali încetează; pacientul are acces
+  numai prin propriul cont.
 
 ## 8. Drepturile dumneavoastră
 
@@ -91,4 +93,4 @@ Prima copie a datelor medicale este gratuită.
 Datele sunt păstrate în spital, criptate. Accesul cere parolă și un al doilea
 factor de autentificare. Mesajele SMS și e-mail nu conțin informații
 medicale. Fiecare acces este înregistrat; puteți vedea în cont cine a accesat
-investigațiile copilului dumneavoastră.
+investigațiile dumneavoastră sau ale pacientului pe care îl reprezentați.
