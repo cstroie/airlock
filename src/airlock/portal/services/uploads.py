@@ -45,6 +45,7 @@ from airlock.portal.models import (
 from airlock.portal.services.errors import RuleViolation
 from airlock.portal.services.jobs_portal import enqueue_once
 from airlock.portal.services.patients import patient_by_key
+from airlock.shared import cnp
 from airlock.shared.bridge_protocol import JobType, UploadImportResult
 from airlock.shared.db import utcnow
 
@@ -850,15 +851,9 @@ def discard_review(
 # -- provider accounts (M7b) ------------------------------------------------------------------------
 
 HOSPITAL_KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
-CNP_WEIGHTS = (2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9)
-
-
 def cnp_valid(value: str) -> bool:
     """Romanian personal numeric code: 13 digits, check digit (mod 11, 10 → 1)."""
-    if not re.fullmatch(r"[1-9]\d{12}", value):
-        return False
-    total = sum(int(d) * w for d, w in zip(value[:12], CNP_WEIGHTS, strict=True)) % 11
-    return int(value[12]) == (1 if total == 10 else total)
+    return cnp.valid(value)
 
 
 def declare(*, id_kind: str, id_value: str, family: str, given: str, birth: date) -> dict[str, str]:

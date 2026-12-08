@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import fnmatch
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
@@ -85,7 +86,8 @@ class FakePacs:
             wanted = str(query.get(key, "") or "")
             if wanted and str(ds.get(key, "")) != wanted:
                 return False
-        return True
+        name = str(query.get("PatientName", "") or "")
+        return not name or fnmatch.fnmatchcase(str(ds.get("PatientName", "")), name)
 
     def _find(self, event: evt.Event) -> Iterator[tuple[int, Dataset | None]]:
         query = event.identifier

@@ -134,7 +134,7 @@ queued ──claim──▶ running ──complete──▶ done
 | Job type | Created by | Bridge work |
 |---|---|---|
 | `catalog.refresh` | login, ticket redemption, refresh | Studies from **PACS C-FIND** by CNP (authoritative, covers orthopedics); demographics, requests and report status from **HippoBridge**; each study tied to its Hipocrate request by modality and day (SPEC D90–D92) → `POST /bridge/catalog`; detects moved / deleted studies → `POST /bridge/withdrawals` |
-| `patient.search` | staff *Find a patient* | Reads the sealed query (`GET /bridge/searches/{id}`), asks HippoBridge by Hipocrate id, CNP or name → candidates without CNP in the job result (SPEC D94) |
+| `patient.search` | staff *Find a patient* | Reads the sealed query (`GET /bridge/searches/{id}`), asks HippoBridge by Hipocrate id, CNP or name, then the PACS for patients Hipocrate lacks (surrogate key) → candidates without CNP in the job result (SPEC D94, D102, ADR 0018) |
 | `catalog.reconcile` | nightly, for every patient with an open grant | Same comparison as above, without a user trigger |
 | `preview.render` | approved request with preview | C-GET into the job directory → frames per series, down-sampled, default window (pydicom + Pillow) → WebP stack → upload; job directory deleted |
 | `pack.build` | approved request | C-GET from PACS (instances of other studies refused) → optional JPEG 2000 lossless → DICOMDIR file set (pydicom `FileSet`) → reports, README, manifest → upload; job directory deleted |

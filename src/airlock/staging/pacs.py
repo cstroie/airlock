@@ -8,6 +8,7 @@ attributes are replaced with the roster's, so every instance is fictional.
 from __future__ import annotations
 
 import copy
+import fnmatch
 import logging
 import threading
 from collections.abc import Iterator
@@ -117,7 +118,8 @@ class PacsStandIn:
             wanted = str(query.get(key, "") or "")
             if wanted and str(ds.get(key, "")) != wanted:
                 return False
-        return True
+        name = str(query.get("PatientName", "") or "")
+        return not name or fnmatch.fnmatchcase(str(ds.get("PatientName", "")), name)
 
     def _find(self, event: evt.Event) -> Iterator[tuple[int, Dataset | None]]:
         query = event.identifier

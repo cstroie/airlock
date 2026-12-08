@@ -3385,6 +3385,12 @@ msgstr "Megnyitás"
 msgid "staff.search.again"
 msgstr "Új keresés"
 
+msgid "staff.search.pacs_only"
+msgstr "Csak PACS"
+
+msgid "staff.search.pacs_hint"
+msgstr "„Csak PACS”: a beteg nincs regisztrálva a Hipocrate-ben (pl. ortopédia, járóbeteg-ellátás). A név a felvételekből, a születési dátum és a nem a CNP-ből származik. Jegy kiadása előtt ellenőrizze a személyazonosító okmányt."
+
 msgid "live.queued"
 msgstr "A kérésre vár a kórházi rendszer feldolgozása…"
 

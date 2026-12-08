@@ -31,6 +31,7 @@ UID_RE = re.compile(r"^[0-9]+(\.[0-9]+)*$")
 # in a key would turn an exact lookup into a wildcard search across patients.
 MAX_SERIES_INSTANCES = 50_000  # image-level C-FIND of one series (a long CT can exceed max_find_results)
 WILDCARD_RE = re.compile(r"[*?\\]")
+NAME_PATTERN_RE = re.compile(r"[A-Z-]{3}[A-Z -]*(\*[A-Z -]*)*")
 
 # Status codes this SCP returns for refused instances.
 STATUS_SUCCESS = 0x0000
@@ -147,6 +148,27 @@ class PacsClient:
         q.StudyInstanceUID = study_uid or ""
         q.AccessionNumber = accession or ""
         q.StudyDate = study_date or ""  # "YYYYMMDD-YYYYMMDD" range allowed
+        hits, _more = self._find_study_level(q, self.s.max_find_results, strict=True)
+        return hits
+
+    def find_by_name(self, pattern: str, limit: int) -> tuple[list[StudyHit], bool]:
+        """Studies whose PatientName matches ``pattern`` (staff search, SPEC D94): letters,
+        hyphens, spaces and ``*`` only, at least three letters before the first wildcard. At
+        most ``limit`` studies; the flag says the PACS had more (the query should be narrower)."""
+        if not NAME_PATTERN_RE.fullmatch(pattern):
+            raise ValueError("invalid PatientName pattern")
+        q = Dataset()
+        q.QueryRetrieveLevel = "STUDY"
+        q.PatientName = pattern
+        q.PatientID = ""
+        q.StudyInstanceUID = ""
+        q.AccessionNumber = ""
+        q.StudyDate = ""
+        return self._find_study_level(q, min(limit, self.s.max_find_results), strict=False)
+
+    def _find_study_level(self, q: Dataset, cap: int, *, strict: bool) -> tuple[list[StudyHit], bool]:
+        """Send a STUDY-level C-FIND. Past ``cap`` results the association is aborted: an error
+        when ``strict``, else the first ``cap`` hits and True."""
         for key in (
             "StudyTime",
             "ModalitiesInStudy",
@@ -157,7 +179,8 @@ class PacsClient:
             "NumberOfStudyRelatedSeries",
             "NumberOfStudyRelatedInstances",
         ):
-            setattr(q, key, "")
+            if key not in q:
+                setattr(q, key, "")
 
         ae = self._ae()
         ae.add_requested_context(FIND_MODEL)
@@ -169,15 +192,17 @@ class PacsClient:
                     raise PacsError("C-FIND: connection timed out, aborted or invalid response")
                 if status.Status in (0xFF00, 0xFF01) and ident is not None:
                     hits.append(_hit(ident))
-                    if len(hits) > self.s.max_find_results:
+                    if len(hits) > cap:
                         assoc.abort()
-                        raise PacsError(f"C-FIND returned more than {self.s.max_find_results} studies")
+                        if strict:
+                            raise PacsError(f"C-FIND returned more than {cap} studies")
+                        return hits[:cap], True
                 elif status.Status != STATUS_SUCCESS:
                     raise PacsError(f"C-FIND failed with status 0x{status.Status:04X}")
         finally:
             if assoc.is_established:
                 assoc.release()
-        return hits
+        return hits, False
 
     def _find_below(
         self, level: str, study_uid: str, series_uid: str | None, keys: tuple[str, ...], limit: int = 0

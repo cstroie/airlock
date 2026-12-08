@@ -3385,6 +3385,12 @@ msgstr "Open"
 msgid "staff.search.again"
 msgstr "New search"
 
+msgid "staff.search.pacs_only"
+msgstr "PACS only"
+
+msgid "staff.search.pacs_hint"
+msgstr "“PACS only”: not registered in Hipocrate (e.g. orthopedics, outpatients). The name comes from the images, the birth date and sex from the CNP. Check the identity document before issuing a ticket."
+
 msgid "live.queued"
 msgstr "The request is waiting for the hospital system to pick it up…"
 

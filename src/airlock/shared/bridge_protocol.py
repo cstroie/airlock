@@ -302,14 +302,16 @@ class PatientQuery(_Msg):
 
 
 class PatientCandidate(_Msg):
-    """A HippoBridge patient that fits the query: never the CNP."""
+    """A patient that fits the query: never the CNP. ``his`` comes from Hipocrate; ``pacs`` is
+    known only to the PACS (e.g. orthopedics, outpatients) under a surrogate key."""
 
     hospital_key: str = Field(pattern=r"^[A-Za-z0-9]{1,64}$")
     display_name: str = Field(max_length=200)
     birth_date: date | None = None
     sex: Literal["M", "F"] | None = None
+    source: Literal["his", "pacs"] = "his"
 
 
 class PatientSearchResult(_Msg):
     candidates: list[PatientCandidate] = Field(default_factory=list, max_length=MAX_CANDIDATES)
-    truncated: bool = False  # HippoBridge stops at 20: ask for a narrower query
+    truncated: bool = False  # HippoBridge stops at 20, the PACS at its cap: ask for a narrower query

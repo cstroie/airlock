@@ -5961,6 +5961,12 @@ msgstr ""
 msgid "staff.search.again"
 msgstr ""
 
+msgid "staff.search.pacs_only"
+msgstr "Лише в PACS"
+
+msgid "staff.search.pacs_hint"
+msgstr "«Лише в PACS»: пацієнта не зареєстровано в Hipocrate (наприклад, ортопедія, амбулаторія). Ім’я взято із зображень, дату народження та стать — із CNP. Перед видачею талона перевірте документ, що посвідчує особу."
+
 #. EN: The request is waiting for the hospital system to pick it up…
 #. Context: Interface text (live)
 msgid "live.queued"

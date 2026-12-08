@@ -54,6 +54,7 @@ from airlock.portal.services.patients import known_keys, patient_by_key
 from airlock.portal.services.requesters import short_name
 from airlock.portal.sessions import AuthLevel, Sessions
 from airlock.portal.templating import render
+from airlock.shared import cnp
 from airlock.shared.bridge_protocol import JobType
 from airlock.shared.db import utcnow
 
@@ -544,7 +545,7 @@ def patient_lookup(
         status_code=404 if key and not queued else 200,
         key=key,
         queued=queued,
-        fetchable=bool(HOSPITAL_KEY_RE.fullmatch(key)),
+        fetchable=bool(HOSPITAL_KEY_RE.fullmatch(key)) and not cnp.valid(key),
     )
 
 
@@ -560,7 +561,7 @@ def patient_fetch(
 ) -> Response:
     """Ask the bridge to load (or refresh) a patient from PACS and HippoBridge."""
     key = key.strip()
-    if not HOSPITAL_KEY_RE.fullmatch(key):
+    if not HOSPITAL_KEY_RE.fullmatch(key) or cnp.valid(key):  # a CNP is searched, never a key
         raise HTTPException(status_code=400)
     job, created = enqueue_once(db, JobType.CATALOG_REFRESH, {"hospital_key": key})
     audit.record(

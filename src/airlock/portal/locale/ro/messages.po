@@ -3384,6 +3384,12 @@ msgstr "Deschide"
 msgid "staff.search.again"
 msgstr "Căutare nouă"
 
+msgid "staff.search.pacs_only"
+msgstr "Doar în PACS"
+
+msgid "staff.search.pacs_hint"
+msgstr "„Doar în PACS”: pacient neînregistrat în Hipocrate (de ex. ortopedie, ambulatoriu). Numele provine din imagini, data nașterii și sexul din CNP. Verificați actul de identitate înainte de a emite un tichet."
+
 msgid "live.queued"
 msgstr "Cererea așteaptă să fie preluată de sistemul spitalului…"
 

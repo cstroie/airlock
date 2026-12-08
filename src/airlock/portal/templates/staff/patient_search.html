@@ -16,6 +16,7 @@
         <div class="alert" role="alert">{{ _('staff.search.none') }}</div>
     {% else %}
         {% if search.truncated %}<p class="small muted" role="status">{{ _('staff.search.truncated') }}</p>{% endif %}
+        {% if search.candidates|selectattr('source', 'equalto', 'pacs')|list %}<p class="small muted">{{ _('staff.search.pacs_hint') }}</p>{% endif %}
         <div class="register-wrap"><table class="register">
             <caption class="visually-hidden">{{ _('staff.search.title') }}</caption>
             <thead><tr>
@@ -25,7 +26,7 @@
             <tbody>
             {% for c in search.candidates %}
                 <tr>
-                    <td>{{ c.display_name }}{% if c.sex %} <span class="tag">{{ c.sex }}</span>{% endif %}</td>
+                    <td>{{ c.display_name }}{% if c.sex %} <span class="tag">{{ c.sex }}</span>{% endif %}{% if c.source == 'pacs' %} <span class="tag tag--warn">{{ _('staff.search.pacs_only') }}</span>{% endif %}</td>
                     <td class="mono">{{ c.birth_date or '—' }}</td>
                     <td class="mono">{{ c.hospital_key }}</td>
                     <td>{% if c.hospital_key in known %}<a class="btn btn--quiet small" href="{{ path('staff_patient', patient_id=known[c.hospital_key]) }}">{{ _('staff.search.open') }}</a>

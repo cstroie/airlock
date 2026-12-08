@@ -18,7 +18,8 @@ from zoneinfo import ZoneInfo
 from airlock.bridge import progress
 from airlock.bridge.handlers.context import BridgeContext, PermanentError
 from airlock.bridge.hippo import Exam, PatientInfo, match_studies
-from airlock.bridge.identity import cnp_hash
+from airlock.bridge.identity import SURROGATE_RE, cnp_hash
+from airlock.shared import cnp
 from airlock.shared.bridge_protocol import CatalogPatient, CatalogStudy, CatalogUpdate, Stage
 
 KEY_RE = re.compile(r"[A-Za-z0-9._/-]{1,64}")
@@ -28,7 +29,7 @@ def _sex(value: str | None) -> Literal["M", "F"] | None:
     return "M" if value == "M" else "F" if value == "F" else None
 
 
-def _dicom_date(value: str) -> date | None:
+def dicom_date(value: str) -> date | None:
     try:
         return date(int(value[:4]), int(value[4:6]), int(value[6:8])) if len(value) >= 8 else None
     except ValueError:
@@ -45,7 +46,7 @@ def _started_at(date_: date, time_: str, tz: ZoneInfo) -> datetime:
         return datetime(date_.year, date_.month, date_.day, 23, 59, 59, tzinfo=tz)
 
 
-def _dicom_name(value: str) -> str:
+def dicom_name(value: str) -> str:
     family, _, rest = value.partition("^")
     given = rest.split("^")[0] if rest else ""
     return " ".join(p.strip().title() for p in (given, family) if p.strip())
@@ -55,18 +56,30 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     key = str(payload.get("hospital_key", ""))
     if not KEY_RE.fullmatch(key):
         raise PermanentError("invalid hospital_key")
+    if cnp.valid(key):  # a CNP never becomes a portal key (ARCHITECTURE § 5)
+        raise PermanentError("a CNP is not a hospital key")
     now: datetime = ctx.clock()
 
     progress.report(Stage.SEARCHING)
-    info: PatientInfo | None = ctx.hippo.patient(key)
-    pacs_id = info.pacs_id if info is not None else key
+    person: str | None = None  # the CNP behind a surrogate key
+    if SURROGATE_RE.fullmatch(key):
+        person = ctx.state.cnp_for(key)
+        if person is None:
+            raise PermanentError("unknown PACS-only key: search the patient again")
+        info: PatientInfo | None = ctx.hippo.patient_by_cnp(person)
+        pacs_id = person
+    else:
+        info = ctx.hippo.patient(key)
+        pacs_id = info.pacs_id if info is not None else key
     hits = [h for h in ctx.pacs.find_studies(patient_id=pacs_id) if h.patient_id == pacs_id]
     if info is None and not hits:
         return {"found": False}
 
     if info is not None:
         patient = CatalogPatient(
-            hospital_key=key,
+            # A PACS-only patient Hipocrate has since registered: the update goes out under the
+            # Hipocrate id, and the portal links it to the surrogate key by the CNP hash.
+            hospital_key=info.hospital_key if person is not None else key,
             cnp_hash=cnp_hash(ctx.settings, info.cnp),
             display_name=info.display_name or key,
             birth_date=info.birth_date,
@@ -74,15 +87,17 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
         )
         exams: list[Exam] = ctx.hippo.exams(info)
     else:
-        # Known to the PACS only (e.g. orthopedics, SPEC Q2): demographics from DICOM.
-        first = hits[0]
-        born = _dicom_date(first.birth_date)
+        # Known to the PACS only (e.g. orthopedics, outpatients, SPEC Q2): the name from DICOM,
+        # the birth date and sex from the CNP when there is one.
+        first = max(hits, key=lambda h: h.study_date)
+        born = (cnp.birth_date(person) if person else None) or dicom_date(first.birth_date)
         if born is None:
             raise PermanentError("patient has no birth date in PACS or HippoBridge")
-        sex = first.sex if first.sex in ("M", "F") else None
+        sex = (cnp.sex(person) if person else None) or (first.sex if first.sex in ("M", "F") else None)
         patient = CatalogPatient(
             hospital_key=key,
-            display_name=_dicom_name(first.patient_name) or key,
+            cnp_hash=cnp_hash(ctx.settings, person),
+            display_name=dicom_name(first.patient_name) or key,
             birth_date=born,
             sex=_sex(sex),
         )
@@ -94,7 +109,7 @@ def refresh(ctx: BridgeContext, payload: dict[str, Any]) -> dict[str, Any]:
     tz = ZoneInfo(ctx.settings.timezone)
     dates = {}
     for h in hits:
-        study_date = _dicom_date(h.study_date)
+        study_date = dicom_date(h.study_date)
         if study_date is None:
             raise PermanentError(f"study without a valid date: {h.study_uid}")
         dates[h.study_uid] = study_date

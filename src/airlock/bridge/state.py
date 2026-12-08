@@ -1,5 +1,6 @@
 """Bridge-local bookkeeping in SQLite (ADR 0017): one process, one user, nothing clinical
-beyond study UIDs and instance counts.
+beyond study UIDs, instance counts and, for patients known only to the PACS, the CNP behind
+their surrogate key (it never leaves the bridge host).
 
 ``study_seen`` implements the "no new instances for N minutes" half of completeness
 (SPEC § 5.4): the time the instance count last changed.
@@ -38,6 +39,16 @@ class ImportJournal(StateBase):
     upload_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     study_uid: Mapped[str] = mapped_column(String(64), primary_key=True)
     stored_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class PacsOnlyPatient(StateBase):
+    """Surrogate key -> CNP for patients found in the PACS but not in Hipocrate."""
+
+    __tablename__ = "pacs_only_patient"
+
+    key: Mapped[str] = mapped_column(String(17), primary_key=True)
+    cnp: Mapped[str] = mapped_column(String(13), unique=True)
+    seen_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class BridgeState:
@@ -90,3 +101,18 @@ class BridgeState:
         with self.sessions.begin() as db:
             if db.get(ImportJournal, (upload_id, study_uid)) is None:
                 db.add(ImportJournal(upload_id=upload_id, study_uid=study_uid, stored_at=now))
+
+    def remember_pacs_only(self, key: str, cnp: str, now: datetime) -> None:
+        with self.sessions.begin() as db:
+            row = db.get(PacsOnlyPatient, key)
+            if row is None:
+                db.add(PacsOnlyPatient(key=key, cnp=cnp, seen_at=now))
+            elif row.cnp != cnp:  # a 64-bit collision: never map one key to two people
+                raise ValueError("surrogate key collision")
+            else:
+                row.seen_at = now
+
+    def cnp_for(self, key: str) -> str | None:
+        with self.sessions() as db:
+            row = db.get(PacsOnlyPatient, key)
+            return row.cnp if row is not None else None
