@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Airlock — propunere de pilot</title>
+<link rel="stylesheet" href="brief.css">
+<style>
+@page { size: 297mm 210mm; margin: 0; }
+.slide {
+    width: 297mm; height: 210mm; padding: 15mm 18mm 13mm; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page; display: flex; flex-direction: column;
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+.slide > header { margin-bottom: 7mm; }
+.slide h2 { font-size: 24pt; line-height: 1.12; margin-top: 3mm; max-width: 220mm; }
+.lede { font: 400 12.5pt/1.45 var(--serif); color: var(--ink-soft); max-width: 215mm; margin-top: 3mm; }
+.body { flex: 1; min-height: 0; align-content: start; }
+.body .card p { font-size: 10pt; }
+.body .card h3 { font-size: 11pt; }
+.foot {
+    position: absolute; left: 18mm; right: 18mm; bottom: 7mm; display: flex; justify-content: space-between;
+    font: 500 7.5pt/1 var(--mono); color: var(--ink-faint); border-top: 1px solid var(--rule); padding-top: 2.5mm;
+}
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.5mm; }
+.grid3.four { grid-template-columns: repeat(2, 1fr); gap: 6mm; }
+.four .card { padding: 6mm 6.5mm; }
+.four .card h3 { font-size: 13pt; margin-bottom: 2.5mm; }
+.four .card p { font-size: 11pt; }
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 9mm 1fr; gap: 2mm; margin-bottom: 4.5mm; }
+.steps li::before {
+    content: counter(s, upper-roman); font: 600 10pt/1.6 var(--serif); color: var(--signal);
+    border-top: 2px solid var(--signal); padding-top: 0.5mm;
+}
+.steps b { display: block; font-size: 12pt; margin-bottom: 0.8mm; }
+.steps span { color: var(--ink-soft); font-size: 10.5pt; }
+
+/* cover */
+.cover { background: var(--ink); color: var(--paper); }
+.cover .brand { color: var(--paper); }
+.cover .brand__sub { color: #b9bfca; }
+.cover h1 { font-size: 40pt; line-height: 1.05; margin: 30mm 0 6mm; max-width: 220mm; }
+.cover .lede { color: #d8dbe1; font-size: 14pt; }
+.cover .meta { position: absolute; left: 18mm; bottom: 14mm; font: 500 9pt/1.6 var(--mono); color: #b9bfca; }
+.cover .band { position: absolute; right: 0; top: 0; bottom: 0; width: 7mm; background: var(--signal); }
+
+.problem li { font-size: 12pt; margin-bottom: 4mm; }
+.problem .todo { font-size: 9.5pt; }
+.quote { border-left: 3px solid var(--signal); padding: 2mm 0 2mm 5mm; font: italic 400 12pt/1.45 var(--serif); color: var(--ink-soft); }
+
+.phones { display: flex; gap: 8mm; justify-content: center; align-items: flex-start; }
+.phones .phone { width: 56mm; }
+
+.staffgrid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8mm; }
+.staffgrid .shot img { height: 92mm; object-fit: cover; object-position: top left; }
+.staffgrid .shot + .shot { margin-top: 4mm; }
+.staffgrid .shot.small img { height: 40mm; }
+
+.flowwrap { margin-top: 2mm; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.5mm; margin-top: 7mm; }
+.notes .card { padding: 3mm 4mm; }
+
+.sec .card h3::before { content: "■ "; color: var(--signal); font-size: 8pt; vertical-align: 0.1em; }
+.legal td, .legal th { text-align: left; vertical-align: top; padding: 3mm 3mm 3mm 0; border-bottom: 1px solid var(--rule); font-size: 10.5pt; }
+.legal th { font-weight: 600; width: 58mm; }
+.legal { border-collapse: collapse; width: 100%; border-top: 1.4px solid var(--ink); }
+
+.ask { display: grid; grid-template-columns: 1.1fr 1fr; gap: 9mm; }
+.ask h3 { font-size: 11pt; margin: 0 0 2mm; }
+.ask ul { font-size: 11pt; }
+.ask li { margin-bottom: 1.5mm; }
+.big { font: 600 15pt/1.3 var(--serif); }
+.callout { background: var(--ink); color: var(--paper); border-radius: 2mm; padding: 5mm 6mm; }
+.callout .big { color: var(--paper); }
+.callout p { color: #d8dbe1; font-size: 10pt; margin-top: 2mm; }
+.sec .card { padding: 5.5mm 5.5mm; }
+.sec .card h3 { font-size: 12.5pt; margin-bottom: 2mm; }
+.sec .card p { font-size: 11pt; }
+.sec .grid3 { gap: 6mm; }
+.four .card { padding: 8mm 8mm; }
+.four .card h3 { font-size: 14pt; }
+.four .card p { font-size: 12pt; }
+.legal td, .legal th { font-size: 11.5pt; padding: 3.5mm 3mm 3.5mm 0; }
+.legal th { width: 62mm; }
+.benefits { font-size: 12.5pt !important; }
+.benefits li { margin-bottom: 3mm; }
+.ask ul { font-size: 12pt; }
+.ask h3 { font-size: 12.5pt; }
+.callout { padding: 7mm 8mm; }
+.big { font-size: 18pt; }
+.callout p { font-size: 11.5pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Copertă -->
+<section class="slide cover">
+    <div class="band"></div>
+    <div class="brand"><span class="brand__mark"><i></i></span><span><span class="brand__name">airlock</span><br><span class="brand__sub">Schimb de imagistică</span></span></div>
+    <h1>Imaginile și rezultatul, online, fără CD și fără drumuri în plus.</h1>
+    <p class="lede">Propunere de pilot pentru Secția de Radiologie și Imagistică Medicală: un serviciu prin care pacienții primesc investigațiile pe telefon sau pentru medicul lor, iar spitalul primește în siguranță investigațiile făcute în altă parte.</p>
+    <p class="meta">Pentru: șeful secției · <span class="todo" style="color:var(--paper);border-color:#f2a46c;background:transparent">[spitalul]</span><br>Decembrie 2026 · document de lucru, 9 pagini</p>
+</section>
+
+<!-- 2 · Problema -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">01</span> Situația de azi</p>
+        <h2>Fiecare copie de imagini înseamnă un drum, un CD și timp la ghișeu.</h2></header>
+    <div class="body cols2 problem">
+        <ul>
+            <li><strong>CD-uri inscripționate la cerere.</strong> Personalul pregătește, verifică și predă fiecare suport. <span class="todo">[de completat: CD-uri pe lună]</span></li>
+            <li><strong>Pacientul revine în persoană</strong> pentru imagini, pentru rezultat sau pentru o copie pierdută.</li>
+            <li><strong>Termenul legal de o lună</strong> pentru cererile de acces la date (GDPR) se urmărește manual.</li>
+            <li><strong>Investigațiile din alte unități</strong> sosesc pe CD-uri greu de citit, fără verificarea pacientului înainte de arhivare.</li>
+            <li><strong>Eliberările către instanțe, poliție sau asigurători</strong> se documentează pe hârtie.</li>
+        </ul>
+        <div>
+            <p class="quote">Pacientul are dreptul la o copie a datelor sale medicale, gratuit prima dată, în cel mult o lună. Spitalul trebuie să poată arăta cine a primit ce și pe ce temei.</p>
+            <p class="faint" style="margin-top:5mm">Cifrele marcate <span class="todo">[de completat]</span> se pot estima din registrul ghișeului; în timpul pilotului le măsoară aplicația (vezi pagina 9).</p>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>2 / 9</span></div>
+</section>
+
+<!-- 3 · Ce face -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">02</span> Ce face Airlock</p>
+        <h2>Un singur serviciu, patru situații frecvente.</h2>
+        <p class="lede">Lucrează lângă PACS și Hipocrate, fără să le înlocuiască. Medicii nu își schimbă modul de lucru: rezultatul semnat rămâne condiția pentru eliberare.</p></header>
+    <div class="body grid3 four">
+        <div class="card"><h3><span class="tick">✓</span>Pacientul își vede investigațiile</h3><p>Pe telefon (previzualizare) sau ca pachet DICOM complet pentru orice medic, cu programul de vizualizare inclus. Rezultatul vine odată cu imaginile.</p></div>
+        <div class="card"><h3><span class="tick">✓</span>Trimitere către medicul curant</h3><p>Pacientul trimite investigațiile unui medic printr-un link cu PIN, limitat în timp și retras oricând. Medicul nu are nevoie de cont.</p></div>
+        <div class="card"><h3><span class="tick">✓</span>Primirea investigațiilor din exterior</h3><p>Pacienții și clinicile partenere încarcă CD-ul sau fișierele. Sunt scanate antivirus, potrivite cu pacientul și marcate ca externe; la orice diferență decide un radiolog.</p></div>
+        <div class="card"><h3><span class="tick">✓</span>Eliberări către terți, documentate</h3><p>Instanțe, poliție, asigurători, alte spitale: temei legal, document justificativ, link cu PIN. Pentru autorități este necesară aprobarea șefului de secție.</p></div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>3 / 9</span></div>
+</section>
+
+<!-- 4 · Fluxul pacientului -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">03</span> Pentru pacient</p>
+        <h2>Trei pași, fără aplicație de instalat.</h2></header>
+    <div class="body cols2">
+        <div>
+            <ol class="steps">
+                <li><div><b>Tichetul de la ghișeu</b><span>După investigație, pacientul sau reprezentantul legal primește un tichet tipărit, după verificarea actului de identitate și a telefonului.</span></div></li>
+                <li><div><b>Codul de pe tichet și un cod prin SMS</b><span>Pe site-ul spitalului introduce codul de pe tichet, apoi codul primit prin SMS, și își alege o parolă. Contul rămâne pentru investigațiile următoare.</span></div></li>
+                <li><div><b>Vede sau descarcă</b><span>Imaginile apar după semnarea rezultatului. Previzualizare pe telefon sau pachet complet pentru medic; SMS și e-mail când pachetul este gata.</span></div></li>
+            </ol>
+            <p class="faint">Alternative: acces cu ROeID pentru propriile investigații; acces complet trimițând actele online, verificate de personal. Interfață în română, engleză, maghiară și ucraineană; verificată automat pentru accesibilitate (WCAG 2.1 AA).</p>
+        </div>
+        <div class="phones">
+            <div><div class="phone"><img src="img/public-home.png" alt="Pagina de start: codul de pe tichet"></div><p class="caption">Pagina de start, pe telefon</p></div>
+            <div><div class="phone"><img src="img/public-request.png" alt="Cererea în pregătire, cu termenul legal"></div><p class="caption">O cerere în pregătire, cu progresul</p></div>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>4 / 9</span></div>
+</section>
+
+<!-- 5 · Fluxul personalului -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">04</span> Pentru personal</p>
+        <h2>Puțini pași la ghișeu; termenele se urmăresc singure.</h2></header>
+    <div class="body staffgrid">
+        <div>
+            <div class="shot"><img src="img/staff-ticket.png" alt="Emiterea unui tichet"></div>
+            <div class="shot small"><img src="img/staff-requests.png" alt="Cererile ordonate după termenul legal"></div>
+            <p class="caption">Emiterea tichetului · cererile ordonate după termenul legal</p>
+        </div>
+        <div>
+            <ol class="steps">
+                <li><div><b>Ghișeu: caută, verifică, emite</b><span>Caută pacientul după nume sau CNP, bifează verificările, tipărește tichetul. Nu se scanează și nu se păstrează copia actului.</span></div></li>
+                <li><div><b>Radiologie: nimic nou</b><span>Imaginile pleacă doar cu rezultatul semnat. Eliberarea înainte de rezultat sau reținerea unei investigații se fac explicit, motivat.</span></div></li>
+                <li><div><b>Coordonare: cozi și termene</b><span>Cereri, acte de verificat, imagini externe, eliberări: fiecare coadă cu termenul ei. Rezumat zilnic pe e-mail, escaladare la depășire.</span></div></li>
+                <li><div><b>Conducere: indicatori lunari</b><span>Ponderea online, cereri în termen, încărcări, eliberări, fără date personale; export CSV.</span></div></li>
+            </ol>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>5 / 9</span></div>
+</section>
+
+<!-- 6 · Fluxul datelor -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">05</span> Fluxul datelor</p>
+        <h2>Arhiva rămâne în spital. Iese doar ce s-a cerut, pentru scurt timp.</h2></header>
+    <div class="body">
+        <div class="flow flowwrap">
+            <div class="zone zone--in">
+                <p class="zone__label">Rețeaua spitalului</p>
+                <div class="node"><b>PACS</b><span>arhiva de imagini</span></div>
+                <div class="node"><b>Hipocrate</b><span>pacienți, cereri, rezultate</span></div>
+                <div class="node"><b>Puntea Airlock</b><span>singura componentă care le accesează</span></div>
+            </div>
+            <div class="link"><span class="arrow">→</span>puntea inițiază conexiunea<br>(TLS mutual, cereri semnate)</div>
+            <div class="zone zone--dmz">
+                <p class="zone__label">DMZ</p>
+                <div class="node"><b>Portalul Airlock</b><span>site-ul public și ghișeul</span></div>
+                <div class="node"><b>Doar ce s-a cerut</b><span>pachete 7 zile sau 3 descărcări, previzualizări 7 zile</span></div>
+                <div class="node"><b>Fără CNP</b><span>pacientul este identificat printr-o amprentă criptografică</span></div>
+            </div>
+            <div class="link"><span class="arrow">⇄</span>HTTPS</div>
+            <div class="zone zone--net">
+                <p class="zone__label">Internet</p>
+                <div class="node"><b>Pacienți și reprezentanți</b><span>telefon sau calculator</span></div>
+                <div class="node"><b>Medici</b><span>link și PIN de la pacient</span></div>
+                <div class="node"><b>Clinici partenere, autorități</b><span>încărcări, eliberări aprobate</span></div>
+            </div>
+        </div>
+        <div class="notes">
+            <div class="card"><h3>Portalul nu „vede” spitalul</h3><p>Nu deschide nicio conexiune spre rețeaua internă. Un portal compromis nu poate interoga PACS sau Hipocrate.</p></div>
+            <div class="card"><h3>Puntea lucrează la cerere</h3><p>Aduce imaginile unui pacient doar pentru un acces acordat sau o cerere în curs, apoi le trimite gata pregătite.</p></div>
+            <div class="card"><h3>Importul este verificat</h3><p>Imaginile primite intră în PACS doar după potrivirea cu pacientul și confirmarea că au ajuns complet.</p></div>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>6 / 9</span></div>
+</section>
+
+<!-- 7 · Securitate -->
+<section class="slide sec">
+    <header><p class="eyebrow"><span class="num">06</span> Decizii de securitate</p>
+        <h2>Protecția este construită în flux, nu adăugată la final.</h2></header>
+    <div class="body grid3">
+        <div class="card"><h3>Separare pe zone</h3><p>Portalul în DMZ, fără drum spre interior; procese și conturi de bază de date separate pentru public, personal și punte.</p></div>
+        <div class="card"><h3>Autentificare în doi pași</h3><p>Pentru toți: parolă și cod (SMS, aplicație sau cheie de securitate). Personalul lucrează doar din rețeaua internă.</p></div>
+        <div class="card"><h3>Telefonul se schimbă doar la ghișeu</h3><p>Cu actul de identitate. Nimeni nu poate redirecționa accesul la investigațiile altcuiva.</p></div>
+        <div class="card"><h3>Nimic medical în mesaje</h3><p>SMS-urile și e-mailurile conțin doar coduri și linkuri; datele medicale se văd doar după autentificare.</p></div>
+        <div class="card"><h3>Jurnal de audit inalterabil</h3><p>Fiecare acces și fiecare acțiune a personalului, într-un lanț verificat zilnic. Pacientul vede în cont cine i-a accesat datele.</p></div>
+        <div class="card"><h3>Control dublu</h3><p>Ridicarea unei restricții și eliberările către autorități cer a doua persoană și codul din aplicația de autentificare.</p></div>
+        <div class="card"><h3>Restricții dispuse de instanță</h3><p>Blochează imediat accesul persoanei vizate, inclusiv al contului existent.</p></div>
+        <div class="card"><h3>Criptare</h3><p>Date și documente criptate pe disc; actele trimise online se șterg imediat după verificare.</p></div>
+        <div class="card"><h3>Implicit: acces refuzat</h3><p>Fiecare pagină declară cine are voie; testele verifică automat fiecare rol pe fiecare pagină.</p></div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>7 / 9</span></div>
+</section>
+
+<!-- 8 · Conformitate și beneficii -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">07</span> Conformitate și beneficii</p>
+        <h2>Ce câștigă secția.</h2></header>
+    <div class="body cols2">
+        <table class="legal">
+            <tr><th>Dreptul de acces (GDPR art. 15)</th><td>Copie a datelor medicale, termen de o lună urmărit automat, prelungire motivată de cel mult două luni.</td></tr>
+            <tr><th>Nu pentru diagnostic</th><td>Previzualizarea este marcată ca atare; diagnosticul se pune pe fișierele DICOM complete.</td></tr>
+            <tr><th>Eliberare după rezultat</th><td>Imaginile pleacă împreună cu rezultatul semnat; excepțiile sunt motivate și înregistrate.</td></tr>
+            <tr><th>Minimizarea datelor</th><td>Fără CNP în portal, fără copii ale actelor la ghișeu, date șterse după termenele stabilite.</td></tr>
+            <tr><th>Răspundere demonstrabilă</th><td>Jurnal de audit, istoricul accesului vizibil pacientului, eliberări cu temei și document.</td></tr>
+        </table>
+        <div>
+            <ul class="benefits">
+                <li><strong>Mai puține CD-uri și drumuri</strong> la ghișeu; suportul fizic rămâne pentru cine îl cere.</li>
+                <li><strong>Mai puține cereri întârziate</strong>: termenele sunt vizibile și escaladate.</li>
+                <li><strong>Imagini externe curate în PACS</strong>: verificate, potrivite cu pacientul, marcate ca externe.</li>
+                <li><strong>Pacienți informați</strong>: SMS când pachetul este gata, fără telefoane la secție.</li>
+                <li><strong>Imagine bună pentru spital</strong>: serviciu modern, accesibil, în patru limbi.</li>
+                <li><strong>Date pentru conducere</strong>: indicatori lunari, fără efort suplimentar.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>8 / 9</span></div>
+</section>
+
+<!-- 9 · Cererea -->
+<section class="slide">
+    <header><p class="eyebrow"><span class="num">08</span> Propunerea</p>
+        <h2>Un pilot la ghișeul de radiologie.</h2></header>
+    <div class="body ask">
+        <div>
+            <div class="callout"><p class="big">Aprobarea unui pilot de <span class="todo" style="background:transparent;color:#f2a46c;border-color:#f2a46c">[N]</span> săptămâni la ghișeul de radiologie.</p>
+                <p>Ghișeul continuă să elibereze CD-uri în paralel; pacienții aleg. Pilotul se poate opri oricând, fără efect asupra PACS sau Hipocrate.</p></div>
+            <h3 style="margin-top:6mm">Ce urmărim în pilot (măsurat de aplicație)</h3>
+            <ul>
+                <li>ponderea cererilor online față de cele de la ghișeu;</li>
+                <li>tichetele folosite din cele emise;</li>
+                <li>cererile închise în termenul legal;</li>
+                <li>timpul de pregătire a pachetelor și erorile tehnice.</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Avize necesare</h3>
+            <ul>
+                <li>Responsabilul cu protecția datelor: nota de informare și termenii (proiecte gata).</li>
+                <li>Serviciul IT: un server în DMZ, un server intern pentru punte, acces la PACS și HippoBridge.</li>
+                <li>Consilierul juridic: termenii de utilizare și eliberările către terți.</li>
+            </ul>
+            <h3 style="margin-top:5mm">Pașii următori</h3>
+            <ul>
+                <li>Prezentare scurtă și demonstrație pe date fictive, la cerere.</li>
+                <li>Instruirea personalului de la ghișeu: sub o oră <span class="todo">[de confirmat]</span>.</li>
+                <li>Furnizor SMS și certificat pentru domeniul site-ului.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="foot"><span>airlock · propunere de pilot</span><span>9 / 9</span></div>
+</section>
+
+</body>
+</html>
