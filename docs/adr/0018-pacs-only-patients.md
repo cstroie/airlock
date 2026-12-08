@@ -138,7 +138,8 @@ and opaque, and only the bridge can map it back to the CNP.
   through Hipocrate (`patient_by_cnp`). A PACS-only patient cannot yet get
   their own access by ROeID. Connecting the orthopedics system as a second
   identity source would close this gap and would make it the authority for
-  its patients.
+  its patients. Its specification is not yet available: the open points are
+  listed in SPEC Q2.
 - Patients the PACS files under something other than a CNP (foreigners
   without a CNP, unidentified emergencies) stay reachable only through
   Hipocrate.

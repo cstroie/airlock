@@ -422,7 +422,7 @@ arbitrary third persons by patients; heirs of deceased patients; signed packs.
 | # | Question | Owner | Blocks |
 |---|---|---|---|
 | Q1 | Orthopedic reports: long-term source (HippoBridge extension?) and how to recognise orthopedic-direct X-rays | Radiology + HippoBridge | M4 |
-| Q2 | HippoBridge coverage: RelatedPerson (parents) for all patients? Orthopedic studies? A dedicated Hipocrate service account for the bridge (D90; a radiology account meanwhile) | HippoBridge | M2 |
+| Q2 | HippoBridge coverage: RelatedPerson (parents, legal representatives) for all patients? A dedicated Hipocrate service account for the bridge (D90; a radiology account meanwhile)? Orthopedics/outpatient system (registers many X-ray patients absent from Hipocrate; specification not yet available): its interface (FHIR, HL7, database view); whether it exposes the CNP and its own patient id; whether it has exam or request records with date and modality (to match PACS studies, as D91 does for Hipocrate). Meanwhile such patients are found through the PACS under a surrogate key (D102, ADR 0018); eID sign-in and provider uploads cannot reach them until this system or Hipocrate covers them | HippoBridge; orthopedics system supplier | M2 |
 | Q3 | ROeID: relying party for the hospital; minors 16–17 | IT | M8 |
 | Q4 | Provider uploads for patients unknown to the hospital | Radiology | M7 |
 | Q5 | Retention: audit log, ticket records, third-party release documents | DPO | M1 |
