@@ -4,13 +4,14 @@
 <div class="wrap">
     <header class="pagehead">
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient', patient_id=patient.id) }}">{{ patient.display_name }}</a></nav>
-        <h1>{{ _('staff.studies.title') }}</h1>
-        <p class="lede">{{ _('staff.studies.lede') }}</p>
-        <form method="post" action="{{ path('staff_patient_fetch') }}">
-            <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-            <input type="hidden" name="key" value="{{ patient.hospital_key }}">
-            <button class="btn btn--quiet" type="submit">{{ _('staff.patient.refresh') }}</button>
-        </form>
+        <div class="pagehead__bar">
+            <div><h1>{{ _('staff.studies.title') }}</h1><p class="lede">{{ _('staff.studies.lede') }}</p></div>
+            <form class="pagehead__actions" method="post" action="{{ path('staff_patient_fetch') }}">
+                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                <input type="hidden" name="key" value="{{ patient.hospital_key }}">
+                <button class="btn btn--ghost" type="submit">{{ _('staff.patient.refresh') }}</button>
+            </form>
+        </div>
     </header>
 
     {% include 'staff/_error.html' %}
@@ -92,14 +93,15 @@
             </tbody>
         </table></div>
         {% else %}
-            <p class="muted">{{ _('staff.studies.none') }}</p>
+            <p class="empty">{{ _('staff.studies.none') }}</p>
         {% endif %}
     </section>
 
     {% if ctx.can(Perm.MEDIA_DESK) and releasable %}
-    <section class="section" aria-labelledby="h-desk">
-        <h2 class="eyebrow" id="h-desk"><span class="mono">02</span><span>{{ _('staff.desk.heading') }}</span></h2>
-        <p class="lede">{{ _('staff.desk.lede') }}</p>
+    <details class="fold"{% if error %} open{% endif %}>
+        <summary><h2 id="h-desk">{{ _('staff.desk.heading') }}</h2></summary>
+        <div class="fold__body">
+        <p class="hint">{{ _('staff.desk.lede') }}</p>
         <form class="form-narrow" method="post" action="{{ path('staff_desk_request', patient_id=patient.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <ul class="checklist">
@@ -108,20 +110,23 @@
             {% endfor %}
             </ul>
             <div class="field"><label for="dn">{{ _('staff.desk.recipient') }}</label><input class="input" id="dn" name="recipient_name" maxlength="200" required placeholder="{{ _('ph.name') }}"><small class="hint">{{ _('staff.desk.recipient_hint') }}</small></div>
-            <div class="choice" role="group" aria-label="{{ _('staff.desk.media') }}">
+            <fieldset class="choice">
+                <legend>{{ _('staff.desk.media') }}</legend>
                 <label><input type="radio" name="media" value="cd" checked> {{ _('staff.desk.cd') }}</label>
                 <label><input type="radio" name="media" value="usb"> {{ _('staff.desk.usb') }}</label>
-            </div>
+            </fieldset>
             <div class="field"><label for="dv">{{ _('visits.variant') }}</label><select class="select" id="dv" name="variant"><option value="original">{{ _('variant.original') }}</option><option value="j2k">{{ _('variant.j2k') }}</option></select></div>
             <button class="btn" type="submit">{{ _('staff.desk.submit') }}</button>
         </form>
-    </section>
+        </div>
+    </details>
     {% endif %}
 
     {% if ctx.can(Perm.THIRD_PARTY_CREATE) and releasable %}
-    <section class="section" aria-labelledby="h-tp">
-        <h2 class="eyebrow" id="h-tp"><span class="mono">02</span><span>{{ _('staff.release.heading') }}</span></h2>
-        <p class="lede">{{ _('staff.release.lede') }}</p>
+    <details class="fold"{% if error %} open{% endif %}>
+        <summary><h2 id="h-tp">{{ _('staff.release.heading') }}</h2></summary>
+        <div class="fold__body">
+        <p class="hint">{{ _('staff.release.lede') }}</p>
         <form class="form-narrow" method="post" enctype="multipart/form-data" action="{{ path('staff_release_create', patient_id=patient.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <ul class="checklist">
@@ -135,23 +140,25 @@
             <div class="field"><label for="tb">{{ _('staff.release.basis') }}</label><select class="select" id="tb" name="legal_basis">{% for b in legal_bases %}<option value="{{ b }}">{{ _('legal_basis.' ~ b) }}</option>{% endfor %}</select></div>
             <div class="field"><label for="tm">{{ _('staff.release.motivation') }}</label><textarea class="textarea" id="tm" name="motivation" maxlength="4000" minlength="20" required placeholder="{{ _('ph.motivation') }}" aria-describedby="tm-hint"></textarea><small class="hint" id="tm-hint">{{ _('hint.min', n=20) }}</small></div>
             <div class="field"><label for="td">{{ _('staff.release.document') }}</label><input class="input" id="td" type="file" name="document" accept="application/pdf,image/jpeg,image/png" required><small class="hint">{{ _('staff.release.document_hint') }}</small></div>
-            <div class="choice" role="group" aria-label="{{ _('staff.release.delivery') }}">
+            <fieldset class="choice">
+                <legend>{{ _('staff.release.delivery') }}</legend>
                 <label><input type="radio" name="delivery" value="link" checked> {{ _('delivery.link') }}</label>
                 <label><input type="radio" name="delivery" value="cd"> {{ _('delivery.cd') }}</label>
                 <label><input type="radio" name="delivery" value="usb"> {{ _('delivery.usb') }}</label>
-            </div>
+            </fieldset>
             <div class="field"><label for="te">{{ _('staff.release.email') }}</label><input class="input" id="te" type="email" name="email" maxlength="254" placeholder="name@example.com"><small class="hint">{{ _('staff.release.email_hint') }}</small></div>
             <div class="field"><label for="tph">{{ _('staff.release.phone') }}</label><input class="input" id="tph" type="tel" name="phone" maxlength="32" placeholder="+40 7xx xxx xxx"><small class="hint">{{ _('staff.release.phone_hint') }}</small></div>
             <div class="field"><label for="tv">{{ _('visits.variant') }}</label><select class="select" id="tv" name="variant"><option value="original">{{ _('variant.original') }}</option><option value="j2k">{{ _('variant.j2k') }}</option></select></div>
             <label class="check"><input type="checkbox" name="confidential" value="1"> <span>{{ _('staff.release.confidential') }}</span></label>
             <button class="btn" type="submit">{{ _('staff.release.submit') }}</button>
         </form>
-    </section>
+        </div>
+    </details>
     {% endif %}
 
     {% if ctx.can(Perm.UPLOAD_INGEST) or ctx.can(Perm.UPLOAD_LINK) or uploads %}
     <section class="section" aria-labelledby="h-up">
-        <h2 class="eyebrow" id="h-up"><span class="mono">04</span><span>{{ _('staff.uploads.heading') }}</span></h2>
+        <h2 class="eyebrow" id="h-up"><span class="mono">02</span><span>{{ _('staff.uploads.heading') }}</span></h2>
         {% if uploads %}
         <div class="register-wrap"><table class="register">
             <thead><tr><th>{{ _('upload.started') }}</th><th>{{ _('staff.uploads.channel') }}</th><th>{{ _('upload.status') }}</th><th>{{ _('upload.js.files') }}</th></tr></thead>
@@ -168,19 +175,24 @@
         </table></div>
         {% endif %}
         {% if ctx.can(Perm.UPLOAD_INGEST) %}
-        <form method="post" action="{{ path('staff_ingest_start', patient_id=patient.id) }}">
+        <form class="btnrow" method="post" action="{{ path('staff_ingest_start', patient_id=patient.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <button class="btn" type="submit">{{ _('staff.ingest.start') }}</button>
         </form>
         {% endif %}
         {% if ctx.can(Perm.UPLOAD_LINK) %}
+        <details class="fold">
+        <summary>{{ _('staff.upload_link.create') }}</summary>
+        <div class="fold__body">
         <form class="form-narrow" method="post" action="{{ path('staff_upload_link_create', patient_id=patient.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <div class="field"><label for="lp">{{ _('staff.upload_link.provider') }}</label><input class="input" id="lp" name="provider_name" maxlength="200" required minlength="3" placeholder="{{ _('ph.institution') }}" aria-describedby="lp-hint"><small class="hint" id="lp-hint">{{ _('hint.min', n=3) }}</small></div>
             <div class="field"><label for="ln">{{ _('staff.upload_link.note') }}</label><input class="input" id="ln" name="note" maxlength="500" placeholder="{{ _('ph.note') }}"></div>
             <div class="field"><label for="ld">{{ _('staff.upload_link.days') }}</label><input class="input mono" id="ld" name="days" type="number" min="1" max="14" value="7"></div>
-            <button class="btn btn--ghost" type="submit">{{ _('staff.upload_link.create') }}</button>
+            <button class="btn" type="submit">{{ _('staff.upload_link.create') }}</button>
         </form>
+        </div>
+        </details>
         {% if upload_links %}
         <ul class="index small">
         {% for l in upload_links %}
@@ -202,7 +214,7 @@
         {% endfor %}
         </ul>
         {% else %}
-            <p class="muted">{{ _('staff.requests.none') }}</p>
+            <p class="empty">{{ _('staff.requests.none') }}</p>
         {% endif %}
     </section>
 </div>

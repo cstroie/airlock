@@ -17,8 +17,8 @@
             {% for m in members %}
                 <tr>
                     <td><a class="mono" href="{{ path('staff_admin_member', staff_id=m.id) }}">{{ m.username }}</a><span class="sub">{{ m.display_name }}{% if not m.active %} · {{ _('staff.admin.disabled') }}{% endif %}</span></td>
-                    <td>{% for r in m.role_set|sort %}{{ _('role.' ~ r) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
-                    <td>{{ _('staff.admin.yes') if m.totp_secret_enc else _('staff.admin.no') }}</td>
+                    <td><ul class="chips">{% for r in m.role_set|sort %}<li class="chip">{{ _('role.' ~ r) }}</li>{% endfor %}</ul></td>
+                    <td><span class="status status--{{ 'ok' if m.totp_secret_enc else 'bad' }}">{{ _('staff.admin.yes') if m.totp_secret_enc else _('staff.admin.no') }}</span></td>
                     <td class="when">{{ m.last_login_at|local if m.last_login_at else '—' }}</td>
                     <td class="when">{{ m.roles_reviewed_at|local if m.roles_reviewed_at else '—' }}</td>
                 </tr>
@@ -26,9 +26,10 @@
             </tbody>
         </table>
     </div>
-    <details class="disclose">
+    <details class="fold"{% if error %} open{% endif %}>
         <summary>{{ _('staff.admin.new') }}</summary>
-        <form method="post" action="{{ path('staff_admin_create') }}">
+        <div class="fold__body">
+        <form class="form-narrow" method="post" action="{{ path('staff_admin_create') }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             {% include 'staff/_error.html' %}
             <div class="field">
@@ -47,6 +48,7 @@
             </fieldset>
             <button class="btn" type="submit">{{ _('staff.admin.create') }}</button>
         </form>
+        </div>
     </details>
 </div>
 {% endblock %}

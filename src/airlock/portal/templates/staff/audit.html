@@ -19,9 +19,9 @@
                 <tr>
                     <td class="num">{{ e.id }}</td>
                     <td class="when">{{ e.ts|local }}</td>
-                    <td>{{ e.actor_type }}<span class="sub mono">{{ e.actor_id or '' }}</span></td>
+                    <td>{{ e.actor_type }}<span class="sub mono trunc" title="{{ e.actor_id or '' }}">{{ e.actor_id or '' }}</span></td>
                     <td class="mono">{{ e.action }}</td>
-                    <td>{{ e.subject_type or '' }}<span class="sub mono">{{ e.subject_id or '' }}</span></td>
+                    <td>{{ e.subject_type or '' }}<span class="sub mono trunc" title="{{ e.subject_id or '' }}">{{ e.subject_id or '' }}</span></td>
                 </tr>
             {% endfor %}
             </tbody>

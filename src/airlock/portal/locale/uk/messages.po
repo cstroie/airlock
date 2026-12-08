@@ -232,6 +232,21 @@ msgstr "Увійти"
 msgid "nav.logout"
 msgstr "Вийти"
 
+msgid "nav.menu"
+msgstr "Меню"
+
+msgid "nav.group.desk"
+msgstr "Прийом"
+
+msgid "nav.group.queues"
+msgstr "Черги"
+
+msgid "nav.group.records"
+msgstr "Записи"
+
+msgid "nav.group.admin"
+msgstr "Адміністрування"
+
 #. EN: Children's Hospital · Radiology and Medical Imaging
 #. Context: Interface text (site)
 msgid "site.institution"

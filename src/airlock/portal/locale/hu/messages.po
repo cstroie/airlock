@@ -127,6 +127,21 @@ msgstr "Bejelentkezés"
 msgid "nav.logout"
 msgstr "Kijelentkezés"
 
+msgid "nav.menu"
+msgstr "Menü"
+
+msgid "nav.group.desk"
+msgstr "Ügyintézés"
+
+msgid "nav.group.queues"
+msgstr "Várólisták"
+
+msgid "nav.group.records"
+msgstr "Nyilvántartás"
+
+msgid "nav.group.admin"
+msgstr "Adminisztráció"
+
 msgid "site.institution"
 msgstr "Gyermekkórház · Radiológiai és Orvosi Képalkotási Osztály"
 

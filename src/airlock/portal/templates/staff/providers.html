@@ -22,18 +22,20 @@
         {% endfor %}
         </tbody>
     </table></div>
-    {% else %}<p class="muted">{{ _('staff.providers.none') }}</p>{% endif %}
+    {% else %}<p class="empty">{{ _('staff.providers.none') }}</p>{% endif %}
 
-    <section class="section" aria-labelledby="h-new">
-        <h2 class="eyebrow" id="h-new"><span class="mono">+</span><span>{{ _('staff.providers.new') }}</span></h2>
+    <details class="fold"{% if error %} open{% endif %}>
+        <summary><h2 id="h-new">{{ _('staff.providers.new') }}</h2></summary>
+        <div class="fold__body">
         <form class="form-narrow" method="post" action="{{ path('staff_provider_create') }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <div class="field"><label for="pn">{{ _('staff.providers.name') }}</label><input class="input" id="pn" name="name" maxlength="200" minlength="3" required placeholder="{{ _('ph.institution') }}" aria-describedby="pn-hint"><small class="hint" id="pn-hint">{{ _('hint.min', n=3) }}</small></div>
-            <div class="field"><label for="pc">{{ _('staff.providers.code') }}</label><input class="input mono" id="pc" name="code" maxlength="40" placeholder="123456" aria-describedby="pc-hint"><small class="hint" id="pc-hint">{{ _('hint.totp') }}</small></div>
+            <div class="field"><label for="pc">{{ _('staff.providers.code') }}</label><input class="input mono" id="pc" name="code" maxlength="40" placeholder="RO12345678"></div>
             <div class="field"><label for="pe">{{ _('staff.providers.email') }}</label><input class="input" id="pe" name="email" type="email" maxlength="254" placeholder="name@example.com"></div>
             <div class="field"><label for="pt">{{ _('staff.upload_link.note') }}</label><input class="input" id="pt" name="note" maxlength="500" placeholder="{{ _('ph.note') }}"></div>
             <button class="btn" type="submit">{{ _('staff.providers.create') }}</button>
         </form>
-    </section>
+        </div>
+    </details>
 </div>
 {% endblock %}

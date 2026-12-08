@@ -20,7 +20,7 @@
         <dt>{{ _('staff.requests.state') }}</dt><dd>
             <form method="post" action="{{ path('staff_provider_active', institution_id=inst.id) }}">
                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-                {% if inst.active %}<span class="status status--ok">{{ _('staff.upload_link.active') }}</span> <input type="hidden" name="active" value="0"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.disable') }}</button>
+                {% if inst.active %}<span class="status status--ok">{{ _('staff.upload_link.active') }}</span> <input type="hidden" name="active" value="0"><button class="btn btn--quiet btn--danger small" type="submit">{{ _('staff.providers.disable') }}</button>
                 {% else %}<span class="status status--bad">{{ _('staff.providers.inactive') }}</span> <input type="hidden" name="active" value="1"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.enable') }}</button>{% endif %}
             </form>
         </dd>
@@ -39,20 +39,25 @@
                     <td class="when">{{ u.last_login_at|local if u.last_login_at else '—' }}</td>
                     <td>
                         <form class="inline" method="post" action="{{ path('staff_provider_user_reset', user_id=u.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.reset') }}</button></form>
-                        <form class="inline" method="post" action="{{ path('staff_provider_user_active', user_id=u.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><input type="hidden" name="active" value="{{ '0' if u.active else '1' }}"><button class="btn btn--quiet small" type="submit">{{ _('staff.providers.disable') if u.active else _('staff.providers.enable') }}</button></form>
+                        <form class="inline" method="post" action="{{ path('staff_provider_user_active', user_id=u.id) }}"><input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}"><input type="hidden" name="active" value="{{ '0' if u.active else '1' }}"><button class="btn btn--quiet small{{ ' btn--danger' if u.active }}" type="submit">{{ _('staff.providers.disable') if u.active else _('staff.providers.enable') }}</button></form>
                     </td>
                 </tr>
             {% endfor %}
             </tbody>
         </table></div>
-        {% else %}<p class="muted">{{ _('staff.providers.no_users') }}</p>{% endif %}
+        {% else %}<p class="empty">{{ _('staff.providers.no_users') }}</p>{% endif %}
         {% if inst.active %}
+        <details class="fold"{% if error %} open{% endif %}>
+        <summary>{{ _('staff.providers.add_user') }}</summary>
+        <div class="fold__body">
         <form class="form-narrow" method="post" action="{{ path('staff_provider_user_create', institution_id=inst.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <div class="field"><label for="ue">{{ _('provider.login.username') }}</label><input class="input" id="ue" name="username" type="email" maxlength="254" required placeholder="name@example.com"></div>
             <div class="field"><label for="un">{{ _('staff.providers.person') }}</label><input class="input" id="un" name="display_name" maxlength="120" minlength="3" required placeholder="{{ _('ph.name') }}" aria-describedby="un-hint"><small class="hint" id="un-hint">{{ _('hint.min', n=3) }}</small></div>
             <button class="btn" type="submit">{{ _('staff.providers.add_user') }}</button>
         </form>
+        </div>
+        </details>
         {% endif %}
     </section>
 </div>

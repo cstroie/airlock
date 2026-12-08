@@ -9,8 +9,9 @@
     </header>
     {% include 'partials/error.html' %}
 
-    <section class="section" aria-labelledby="h-pk">
-        <h2 class="eyebrow" id="h-pk"><span class="mono">01</span><span>{{ _('security.passkeys') }}</span></h2>
+    <section class="card" aria-labelledby="h-pk">
+        <header class="card__head"><h2 id="h-pk">{{ _('security.passkeys') }}</h2></header>
+        <div class="card__body">
         <p>{{ _('security.passkeys_lede') }}</p>
         {% if keys %}
         <ul>
@@ -28,10 +29,12 @@
             <div class="field"><label for="kn">{{ _('staff.keys.name') }}</label><input class="input" id="kn" name="name" maxlength="60" required placeholder="{{ _('security.passkey_placeholder') }}"></div>
             <button class="btn" type="submit">{{ _('security.passkey_add') }}</button>
         </form>
+        </div>
     </section>
 
-    <section class="section" aria-labelledby="h-app">
-        <h2 class="eyebrow" id="h-app"><span class="mono">02</span><span>{{ _('security.app') }}</span></h2>
+    <section class="card" aria-labelledby="h-app">
+        <header class="card__head"><h2 id="h-app">{{ _('security.app') }}</h2></header>
+        <div class="card__body">
         {% if totp %}
             <p>{{ _('security.app_on') }}</p>
             <form method="post" action="{{ path('account_totp_remove') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn--ghost" type="submit">{{ _('security.app_remove') }}</button></form>
@@ -56,6 +59,7 @@
             <p>{{ _('security.app_lede') }}</p>
             <form method="post" action="{{ path('account_totp_start') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">{{ _('security.app_start') }}</button></form>
         {% endif %}
+        </div>
     </section>
     <p class="muted small">{{ _('security.sms_always') }}</p>
 </div>

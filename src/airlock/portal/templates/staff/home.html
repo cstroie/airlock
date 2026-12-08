@@ -10,23 +10,19 @@
     {% else %}
     <header class="pagehead"><h1>{{ _('staff.home.title') }}</h1></header>
     {% endif %}
-    <nav class="deskmenu" aria-label="{{ _('staff.home.title') }}">
-        <ul>
-            {% if ctx.can(Perm.IDENTITY_DESK) %}<li><a href="{{ path('staff_accounts') }}">{{ _('staff.accounts.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.IDENTITY_REMOTE) %}<li><a href="{{ path('staff_verify') }}">{{ _('staff.verify.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.THIRD_PARTY_CREATE) or ctx.can(Perm.THIRD_PARTY_APPROVE) %}<li><a href="{{ path('staff_releases') }}">{{ _('staff.releases.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.UPLOAD_REVIEW) %}<li><a href="{{ path('staff_upload_queue') }}">{{ _('staff.upload_review.queue') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.RESTRICTION_VIEW) %}<li><a href="{{ path('staff_restrictions') }}">{{ _('staff.home.restrictions') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.REQUEST_VIEW) %}<li><a href="{{ path('staff_requests') }}">{{ _('staff.requests.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.PROVIDER_ADMIN) %}<li><a href="{{ path('staff_providers') }}">{{ _('staff.providers.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.INDICATORS_READ) %}<li><a href="{{ path('staff_indicators') }}">{{ _('staff.indicators.title') }}</a></li>{% endif %}
-            {% if staging %}<li><a href="{{ path('staff_staging_outbox') }}">{{ _('staff.staging.title') }}</a></li>{% endif %}
-            <li><a href="{{ path('staff_me') }}">{{ _('me.title') }}</a></li>
-            {% if ctx.can(Perm.STAFF_ADMIN) %}<li><a href="{{ path('staff_admin') }}">{{ _('staff.home.staff') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.SETTINGS_ADMIN) %}<li><a href="{{ path('staff_settings') }}">{{ _('settings.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.SETTINGS_ADMIN) %}<li><a href="{{ path('staff_languages') }}">{{ _('languages.title') }}</a></li>{% endif %}
-            {% if ctx.can(Perm.AUDIT_READ) %}<li><a href="{{ path('staff_audit') }}">{{ _('staff.home.audit') }}</a></li>{% endif %}
+    {% set queues = ctx.can(Perm.REQUEST_VIEW) or ctx.can(Perm.IDENTITY_REMOTE) or ctx.can(Perm.UPLOAD_REVIEW) or ctx.can(Perm.THIRD_PARTY_CREATE) or ctx.can(Perm.THIRD_PARTY_APPROVE) or ctx.can(Perm.RESTRICTION_VIEW) or ctx.can(Perm.IDENTITY_DESK) %}
+    {% if queues %}
+    <section class="deskhome__queues" aria-labelledby="q-h">
+        <h2 id="q-h">{{ _('nav.group.queues') }}</h2>
+        <ul class="tiles">
+            {% if ctx.can(Perm.REQUEST_VIEW) %}<li><a class="tile" href="{{ path('staff_requests') }}"><span class="tile__title">{{ _('staff.requests.title') }}</span><span class="tile__desc">{{ _('staff.requests.lede') }}</span></a></li>{% endif %}
+            {% if ctx.can(Perm.IDENTITY_REMOTE) %}<li><a class="tile" href="{{ path('staff_verify') }}"><span class="tile__title">{{ _('staff.verify.title') }}</span></a></li>{% endif %}
+            {% if ctx.can(Perm.UPLOAD_REVIEW) %}<li><a class="tile" href="{{ path('staff_upload_queue') }}"><span class="tile__title">{{ _('staff.upload_review.queue') }}</span><span class="tile__desc">{{ _('staff.upload_review.queue_lede') }}</span></a></li>{% endif %}
+            {% if ctx.can(Perm.THIRD_PARTY_CREATE) or ctx.can(Perm.THIRD_PARTY_APPROVE) %}<li><a class="tile" href="{{ path('staff_releases') }}"><span class="tile__title">{{ _('staff.releases.title') }}</span><span class="tile__desc">{{ _('staff.releases.lede') }}</span></a></li>{% endif %}
+            {% if ctx.can(Perm.RESTRICTION_VIEW) %}<li><a class="tile" href="{{ path('staff_restrictions') }}"><span class="tile__title">{{ _('staff.home.restrictions') }}</span></a></li>{% endif %}
+            {% if ctx.can(Perm.IDENTITY_DESK) %}<li><a class="tile" href="{{ path('staff_accounts') }}"><span class="tile__title">{{ _('staff.accounts.title') }}</span><span class="tile__desc">{{ _('staff.accounts.lede') }}</span></a></li>{% endif %}
         </ul>
-    </nav>
+    </section>
+    {% endif %}
 </div>
 {% endblock %}

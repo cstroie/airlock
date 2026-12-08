@@ -1,0 +1,13 @@
+{# Language switch: the public masthead and the staff top bar. #}
+{% set current = locale %}
+<ul class="langs" aria-label="{{ _('a11y.language') }}">
+    {% for code in locales %}
+        <li>
+            {% if code == current %}
+                <span aria-current="true" lang="{{ code }}" title="{{ lang_name(code) }}">{{ code|upper }}</span>
+            {% else %}
+                <a href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ lang_name(code) }}">{{ code|upper }}</a>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

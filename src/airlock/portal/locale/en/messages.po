@@ -127,6 +127,21 @@ msgstr "Sign in"
 msgid "nav.logout"
 msgstr "Sign out"
 
+msgid "nav.menu"
+msgstr "Menu"
+
+msgid "nav.group.desk"
+msgstr "Desk"
+
+msgid "nav.group.queues"
+msgstr "Queues"
+
+msgid "nav.group.records"
+msgstr "Records"
+
+msgid "nav.group.admin"
+msgstr "Administration"
+
 msgid "site.institution"
 msgstr "Children's Hospital · Radiology and Medical Imaging"
 

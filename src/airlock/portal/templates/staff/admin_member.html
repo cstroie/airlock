@@ -18,8 +18,9 @@
         <dt>{{ _('staff.admin.open_sessions') }}</dt><dd>{{ session_count }}</dd>
     </dl>
 
-    <section class="section" aria-labelledby="h-roles">
-        <h2 class="eyebrow" id="h-roles"><span class="mono">01</span><span>{{ _('staff.admin.roles') }}</span></h2>
+    <section class="card" aria-labelledby="h-roles">
+        <header class="card__head"><h2 id="h-roles">{{ _('staff.admin.roles') }}</h2></header>
+        <div class="card__body">
         <form class="form-narrow" method="post" action="{{ path('staff_admin_roles', staff_id=member.id) }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <fieldset class="field"{% if is_self %} disabled{% endif %}>
@@ -33,11 +34,13 @@
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <button class="btn btn--quiet" type="submit">{{ _('staff.admin.mark_reviewed') }}</button>
         </form>
+        </div>
     </section>
 
     {% if not is_self %}
-    <section class="section" aria-labelledby="h-actions">
-        <h2 class="eyebrow" id="h-actions"><span class="mono">02</span><span>{{ _('staff.admin.actions') }}</span></h2>
+    <section class="card" aria-labelledby="h-actions">
+        <header class="card__head"><h2 id="h-actions">{{ _('staff.admin.actions') }}</h2></header>
+        <div class="card__body">
         <ul class="checklist">
             <li class="action">
                 <form method="post" action="{{ path('staff_admin_password', staff_id=member.id) }}">
@@ -64,11 +67,12 @@
                 <form method="post" action="{{ path('staff_admin_active', staff_id=member.id) }}">
                     <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                     <input type="hidden" name="active" value="{{ '0' if member.active else '1' }}">
-                    <button class="btn btn--ghost" type="submit">{{ _('staff.admin.disable' if member.active else 'staff.admin.enable') }}</button>
+                    <button class="btn {{ 'btn--danger' if member.active else 'btn--ghost' }}" type="submit">{{ _('staff.admin.disable' if member.active else 'staff.admin.enable') }}</button>
                     <small class="hint">{{ _('staff.admin.disable_hint' if member.active else 'staff.admin.enable_hint') }}</small>
                 </form>
             </li>
         </ul>
+        </div>
     </section>
     {% endif %}
 </div>

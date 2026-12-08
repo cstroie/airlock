@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% block body_class %}desk{% endblock %}
-{% block masthead %}{% with sub='brand.desk' %}{% include 'partials/masthead.html' %}{% endwith %}{% endblock %}
+{% block body_class %}desk{% if desk and desk.csrf and ctx %} desk--app{% endif %}{% endblock %}
+{% block masthead %}
+    {% if desk and desk.csrf and ctx %}{% include 'staff/_shell.html' %}
+    {% else %}{% with sub='brand.desk' %}{% include 'partials/masthead.html' %}{% endwith %}{% endif %}
+{% endblock %}
 {% block colophon %}<footer class="colophon colophon--desk"><div class="wrap"><p class="small">{{ _('staff.footer') }}</p></div></footer>{% endblock %}

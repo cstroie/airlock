@@ -126,6 +126,21 @@ msgstr "Autentificare"
 msgid "nav.logout"
 msgstr "Ieșire"
 
+msgid "nav.menu"
+msgstr "Meniu"
+
+msgid "nav.group.desk"
+msgstr "Ghișeu"
+
+msgid "nav.group.queues"
+msgstr "De rezolvat"
+
+msgid "nav.group.records"
+msgstr "Evidențe"
+
+msgid "nav.group.admin"
+msgstr "Administrare"
+
 msgid "site.institution"
 msgstr "Spitalul de Copii · Secția Radiologie și Imagistică Medicală"
 

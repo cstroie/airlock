@@ -5,13 +5,15 @@
     <header class="pagehead">
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('me.title') }}</nav>
         <h1>{{ _('me.title') }}</h1>
-        <p class="lede"><span class="mono">{{ ctx.staff.username }}</span> · {% for r in ctx.staff.role_set|sort %}{{ _('role.' ~ r) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        <p class="lede"><span class="mono">{{ ctx.staff.username }}</span></p>
+        <ul class="chips">{% for r in ctx.staff.role_set|sort %}<li class="chip">{{ _('role.' ~ r) }}</li>{% endfor %}</ul>
     </header>
     {% if done %}<div class="confirm" role="status">{{ _('me.done.' ~ done) }}</div>{% endif %}
 
     <div class="split">
-    <section class="section" aria-labelledby="h-profile">
-        <h2 class="eyebrow" id="h-profile"><span class="mono">01</span><span>{{ _('me.profile') }}</span></h2>
+    <section class="card" aria-labelledby="h-profile">
+        <header class="card__head"><h2 id="h-profile">{{ _('me.profile') }}</h2></header>
+        <div class="card__body">
         <form class="form-narrow" method="post" action="{{ path('staff_me_profile') }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             {% if section == 'profile' %}{% include 'staff/_error.html' %}{% endif %}
@@ -29,10 +31,12 @@
             </div>
             <button class="btn" type="submit">{{ _('me.save') }}</button>
         </form>
+        </div>
     </section>
 
-    <section class="section" aria-labelledby="h-password">
-        <h2 class="eyebrow" id="h-password"><span class="mono">02</span><span>{{ _('me.password') }}</span></h2>
+    <section class="card" aria-labelledby="h-password">
+        <header class="card__head"><h2 id="h-password">{{ _('me.password') }}</h2></header>
+        <div class="card__body">
         <form class="form-narrow" method="post" action="{{ path('staff_me_password') }}">
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             {% if section == 'password' %}{% include 'staff/_error.html' %}{% endif %}
@@ -52,11 +56,13 @@
             </div>
             <button class="btn" type="submit">{{ _('me.password_submit') }}</button>
         </form>
+        </div>
     </section>
     </div>
 
-    <section class="section" aria-labelledby="h-factor">
-        <h2 class="eyebrow" id="h-factor"><span class="mono">03</span><span>{{ _('me.factor') }}</span></h2>
+    <section class="card" aria-labelledby="h-factor">
+        <header class="card__head"><h2 id="h-factor">{{ _('me.factor') }}</h2></header>
+        <div class="card__body">
         <dl class="sheet">
             <dt>{{ _('me.totp') }}</dt>
             <dd>{{ _('staff.admin.yes') if has_totp else _('staff.admin.no') }} · <a href="{{ path('staff_me_totp') }}">{{ _('me.totp_replace') }}</a></dd>
@@ -64,10 +70,12 @@
             <dd>{{ key_count }} · <a href="{{ path('staff_keys') }}">{{ _('me.keys_manage') }}</a></dd>
         </dl>
         <p><small class="hint">{{ _('me.factor_hint') }}</small></p>
+        </div>
     </section>
 
-    <section class="section" aria-labelledby="h-sessions">
-        <h2 class="eyebrow" id="h-sessions"><span class="mono">04</span><span>{{ _('me.sessions') }}</span></h2>
+    <section class="card" aria-labelledby="h-sessions">
+        <header class="card__head"><h2 id="h-sessions">{{ _('me.sessions') }}</h2></header>
+        <div class="card__body">
         <div class="register-wrap"><table class="register">
             <thead><tr><th>{{ _('me.session_started') }}</th><th>{{ _('me.session_seen') }}</th><th>{{ _('me.session_ip') }}</th><th></th></tr></thead>
             <tbody>
@@ -87,10 +95,12 @@
             <button class="btn btn--ghost" type="submit">{{ _('me.sessions_end') }}</button>
         </form>
         {% endif %}
+        </div>
     </section>
 
-    <section class="section" aria-labelledby="h-events">
-        <h2 class="eyebrow" id="h-events"><span class="mono">05</span><span>{{ _('me.events') }}</span></h2>
+    <section class="card" aria-labelledby="h-events">
+        <header class="card__head"><h2 id="h-events">{{ _('me.events') }}</h2></header>
+        <div class="card__body">
         <div class="register-wrap"><table class="register">
             <thead><tr><th>{{ _('me.event_when') }}</th><th>{{ _('me.event_what') }}</th><th>{{ _('me.session_ip') }}</th></tr></thead>
             <tbody>
@@ -99,6 +109,7 @@
             {% endfor %}
             </tbody>
         </table></div>
+        </div>
     </section>
 </div>
 {% endblock %}

@@ -47,7 +47,7 @@
                 {% elif can_decide and exact_only %}<p class="small">{{ _('staff.upload_review.needs_reviewer') }}</p>{% endif %}
             </div>
         </article>
-        {% else %}<p class="muted">{{ _('staff.upload_review.no_studies') }}</p>{% endfor %}
+        {% else %}<p class="empty">{{ _('staff.upload_review.no_studies') }}</p>{% endfor %}
         {% if result.get('documents') %}
             <p>{{ _('staff.upload_review.documents', n=result.documents) }}</p>
             {% if can_import %}<label class="check"><input type="checkbox" name="documents" value="1"> {{ _('staff.upload_review.import_docs') }}</label>{% endif %}

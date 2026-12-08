@@ -30,7 +30,7 @@
             {% endfor %}
             </tbody>
         </table></div>
-        {% else %}<p class="muted">{{ _('staff.grant.none') }}</p>{% endif %}
+        {% else %}<p class="empty">{{ _('staff.grant.none') }}</p>{% endif %}
     </section>
 
     {% if not account.closed_at %}

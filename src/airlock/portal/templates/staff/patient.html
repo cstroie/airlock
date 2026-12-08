@@ -2,16 +2,26 @@
 {% block title %}{{ patient.display_name }} · airlock{% endblock %}
 {% block body %}
 <div class="wrap">
-    <header class="pagehead">
+    <header class="pagehead patientbar">
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / <a href="{{ path('staff_patient_lookup') }}">{{ _('staff.lookup.title') }}</a></nav>
-        <h1>{{ patient.display_name }}</h1>
-        <dl class="sheet">
-            <dt>{{ _('staff.patient.key') }}</dt><dd class="mono">{{ patient.hospital_key }}</dd>
-            <dt>{{ _('staff.patient.born') }}</dt><dd><span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }}</dd>
-            <dt>{{ _('staff.patient.updated') }}</dt><dd class="mono">{{ patient.updated_at|local }}</dd>
-        </dl>
-        <p><a class="btn" href="{{ path('staff_studies', patient_id=patient.id) }}">{{ _('staff.studies.title') }} <span class="arrow" aria-hidden="true">→</span></a></p>
+        <div class="pagehead__bar">
+            <div>
+                <h1>{{ patient.display_name }}</h1>
+                <dl class="sheet sheet--facts">
+                    <dt>{{ _('staff.patient.key') }}</dt><dd class="mono">{{ patient.hospital_key }}</dd>
+                    <dt>{{ _('staff.patient.born') }}</dt><dd><span class="mono">{{ patient.birth_date.isoformat() }}</span> · {{ _('staff.patient.age', n=age) }}</dd>
+                    <dt>{{ _('staff.patient.updated') }}</dt><dd class="mono">{{ patient.updated_at|local }}</dd>
+                </dl>
+            </div>
+            <div class="pagehead__actions">
+                <a class="btn" href="{{ path('staff_studies', patient_id=patient.id) }}">{{ _('staff.studies.title') }} <span class="arrow" aria-hidden="true">→</span></a>
+                {% if ctx.can(Perm.TICKET_ISSUE) %}<a class="btn btn--ghost" href="{{ path('staff_ticket_new', patient_id=patient.id) }}">{{ _('staff.ticket.new') }}</a>{% endif %}
+            </div>
+        </div>
     </header>
+    {% for r in restrictions if r.active %}
+    <div class="alert alert--banner" role="status"><strong>{{ _('staff.restriction.heading') }} · {{ _('staff.restriction.active') }}</strong> {{ r.person_name }} ({{ r.person_relation }}) — {{ r.document_ref }}</div>
+    {% endfor %}
 
     {% include 'staff/_error.html' %}
 
@@ -60,12 +70,13 @@
             </table>
         </div>
         {% else %}
-            <p class="muted">{{ _('staff.restriction.none') }}</p>
+            <p class="empty">{{ _('staff.restriction.none') }}</p>
         {% endif %}
 
         {% if ctx.can(Perm.RESTRICTION_PLACE) %}
-        <details class="disclose">
+        <details class="fold">
             <summary>{{ _('staff.restriction.place') }}</summary>
+            <div class="fold__body">
             <form class="form-narrow" method="post" action="{{ path('staff_restriction_place', patient_id=patient.id) }}">
                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                 {% if requesters %}
@@ -82,17 +93,15 @@
                 <div class="field"><label for="pr">{{ _('staff.restriction.relation') }}</label><input class="input" id="pr" name="person_relation" maxlength="40" required placeholder="{{ _('ph.relation') }}"></div>
                 <div class="field"><label for="dr">{{ _('staff.restriction.document') }}</label><input class="input" id="dr" name="document_ref" maxlength="200" required placeholder="{{ _('ph.document_ref') }}"><small class="hint">{{ _('staff.restriction.document_hint') }}</small></div>
                 <div class="field"><label for="rs">{{ _('staff.restriction.reason') }}</label><textarea class="textarea" id="rs" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea></div>
-                <button class="btn" type="submit">{{ _('staff.restriction.place_submit') }}</button>
+                <button class="btn btn--danger" type="submit">{{ _('staff.restriction.place_submit') }}</button>
             </form>
+            </div>
         </details>
         {% endif %}
     </section>
 
     <section class="section" aria-labelledby="h-tickets">
         <h2 class="eyebrow" id="h-tickets"><span class="mono">02</span><span>{{ _('staff.ticket.heading') }}</span></h2>
-        {% if ctx.can(Perm.TICKET_ISSUE) %}
-            <p><a class="btn" href="{{ path('staff_ticket_new', patient_id=patient.id) }}">{{ _('staff.ticket.new') }}</a></p>
-        {% endif %}
         {% if tickets %}
         <div class="register-wrap">
             <table class="register">
@@ -111,7 +120,7 @@
                             {% if t.status == 'issued' and ctx.can(Perm.TICKET_ISSUE) %}
                             <form method="post" action="{{ path('staff_ticket_revoke', ticket_id=t.id) }}">
                                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-                                <button class="btn btn--quiet small" type="submit">{{ _('staff.ticket.revoke') }}</button>
+                                <button class="btn btn--quiet btn--danger small" type="submit">{{ _('staff.ticket.revoke') }}</button>
                             </form>
                             {% endif %}
                         </td>
@@ -121,7 +130,7 @@
             </table>
         </div>
         {% else %}
-            <p class="muted">{{ _('staff.ticket.none') }}</p>
+            <p class="empty">{{ _('staff.ticket.none') }}</p>
         {% endif %}
     </section>
 
@@ -132,7 +141,7 @@
             <table class="register">
                 <thead><tr>
                     <th>{{ _('staff.grant.holder') }}</th><th>{{ _('staff.grant.relation') }}</th><th>{{ _('staff.grant.basis') }}</th>
-                    <th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th><th>{{ _('staff.grant.since') }}</th><th></th>
+                    <th>{{ _('staff.grant.scope') }}</th><th>{{ _('staff.grant.status') }}</th><th>{{ _('staff.grant.since') }}</th><th><span class="visually-hidden">{{ _('staff.grant.revoke') }}</span></th>
                 </tr></thead>
                 <tbody>
                 {% for g in grants %}
@@ -141,15 +150,19 @@
                         <td>{{ _('relation.' ~ g.relation) }}</td>
                         <td class="num">{{ g.basis }}</td>
                         <td>{{ _('scope.' ~ g.scope) }}{% if g.accessions %}<span class="sub mono">{{ g.accession_set|sort|join(', ') }}</span>{% endif %}</td>
-                        <td>{{ _('grant_status.' ~ g.status) }}</td>
+                        <td><span class="status status--{{ {'active': 'ok', 'revoked': 'bad'}.get(g.status, 'wait') }}">{{ _('grant_status.' ~ g.status) }}</span></td>
                         <td class="when">{{ g.valid_from|local }}{% if g.valid_until %}<span class="sub">→ {{ g.valid_until|local }}</span>{% endif %}</td>
-                        <td>
+                        <td class="actions">
                         {% if g.status != 'revoked' and ctx.can(Perm.IDENTITY_DESK) %}
-                            <form method="post" action="{{ path('staff_grant_revoke', grant_id=g.id) }}" class="inline">
-                                <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
-                                <input class="input small" name="reason" maxlength="200" required minlength="5" placeholder="{{ _('staff.grant.revoke_reason') }}" aria-label="{{ _('staff.grant.revoke_reason') }}">
-                                <button class="btn btn--quiet small" type="submit">{{ _('staff.grant.revoke') }}</button>
-                            </form>
+                            <details class="disclose">
+                                <summary>{{ _('staff.grant.revoke') }}</summary>
+                                <form method="post" action="{{ path('staff_grant_revoke', grant_id=g.id) }}">
+                                    <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+                                    <label class="label" for="gr-{{ g.id }}">{{ _('staff.grant.revoke_reason') }}</label>
+                                    <input class="input" id="gr-{{ g.id }}" name="reason" maxlength="200" required minlength="5">
+                                    <button class="btn btn--danger" type="submit">{{ _('staff.grant.revoke') }}</button>
+                                </form>
+                            </details>
                         {% elif g.revoke_reason %}<span class="sub">{{ g.revoke_reason }}</span>{% endif %}
                         </td>
                     </tr>
@@ -158,7 +171,7 @@
             </table>
         </div>
         {% else %}
-            <p class="muted">{{ _('staff.grant.none') }}</p>
+            <p class="empty">{{ _('staff.grant.none') }}</p>
         {% endif %}
     </section>
 </div>

@@ -11,7 +11,7 @@
 
     <dl class="sheet">
         <dt>{{ _('request.patient') }}</dt><dd>{% if patient %}<a href="{{ path('staff_studies', patient_id=patient.id) }}">{{ patient.display_name }}</a>{% endif %}</dd>
-        <dt>{{ _('staff.requests.requester') }}</dt><dd>{{ requester.display_name if requester else (req.recipient_name or '—') }}<span class="sub">{{ _('channel.' ~ req.channel) }}</span></dd>
+        <dt>{{ _('staff.requests.requester') }}</dt><dd>{{ requester.display_name if requester else (req.recipient_name or '—') }}<span class="muted"> · {{ _('channel.' ~ req.channel) }}</span></dd>
         <dt>{{ _('staff.requests.state') }}</dt><dd>{{ _('request_status.' ~ req.status) }}{% if req.last_error %}<span class="sub">{{ req.last_error }}</span>{% endif %}</dd>
         <dt>{{ _('request.received') }}</dt><dd>{{ req.received_at|local }}</dd>
         <dt>{{ _('request.deadline') }}</dt><dd>{{ req.deadline|local }}{% if req.extended_until %}<span class="sub">{{ _('request.extended') }}: {{ req.extension_reason }} · {{ staff_names.get(req.extended_by, '—') }}</span>{% endif %}</dd>
@@ -59,7 +59,7 @@
             <form class="form-narrow" method="post" action="{{ path('staff_request_reject', request_id=req.id) }}">
                 <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
                 <div class="field"><label for="rn">{{ _('staff.requests.reject_note') }}</label><textarea class="textarea" id="rn" name="note" maxlength="2000" required placeholder="{{ _('ph.note') }}"></textarea></div>
-                <button class="btn btn--ghost" type="submit">{{ _('staff.requests.reject') }}</button>
+                <button class="btn btn--danger" type="submit">{{ _('staff.requests.reject') }}</button>
             </form>
         </details>
     </section>
@@ -79,7 +79,7 @@
             <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
             <div class="field"><label for="eu">{{ _('staff.requests.extend_until') }}</label><input class="input mono" id="eu" type="date" name="until" max="{{ latest_extension }}" required><small class="hint">{{ _('staff.requests.extend_hint') }}</small></div>
             <div class="field"><label for="er">{{ _('staff.requests.extend_reason') }}</label><textarea class="textarea" id="er" name="reason" maxlength="2000" required placeholder="{{ _('ph.reason') }}"></textarea></div>
-            <button class="btn btn--ghost" type="submit">{{ _('staff.requests.extend') }}</button>
+            <button class="btn" type="submit">{{ _('staff.requests.extend') }}</button>
         </form>
     </section>
     {% endif %}

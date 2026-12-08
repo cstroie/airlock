@@ -14,8 +14,9 @@
         <p class="small muted">{{ _('account.page.phone_note') }}</p>
     </header>
 
-    <section class="section" aria-labelledby="h-em">
-        <h2 class="eyebrow" id="h-em"><span class="mono">01</span><span>{{ _('account.email') }}</span></h2>
+    <section class="card" aria-labelledby="h-em">
+        <header class="card__head"><h2 id="h-em">{{ _('account.email') }}</h2></header>
+        <div class="card__body">
         <form class="form-narrow" method="post" action="{{ path('account_email') }}">
             <input type="hidden" name="csrf" value="{{ who.csrf }}">
             {% if section == 'email' %}{% include 'partials/error.html' %}{% endif %}
@@ -26,10 +27,12 @@
             </div>
             <button class="btn" type="submit">{{ _('account.page.email_submit') }}</button>
         </form>
+        </div>
     </section>
 
-    <section class="section" aria-labelledby="h-pw">
-        <h2 class="eyebrow" id="h-pw"><span class="mono">02</span><span>{{ _('account.page.password') }}</span></h2>
+    <section class="card" aria-labelledby="h-pw">
+        <header class="card__head"><h2 id="h-pw">{{ _('account.page.password') }}</h2></header>
+        <div class="card__body">
         <form class="form-narrow" method="post" action="{{ path('account_password') }}">
             <input type="hidden" name="csrf" value="{{ who.csrf }}">
             {% if section == 'password' %}{% include 'partials/error.html' %}{% endif %}
@@ -48,19 +51,23 @@
             </div>
             <button class="btn" type="submit">{{ _('account.page.password_submit') }}</button>
         </form>
+        </div>
     </section>
 
     <p><a class="btn btn--ghost" href="{{ path('account_security') }}">{{ _('security.title') }} <span class="arrow" aria-hidden="true">→</span></a> <span class="muted small">{{ _('security.link_hint') }}</span></p>
 
     {% if request.app.state.oidc is defined and request.app.state.oidc.ready %}
-    <section class="section" aria-labelledby="h-eid">
-        <h2 class="eyebrow" id="h-eid"><span class="mono">eID</span><span>{{ _('eid.title') }}</span></h2>
+    <section class="card" aria-labelledby="h-eid">
+        <header class="card__head"><h2 id="h-eid">{{ _('eid.title') }}</h2></header>
+        <div class="card__body">
         {% with purpose='link', csrf=who.csrf %}{% include 'partials/eid_button.html' %}{% endwith %}
+        </div>
     </section>
     {% endif %}
 
-    <section class="section" aria-labelledby="h-close">
-        <h2 class="eyebrow" id="h-close"><span class="mono">03</span><span>{{ _('account.close.heading') }}</span></h2>
+    <section class="card" aria-labelledby="h-close">
+        <header class="card__head"><h2 id="h-close">{{ _('account.close.heading') }}</h2></header>
+        <div class="card__body">
         <p>{{ _('account.close.text') }}</p>
         <form class="form-narrow" method="post" action="{{ path('account_close') }}">
             <input type="hidden" name="csrf" value="{{ who.csrf }}">
@@ -71,8 +78,9 @@
             </div>
             <label class="check"><input type="checkbox" name="understood" value="1" required> <span>{{ _('account.close.confirm') }}</span></label>
             <p></p>
-            <button class="btn btn--ghost" type="submit">{{ _('account.close.submit') }}</button>
+            <button class="btn btn--danger" type="submit">{{ _('account.close.submit') }}</button>
         </form>
+        </div>
     </section>
 </div>
 {% endblock %}

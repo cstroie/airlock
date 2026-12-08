@@ -1,0 +1,75 @@
+{# App shell of a signed-in staff member: top bar, side navigation, and the same navigation
+   in a drawer below 64rem. Works without JavaScript (<details>); disclose.js adds Escape and
+   outside-click closing. #}
+{% macro navlink(endpoint, label, prefix=None) -%}
+    {%- set href = path(endpoint) -%}
+    {%- set here = request.url.path -%}
+    <li><a href="{{ href }}"{% if here == href or (prefix and here.startswith(prefix)) %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{%- endmacro %}
+{% macro desknav() %}
+    {% set staging = request.app.state.settings.staging %}
+    <div class="navgroup"><h2 class="navgroup__label">{{ _('nav.group.desk') }}</h2><ul>
+        {% if ctx.can(Perm.PATIENT_VIEW) %}{{ navlink('staff_home', _('staff.lookup.title'), '/patients') }}{% else %}{{ navlink('staff_home', _('staff.home.title')) }}{% endif %}
+        {% if ctx.can(Perm.IDENTITY_DESK) %}{{ navlink('staff_accounts', _('staff.accounts.title'), '/accounts') }}{% endif %}
+    </ul></div>
+    {% if ctx.can(Perm.IDENTITY_REMOTE) or ctx.can(Perm.UPLOAD_REVIEW) or ctx.can(Perm.REQUEST_VIEW) or ctx.can(Perm.THIRD_PARTY_CREATE) or ctx.can(Perm.THIRD_PARTY_APPROVE) or ctx.can(Perm.RESTRICTION_VIEW) %}
+    <div class="navgroup"><h2 class="navgroup__label">{{ _('nav.group.queues') }}</h2><ul>
+        {% if ctx.can(Perm.REQUEST_VIEW) %}{{ navlink('staff_requests', _('staff.requests.title'), '/requests') }}{% endif %}
+        {% if ctx.can(Perm.IDENTITY_REMOTE) %}{{ navlink('staff_verify', _('staff.verify.title'), '/verify') }}{% endif %}
+        {% if ctx.can(Perm.UPLOAD_REVIEW) %}{{ navlink('staff_upload_queue', _('staff.upload_review.queue'), '/uploads') }}{% endif %}
+        {% if ctx.can(Perm.THIRD_PARTY_CREATE) or ctx.can(Perm.THIRD_PARTY_APPROVE) %}{{ navlink('staff_releases', _('staff.releases.title'), '/releases') }}{% endif %}
+        {% if ctx.can(Perm.RESTRICTION_VIEW) %}{{ navlink('staff_restrictions', _('staff.home.restrictions'), '/restrictions') }}{% endif %}
+    </ul></div>
+    {% endif %}
+    {% if ctx.can(Perm.PROVIDER_ADMIN) or ctx.can(Perm.INDICATORS_READ) or ctx.can(Perm.AUDIT_READ) %}
+    <div class="navgroup"><h2 class="navgroup__label">{{ _('nav.group.records') }}</h2><ul>
+        {% if ctx.can(Perm.PROVIDER_ADMIN) %}{{ navlink('staff_providers', _('staff.providers.title'), '/providers') }}{% endif %}
+        {% if ctx.can(Perm.INDICATORS_READ) %}{{ navlink('staff_indicators', _('staff.indicators.title'), '/indicators') }}{% endif %}
+        {% if ctx.can(Perm.AUDIT_READ) %}{{ navlink('staff_audit', _('staff.home.audit'), '/audit') }}{% endif %}
+    </ul></div>
+    {% endif %}
+    {% if ctx.can(Perm.STAFF_ADMIN) or ctx.can(Perm.SETTINGS_ADMIN) or staging %}
+    <div class="navgroup"><h2 class="navgroup__label">{{ _('nav.group.admin') }}</h2><ul>
+        {% if ctx.can(Perm.STAFF_ADMIN) %}{{ navlink('staff_admin', _('staff.home.staff'), '/admin/staff') }}{% endif %}
+        {% if ctx.can(Perm.SETTINGS_ADMIN) %}{{ navlink('staff_settings', _('settings.title')) }}{{ navlink('staff_languages', _('languages.title')) }}{% endif %}
+        {% if staging %}{{ navlink('staff_staging_outbox', _('staff.staging.title')) }}{% endif %}
+    </ul></div>
+    {% endif %}
+{% endmacro %}
+<header class="deskbar">
+    <details class="drawer disclose">
+        <summary>{{ _('nav.menu') }}</summary>
+        <nav class="drawer__panel" aria-label="{{ _('a11y.main_nav') }}">{{ desknav() }}</nav>
+    </details>
+    {% with sub='brand.desk' %}<span class="deskbar__brand">{% include 'partials/brand.html' %}</span>{% endwith %}
+    {% if ctx.can(Perm.PATIENT_VIEW) %}
+    <form class="deskbar__search" role="search" method="post" action="{{ path('staff_patient_search') }}">
+        <input type="hidden" name="csrf" value="{{ ctx.session.csrf_token }}">
+        <label class="visually-hidden" for="bar-q">{{ _('staff.search.query') }}</label>
+        <input class="input" id="bar-q" name="query" maxlength="100" minlength="3" required autocomplete="off" spellcheck="false" placeholder="{{ _('ph.search') }}">
+        <button class="btn" type="submit">{{ _('staff.lookup.submit') }}</button>
+    </form>
+    {% endif %}
+    <div class="deskbar__end">
+        {% include 'partials/langs.html' %}
+        <details class="usermenu disclose">
+            <summary><span class="usermenu__initial" aria-hidden="true">{{ desk.staff[:1] }}</span><span class="usermenu__name">{{ desk.staff }}</span></summary>
+            <div class="usermenu__panel">
+                <div class="usermenu__who">
+                    <strong>{{ desk.staff }}</strong>
+                    <span class="label">{{ _('staff.admin.roles') }}</span>
+                    <ul class="chips usermenu__roles">{% for r in desk.badge %}<li class="chip">{{ _('role.' ~ r) }}</li>{% endfor %}</ul>
+                </div>
+                <ul class="usermenu__links">
+                    <li><a href="{{ path('staff_me') }}"{% if request.url.path.startswith('/me') %} aria-current="page"{% endif %}>{{ _('me.title') }}</a></li>
+                    <li><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ desk.csrf }}"><button type="submit">{{ _('nav.logout') }}</button></form></li>
+                </ul>
+                <div class="usermenu__langs">{% include 'partials/langs.html' %}</div>
+            </div>
+        </details>
+    </div>
+</header>
+<nav class="sidenav" aria-label="{{ _('a11y.main_nav') }}">
+    {{ desknav() }}
+    <p class="sidenav__foot">{{ _('site.institution') }}</p>
+</nav>

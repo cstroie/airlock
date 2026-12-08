@@ -1,19 +1,8 @@
-{% set current = locale %}
 <header class="masthead">
     <div class="masthead__strip">
         <div class="wrap">
             <span class="masthead__inst">{{ _('site.institution') }}</span>
-            <ul class="langs" aria-label="{{ _('a11y.language') }}">
-                {% for code in locales %}
-                    <li>
-                        {% if code == current %}
-                            <span aria-current="true" lang="{{ code }}" title="{{ lang_name(code) }}">{{ code|upper }}</span>
-                        {% else %}
-                            <a href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ lang_name(code) }}">{{ code|upper }}</a>
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
+            {% include 'partials/langs.html' %}
         </div>
     </div>
     <div class="masthead__main">
