@@ -25,6 +25,48 @@ msgstr "Ugrás a tartalomra"
 msgid "app.name"
 msgstr "Airlock képalkotási adatcsere"
 
+msgid "audit.kind.anonymous"
+msgstr "Látogató"
+
+msgid "audit.kind.bridge"
+msgstr "Híd (kórházi hálózat)"
+
+msgid "audit.kind.provider"
+msgstr "Szolgáltatói felhasználó"
+
+msgid "audit.kind.provider_user"
+msgstr "Szolgáltatói felhasználó"
+
+msgid "audit.kind.provider_institution"
+msgstr "Szolgáltató intézmény"
+
+msgid "audit.kind.requester"
+msgstr "Fióktulajdonos"
+
+msgid "audit.kind.staff"
+msgstr "Munkatárs"
+
+msgid "audit.kind.system"
+msgstr "Rendszer"
+
+msgid "audit.kind.hospital_key"
+msgstr "Kórházi betegazonosító"
+
+msgid "audit.kind.patient"
+msgstr "Beteg"
+
+msgid "audit.kind.patient_search"
+msgstr "Betegkeresés"
+
+msgid "audit.kind.setting"
+msgstr "Beállítás"
+
+msgid "audit.kind.study"
+msgstr "Vizsgálat"
+
+msgid "audit.kind.submission"
+msgstr "Dokumentum-ellenőrzés"
+
 msgid "brand.desk"
 msgstr "Ügyfélszolgálat"
 
@@ -98,7 +140,7 @@ msgid "home.send.title"
 msgstr "Máshol készült vizsgálatok beküldése"
 
 msgid "home.step1.text"
-msgstr "A vizsgálat után a szülő vagy törvényes képviselő a személyi igazolványa bemutatásával jegyet kap."
+msgstr "A vizsgálat után a beteg vagy törvényes képviselője a személyazonosító okmánya bemutatásával jegyet kap."
 
 msgid "home.step1.title"
 msgstr "Kérje el a jegyet a pultnál"
@@ -116,7 +158,7 @@ msgid "home.step3.title"
 msgstr "Megtekintés vagy letöltés"
 
 msgid "home.title"
-msgstr "Gyermeke felvételei, a lelettel együtt."
+msgstr "Az Ön felvételei, a lelettel együtt."
 
 msgid "nav.account"
 msgstr "Fiókom"
@@ -143,7 +185,7 @@ msgid "nav.group.admin"
 msgstr "Adminisztráció"
 
 msgid "site.institution"
-msgstr "Gyermekkórház · Radiológiai és Orvosi Képalkotási Osztály"
+msgstr "Általános Kórház · Radiológiai és Orvosi Képalkotási Osztály"
 
 msgid "site.institution_short"
 msgstr "Radiológia és orvosi képalkotás"
@@ -683,7 +725,7 @@ msgid "sms.wait"
 msgstr "%(s)s mp múlva lehetséges"
 
 msgid "sms.wrong_number"
-msgstr "Hibás vagy megváltozott szám? A telefonszám csak a pultnál, személyi igazolvánnyal javítható, így senki sem irányíthatja át a gyermek vizsgálataihoz való hozzáférést."
+msgstr "Hibás vagy megváltozott szám? A telefonszám csak a pultnál, személyazonosító okmánnyal javítható, így senki sem irányíthatja át a beteg vizsgálataihoz való hozzáférést."
 
 msgid "sms.invalid"
 msgstr "A kód hibás vagy lejárt."
@@ -1202,7 +1244,7 @@ msgid "exception.transfer_of_care"
 msgstr "Ellátás átadása"
 
 msgid "exception.parent_request_clinical_agreement"
-msgstr "Szülői kérés klinikai egyetértéssel"
+msgstr "A beteg vagy képviselője kérése, klinikai egyetértéssel"
 
 msgid "exception.other"
 msgstr "Egyéb ok"
@@ -1877,7 +1919,7 @@ msgid "remote.doc.proof"
 msgstr "A kapcsolat igazolása"
 
 msgid "remote.doc.proof_hint"
-msgstr "A gyermek születési anyakönyvi kivonata vagy a határozat (minden oldal)."
+msgstr "Születési anyakönyvi kivonat vagy gyámsági, illetve elhelyezési határozat (minden oldal)."
 
 msgid "remote.access.title"
 msgstr "Teljes hozzáférés iratokkal"
@@ -1907,7 +1949,7 @@ msgid "remote.access.relation"
 msgstr "Ön"
 
 msgid "remote.access.relation_hint"
-msgstr "Kiskorú betegek otthonról nem kérhetnek saját hozzáférést; 16 évesen a pultnál."
+msgstr "18 év alatti betegek online nem kérhetnek saját hozzáférést; 16 éves kortól a pultnál kaphatják meg."
 
 msgid "remote.access.patient_key"
 msgstr "Kórházi betegszám"
@@ -1958,7 +2000,7 @@ msgid "remote.birth_date_mismatch"
 msgstr "A születési dátum nem egyezik a kórházi adatokkal."
 
 msgid "remote.documents_required"
-msgstr "Hiányzó iratok: személyi igazolvány és gyermek esetén a kapcsolat igazolása."
+msgstr "Hiányzó iratok: a személyazonosító okmány és – ha Ön a beteg képviselője – a kapcsolat igazolása."
 
 msgid "remote.file_too_large"
 msgstr "A fájl túl nagy."
@@ -2420,7 +2462,7 @@ msgid "upload_status.failed"
 msgstr "Sikertelen"
 
 msgid "upload_channel.patient"
-msgstr "Beteg / szülő"
+msgstr "Beteg / képviselő"
 
 msgid "upload_channel.link"
 msgstr "Szolgáltatói link"
@@ -2999,7 +3041,7 @@ msgid "eid.outcome.no_patient"
 msgstr "Nincs vizsgálata ebben a kórházban."
 
 msgid "eid.outcome.too_young"
-msgstr "Saját hozzáférés nagykorúságtól lehetséges; a szülők az ügyfélszolgálaton kapnak hozzáférést."
+msgstr "Saját hozzáférés ROeID-vel 18 éves kortól lehetséges; a törvényes képviselő a pultnál kap hozzáférést."
 
 msgid "eid.outcome.match_failed"
 msgstr "A keresés most nem sikerült. Próbálja később."
@@ -3066,6 +3108,45 @@ msgstr "Időtartamok: medián / 90. percentilis. A K3 minden fiók utolsó belé
 
 msgid "staff.home.indicators_desc"
 msgstr "Havi mutatók a vezetésnek"
+
+msgid "kpi.detail.issued"
+msgstr "kiadva"
+
+msgid "kpi.detail.redeemed"
+msgstr "beváltva"
+
+msgid "kpi.detail.closed"
+msgstr "lezárva"
+
+msgid "kpi.detail.on_time"
+msgstr "határidőben"
+
+msgid "kpi.detail.automatic"
+msgstr "automatikus"
+
+msgid "kpi.detail.decided"
+msgstr "eldöntve"
+
+msgid "kpi.detail.pending"
+msgstr "várakozik"
+
+msgid "kpi.detail.new"
+msgstr "új a hónapban"
+
+msgid "kpi.detail.jobs"
+msgstr "feladat"
+
+msgid "kpi.detail.failed"
+msgstr "sikertelen"
+
+msgid "kpi.detail.sms"
+msgstr "SMS"
+
+msgid "kpi.detail.email"
+msgstr "e-mail"
+
+msgid "kpi.max"
+msgstr "max."
 
 msgid "kpi.K1"
 msgstr "Online arány (online ÷ online + pult)"
@@ -3377,7 +3458,7 @@ msgid "ph.institution"
 msgstr "A kórház vagy klinika neve"
 
 msgid "ph.relation"
-msgstr "pl. anya, gondviselő"
+msgstr "pl. szülő, házastárs, gondviselő"
 
 msgid "ph.document_ref"
 msgstr "pl. 123/2026. sz. határozat"
@@ -3536,7 +3617,7 @@ msgid "settings.max_studies_per_request"
 msgstr "Vizsgálatok kérésenként"
 
 msgid "settings.max_open_requests"
-msgstr "Nyitott kérések szülőnként"
+msgstr "Nyitott kérések fiókonként"
 
 msgid "settings.max_requests_per_patient_day"
 msgstr "Kérések betegenként naponta"
@@ -3548,7 +3629,7 @@ msgid "settings.sms_daily_budget"
 msgstr "SMS naponta"
 
 msgid "settings.public_session_idle_minutes"
-msgstr "Szülői munkamenet inaktivitási ideje"
+msgstr "Nyilvános portál munkamenetének inaktivitási ideje"
 
 msgid "settings.staff_session_idle_minutes"
 msgstr "Személyzeti munkamenet inaktivitási ideje"
@@ -3572,7 +3653,7 @@ msgid "settings.sms_allowed_prefixes"
 msgstr "Engedélyezett telefon-előtagok"
 
 msgid "settings.ph.institution_name"
-msgstr "pl. Gyermekkórház"
+msgstr "pl. Megyei Kórház"
 
 msgid "settings.ph.institution_short"
 msgstr "pl. Radiológia és Orvosi Képalkotás"
@@ -3920,16 +4001,16 @@ msgid "share.doctor_title"
 msgstr "Önnel megosztott képek"
 
 msgid "share.doctor_lede"
-msgstr "Egy szülő megosztotta Önnel gyermeke vizsgálati eredményeit. Adja meg a szülőtől kapott PIN-kódot."
+msgstr "Egy beteg vagy képviselője képalkotó vizsgálati eredményeket osztott meg Önnel. Adja meg a tőle kapott PIN-kódot."
 
 msgid "share.doctor_pin_hint"
 msgstr "Hat számjegy. Öt hibás próba után a hivatkozás zárolódik."
 
 msgid "share.doctor_notice"
-msgstr "A hozzáférés időben korlátozott, a szülő bármikor visszavonhatja. Minden megnyitást naplózunk."
+msgstr "A hozzáférés időben korlátozott, a megosztó bármikor visszavonhatja. Minden megnyitást naplózunk."
 
 msgid "share.files_lede"
-msgstr "%(name)s egyik szülője osztotta meg."
+msgstr "A fiók tulajdonosa osztotta meg, %(name)s beteg vizsgálatait."
 
 msgid "share.gone.title"
 msgstr "A hivatkozás nem érhető el"
@@ -3941,7 +4022,7 @@ msgid "share.bad_pin"
 msgstr "A PIN-kód nem helyes."
 
 msgid "share.locked"
-msgstr "Túl sok hibás próba. Kérjen új PIN-kódot a szülőtől."
+msgstr "Túl sok hibás próba. Kérjen új PIN-kódot attól, aki a linket megosztotta."
 
 msgid "share.rate_limited"
 msgstr "Ma túl sok megosztás történt. Próbálja holnap."
@@ -3968,7 +4049,7 @@ msgid "notify.email.share_link.subject"
 msgstr "Önnel megosztott orvosi képek — Airlock"
 
 msgid "notify.email.share_link.body"
-msgstr "Üdvözöljük,\n\nEgy szülő az Airlockon keresztül megosztotta Önnel gyermeke képalkotó vizsgálati eredményeit:\n%(site)s%(path)s\n\nSzüksége lesz a PIN-kódra, amelyet a szülőtől kap. A hozzáférés eddig érvényes: %(until)s, és bármikor visszavonható."
+msgstr "Üdvözöljük,\n\nAz Airlockon keresztül képalkotó vizsgálati eredményeket osztottak meg Önnel:\n%(site)s%(path)s\n\nSzüksége lesz a PIN-kódra is, amelyet a megosztótól külön kap meg. A hozzáférés eddig érvényes: %(until)s, és bármikor visszavonható."
 
 msgid "history.action.share.create"
 msgstr "Orvossal megosztva"
@@ -3989,7 +4070,7 @@ msgid "history.action.share.pack"
 msgstr "Az orvos letöltötte a csomagot"
 
 msgid "history.who.doctor"
-msgstr "Egy orvos (szülő megosztásából)"
+msgstr "Egy orvos (fióktulajdonos megosztásából)"
 
 msgid "settings.share_max_days"
 msgstr "Orvossal megosztás leghosszabb ideje"

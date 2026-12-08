@@ -44,6 +44,48 @@ msgstr "Airlock — обмін зображеннями"
 
 #. EN: Front desk
 #. Context: Interface text (brand)
+msgid "audit.kind.anonymous"
+msgstr "Відвідувач"
+
+msgid "audit.kind.bridge"
+msgstr "Міст (мережа лікарні)"
+
+msgid "audit.kind.provider"
+msgstr "Користувач постачальника"
+
+msgid "audit.kind.provider_user"
+msgstr "Користувач постачальника"
+
+msgid "audit.kind.provider_institution"
+msgstr "Установа-постачальник"
+
+msgid "audit.kind.requester"
+msgstr "Власник облікового запису"
+
+msgid "audit.kind.staff"
+msgstr "Персонал"
+
+msgid "audit.kind.system"
+msgstr "Система"
+
+msgid "audit.kind.hospital_key"
+msgstr "Лікарняний ID пацієнта"
+
+msgid "audit.kind.patient"
+msgstr "Пацієнт"
+
+msgid "audit.kind.patient_search"
+msgstr "Пошук пацієнта"
+
+msgid "audit.kind.setting"
+msgstr "Параметр"
+
+msgid "audit.kind.study"
+msgstr "Дослідження"
+
+msgid "audit.kind.submission"
+msgstr "Перевірка документів"
+
 msgid "brand.desk"
 msgstr "Реєстратура"
 
@@ -173,13 +215,10 @@ msgstr "Завантажте компакт-диск або файли, щоб �
 msgid "home.send.title"
 msgstr "Надішліть дослідження, виконані в іншому місці"
 
-#. EN: After the examination, the parent or legal representative receives a
-#. ticket on showing their identity card.
+#. EN: After the examination, the patient or their legal representative receives a ticket on showing an identity document.
 #. Context: Interface text (home)
 msgid "home.step1.text"
-msgstr ""
-"Після дослідження один із батьків або законний представник отримує талон за"
-" пред’явленням посвідчення особи."
+msgstr "Після дослідження пацієнт або його законний представник отримує талон за пред’явленням документа, що посвідчує особу."
 
 #. EN: Get the ticket at the desk
 #. Context: Interface text (home)
@@ -212,10 +251,10 @@ msgstr ""
 msgid "home.step3.title"
 msgstr "Перегляд або завантаження"
 
-#. EN: Your child's images, together with the report.
+#. EN: Your images, together with the report.
 #. Context: Interface text (home)
 msgid "home.title"
-msgstr "Зображення вашої дитини разом із висновком."
+msgstr "Ваші зображення разом із висновком."
 
 #. EN: My account
 #. Context: Interface text (nav)
@@ -247,10 +286,10 @@ msgstr "Записи"
 msgid "nav.group.admin"
 msgstr "Адміністрування"
 
-#. EN: Children's Hospital · Radiology and Medical Imaging
+#. EN: General Hospital · Radiology and Medical Imaging
 #. Context: Interface text (site)
 msgid "site.institution"
-msgstr "Дитяча лікарня · Радіологія та медична візуалізація"
+msgstr "Багатопрофільна лікарня · Радіологія та медична візуалізація"
 
 #. EN: Radiology and Medical Imaging
 #. Context: Interface text (site)
@@ -1115,12 +1154,12 @@ msgstr "Підтвердження телефону"
 msgid "sms.title"
 msgstr "Ми надіслали вам код у SMS."
 
-#. EN: The code went to the number confirmed at the desk, ending in
+#. EN: We sent the code to the number confirmed at the desk, ending in
 #. Context: Interface text (sms)
 msgid "sms.lede"
 msgstr "Код надійшов на номер, підтверджений у реєстратурі, що закінчується на"
 
-#. EN: The code went to your account's number, ending in
+#. EN: We sent the code to your account's number, ending in
 #. Context: Interface text (sms)
 msgid "sms.lede_login"
 msgstr "Код надійшов на номер вашого облікового запису, що закінчується на"
@@ -1171,14 +1210,10 @@ msgstr "Надіслати ще раз"
 msgid "sms.wait"
 msgstr "можливо через %(s)s с"
 
-#. EN: Wrong or changed number? The phone can only be corrected at the desk,
-#. with an ID document, so nobody can redirect access to a child's studies.
+#. EN: Wrong or changed number? The phone can only be corrected at the desk, with an identity document, so nobody can redirect access to the patient's studies.
 #. Context: Interface text (sms)
 msgid "sms.wrong_number"
-msgstr ""
-"Неправильний або змінений номер? Телефон можна виправити лише в "
-"реєстратурі, за документом, що посвідчує особу, щоб ніхто не міг "
-"перенаправити доступ до досліджень дитини."
+msgstr "Неправильний або змінений номер? Телефон можна виправити лише в реєстратурі, за документом, що посвідчує особу, щоб ніхто не міг перенаправити доступ до досліджень пацієнта."
 
 #. EN: The code is wrong or has expired.
 #. Context: Interface text (sms)
@@ -1482,7 +1517,7 @@ msgstr "Посвідка на проживання"
 msgid "grant.restricted"
 msgstr "Для цієї особи й пацієнта діє обмеження."
 
-#. EN: The patient is under 16: access goes to the parents or guardian.
+#. EN: The patient is under 16: access goes to a parent or legal guardian.
 #. Context: Interface text (grant)
 msgid "grant.too_young_for_own_access"
 msgstr "Пацієнту немає 16 років: доступ надається батькам або опікуну."
@@ -1530,7 +1565,7 @@ msgstr ""
 msgid "staff.ticket.none"
 msgstr ""
 
-#. EN: Receiver
+#. EN: Recipient
 #. Context: Staff site (hospital employees)
 msgid "staff.ticket.receiver"
 msgstr ""
@@ -2115,7 +2150,7 @@ msgstr ""
 msgid "exception.transfer_of_care"
 msgstr ""
 
-#. EN: Parent request with clinical agreement
+#. EN: Request by the patient or representative, with clinical agreement
 #. Context: Interface text (exception)
 msgid "exception.parent_request_clinical_agreement"
 msgstr ""
@@ -3368,10 +3403,10 @@ msgstr "Інший документ"
 msgid "remote.doc.proof"
 msgstr "Підтвердження спорідненості"
 
-#. EN: The child's birth certificate or the decision (all pages).
+#. EN: Birth certificate, or guardianship or placement decision (all pages).
 #. Context: Interface text (remote)
 msgid "remote.doc.proof_hint"
-msgstr "Свідоцтво про народження дитини або рішення (усі сторінки)."
+msgstr "Свідоцтво про народження або рішення про опіку чи влаштування (усі сторінки)."
 
 #. EN: Full access with documents
 #. Context: Interface text (remote)
@@ -3421,13 +3456,10 @@ msgstr "Пацієнт"
 msgid "remote.access.relation"
 msgstr "Ви"
 
-#. EN: Minor patients cannot ask for their own access from home; from 16 they
-#. come to the desk.
+#. EN: Patients under 18 cannot request their own access online; from 16 they can get it at the desk.
 #. Context: Interface text (remote)
 msgid "remote.access.relation_hint"
-msgstr ""
-"Неповнолітні пацієнти не можуть запросити власний доступ з дому; з 16 років"
-" вони приходять до реєстратури."
+msgstr "Пацієнти до 18 років не можуть запросити власний доступ онлайн; з 16 років його можна отримати в реєстратурі."
 
 #. EN: Hospital patient number
 #. Context: Interface text (remote)
@@ -3512,13 +3544,10 @@ msgstr "Номер пацієнта має недійсний формат."
 msgid "remote.birth_date_mismatch"
 msgstr "Дата народження не збігається з даними лікарні."
 
-#. EN: Documents are missing: the ID and, for a child, the proof of the
-#. relationship.
+#. EN: Documents are missing: the identity document and, if you represent the patient, proof of the relationship.
 #. Context: Interface text (remote)
 msgid "remote.documents_required"
-msgstr ""
-"Бракує документів: посвідчення особи та, для дитини, підтвердження "
-"спорідненості."
+msgstr "Бракує документів: посвідчення особи та, якщо ви представляєте пацієнта, підтвердження зв’язку з ним."
 
 #. EN: The file is too large.
 #. Context: Interface text (remote)
@@ -4358,7 +4387,7 @@ msgstr "Скасовано"
 msgid "upload_status.failed"
 msgstr "Помилка"
 
-#. EN: Patient / parent
+#. EN: Patient / representative
 #. Context: Interface text (upload_channel)
 msgid "upload_channel.patient"
 msgstr ""
@@ -5364,12 +5393,10 @@ msgstr "Ми не знайшли вас точно в записах лікар�
 msgid "eid.outcome.no_patient"
 msgstr "У цій лікарні у вас немає досліджень."
 
-#. EN: Own access is possible from adulthood; parents get access at the desk.
+#. EN: Own access with ROeID is possible from 18; a legal representative gets access at the desk.
 #. Context: Interface text (eid)
 msgid "eid.outcome.too_young"
-msgstr ""
-"Власний доступ можливий із повноліття; батьки отримують доступ у "
-"реєстратурі."
+msgstr "Власний доступ через ROeID можливий з 18 років; законний представник отримує доступ у реєстратурі."
 
 #. EN: The lookup could not be done now. Please try later.
 #. Context: Interface text (eid)
@@ -5486,6 +5513,45 @@ msgstr ""
 
 #. EN: Online share (online ÷ online + desk)
 #. Context: Interface text (kpi)
+msgid "kpi.detail.issued"
+msgstr "видано"
+
+msgid "kpi.detail.redeemed"
+msgstr "використано"
+
+msgid "kpi.detail.closed"
+msgstr "закрито"
+
+msgid "kpi.detail.on_time"
+msgstr "вчасно"
+
+msgid "kpi.detail.automatic"
+msgstr "автоматично"
+
+msgid "kpi.detail.decided"
+msgstr "вирішено"
+
+msgid "kpi.detail.pending"
+msgstr "очікують"
+
+msgid "kpi.detail.new"
+msgstr "нові за місяць"
+
+msgid "kpi.detail.jobs"
+msgstr "завдань"
+
+msgid "kpi.detail.failed"
+msgstr "невдалих"
+
+msgid "kpi.detail.sms"
+msgstr "SMS"
+
+msgid "kpi.detail.email"
+msgstr "e-mail"
+
+msgid "kpi.max"
+msgstr "макс."
+
 msgid "kpi.K1"
 msgstr ""
 
@@ -6015,10 +6081,10 @@ msgstr "Вкажіть підстави кількома реченнями."
 msgid "ph.institution"
 msgstr "Назва лікарні чи клініки"
 
-#. EN: e.g. mother, legal guardian
+#. EN: e.g. parent, spouse, legal guardian
 #. Context: Placeholder text inside an input
 msgid "ph.relation"
-msgstr "наприклад, мати, законний опікун"
+msgstr "наприклад, один із батьків, подружжя, законний опікун"
 
 #. EN: e.g. court order no. 123/2026
 #. Context: Placeholder text inside an input
@@ -6061,7 +6127,7 @@ msgstr "Дата народження, як у документі, що посв
 msgid "hint.min"
 msgstr "Щонайменше %(n)s символів."
 
-#. EN: Your staff username.
+#. EN: The username you received from the administrator.
 #. Context: Interface text (hint)
 msgid "hint.username_staff"
 msgstr "Ваше ім’я користувача працівника."
@@ -6287,7 +6353,7 @@ msgstr ""
 msgid "settings.max_studies_per_request"
 msgstr ""
 
-#. EN: Open requests per parent
+#. EN: Open requests per account
 #. Context: Administrator settings page
 msgid "settings.max_open_requests"
 msgstr ""
@@ -6307,7 +6373,7 @@ msgstr ""
 msgid "settings.sms_daily_budget"
 msgstr ""
 
-#. EN: Parent session idle timeout
+#. EN: Public portal session idle timeout
 #. Context: Administrator settings page
 msgid "settings.public_session_idle_minutes"
 msgstr ""
@@ -6347,7 +6413,7 @@ msgstr ""
 msgid "settings.sms_allowed_prefixes"
 msgstr ""
 
-#. EN: e.g. Children's Hospital
+#. EN: e.g. County Emergency Hospital
 #. Context: Administrator settings page
 msgid "settings.ph.institution_name"
 msgstr ""
@@ -6950,32 +7016,26 @@ msgstr "Назад до спільних доступів"
 msgid "share.doctor_title"
 msgstr "Зображення, надані вам"
 
-#. EN: A parent has shared a child's examination results with you. Enter the
-#. PIN you received from the parent.
+#. EN: A patient or their representative has shared imaging results with you. Enter the PIN you received from them.
 #. Context: Parent shares a result with a doctor; the doctor's page
 msgid "share.doctor_lede"
-msgstr ""
-"Один із батьків поділився з вами результатами обстеження дитини. Введіть "
-"PIN, отриманий від батька чи матері."
+msgstr "Пацієнт або його представник поділився з вами результатами візуалізації. Введіть PIN, отриманий від нього."
 
 #. EN: Six digits. After five wrong attempts the link is locked.
 #. Context: Parent shares a result with a doctor; the doctor's page
 msgid "share.doctor_pin_hint"
 msgstr "Шість цифр. Після п’яти неправильних спроб посилання блокується."
 
-#. EN: The access is limited in time and the parent can withdraw it at any
-#. time. Every opening is recorded.
+#. EN: The access is limited in time and the person who shared it can withdraw it at any time. Every opening is recorded.
 #. Context: Parent shares a result with a doctor; the doctor's page
 msgid "share.doctor_notice"
-msgstr ""
-"Доступ обмежений у часі, і батьки можуть скасувати його будь-коли. Кожне "
-"відкриття фіксується."
+msgstr "Доступ обмежений у часі, і той, хто його надав, може скасувати його будь-коли. Кожне відкриття фіксується."
 
-#. EN: Shared by a parent of %(name)s.
+#. EN: Shared by the account holder, for patient %(name)s.
 #. Context: Parent shares a result with a doctor; the doctor's page
 #. Keep: %(name)s
 msgid "share.files_lede"
-msgstr "Надано одним із батьків пацієнта %(name)s."
+msgstr "Надано власником облікового запису для пацієнта %(name)s."
 
 #. EN: Link not available
 #. Context: Parent shares a result with a doctor; the doctor's page
@@ -6992,10 +7052,10 @@ msgstr "Посилання неправильне, його строк мину�
 msgid "share.bad_pin"
 msgstr "PIN неправильний."
 
-#. EN: Too many wrong attempts. Ask the parent for a new PIN.
+#. EN: Too many wrong attempts. Ask the person who shared the link for a new PIN.
 #. Context: Parent shares a result with a doctor; the doctor's page
 msgid "share.locked"
-msgstr "Забагато неправильних спроб. Попросіть у батьків новий PIN."
+msgstr "Забагато неправильних спроб. Попросіть новий PIN у того, хто надіслав посилання."
 
 #. EN: Too many shares today. Try again tomorrow.
 #. Context: Parent shares a result with a doctor; the doctor's page
@@ -7040,23 +7100,12 @@ msgstr "Спільний доступ завершено."
 msgid "notify.email.share_link.subject"
 msgstr "Вам надано медичні зображення — Airlock"
 
-#. EN: Hello,  A parent has shared a child's imaging results with you through
-#. Airlock: %(site)s%(path)s  You need the PIN, which you receive from the
-#. parent. The access is valid until %(until)s and can be withdrawn at any
-#. time.
+#. EN: Hello,  Imaging results have been shared with you through Airlock: %(site)s%(path)s  You also need the PIN, which the person who shared them gives you separately. The access is valid until %(until)s and can be withdrawn at any time.
 #. Context: Email or SMS to a parent or doctor: short, no patient name, no
 #. diagnosis, no modality
 #. Keep: %(path)s, %(site)s, %(until)s
 msgid "notify.email.share_link.body"
-msgstr ""
-"Добрий день!\n"
-"\n"
-"Один із батьків поділився з вами результатами візуалізації дитини через "
-"Airlock:\n"
-"%(site)s%(path)s\n"
-"\n"
-"Вам потрібен PIN, який ви отримаєте від батька чи матері. Доступ діє до "
-"%(until)s і може бути скасований будь-коли."
+msgstr "Добрий день!\n\nЧерез Airlock з вами поділилися результатами візуалізації:\n%(site)s%(path)s\n\nВам також потрібен PIN, який ви окремо отримаєте від того, хто поділився. Доступ діє до %(until)s і може бути скасований будь-коли."
 
 #. EN: Shared with a doctor
 #. Context: Who opened the patient's data
@@ -7088,10 +7137,10 @@ msgstr "Лікар відкрив висновок"
 msgid "history.action.share.pack"
 msgstr "Лікар завантажив пакет"
 
-#. EN: A doctor (shared by a parent)
+#. EN: A doctor (shared by an account holder)
 #. Context: Who opened the patient's data
 msgid "history.who.doctor"
-msgstr "Лікар (за дорученням одного з батьків)"
+msgstr "Лікар (за дорученням власника облікового запису)"
 
 #. EN: Longest share with a doctor
 #. Context: Administrator settings page

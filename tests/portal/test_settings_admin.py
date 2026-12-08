@@ -126,7 +126,7 @@ def test_the_other_processes_pick_a_change_up_and_the_names_show(
     other = make_client(vhost=Vhost.PUBLIC)
     other_app = other.app
     before = other.get("/login?lang=en").text
-    assert "Children&#39;s Hospital" in before
+    assert "General Hospital" in before
 
     names = {f"institution_name.{loc}": f"Spital {loc}" for loc in ("ro", "en", "hu")}
     short = {f"institution_short.{loc}": "" for loc in ("ro", "en", "hu")}
@@ -136,13 +136,13 @@ def test_the_other_processes_pick_a_change_up_and_the_names_show(
 
     assert refresh(other_app, force=True)  # type: ignore[arg-type]  # the public site: within the refresh interval
     after = other.get("/login?lang=en").text
-    assert "Spital en" in after and "Children&#39;s Hospital" not in after
+    assert "Spital en" in after and "General Hospital" not in after
 
     with db_factory.begin() as db:  # removing the row (default again) is followed too
         for row in db.scalars(select(Setting)):
             db.delete(row)
     assert refresh(other_app, force=True)  # type: ignore[arg-type]
-    assert "Children&#39;s Hospital" in other.get("/login?lang=en").text
+    assert "General Hospital" in other.get("/login?lang=en").text
 
 
 def test_session_lifetimes_follow_the_settings(admin: Desk, db_factory: sessionmaker[Session]) -> None:

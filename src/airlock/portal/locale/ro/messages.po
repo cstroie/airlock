@@ -24,6 +24,48 @@ msgstr "Salt la conținut"
 msgid "app.name"
 msgstr "Airlock — schimb de imagistică"
 
+msgid "audit.kind.anonymous"
+msgstr "Vizitator"
+
+msgid "audit.kind.bridge"
+msgstr "Puntea (rețeaua spitalului)"
+
+msgid "audit.kind.provider"
+msgstr "Utilizator furnizor"
+
+msgid "audit.kind.provider_user"
+msgstr "Utilizator furnizor"
+
+msgid "audit.kind.provider_institution"
+msgstr "Instituție furnizoare"
+
+msgid "audit.kind.requester"
+msgstr "Titular de cont"
+
+msgid "audit.kind.staff"
+msgstr "Personal"
+
+msgid "audit.kind.system"
+msgstr "Sistem"
+
+msgid "audit.kind.hospital_key"
+msgstr "ID pacient în spital"
+
+msgid "audit.kind.patient"
+msgstr "Pacient"
+
+msgid "audit.kind.patient_search"
+msgstr "Căutare pacient"
+
+msgid "audit.kind.setting"
+msgstr "Parametru"
+
+msgid "audit.kind.study"
+msgstr "Investigație"
+
+msgid "audit.kind.submission"
+msgstr "Verificare documente"
+
 msgid "brand.desk"
 msgstr "Ghișeu"
 
@@ -70,7 +112,7 @@ msgid "home.how"
 msgstr "Cum funcționează"
 
 msgid "home.lede"
-msgstr "Radiografii, ecografii, CT și RMN efectuate în spital, cu buletinul de interpretare — pe telefon sau descărcate pentru medicul dumneavoastră."
+msgstr "Radiografii, ecografii, CT și RMN efectuate în spital, cu rezultatul medicului radiolog — pe telefon sau descărcate pentru medicul dumneavoastră."
 
 msgid "home.more"
 msgstr "Alte servicii"
@@ -97,7 +139,7 @@ msgid "home.send.title"
 msgstr "Trimiteți investigații făcute în altă parte"
 
 msgid "home.step1.text"
-msgstr "După investigație, părintele sau reprezentantul legal primește un tichet, pe baza actului de identitate."
+msgstr "După investigație, pacientul sau reprezentantul legal primește un tichet, pe baza actului de identitate."
 
 msgid "home.step1.title"
 msgstr "Primiți tichetul la ghișeu"
@@ -115,7 +157,7 @@ msgid "home.step3.title"
 msgstr "Vedeți sau descărcați"
 
 msgid "home.title"
-msgstr "Imaginile copilului dumneavoastră, împreună cu rezultatul."
+msgstr "Imaginile dumneavoastră, împreună cu rezultatul."
 
 msgid "nav.account"
 msgstr "Contul meu"
@@ -124,7 +166,7 @@ msgid "nav.login"
 msgstr "Autentificare"
 
 msgid "nav.logout"
-msgstr "Ieșire"
+msgstr "Deconectare"
 
 msgid "nav.menu"
 msgstr "Meniu"
@@ -142,7 +184,7 @@ msgid "nav.group.admin"
 msgstr "Administrare"
 
 msgid "site.institution"
-msgstr "Spitalul de Copii · Secția Radiologie și Imagistică Medicală"
+msgstr "Spitalul General · Secția Radiologie și Imagistică Medicală"
 
 msgid "site.institution_short"
 msgstr "Radiologie și Imagistică Medicală"
@@ -649,10 +691,10 @@ msgid "sms.title"
 msgstr "Am trimis un cod prin SMS."
 
 msgid "sms.lede"
-msgstr "Codul a plecat spre numărul confirmat la ghișeu, care se termină în"
+msgstr "Am trimis codul la numărul confirmat la ghișeu, care se termină în"
 
 msgid "sms.lede_login"
-msgstr "Codul a plecat spre numărul contului, care se termină în"
+msgstr "Am trimis codul la numărul contului, care se termină în"
 
 msgid "sms.studies"
 msgstr "Investigații"
@@ -682,7 +724,7 @@ msgid "sms.wait"
 msgstr "posibil peste %(s)s s"
 
 msgid "sms.wrong_number"
-msgstr "Numărul greșit sau schimbat? Telefonul se poate corecta doar la ghișeu, cu actul de identitate — așa nimeni nu poate redirecționa accesul la investigațiile copilului."
+msgstr "Numărul este greșit sau s-a schimbat? Telefonul se poate corecta doar la ghișeu, cu actul de identitate — astfel nimeni nu poate redirecționa accesul la investigațiile pacientului."
 
 msgid "sms.invalid"
 msgstr "Codul nu este corect sau a expirat."
@@ -706,7 +748,7 @@ msgid "account.existing.title"
 msgstr "Aveți deja un cont"
 
 msgid "account.existing.lede"
-msgstr "Introduceți parola contului legat de numărul"
+msgstr "Introduceți parola contului asociat numărului care se termină în"
 
 msgid "account.existing.submit"
 msgstr "Adaugă vizita în cont"
@@ -853,7 +895,7 @@ msgid "grant.restricted"
 msgstr "Există o restricție pentru această persoană și acest pacient."
 
 msgid "grant.too_young_for_own_access"
-msgstr "Pacientul are sub 16 ani: accesul se acordă părinților sau tutorelui."
+msgstr "Pacientul are sub 16 ani: accesul se acordă unui părinte sau tutorelui legal."
 
 msgid "grant.minor_needs_desk_or_eid"
 msgstr "Pacienții de 16–17 ani primesc acces propriu doar la ghișeu, cu actul lor de identitate."
@@ -1201,7 +1243,7 @@ msgid "exception.transfer_of_care"
 msgstr "Transfer de îngrijire"
 
 msgid "exception.parent_request_clinical_agreement"
-msgstr "Cererea părintelui, cu acord clinic"
+msgstr "Cererea pacientului sau a reprezentantului, cu acord clinic"
 
 msgid "exception.other"
 msgstr "Alt motiv"
@@ -1456,7 +1498,7 @@ msgid "notify.email.failed.subject"
 msgstr "Cererea %(number)s este întârziată — Airlock"
 
 msgid "notify.email.failed.body"
-msgstr "Bună ziua,\n\nCererea %(number)s este întârziată din cauza unei probleme tehnice. Personalul spitalului a fost înștiințat și va reîncerca; vă anunțăm când studiile sunt gata. O puteți urmări aici:\n%(site)s%(path)s"
+msgstr "Bună ziua,\n\nCererea %(number)s este întârziată din cauza unei probleme tehnice. Personalul spitalului a fost înștiințat și va relua pregătirea; vă anunțăm când investigațiile sunt gata. O puteți urmări aici:\n%(site)s%(path)s"
 
 msgid "request.recipient_required"
 msgstr "Numele persoanei care primește suportul este obligatoriu."
@@ -1876,7 +1918,7 @@ msgid "remote.doc.proof"
 msgstr "Dovada relației"
 
 msgid "remote.doc.proof_hint"
-msgstr "Certificatul de naștere al copilului sau hotărârea (toate paginile)."
+msgstr "Certificatul de naștere sau hotărârea de tutelă ori de plasament (toate paginile)."
 
 msgid "remote.access.title"
 msgstr "Acces complet cu acte"
@@ -1906,7 +1948,7 @@ msgid "remote.access.relation"
 msgstr "Sunteți"
 
 msgid "remote.access.relation_hint"
-msgstr "Pacienții minori nu pot cere acces propriu de acasă; se prezintă la ghișeu de la 16 ani."
+msgstr "Pacienții sub 18 ani nu pot cere acces propriu online; de la 16 ani îl pot primi la ghișeu."
 
 msgid "remote.access.patient_key"
 msgstr "Numărul de pacient al spitalului"
@@ -1957,7 +1999,7 @@ msgid "remote.birth_date_mismatch"
 msgstr "Data nașterii nu corespunde cu datele spitalului."
 
 msgid "remote.documents_required"
-msgstr "Lipsesc acte: actul de identitate și, pentru un copil, dovada relației."
+msgstr "Lipsesc acte: actul de identitate și, dacă reprezentați pacientul, dovada relației."
 
 msgid "remote.file_too_large"
 msgstr "Fișierul este prea mare."
@@ -2419,7 +2461,7 @@ msgid "upload_status.failed"
 msgstr "Eșuată"
 
 msgid "upload_channel.patient"
-msgstr "Pacient / părinte"
+msgstr "Pacient / reprezentant"
 
 msgid "upload_channel.link"
 msgstr "Link furnizor"
@@ -2998,7 +3040,7 @@ msgid "eid.outcome.no_patient"
 msgstr "Nu aveți investigații la acest spital."
 
 msgid "eid.outcome.too_young"
-msgstr "Accesul propriu este posibil de la vârsta majoratului; părinții primesc accesul la ghișeu."
+msgstr "Accesul propriu prin ROeID este posibil de la 18 ani; reprezentantul legal primește acces la ghișeu."
 
 msgid "eid.outcome.match_failed"
 msgstr "Căutarea nu a putut fi făcută acum. Încercați mai târziu."
@@ -3066,11 +3108,50 @@ msgstr "Durate: mediană / percentila 90. K3 numără ultima autentificare a fie
 msgid "staff.home.indicators_desc"
 msgstr "Indicatori lunari pentru conducere"
 
+msgid "kpi.detail.issued"
+msgstr "emise"
+
+msgid "kpi.detail.redeemed"
+msgstr "folosite"
+
+msgid "kpi.detail.closed"
+msgstr "închise"
+
+msgid "kpi.detail.on_time"
+msgstr "la termen"
+
+msgid "kpi.detail.automatic"
+msgstr "automat"
+
+msgid "kpi.detail.decided"
+msgstr "decise"
+
+msgid "kpi.detail.pending"
+msgstr "în așteptare"
+
+msgid "kpi.detail.new"
+msgstr "noi în lună"
+
+msgid "kpi.detail.jobs"
+msgstr "sarcini"
+
+msgid "kpi.detail.failed"
+msgstr "eșuate"
+
+msgid "kpi.detail.sms"
+msgstr "SMS"
+
+msgid "kpi.detail.email"
+msgstr "e-mail"
+
+msgid "kpi.max"
+msgstr "max."
+
 msgid "kpi.K1"
 msgstr "Pondere online (online ÷ online + ghișeu)"
 
 msgid "kpi.K2"
-msgstr "Bilete folosite din cele emise"
+msgstr "Tichete folosite din cele emise"
 
 msgid "kpi.K3"
 msgstr "Conturi active în lună"
@@ -3097,7 +3178,7 @@ msgid "kpi.K15"
 msgstr "Încărcări respinse"
 
 msgid "kpi.K16"
-msgstr "Studii retrase"
+msgstr "Investigații retrase"
 
 msgid "kpi.K18"
 msgstr "Eliberări către terți, pe categorie"
@@ -3106,7 +3187,7 @@ msgid "kpi.K19"
 msgstr "Restricții active (noi în lună)"
 
 msgid "kpi.K22"
-msgstr "Joburi eșuate"
+msgstr "Sarcini eșuate"
 
 msgid "kpi.K24"
 msgstr "SMS-uri trimise"
@@ -3376,7 +3457,7 @@ msgid "ph.institution"
 msgstr "Denumirea spitalului sau a clinicii"
 
 msgid "ph.relation"
-msgstr "ex. mamă, tutore legal"
+msgstr "ex. părinte, soț/soție, tutore legal"
 
 msgid "ph.document_ref"
 msgstr "ex. hotărâre nr. 123/2026"
@@ -3403,7 +3484,7 @@ msgid "hint.min"
 msgstr "Cel puțin %(n)s caractere."
 
 msgid "hint.username_staff"
-msgstr "Numele dvs. de utilizator din personal."
+msgstr "Numele de utilizator primit de la administrator."
 
 msgid "hint.username_email"
 msgstr "Adresa de e-mail a contului dvs."
@@ -3535,7 +3616,7 @@ msgid "settings.max_studies_per_request"
 msgstr "Investigații per cerere"
 
 msgid "settings.max_open_requests"
-msgstr "Cereri deschise per părinte"
+msgstr "Cereri deschise per cont"
 
 msgid "settings.max_requests_per_patient_day"
 msgstr "Cereri per pacient pe zi"
@@ -3547,7 +3628,7 @@ msgid "settings.sms_daily_budget"
 msgstr "SMS-uri pe zi"
 
 msgid "settings.public_session_idle_minutes"
-msgstr "Inactivitate sesiune părinte"
+msgstr "Inactivitate sesiune în portalul public"
 
 msgid "settings.staff_session_idle_minutes"
 msgstr "Inactivitate sesiune personal"
@@ -3571,7 +3652,7 @@ msgid "settings.sms_allowed_prefixes"
 msgstr "Prefixe de telefon permise"
 
 msgid "settings.ph.institution_name"
-msgstr "ex. Spitalul de Copii"
+msgstr "ex. Spitalul Clinic Județean de Urgență"
 
 msgid "settings.ph.institution_short"
 msgstr "ex. Radiologie și Imagistică Medicală"
@@ -3919,16 +4000,16 @@ msgid "share.doctor_title"
 msgstr "Imagini trimise dumneavoastră"
 
 msgid "share.doctor_lede"
-msgstr "Un părinte v-a trimis rezultatele investigațiilor copilului. Introduceți PIN-ul primit de la părinte."
+msgstr "Un pacient sau reprezentantul său v-a trimis rezultate imagistice. Introduceți PIN-ul primit de la acesta."
 
 msgid "share.doctor_pin_hint"
 msgstr "Șase cifre. După cinci încercări greșite linkul se blochează."
 
 msgid "share.doctor_notice"
-msgstr "Accesul este limitat în timp și părintele îl poate retrage oricând. Fiecare deschidere este înregistrată."
+msgstr "Accesul este limitat în timp, iar persoana care l-a acordat îl poate retrage oricând. Fiecare deschidere este înregistrată."
 
 msgid "share.files_lede"
-msgstr "Trimis de un părinte al pacientului %(name)s."
+msgstr "Trimis de titularul contului, pentru pacientul %(name)s."
 
 msgid "share.gone.title"
 msgstr "Link indisponibil"
@@ -3940,7 +4021,7 @@ msgid "share.bad_pin"
 msgstr "PIN-ul nu este corect."
 
 msgid "share.locked"
-msgstr "Prea multe încercări greșite. Cereți părintelui un PIN nou."
+msgstr "Prea multe încercări greșite. Cereți un PIN nou persoanei care v-a trimis linkul."
 
 msgid "share.rate_limited"
 msgstr "Prea multe distribuiri azi. Încercați mâine."
@@ -3967,7 +4048,7 @@ msgid "notify.email.share_link.subject"
 msgstr "Imagini medicale trimise dumneavoastră — Airlock"
 
 msgid "notify.email.share_link.body"
-msgstr "Bună ziua,\n\nUn părinte v-a trimis, prin Airlock, rezultatele imagistice ale copilului:\n%(site)s%(path)s\n\nAveți nevoie de PIN, pe care îl primiți de la părinte. Accesul este valabil până la %(until)s și poate fi retras oricând."
+msgstr "Bună ziua,\n\nV-au fost trimise, prin Airlock, rezultate imagistice:\n%(site)s%(path)s\n\nAveți nevoie și de PIN, pe care îl primiți separat de la persoana care le-a trimis. Accesul este valabil până la %(until)s și poate fi retras oricând."
 
 msgid "history.action.share.create"
 msgstr "Trimis unui medic"
@@ -3988,7 +4069,7 @@ msgid "history.action.share.pack"
 msgstr "Medicul a descărcat pachetul"
 
 msgid "history.who.doctor"
-msgstr "Un medic (la cererea unui părinte)"
+msgstr "Un medic (la cererea unui titular de cont)"
 
 msgid "settings.share_max_days"
 msgstr "Cea mai lungă distribuire către medic"

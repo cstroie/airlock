@@ -25,6 +25,48 @@ msgstr "Skip to content"
 msgid "app.name"
 msgstr "Airlock Imaging Exchange"
 
+msgid "audit.kind.anonymous"
+msgstr "Visitor"
+
+msgid "audit.kind.bridge"
+msgstr "Bridge (hospital network)"
+
+msgid "audit.kind.provider"
+msgstr "Provider user"
+
+msgid "audit.kind.provider_user"
+msgstr "Provider user"
+
+msgid "audit.kind.provider_institution"
+msgstr "Provider institution"
+
+msgid "audit.kind.requester"
+msgstr "Account holder"
+
+msgid "audit.kind.staff"
+msgstr "Staff"
+
+msgid "audit.kind.system"
+msgstr "System"
+
+msgid "audit.kind.hospital_key"
+msgstr "Hospital patient ID"
+
+msgid "audit.kind.patient"
+msgstr "Patient"
+
+msgid "audit.kind.patient_search"
+msgstr "Patient search"
+
+msgid "audit.kind.setting"
+msgstr "Setting"
+
+msgid "audit.kind.study"
+msgstr "Study"
+
+msgid "audit.kind.submission"
+msgstr "Document check"
+
 msgid "brand.desk"
 msgstr "Front desk"
 
@@ -98,7 +140,7 @@ msgid "home.send.title"
 msgstr "Send examinations done elsewhere"
 
 msgid "home.step1.text"
-msgstr "After the examination, the parent or legal representative receives a ticket on showing their identity card."
+msgstr "After the examination, the patient or their legal representative receives a ticket on showing an identity document."
 
 msgid "home.step1.title"
 msgstr "Get the ticket at the desk"
@@ -116,7 +158,7 @@ msgid "home.step3.title"
 msgstr "View or download"
 
 msgid "home.title"
-msgstr "Your child's images, together with the report."
+msgstr "Your images, together with the report."
 
 msgid "nav.account"
 msgstr "My account"
@@ -143,7 +185,7 @@ msgid "nav.group.admin"
 msgstr "Administration"
 
 msgid "site.institution"
-msgstr "Children's Hospital · Radiology and Medical Imaging"
+msgstr "General Hospital · Radiology and Medical Imaging"
 
 msgid "site.institution_short"
 msgstr "Radiology and Medical Imaging"
@@ -650,10 +692,10 @@ msgid "sms.title"
 msgstr "We sent you a code by SMS."
 
 msgid "sms.lede"
-msgstr "The code went to the number confirmed at the desk, ending in"
+msgstr "We sent the code to the number confirmed at the desk, ending in"
 
 msgid "sms.lede_login"
-msgstr "The code went to your account's number, ending in"
+msgstr "We sent the code to your account's number, ending in"
 
 msgid "sms.studies"
 msgstr "Studies"
@@ -683,7 +725,7 @@ msgid "sms.wait"
 msgstr "possible in %(s)s s"
 
 msgid "sms.wrong_number"
-msgstr "Wrong or changed number? The phone can only be corrected at the desk, with an ID document, so nobody can redirect access to a child's studies."
+msgstr "Wrong or changed number? The phone can only be corrected at the desk, with an identity document, so nobody can redirect access to the patient's studies."
 
 msgid "sms.invalid"
 msgstr "The code is wrong or has expired."
@@ -854,7 +896,7 @@ msgid "grant.restricted"
 msgstr "A restriction exists for this person and patient."
 
 msgid "grant.too_young_for_own_access"
-msgstr "The patient is under 16: access goes to the parents or guardian."
+msgstr "The patient is under 16: access goes to a parent or legal guardian."
 
 msgid "grant.minor_needs_desk_or_eid"
 msgstr "Patients aged 16–17 get their own access only at the desk, with their own ID."
@@ -881,7 +923,7 @@ msgid "staff.ticket.none"
 msgstr "No tickets issued."
 
 msgid "staff.ticket.receiver"
-msgstr "Receiver"
+msgstr "Recipient"
 
 msgid "staff.ticket.studies"
 msgstr "Studies"
@@ -1202,7 +1244,7 @@ msgid "exception.transfer_of_care"
 msgstr "Transfer of care"
 
 msgid "exception.parent_request_clinical_agreement"
-msgstr "Parent request with clinical agreement"
+msgstr "Request by the patient or representative, with clinical agreement"
 
 msgid "exception.other"
 msgstr "Other reason"
@@ -1877,7 +1919,7 @@ msgid "remote.doc.proof"
 msgstr "Proof of the relationship"
 
 msgid "remote.doc.proof_hint"
-msgstr "The child's birth certificate or the decision (all pages)."
+msgstr "Birth certificate, or guardianship or placement decision (all pages)."
 
 msgid "remote.access.title"
 msgstr "Full access with documents"
@@ -1907,7 +1949,7 @@ msgid "remote.access.relation"
 msgstr "You are"
 
 msgid "remote.access.relation_hint"
-msgstr "Minor patients cannot ask for their own access from home; from 16 they come to the desk."
+msgstr "Patients under 18 cannot request their own access online; from 16 they can get it at the desk."
 
 msgid "remote.access.patient_key"
 msgstr "Hospital patient number"
@@ -1958,7 +2000,7 @@ msgid "remote.birth_date_mismatch"
 msgstr "The date of birth does not match the hospital's records."
 
 msgid "remote.documents_required"
-msgstr "Documents are missing: the ID and, for a child, the proof of the relationship."
+msgstr "Documents are missing: the identity document and, if you represent the patient, proof of the relationship."
 
 msgid "remote.file_too_large"
 msgstr "The file is too large."
@@ -2420,7 +2462,7 @@ msgid "upload_status.failed"
 msgstr "Failed"
 
 msgid "upload_channel.patient"
-msgstr "Patient / parent"
+msgstr "Patient / representative"
 
 msgid "upload_channel.link"
 msgstr "Provider link"
@@ -2999,7 +3041,7 @@ msgid "eid.outcome.no_patient"
 msgstr "You have no examinations at this hospital."
 
 msgid "eid.outcome.too_young"
-msgstr "Own access is possible from adulthood; parents get access at the desk."
+msgstr "Own access with ROeID is possible from 18; a legal representative gets access at the desk."
 
 msgid "eid.outcome.match_failed"
 msgstr "The lookup could not be done now. Please try later."
@@ -3066,6 +3108,45 @@ msgstr "Durations: median / 90th percentile. K3 counts each account's last sign-
 
 msgid "staff.home.indicators_desc"
 msgstr "Monthly indicators for management"
+
+msgid "kpi.detail.issued"
+msgstr "issued"
+
+msgid "kpi.detail.redeemed"
+msgstr "redeemed"
+
+msgid "kpi.detail.closed"
+msgstr "closed"
+
+msgid "kpi.detail.on_time"
+msgstr "on time"
+
+msgid "kpi.detail.automatic"
+msgstr "automatic"
+
+msgid "kpi.detail.decided"
+msgstr "decided"
+
+msgid "kpi.detail.pending"
+msgstr "waiting"
+
+msgid "kpi.detail.new"
+msgstr "new this month"
+
+msgid "kpi.detail.jobs"
+msgstr "jobs"
+
+msgid "kpi.detail.failed"
+msgstr "failed"
+
+msgid "kpi.detail.sms"
+msgstr "SMS"
+
+msgid "kpi.detail.email"
+msgstr "e-mail"
+
+msgid "kpi.max"
+msgstr "max"
 
 msgid "kpi.K1"
 msgstr "Online share (online ÷ online + desk)"
@@ -3377,7 +3458,7 @@ msgid "ph.institution"
 msgstr "Name of the hospital or clinic"
 
 msgid "ph.relation"
-msgstr "e.g. mother, legal guardian"
+msgstr "e.g. parent, spouse, legal guardian"
 
 msgid "ph.document_ref"
 msgstr "e.g. court order no. 123/2026"
@@ -3404,7 +3485,7 @@ msgid "hint.min"
 msgstr "At least %(n)s characters."
 
 msgid "hint.username_staff"
-msgstr "Your staff username."
+msgstr "The username you received from the administrator."
 
 msgid "hint.username_email"
 msgstr "The e-mail address of your account."
@@ -3536,7 +3617,7 @@ msgid "settings.max_studies_per_request"
 msgstr "Studies per request"
 
 msgid "settings.max_open_requests"
-msgstr "Open requests per parent"
+msgstr "Open requests per account"
 
 msgid "settings.max_requests_per_patient_day"
 msgstr "Requests per patient per day"
@@ -3548,7 +3629,7 @@ msgid "settings.sms_daily_budget"
 msgstr "SMS per day"
 
 msgid "settings.public_session_idle_minutes"
-msgstr "Parent session idle timeout"
+msgstr "Public portal session idle timeout"
 
 msgid "settings.staff_session_idle_minutes"
 msgstr "Staff session idle timeout"
@@ -3572,7 +3653,7 @@ msgid "settings.sms_allowed_prefixes"
 msgstr "Allowed phone prefixes"
 
 msgid "settings.ph.institution_name"
-msgstr "e.g. Children's Hospital"
+msgstr "e.g. County Emergency Hospital"
 
 msgid "settings.ph.institution_short"
 msgstr "e.g. Radiology and Medical Imaging"
@@ -3920,16 +4001,16 @@ msgid "share.doctor_title"
 msgstr "Images shared with you"
 
 msgid "share.doctor_lede"
-msgstr "A parent has shared a child's examination results with you. Enter the PIN you received from the parent."
+msgstr "A patient or their representative has shared imaging results with you. Enter the PIN you received from them."
 
 msgid "share.doctor_pin_hint"
 msgstr "Six digits. After five wrong attempts the link is locked."
 
 msgid "share.doctor_notice"
-msgstr "The access is limited in time and the parent can withdraw it at any time. Every opening is recorded."
+msgstr "The access is limited in time and the person who shared it can withdraw it at any time. Every opening is recorded."
 
 msgid "share.files_lede"
-msgstr "Shared by a parent of %(name)s."
+msgstr "Shared by the account holder, for patient %(name)s."
 
 msgid "share.gone.title"
 msgstr "Link not available"
@@ -3941,7 +4022,7 @@ msgid "share.bad_pin"
 msgstr "The PIN is not correct."
 
 msgid "share.locked"
-msgstr "Too many wrong attempts. Ask the parent for a new PIN."
+msgstr "Too many wrong attempts. Ask the person who shared the link for a new PIN."
 
 msgid "share.rate_limited"
 msgstr "Too many shares today. Try again tomorrow."
@@ -3968,7 +4049,7 @@ msgid "notify.email.share_link.subject"
 msgstr "Medical images shared with you — Airlock"
 
 msgid "notify.email.share_link.body"
-msgstr "Hello,\n\nA parent has shared a child's imaging results with you through Airlock:\n%(site)s%(path)s\n\nYou need the PIN, which you receive from the parent. The access is valid until %(until)s and can be withdrawn at any time."
+msgstr "Hello,\n\nImaging results have been shared with you through Airlock:\n%(site)s%(path)s\n\nYou also need the PIN, which the person who shared them gives you separately. The access is valid until %(until)s and can be withdrawn at any time."
 
 msgid "history.action.share.create"
 msgstr "Shared with a doctor"
@@ -3989,7 +4070,7 @@ msgid "history.action.share.pack"
 msgstr "Doctor downloaded the pack"
 
 msgid "history.who.doctor"
-msgstr "A doctor (shared by a parent)"
+msgstr "A doctor (shared by an account holder)"
 
 msgid "settings.share_max_days"
 msgstr "Longest share with a doctor"

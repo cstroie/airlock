@@ -26,7 +26,7 @@ def test_unsupported_language_falls_back_to_romanian(client: TestClient) -> None
     response = client.get("/", headers={"Accept-Language": "de-DE,de;q=0.9"})
     assert response.status_code == 200
     assert html_lang(response.text) == "ro"
-    assert "copilului" in response.text
+    assert "Imaginile dumneavoastră" in response.text
 
 
 def test_accept_language_english(client: TestClient) -> None:

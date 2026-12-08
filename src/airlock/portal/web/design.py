@@ -14,7 +14,7 @@ router = APIRouter(prefix="/_design", dependencies=[Depends(public())])
 
 PAGES = {
     "ticket": "Ticket redemption — SMS step",
-    "catalog": "Studies of a child (parent view)",
+    "catalog": "Studies of a patient (account view)",
     "request": "Request status (airlock track)",
     "preview": "Mobile preview (lightbox)",
     "upload": "Send studies done elsewhere",

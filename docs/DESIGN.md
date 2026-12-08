@@ -7,7 +7,7 @@ and open `/_design` (routes exist only in the dev and test environments; see REA
 
 **One system, two registers.**
 
-- **Paper** — the public portal (parents, patients, external doctors). A clinical document,
+- **Paper** — the public portal (patients, their representatives, external doctors). A clinical document,
   not a software dashboard: warm paper, blue-black ink, hairline rules, a serif for the
   institution's voice, a monospace for anything a person must read back or type. Phone first,
   one decision per screen, whole-row touch targets.
@@ -25,7 +25,7 @@ while the request is prepared and checked, outer gate open when ready) and in em
 | Area | Rule |
 |---|---|
 | Colour | Paper `#f4f1ea`, ink `#1c2330`. One signal colour, sodium amber (`#a24d17` light, `#e8955a` dark), for focus, the current place and section numbers. States: ok, wait, held, bad, info, each with a text colour and a wash. No gradients except hatching; one shadow, for popovers only. |
-| Type | Source Serif 4 for page titles and public ledes; IBM Plex Sans for text, UI and desk headings; IBM Plex Mono for codes, dates, identifiers, counts. Self-hosted (OFL). Body 17 px (public), hints 14 px. |
+| Type | Source Serif 4 for page titles and public ledes; IBM Plex Sans for text, UI and desk headings; IBM Plex Mono for codes, dates, identifiers, counts. Self-hosted (OFL), Latin and Cyrillic subsets loaded by `unicode-range` (Cyrillic only for Ukrainian pages). Body 17 px (public), hints 14 px. |
 | Structure | Public: numbered sections (`01`, `02` …) with an uppercase label and a hairline; lists are ruled ledgers. Desk: sans section headings (numbers hidden), cards for forms, folds (`details.fold`) for long secondary tasks. |
 | Shape | Radius 4 px for controls, 6 px for cards. Lines 1 px. Interactive boundaries use `--control` (≥ 3:1), never a decorative rule. |
 | Buttons | Solid ink for the one main action per screen; outline (`btn--ghost`) for secondary; underlined text (`btn--quiet`) for tertiary; `btn--danger` for destructive actions. Every target ≥ 44 px. |
@@ -110,7 +110,7 @@ All text pairs ≥ 4.5:1; UI components and focus ≥ 3:1.
 | Home (real, translated) | `/` |
 | Design index: colours, type, states, airlock track | `/_design` |
 | SMS confirmation | `/_design/ticket` |
-| Studies of a child | `/_design/catalog` |
+| Studies of a patient | `/_design/catalog` |
 | Request status | `/_design/request` |
 | Mobile preview (synthetic Shepp–Logan phantom) | `/_design/preview` |
 | Send studies done elsewhere | `/_design/upload` |

@@ -1,6 +1,9 @@
 {% extends 'staff/_base.html' %}
 {% block title %}{{ _('staff.indicators.title') }} · airlock{% endblock %}
 {% block body %}
+{# Breakdown keys: request channel (K1), upload channel (K12), recipient kind (K18), else kpi.detail.* #}
+{% set families = {'K1': 'channel.', 'K12': 'upload_channel.', 'K18': 'recipient_kind.'} %}
+{% macro value(r) %}{{ r.value|replace(' / max ', ' / ' ~ _('kpi.max') ~ ' ') }}{% endmacro %}
 <div class="wrap">
     <header class="pagehead">
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.indicators.title') }}</nav>
@@ -20,7 +23,7 @@
     {% for r in rows if r.code in ('K1', 'K8', 'K14', 'K22') %}
         <li class="kpi{% if r.code in ('K8', 'K22') and r.value not in ('0', '0 %', '—') %} kpi--alert{% endif %}">
             <span class="kpi__code">{{ r.code }}</span>
-            <span class="kpi__value">{{ r.value }}</span>
+            <span class="kpi__value">{{ value(r) }}</span>
             <span class="kpi__label">{{ _('kpi.' ~ r.code) }}</span>
         </li>
     {% endfor %}
@@ -32,8 +35,8 @@
             <tr>
                 <td class="mono">{{ r.code }}</td>
                 <td>{{ _('kpi.' ~ r.code) }}</td>
-                <td class="mono">{{ r.value }}</td>
-                <td>{% if r.detail %}<ul class="chips">{% for k, v in r.detail|dictsort %}<li class="chip">{{ k }} <span class="mono">{{ v }}</span></li>{% endfor %}</ul>{% endif %}</td>
+                <td class="mono">{{ value(r) }}</td>
+                <td>{% if r.detail %}<ul class="chips">{% for k, v in r.detail|dictsort %}<li class="chip">{{ _(families.get(r.code, 'kpi.detail.') ~ k) }} <span class="mono">{{ v }}</span></li>{% endfor %}</ul>{% endif %}</td>
             </tr>
         {% endfor %}
         </tbody>

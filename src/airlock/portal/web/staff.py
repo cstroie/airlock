@@ -34,10 +34,13 @@ from airlock.portal.models import (
     GrantStatus,
     Patient,
     PatientSearch,
+    ProviderInstitution,
+    ProviderUser,
     Relation,
     Requester,
     Restriction,
     Staff,
+    Study,
     Ticket,
     WebSession,
 )
@@ -1056,4 +1059,40 @@ def audit_view(
 ) -> HTMLResponse:
     result = audit.verify(db)
     recent = list(db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(50)))
-    return _page(request, "staff/audit.html", ctx, result=result, recent=recent)
+    names = _audit_names(db, recent)
+    return _page(request, "staff/audit.html", ctx, result=result, recent=recent, names=names)
+
+
+def _audit_names(db: Session, entries: list[AuditLog]) -> dict[tuple[str, str], str]:
+    """Readable names for the actors and subjects of audit entries, keyed by (type, id). The
+    log itself keeps identifiers only; names are looked up for display (one query per type)."""
+    wanted: dict[str, dict[uuid.UUID, str]] = {}  # kind -> id -> the id as written in the log
+    for e in entries:
+        for kind, raw in ((e.actor_type, e.actor_id), (e.subject_type, e.subject_id)):
+            if kind and raw:
+                try:
+                    wanted.setdefault(kind, {})[uuid.UUID(raw)] = raw
+                except ValueError:
+                    continue
+    names: dict[tuple[str, str], str] = {}
+    for kind, model in (
+        ("staff", Staff),
+        ("requester", Requester),
+        ("patient", Patient),
+        ("provider", ProviderUser),
+        ("provider_user", ProviderUser),
+    ):
+        if ids := wanted.get(kind):
+            for row_id, name in db.execute(select(model.id, model.display_name).where(model.id.in_(ids))):
+                names[(kind, ids[row_id])] = name
+    if ids := wanted.get("provider_institution"):
+        for row_id, name in db.execute(
+            select(ProviderInstitution.id, ProviderInstitution.name).where(ProviderInstitution.id.in_(ids))
+        ):
+            names[("provider_institution", ids[row_id])] = name
+    if ids := wanted.get("study"):
+        for row_id, accession, description in db.execute(
+            select(Study.id, Study.accession, Study.description).where(Study.id.in_(ids))
+        ):
+            names[("study", ids[row_id])] = " · ".join(x for x in (accession, description) if x)
+    return names

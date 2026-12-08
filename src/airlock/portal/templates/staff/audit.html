@@ -1,6 +1,12 @@
 {% extends 'staff/_base.html' %}
 {% block title %}{{ _('staff.home.audit') }} · airlock{% endblock %}
 {% block body %}
+{# An actor or subject: its name when known, then its kind; the identifier stays available (title). #}
+{% macro cell(kind, ident) -%}
+    {%- set name = names.get((kind, ident)) if ident else None -%}
+    {%- if name %}<span title="{{ ident }}">{{ name }}</span><span class="sub">{{ _('audit.kind.' ~ kind) }}</span>
+    {%- else %}{{ _('audit.kind.' ~ kind) }}{% if ident %}<span class="sub mono trunc" title="{{ ident }}">{{ ident }}</span>{% endif %}{% endif -%}
+{%- endmacro %}
 <div class="wrap">
     <header class="pagehead">
         <nav class="crumbs"><a href="{{ path('staff_home') }}">{{ _('staff.home.title') }}</a> / {{ _('staff.home.audit') }}</nav>
@@ -19,9 +25,9 @@
                 <tr>
                     <td class="num">{{ e.id }}</td>
                     <td class="when">{{ e.ts|local }}</td>
-                    <td>{{ e.actor_type }}<span class="sub mono trunc" title="{{ e.actor_id or '' }}">{{ e.actor_id or '' }}</span></td>
+                    <td>{{ cell(e.actor_type, e.actor_id) }}</td>
                     <td class="mono">{{ e.action }}</td>
-                    <td>{{ e.subject_type or '' }}<span class="sub mono trunc" title="{{ e.subject_id or '' }}">{{ e.subject_id or '' }}</span></td>
+                    <td>{% if e.subject_type %}{{ cell(e.subject_type, e.subject_id) }}{% endif %}</td>
                 </tr>
             {% endfor %}
             </tbody>

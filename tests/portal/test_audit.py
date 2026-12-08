@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
-from sqlalchemy import delete, update
-from sqlalchemy.orm import Session
+from collections.abc import Callable
+from datetime import date
 
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete, update
+from sqlalchemy.orm import Session, sessionmaker
+
+from airlock.config import Vhost
 from airlock.portal import audit
-from airlock.portal.models import AuditHead, AuditLog
+from airlock.portal.models import AuditHead, AuditLog, Patient, Role
+from airlock.portal.services import staff_accounts
+from tests.portal.staff_support import Clock, login, make_staff
 
 
 def _fill(db: Session, n: int = 5) -> list[AuditLog]:
@@ -80,3 +88,28 @@ def test_details_are_json_safe(db: Session) -> None:
     )
     db.commit()
     assert isinstance(e.details["id"], str) and audit.verify(db).ok
+
+
+def test_staff_audit_page_shows_names_not_identifiers(
+    make_client: Callable[..., TestClient], db_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = Clock()
+    monkeypatch.setattr(staff_accounts, "utcnow", clock)
+    auditor, secret = make_staff(db_factory, "mara.audit", [Role.AUDITOR])
+    with db_factory.begin() as db:
+        patient = Patient(hospital_key="P0000042", display_name="Ionescu Vlad", birth_date=date(1980, 1, 2))
+        db.add(patient)
+        db.flush()
+        audit.record(
+            db,
+            actor_type="staff",
+            actor_id=auditor.id,
+            action="patient.view",
+            subject_type="patient",
+            subject_id=patient.id,
+        )
+    client = make_client(Vhost.STAFF)
+    login(client, "mara.audit", secret, clock)
+    page = client.get("/audit?lang=en").text
+    assert "Mara.Audit" in page and "Ionescu Vlad" in page
+    assert f">{patient.id}<" not in page  # the identifier is kept in a title, not shown
