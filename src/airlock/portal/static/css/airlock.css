@@ -449,9 +449,9 @@ fieldset.field:disabled > .check { background: var(--paper-sunk); border-style: 
 
 /* segmented code input (ticket code, SMS code) */
 .code { display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; max-width: 100%; }
-.code__group { display: flex; flex: 0 1 auto; min-width: 0; }
+.code__group { display: flex; flex: 0 1 auto; min-width: 5.25rem; } /* four cells at their 20 px minimum */
 .code__cell {
-    flex: 0 1 2.75rem; width: 2.75rem; min-width: 1.5rem; height: 3.25rem; text-align: center; padding: 0;
+    flex: 0 1 2.75rem; width: 2.75rem; min-width: 1.25rem; height: 3.25rem; text-align: center; padding: 0;
     font: 500 1.375rem/1 var(--mono); text-transform: uppercase; color: var(--ink);
     background: var(--paper-raised); border: 1px solid var(--control); border-left-width: 0; border-radius: 0;
     caret-color: var(--signal);
@@ -462,7 +462,8 @@ fieldset.field:disabled > .check { background: var(--paper-sunk); border-style: 
 .code__cell[aria-invalid="true"] { border-color: var(--bad); }
 .code__sep { flex: none; width: 0.625rem; border-top: 2px solid var(--ink-faint); }
 /* The code takes the width it has (no horizontal scroll on phones); each cell stays 52 px tall
-   and at least 24 px wide (WCAG 2.5.8); the code is one composite control with auto-advance. */
+   and at least 20 px wide; the code is one composite control with auto-advance (WCAG 2.5.8
+   equivalent-control exception), and the 52 px height keeps each cell easy to hit. */
 @media (max-width: 34rem) {
     .code { gap: 0.3125rem; }
     .code__cell { font-size: 1.1875rem; }
@@ -793,8 +794,9 @@ details.disclose[open] > :not(summary) { margin-top: 0.5rem; padding: 1rem; back
 .ticket__notch { position: absolute; left: 2.75rem; width: 14px; height: 14px; margin-left: -7px; background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; }
 .ticket__notch--top { top: -8px; clip-path: inset(50% 0 0 0); }
 .ticket__notch--bottom { bottom: -8px; clip-path: inset(0 0 50% 0); }
-/* phones: the stub becomes a band on top, so the code has the full width */
-@media (max-width: 34rem) {
+/* phones, and the narrow two-column range of the home page: the stub becomes a band on top,
+   so the 12 code cells have the full width */
+@media (max-width: 34rem), (min-width: 56rem) and (max-width: 72rem) {
     .ticket { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
     .ticket__stub { border-right: 0; border-bottom: 2px dotted var(--ink-faint); padding: 0.375rem 1rem; justify-content: flex-start; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
     .ticket__stub span { writing-mode: horizontal-tb; transform: none; }
@@ -1296,3 +1298,14 @@ body.lightbox { background: var(--lb-bg); color: var(--lb-text); color-scheme: d
 
 /* a fold whose summary carries the section heading */
 details.fold > summary > h2 { font: inherit; margin: 0; }
+
+/* absolutely positioned helpers (visually-hidden labels) stay inside a scrolling register
+   instead of widening the page on phones */
+.register-wrap { position: relative; }
+/* the sign-out form is as wide as its button */
+.usermenu__links form { display: block; }
+.usermenu__links button { width: 100%; }
+/* long identifiers in registers: an ellipsis at a fixed width (full value in the DOM and in title) */
+.register .trunc { max-width: 14ch; }
+/* the facts row keeps its width; the actions wrap below it when the column is narrow */
+.patientbar .pagehead__bar > :first-child { min-width: min-content; }
